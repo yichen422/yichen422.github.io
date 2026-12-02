@@ -46,6 +46,10 @@ a.card:focus-visible{outline:2px solid var(--c);outline-offset:3px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .tags span{font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
 .go{margin-top:auto;padding-top:6px;font-size:14px;font-weight:500;color:var(--c)}
+.links{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 22px}
+.links .go{text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.links .go:hover,.links .go:focus-visible{text-decoration:underline}
+div.card{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px}
 .wide{grid-column:1/-1}
 footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid var(--line);margin-top:48px}
 </style>
@@ -62,18 +66,12 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
   <section id="modeling" style="--c:var(--blue)">
     <div class="sh"><h2><span class="dot" style="background:var(--blue)"></span>數學建模</h2><span class="en">Mathematical Modeling</span></div>
     <div class="grid">
-      <a class="card" href="modeling/">
+      <div class="card wide">
         <h3>數學建模講義</h3>
         <p>從建模流程出發，一路講到一階、二階常微分方程的解法、平衡點穩定性，以及用 ODE 建立族群、氣候、彈簧與電路模型，最後進入變分法。</p>
         <div class="tags"><span>一階 ODE</span><span>穩定性分析</span><span>二階線性 ODE</span><span>RLC 電路</span><span>Euler–Lagrange</span></div>
-        <span class="go">閱讀講義 →</span>
-      </a>
-      <a class="card" href="modeling/errata.html">
-        <h3>講義勘誤表</h3>
-        <p>整理老師講義 p.1–281 中的筆誤與計算錯誤，列出原寫法、修正後寫法與原因，可以用頁碼或公式編號搜尋。</p>
-        <div class="tags"><span>57 處勘誤</span><span>可搜尋</span></div>
-        <span class="go">查看勘誤 →</span>
-      </a>
+        <div class="links"><a class="go" href="modeling/">閱讀講義 →</a><a class="go" href="modeling/errata.pdf" target="_blank" rel="noopener">勘誤表（PDF）→</a></div>
+      </div>
     </div>
   </section>
 

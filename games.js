@@ -121,7 +121,7 @@
       paintPins(g, L, cur, 1.6);
       if (b[0] <= DX1) paintBall(g, L, b, 3.5);
       // 放大圖
-      g.save(); g.beginPath(); g.rect(Z.x0, 0, Z.w, H); g.clip();
+      g.save(); g.beginPath(); g.rect(Z.x0, Z.Y(-B.WALL), Z.w, 2 * B.WALL * Z.sy); g.clip();
       paintLane(g, Z, false);
       if (f) paintPath(g, Z, f, upto, DX0 - 0.5);
       paintPins(g, Z, cur, 3);
@@ -131,19 +131,22 @@
     };
     const result = r => {
       const el = $('b-result');
+      const left = r.down.map((d, k) => d ? null : k + 1).filter(Boolean);
       if (r.gutter && r.count === 0) el.textContent = '洗溝了⋯⋯再調一下站位或角度';
       else if (r.count === 10) el.textContent = '全倒！STRIKE 🎳';
-      else if (r.count === 9) el.textContent = '打倒 9 支，差一點點';
-      else el.textContent = `打倒 ${r.count} 支`;
+      else if (left.length === 2 && left.includes(7) && left.includes(10)) el.textContent = '7–10 大開花，最難補的那種';
+      else el.textContent = `打倒 ${r.count} 支，剩 ${left.join('、')} 號瓶`;
+      const R = r.real, a = Math.round(R.angle * 100) / 100;
+      $('b-real').textContent = `這一球實際出手：第 ${R.board.toFixed(1)} 板、${a > 0 ? '往右 ' + a : a < 0 ? '往左 ' + (-a) : '正前方 0'}°、${R.speed.toFixed(1)} km/h、旋轉 ${R.spin.toFixed(1)}`;
       hist.push(r.count === 10 ? 'X' : r.count === 0 ? '–' : r.count);
       if (r.count === 10) strikes++;
       $('b-hist').textContent = hist.slice(-12).join('  ');
-      $('b-stat').textContent = `已投 ${hist.length} 球，全倒 ${strikes} 次`;
+      $('b-stat').textContent = `已投 ${hist.length} 球，全倒 ${strikes} 次（${Math.round(100 * strikes / hist.length)}%）`;
     };
     const roll = () => {
       if (anim) cancelAnimationFrame(anim);
       shot = B.simulate(val());
-      $('b-result').textContent = '　';
+      $('b-result').textContent = '　'; $('b-real').textContent = '　';
       if (reduce) { draw(shot.frames, shot.frames.length - 1); result(shot); anim = 0; return; }
       frame = 0;
       const tick = () => {

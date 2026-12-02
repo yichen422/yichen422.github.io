@@ -10,13 +10,25 @@
   const PIN0 = [[0, 0], [1, -1], [1, 1], [2, -2], [2, 0], [2, 2], [3, -3], [3, -1], [3, 1], [3, 3]]
     .map(([r, c]) => ({ x: HEAD_X + r * ROW, y: c * COL }));
 
+  const randn = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
+
   function simulate(o) {
-    // o: { board (1–39, 由右數), angle (度，正 = 往右), speed (km/h), spin (0–10) }
-    const y0 = LANE_HALF - o.board * BOARD;
-    const v = o.speed / 3.6, th = o.angle * Math.PI / 180;
+    // o: { board (1–39, 由右數), angle (度，正 = 往右), speed (km/h), spin (0–10), noise (預設 true) }
+    // noise：出手手感誤差、球道油況、球瓶擺放位置的隨機差異
+    const n = o.noise === false ? 0 : 1;
+    const real = {
+      board: o.board + n * 0.6 * randn(),
+      angle: o.angle + n * 0.12 * randn(),
+      speed: o.speed + n * 0.5 * randn(),
+      spin: Math.max(0, o.spin + n * 0.35 * randn())
+    };
+    const oilEnd = OIL_END + n * 0.35 * randn();
+    const y0 = LANE_HALF - real.board * BOARD;
+    const v = real.speed / 3.6, th = real.angle * Math.PI / 180;
     const ball = { x: 0, y: y0, vx: v * Math.cos(th), vy: v * Math.sin(th), gutter: false };
-    const hook = 0.12 * o.spin;
-    const pins = PIN0.map(p => ({ x: p.x, y: p.y, vx: 0, vy: 0, gone: false }));
+    const hook = 0.12 * real.spin;
+    const pins = PIN0.map(p => ({ x: p.x + n * 0.004 * randn(), y: p.y + n * 0.004 * randn(), vx: 0, vy: 0, gone: false }));
+    const eBP = 0.75 + n * 0.03 * randn(), ePP = 0.8 + n * 0.03 * randn();
     const dt = 0.0004, every = Math.round(1 / 60 / dt);
     const frames = [];
     let t = 0, i = 0, quiet = 0;
@@ -24,8 +36,9 @@
     push();
     while (t < 6) {
       // ball
-      if (!ball.gutter && ball.x > OIL_END && ball.x < HEAD_X + 0.9) ball.vy -= hook * dt;
+      if (!ball.gutter && ball.x > oilEnd && ball.x < HEAD_X + 0.9) ball.vy -= hook * dt;
       ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+      if (!ball.gutter && ball.x > DECK_START && Math.abs(ball.y) > WALL - BR) { ball.y = Math.sign(ball.y) * (WALL - BR); ball.vy = -0.3 * ball.vy; }
       if (!ball.gutter && ball.x < DECK_START && Math.abs(ball.y) > LANE_HALF) {
         ball.gutter = true; ball.vy = 0; ball.y = Math.sign(ball.y) * (LANE_HALF + 0.09);
       }
@@ -38,9 +51,9 @@
         if (p.x > PIT_X || p.x < DECK_START - 0.3 || (p.x < DECK_START && Math.abs(p.y) > LANE_HALF)) p.gone = true;
       }
       // collisions
-      if (!ball.gutter) for (const p of pins) if (!p.gone) hit(ball, BR, BM, p, PR, PM, 0.75);
+      if (!ball.gutter) for (const p of pins) if (!p.gone) hit(ball, BR, BM, p, PR, PM, eBP);
       for (let a = 0; a < 10; a++) for (let b = a + 1; b < 10; b++)
-        if (!pins[a].gone && !pins[b].gone) hit(pins[a], PR, PM, pins[b], PR, PM, 0.8);
+        if (!pins[a].gone && !pins[b].gone) hit(pins[a], PR, PM, pins[b], PR, PM, ePP);
       t += dt; i++;
       if (i % every === 0) push();
       const moving = pins.some(p => !p.gone && Math.hypot(p.vx, p.vy) > 0.03);
@@ -49,7 +62,7 @@
     push();
     const down = pins.map((p, k) => p.gone || Math.hypot(p.x - PIN0[k].x, p.y - PIN0[k].y) > 0.04);
     const yAtHead = interpY(frames, HEAD_X);
-    return { frames, down, count: down.filter(Boolean).length, gutter: ball.gutter, yAtHead };
+    return { frames, down, count: down.filter(Boolean).length, gutter: ball.gutter, yAtHead, real, oilEnd };
   }
 
   function interpY(frames, X) {

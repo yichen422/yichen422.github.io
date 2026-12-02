@@ -137,9 +137,10 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
       </div>
       <div class="row">
         <button type="button" class="btn pri" id="b-roll">出手</button>
-        <button type="button" class="btn" id="b-preset">套用全倒參數</button>
+        <button type="button" class="btn" id="b-preset">套用推薦參數</button>
         <span class="result" id="b-result" aria-live="polite">　</span>
       </div>
+      <div class="row small"><span id="b-real">　</span></div>
       <div class="row small"><span id="b-stat">還沒投球</span><span id="b-hist"></span></div>
       <details class="model">
         <summary>這顆球的微分方程（differential equation）</summary>
@@ -163,6 +164,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <p><b>碰撞（collision）</b>：球和球瓶都當成圓盤。兩個物體接觸時，沿著連心線方向 <b>n</b> 給一個衝量（impulse）</p>
         <div class="eq"><div><i>J</i> = −(1 + <i>e</i>)(Δ<b>v</b> · <b>n</b>) / (1/<i>m</i><sub>1</sub> + 1/<i>m</i><sub>2</sub>)</div></div>
         <p><i>e</i> 是恢復係數（coefficient of restitution），球對瓶取 0.75，瓶對瓶取 0.8。球瓶在瓶區滑動時受阻力 <i>d</i><b>v</b>/<i>dt</i> = −<i>c</i><b>v</b>（<i>c</i> = 1.6 s⁻¹），撞到兩側擋板會反彈。球 7 kg、半徑 10.9 cm；瓶 1.55 kg、半徑 6 cm。</p>
+        <p><b>隨機性</b>：真人每次出手都不會完全一樣，所以每一球都會在你設定的數值上加一點常態分布（normal distribution）的誤差：站位標準差 0.6 板、角度 0.12°、球速 0.5 km/h、旋轉 0.35。上油區長度（標準差 35 cm）、球瓶擺放位置（4 mm）和碰撞的恢復係數（0.03）也會隨機變動。用推薦參數投 200 球，全倒率大約四成，剩下的瓶子每次都不太一樣。</p>
         <p><b>數值方法</b>：碰撞讓方程沒辦法一路用公式解，所以整個過程用半隱式 Euler 法（semi-implicit Euler method）模擬，時間步長 Δ<i>t</i> = 0.0004 s。這是簡化的 2D 模型，沒有考慮球瓶倒下、球從打滑過渡到滾動等等，跟真的球道一定有差距。</p>
       </details>
     </div>

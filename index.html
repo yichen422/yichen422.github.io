@@ -145,7 +145,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     </div>
 
     <div class="panel" id="p-bowl" role="tabpanel" aria-labelledby="t-bowl">
-      <p class="sub">打一整局 10 格，滿分 300。每格有兩球：第一球沒全倒，第二球要把剩下的瓶子補掉（補中）；第 10 格打出全倒或補中，可以多投一球。前段球道有上油，球要到後段乾區才會開始轉彎；補中時記得調整站位和角度，瞄準剩下的瓶子。</p>
+      <p class="sub">打一整局 10 格，滿分 300。每格有兩球：第一球沒全倒，第二球要把剩下的瓶子補掉（補中）；第 10 格打出全倒或補中，可以多投一球。球道上的油是「聖誕樹形」：中間的油最長、兩側比較短，所以走外側的球會比較早開始轉彎。補中時記得調整站位和角度，瞄準剩下的瓶子。</p>
       <div class="lane"><canvas id="lane" aria-label="保齡球道俯視圖"></canvas></div>
       <div class="sliders">
         <label for="b-board">站位（由右數）<output id="b-board-v"></output><input type="range" id="b-board" min="3" max="36" step="1" value="15"></label>
@@ -170,28 +170,31 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <p>從上往下看球道：<i>x</i> 是沿著球道的距離（犯規線 <i>x</i> = 0，1 號瓶在 <i>x</i> = 18.29 m），<i>y</i> 是橫向位置，往投球者右手邊為正。球的狀態是 (<i>x</i>, <i>y</i>, <i>v<sub>x</sub></i>, <i>v<sub>y</sub></i>)，滿足一階常微分方程組（system of first-order ODEs）</p>
         <div class="eq">
           <div><i>dx</i>/<i>dt</i> = <i>v<sub>x</sub></i>,　　<i>dy</i>/<i>dt</i> = <i>v<sub>y</sub></i></div>
-          <div><i>dv<sub>x</sub></i>/<i>dt</i> = 0,　　<i>dv<sub>y</sub></i>/<i>dt</i> = −<i>a</i> · <b>1</b><sub>[<i>x</i><sub>oil</sub>, ∞)</sub>(<i>x</i>)</div>
+          <div><i>dv<sub>x</sub></i>/<i>dt</i> = 0,　　<i>dv<sub>y</sub></i>/<i>dt</i> = −<i>a</i> · <b>1</b>{ <i>x</i> ≥ <i>x</i><sub>oil</sub>(<i>y</i>) },　　<i>x</i><sub>oil</sub>(<i>y</i>) = <i>L</i> − <i>s</i>|<i>y</i>|</div>
         </div>
         <p>初始條件（initial conditions）：<i>x</i>(0) = 0，<i>y</i>(0) = <i>y</i><sub>0</sub>，<i>v<sub>x</sub></i>(0) = <i>v</i> cos <i>θ</i>，<i>v<sub>y</sub></i>(0) = <i>v</i> sin <i>θ</i>。</p>
         <ul>
           <li><i>y</i><sub>0</sub> = 0.527 − 0.027 × 板號（球道寬 105.4 cm，共 39 板），<i>v</i> 是球速，<i>θ</i> 是出手角度。</li>
-          <li><i>x</i><sub>oil</sub> ≈ 12.2 m 是上油區的長度。油面上球打滑、幾乎不轉彎，側向加速度是 0。</li>
+          <li><i>x</i><sub>oil</sub>(<i>y</i>) 是第 <i>y</i> 位置的油有多長。這裡用最簡單的「聖誕樹油圖」（Christmas tree pattern）：中線的油最長 <i>L</i> = 12.8 m，往兩側每偏 1 m 就短 <i>s</i> = 6 m，所以油的邊界從上面看是一個尖端朝向球瓶的三角形，像一棵橫躺的聖誕樹。油面上球打滑、幾乎不轉彎，側向加速度是 0。</li>
           <li><i>a</i> = 0.12 × 旋轉強度（m/s²）是進入乾區後，旋轉和球道摩擦力產生的側向加速度；負號代表往左轉（右手投球的曲球）。</li>
         </ul>
 
         <h4>2. 先用手算：解析解</h4>
-        <p>還沒撞到球瓶之前，這組方程可以直接積分。因為 <i>v<sub>x</sub></i> 是常數，<i>t</i> = <i>x</i> / <i>v<sub>x</sub></i>，把時間消掉就得到軌跡 <i>y</i>(<i>x</i>)：</p>
+        <p>還沒撞到球瓶之前，這組方程可以直接積分。因為 <i>v<sub>x</sub></i> 是常數，<i>t</i> = <i>x</i> / <i>v<sub>x</sub></i>，可以把時間消掉，直接看軌跡 <i>y</i>(<i>x</i>)。</p>
+        <p>在油上球走直線 <i>y</i> = <i>y</i><sub>0</sub> + <i>x</i> tan <i>θ</i>。它離開油的位置 <i>x</i>* 滿足 <i>x</i>* = <i>L</i> − <i>s</i>|<i>y</i>(<i>x</i>*)|；球在右半邊（<i>y</i> &gt; 0）時，這是一次方程，解得</p>
+        <div class="eq"><div><i>x</i>* = (<i>L</i> − <i>s y</i><sub>0</sub>) / (1 + <i>s</i> tan <i>θ</i>)</div></div>
+        <p>之後球一直在乾區（因為球往中間移動的速度 |<i>v<sub>y</sub></i>| 小於 <i>v<sub>x</sub></i>/<i>s</i>，追不上油邊界），所以</p>
         <div class="eq">
-          <div><i>y</i>(<i>x</i>) = <i>y</i><sub>0</sub> + <i>x</i> tan <i>θ</i>,　　<i>x</i> ≤ <i>x</i><sub>oil</sub></div>
-          <div><i>y</i>(<i>x</i>) = <i>y</i><sub>0</sub> + <i>x</i> tan <i>θ</i> − <i>a</i> (<i>x</i> − <i>x</i><sub>oil</sub>)² / (2<i>v</i>² cos²<i>θ</i>),　　<i>x</i> &gt; <i>x</i><sub>oil</sub></div>
+          <div><i>y</i>(<i>x</i>) = <i>y</i><sub>0</sub> + <i>x</i> tan <i>θ</i>,　　<i>x</i> ≤ <i>x</i>*</div>
+          <div><i>y</i>(<i>x</i>) = <i>y</i><sub>0</sub> + <i>x</i> tan <i>θ</i> − <i>a</i> (<i>x</i> − <i>x</i>*)² / (2<i>v</i>² cos²<i>θ</i>),　　<i>x</i> &gt; <i>x</i>*</div>
         </div>
-        <p>上油區走直線，乾區走拋物線（parabola），兩段在 <i>x</i><sub>oil</sub> 處的值和斜率都連續，所以轉彎是平順的。轉彎量跟 1/<i>v</i>² 成正比：球速越快越不轉，旋轉越強越彎。</p>
+        <p>油上走直線，乾區走拋物線（parabola），兩段在 <i>x</i>* 處的值和斜率都連續，所以轉彎是平順的。從 <i>x</i>* 的公式也看得出聖誕樹油圖的效果：站得越外側（<i>y</i><sub>0</sub> 越大），<i>x</i>* 越小，球越早開始轉；轉彎量跟 1/<i>v</i>² 成正比，球速越快越不轉，旋轉越強越彎。</p>
         <p>問題是：一撞到球瓶，球和十支瓶子會互相碰撞，方程就沒辦法用公式寫出來了。所以實際上是用數值方法（numerical method）一步一步算。</p>
 
         <h4>3. 演算法：半隱式 Euler 法</h4>
         <p>把時間切成很小的步長 Δ<i>t</i> = 0.0004 秒，每一步做下面的事（semi-implicit Euler method，又叫 symplectic Euler）：</p>
         <ol>
-          <li><b>更新速度</b>：如果球在乾區，<i>v<sub>y</sub></i> ← <i>v<sub>y</sub></i> − <i>a</i> Δ<i>t</i>。</li>
+          <li><b>更新速度</b>：如果球在乾區（<i>x</i> ≥ <i>L</i> − <i>s</i>|<i>y</i>|），<i>v<sub>y</sub></i> ← <i>v<sub>y</sub></i> − <i>a</i> Δ<i>t</i>。</li>
           <li><b>用新的速度更新位置</b>：<i>x</i> ← <i>x</i> + <i>v<sub>x</sub></i> Δ<i>t</i>，<i>y</i> ← <i>y</i> + <i>v<sub>y</sub></i> Δ<i>t</i>。球瓶也一樣，另外加上滑動阻力 <b>v</b> ← <b>v</b> · e<sup>−<i>c</i>Δ<i>t</i></sup>（<i>c</i> = 1.6 s⁻¹）。</li>
           <li><b>邊界</b>：球在犯規線到瓶區之間掉出球道，就是洗溝；球或瓶撞到瓶區兩側的擋板會反彈；掉進後面球坑的瓶子移除。</li>
           <li><b>碰撞</b>：檢查每一對（球, 瓶）和（瓶, 瓶）。兩個圓盤距離小於半徑和，就把它們推開，並沿著連心線方向 <b>n</b> 給一個衝量（impulse）
@@ -201,7 +204,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
           <li><b>停止條件</b>：球掉進球坑、而且所有瓶子都停下來（速度小於 3 cm/s）超過 0.25 秒，就結束。最後離原位超過 4 cm 或掉進球坑的瓶子，算是被打倒。</li>
         </ol>
         <pre class="code"><code>for each step (Δt = 0.0004 s):
-    if ball in dry zone:  vy ← vy − a·Δt        # 先更新速度
+    if x ≥ L − s·|y|:  vy ← vy − a·Δt          # 在乾區：先更新速度
     x ← x + vx·Δt;  y ← y + vy·Δt             # 再用新速度更新位置
     for each pin:  move, apply friction, walls / pit
     for each pair (ball, pin), (pin, pin):
@@ -211,10 +214,10 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <p>為什麼用半隱式而不是最基本的 Euler 法（explicit Euler method）？因為「先更新速度、再用新速度更新位置」在處理碰撞和反彈時比較穩定，能量不容易憑空變多，而且寫起來一樣簡單。這個方法的誤差是一階（first-order）的，跟 Δ<i>t</i> 成正比。</p>
 
         <h4>4. 隨機性</h4>
-        <p>真人每次出手都不會完全一樣，所以每一球都會在設定值上加一點常態分布（normal distribution）的誤差：站位標準差 0.6 板、角度 0.12°、球速 0.5 km/h、旋轉 0.35。上油區長度（標準差 35 cm）、球瓶擺放位置（4 mm）和恢復係數（0.03）也會隨機變動。用推薦參數投 200 球，全倒率大約四成，剩下的瓶子每次都不太一樣。</p>
+        <p>真人每次出手都不會完全一樣，所以每一球都會在設定值上加一點常態分布（normal distribution）的誤差：站位標準差 0.6 板、角度 0.12°、球速 0.5 km/h、旋轉 0.35。油圖長度（整棵樹前後移動，標準差 35 cm）、球瓶擺放位置（4 mm）和恢復係數（0.03）也會隨機變動。用推薦參數投 150 球，全倒率大約五成，剩下的瓶子每次都不太一樣。</p>
 
         <h4>5. 驗證</h4>
-        <p>還沒撞到球瓶之前，可以拿數值解跟第 2 節的解析解比對。用推薦參數、關掉隨機誤差，球走到 18.13 m 時，兩者的橫向位置只差 0.03 mm，表示演算法本身沒有算錯。</p>
+        <p>還沒撞到球瓶之前，可以拿數值解跟第 2 節的解析解比對。用推薦參數（第 10 板、往右 0.5°、29 km/h、旋轉 7）、關掉隨機誤差，解析解算出球在 <i>x</i>* ≈ 10.70 m 離開油區；球走到 18.13 m 時，數值解和解析解的橫向位置只差 0.1 mm，表示演算法本身沒有算錯。</p>
         <p class="small">這是簡化的 2D 模型，沒有考慮球瓶倒下的過程、球從打滑轉成滾動、球道油的分布形狀等等，跟真的球道一定有差距。</p>
       </section>
     </div>

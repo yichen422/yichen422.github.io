@@ -3,7 +3,8 @@
 (function (root) {
   const LANE_HALF = 0.527, BOARD = 1.054 / 39;
   const HEAD_X = 18.29, DECK_START = 18.0, PIT_X = 19.45, WALL = 0.62;
-  const OIL_END = 12.2;              // 前 40 呎上油，之後才開始轉彎
+  const OIL_C = 12.8, OIL_S = 6.0;   // 聖誕樹油圖：中間油最長（12.8 m），往兩側每離中線 1 m 就短 6 m
+  const OIL_END = OIL_C;
   const BR = 0.109, BM = 7.0;        // 球半徑、質量
   const PR = 0.06, PM = 1.55;        // 瓶半徑、質量
   const ROW = 0.264, COL = 0.1525;
@@ -23,7 +24,7 @@
       speed: o.speed + n * 0.5 * randn(),
       spin: Math.max(0, o.spin + n * 0.35 * randn())
     };
-    const oilEnd = OIL_END + n * 0.35 * randn();
+    const oilC = OIL_C + n * 0.35 * randn();
     const y0 = LANE_HALF - real.board * BOARD;
     const v = real.speed / 3.6, th = real.angle * Math.PI / 180;
     const ball = { x: 0, y: y0, vx: v * Math.cos(th), vy: v * Math.sin(th), gutter: false };
@@ -37,7 +38,7 @@
     push();
     while (t < 6) {
       // ball
-      if (!ball.gutter && ball.x > oilEnd && ball.x < HEAD_X + 0.9) ball.vy -= hook * dt;
+      if (!ball.gutter && ball.x > oilC - OIL_S * Math.abs(ball.y) && ball.x < HEAD_X + 0.9) ball.vy -= hook * dt;
       ball.x += ball.vx * dt; ball.y += ball.vy * dt;
       if (!ball.gutter && ball.x > DECK_START && Math.abs(ball.y) > WALL - BR) { ball.y = Math.sign(ball.y) * (WALL - BR); ball.vy = -0.3 * ball.vy; }
       if (!ball.gutter && ball.x < DECK_START && Math.abs(ball.y) > LANE_HALF) {
@@ -64,7 +65,7 @@
     const down = pins.map((p, k) => !standing[k] || p.gone || Math.hypot(p.x - PIN0[k].x, p.y - PIN0[k].y) > 0.04);
     const knocked = pins.filter((p, k) => standing[k] && down[k]).length;
     const yAtHead = interpY(frames, HEAD_X);
-    return { frames, down, knocked, count: down.filter(Boolean).length, gutter: ball.gutter, yAtHead, real, oilEnd };
+    return { frames, down, knocked, count: down.filter(Boolean).length, gutter: ball.gutter, yAtHead, real, oilC };
   }
 
   function interpY(frames, X) {
@@ -86,5 +87,5 @@
     b.vx += j * nx / mb; b.vy += j * ny / mb;
   }
 
-  root.Bowling = { simulate, PIN0, LANE_HALF, BOARD, HEAD_X, DECK_START, PIT_X, OIL_END, BR, PR, WALL };
+  root.Bowling = { simulate, PIN0, LANE_HALF, BOARD, HEAD_X, DECK_START, PIT_X, OIL_END, OIL_C, OIL_S, BR, PR, WALL };
 })(typeof window !== 'undefined' ? window : globalThis);

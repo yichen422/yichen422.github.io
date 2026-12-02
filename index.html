@@ -137,7 +137,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     </div>
 
     <div class="panel" id="p-stock" role="tabpanel" aria-labelledby="t-stock" hidden>
-      <p class="sub">下面兩條線，一條是 S&amp;P 500 某 60 個交易日的真實走勢，另一條是電腦用隨機漫步（random walk）產生的假資料，波動大小跟真的一樣。你分得出來嗎？</p>
+      <p class="sub">下面兩條線，一條是台股加權指數（TAIEX）某 60 個交易日的真實走勢，另一條是電腦用隨機漫步（random walk）產生的假資料，波動大小跟真的一樣。你分得出來嗎？</p>
       <div class="charts">
         <div class="chart"><p class="tag" id="s-a-tag">A</p><div><canvas id="s-a" aria-label="走勢 A"></canvas></div></div>
         <div class="chart"><p class="tag" id="s-b-tag">B</p><div><canvas id="s-b" aria-label="走勢 B"></canvas></div></div>
@@ -149,7 +149,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <span class="result" id="s-msg" aria-live="polite"></span>
       </div>
       <div class="row small"><span id="s-score">還沒作答</span></div>
-      <p class="note">大部分人的答對率都在 50% 附近，跟丟銅板差不多。如果光看圖分不出真假，靠圖形「預測」股價也就很難。這正是量化交易要用統計方法找規律的原因。資料來源：FRED（St. Louis Fed）S&amp;P 500 每日收盤價，起點標準化為 100。</p>
+      <p class="note">大部分人的答對率都在 50% 附近，跟丟銅板差不多。如果光看圖分不出真假，靠圖形「預測」股價也就很難。這正是量化交易要用統計方法找規律的原因。資料來源：臺灣證券交易所「發行量加權股價指數歷史資料」每日收盤指數，起點標準化為 100。</p>
     </div>
 
     <div class="panel" id="p-monty" role="tabpanel" aria-labelledby="t-monty" hidden>

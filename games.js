@@ -147,7 +147,7 @@
 
   /* ---------- 2. 哪條是真股價 ---------- */
   {
-    const W8 = window.SP500_WINDOWS;
+    const W8 = window.TAIEX_WINDOWS;
     let round = null, right = 0, total = 0, order = [];
     const randn = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
     const fake = p => {
@@ -162,13 +162,13 @@
       if (!W) return;
       g.clearRect(0, 0, W, H);
       const lo = Math.min(...p), hi = Math.max(...p), pad = 10, span = hi - lo || 1;
-      const X = i => pad + (W - 2 * pad) * i / (p.length - 1), Y = v => H - pad - (H - 2 * pad) * (v - lo) / span;
+      const top = 20, bot = 18, X = i => pad + (W - 2 * pad - 40) * i / (p.length - 1), Y = v => H - bot - (H - top - bot) * (v - lo) / span;
       g.strokeStyle = C.line; g.setLineDash([3, 4]);
-      g.beginPath(); g.moveTo(pad, Y(100)); g.lineTo(W - pad, Y(100)); g.stroke(); g.setLineDash([]);
+      g.beginPath(); g.moveTo(pad, Y(100)); g.lineTo(W - pad - 40, Y(100)); g.stroke(); g.setLineDash([]);
       g.strokeStyle = color; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
       p.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke(); g.lineWidth = 1;
       g.fillStyle = C.mute; g.font = '11px Inter, sans-serif'; g.textAlign = 'right';
-      g.fillText(hi.toFixed(1), W - pad, pad + 10); g.fillText(lo.toFixed(1), W - pad, H - pad - 2);
+      g.fillText(hi.toFixed(1), W - 4, Y(hi) + 4); g.fillText(lo.toFixed(1), W - 4, Y(lo) + 4);
     };
     const next = () => {
       if (!order.length) order = W8.map((_, i) => i).sort(() => Math.random() - 0.5);
@@ -176,7 +176,7 @@
       const realIsA = Math.random() < 0.5;
       round = { w, realIsA, a: realIsA ? w.p : fake(w.p), b: realIsA ? fake(w.p) : w.p, done: false };
       $('s-a-tag').textContent = 'A'; $('s-b-tag').textContent = 'B';
-      $('s-msg').textContent = '哪一條是 S&P 500 的真實走勢？'; $('s-next').hidden = true;
+      $('s-msg').textContent = '哪一條是台股的真實走勢？'; $('s-next').hidden = true;
       $('s-pick-a').disabled = $('s-pick-b').disabled = false;
       draw();
     };
@@ -190,7 +190,7 @@
       if (!round || round.done) return;
       round.done = true; total++;
       const ok = a === round.realIsA; if (ok) right++;
-      const real = `真實：S&P 500，${round.w.from} 到 ${round.w.to}`, rnd = '假的：電腦用隨機漫步產生';
+      const real = `真實：台股加權指數，${round.w.from} 到 ${round.w.to}`, rnd = '假的：電腦用隨機漫步產生';
       $('s-a-tag').textContent = 'A ' + (round.realIsA ? real : rnd);
       $('s-b-tag').textContent = 'B ' + (round.realIsA ? rnd : real);
       $('s-msg').textContent = ok ? '答對了！' : '猜錯了，真的那條是橘色的。';

@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>數學建模講義</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact lecture notes for undergraduates; the teacher's words kept, typeset properly.
+   IDEA: a journal-style reading column, like a printed course reader with margin notes.
+   PICTURE: the modeling cycle (real-world problem → model → solution → interpretation) drawn large at the top.
+   COLOUR and TYPE: white ground, ink #14110f, ultramarine #1d2bd8 for structure, amber flags for "please check"; Spectral + Inter + Noto Sans TC.
+   LAYOUT: sticky chapter list at left above 900px, one reading column, figures break out wide. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mute:light-dark(#5d5a66,#a3a2b5);
+--blue:light-dark(#1d2bd8,#8f99ff);--line:light-dark(#e3e3ea,#262838);--panel:light-dark(#f4f5fb,#151729);
+--flag:light-dark(#fff3cd,#3a2f07);--flagink:light-dark(#7a5200,#ffd46b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Spectral","Noto Sans TC",Georgia,serif;overflow-x:clip}
+h1,h2,h3,.ui{font-family:"Inter","Noto Sans TC",system-ui,sans-serif}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:0 0 10px;text-wrap:balance;font-weight:600}
+h2{font-size:28px;line-height:1.2;margin:56px 0 12px;font-weight:600;color:var(--blue)}
+h3{font-size:19px;margin:34px 0 6px;font-weight:600}
+a{color:var(--blue)}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:32px 0;font:14px/1.5 "Inter","Noto Sans TC",sans-serif}
+nav.toc b{display:block;margin:18px 0 6px;font-size:13px;color:var(--mute);font-weight:600}
+nav.toc a{display:block;padding:5px 0 5px 10px;border-left:2px solid var(--line);text-decoration:none;color:var(--ink)}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--blue);color:var(--blue)}
+nav.toc a.sub{padding-left:24px;font-size:13px;color:var(--mute)}
+nav.toc span{display:block;padding:4px 0 4px 10px;border-left:2px dashed var(--line);color:var(--mute)}
+main{max-width:760px;padding:40px 0 120px}
+.lede{color:var(--mute);font-size:16px;margin:0 0 24px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font:14px/1.5 "Inter","Noto Sans TC",sans-serif;color:var(--mute);margin-bottom:22px}
+.cycle{margin:8px 0 8px;width:100%}
+.cycle svg{width:100%;height:auto;display:block}
+.pg{font:12.5px "Inter",sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:1px 9px;margin-left:6px;white-space:nowrap;vertical-align:middle}
+mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+.eq{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:2px 0}
+.box{background:var(--panel);border-radius:10px;padding:14px 20px;margin:18px 0}
+.box>p:first-child{margin-top:0}.box>p:last-child{margin-bottom:0}
+.lbl{font:600 14px "Inter","Noto Sans TC",sans-serif;color:var(--blue);display:block;margin-bottom:4px}
+.zh{font-family:"Noto Sans TC",sans-serif;font-size:.92em;color:var(--mute)}
+mark.q{background:var(--flag);color:var(--flagink);border-radius:4px;padding:0 4px;font:13px/1.6 "Inter","Noto Sans TC",sans-serif;cursor:help;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.fig{position:relative;min-height:300px;margin:12px 0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 20px;font:14px "Inter","Noto Sans TC",sans-serif}
+.ctl label{display:grid;gap:2px}
+.ctl input{width:100%;min-height:32px;accent-color:var(--blue)}
+.todo{border:1px dashed var(--line);border-radius:10px;padding:16px 20px;color:var(--mute);font:15px/1.6 "Inter","Noto Sans TC",sans-serif}
+table{border-collapse:collapse;width:100%;font:15px/1.5 "Inter","Noto Sans TC",sans-serif;margin:12px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600}
+td:first-child{white-space:nowrap}
+ul,ol{padding-left:1.4em}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}nav.toc{position:static;max-height:none;padding:20px 0 0;border-bottom:1px solid var(--line)}
+nav.toc .grp{display:flex;flex-wrap:wrap;gap:6px}nav.toc a,nav.toc span{border:1px solid var(--line);border-radius:20px;padding:6px 12px}nav.toc b{margin:10px 0 6px}nav.toc a.sub{display:none}}
+@media(max-width:600px){body{font-size:16px}h2{font-size:24px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],tags:'none'},svg:{fontCache:'global'}};
+</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="目錄">
+  <b>目錄</b>
+  <div class="grp">
+  <a href="#course">課程資訊</a>
+  <a href="#ch1">Chapter 1. Introduction</a>
+  <a href="#models" class=sub>Mathematical Models</a>
+  <a href="#reduction" class=sub>Reduction of order：把 $k$ 階 ODE 寫成 $k\times k$ 系統</a>
+  <a href="#pde" class=sub>(B) Partial differential equations</a>
+  <a href="#solutions">Solutions of Mathematical Models</a>
+  <a href="#des" class=sub>Differential equations that we consider</a>
+  <a href="#separable">(1) Separable Equations</a>
+  <a href="#logistic">例：Logistic 方程</a>
+  <a href="#linear">(2) First Order Linear Equations</a>
+  <a href="#exact">(3) Exact Equations</a>
+  <a href="#intfactor">Integrating Factors</a>
+  <a href="#eu">Existence and Uniqueness</a>
+  <a href="#numerics">Numerical Methods for the IVP of First Order Equations</a>
+  <a href="#modeling1">Mathematical Modeling by the First Order ODEs</a>
+  <a href="#population">1. Population Dynamics</a>
+  <a href="#discrete" class=sub>One-Species Model. I. Discrete model</a>
+  <a href="#continuous" class=sub>II. Continuous Models</a>
+  <a href="#climate">2. Mathematical Climate：Energy Balance Model</a>
+  <a href="#ein-eout" class=sub>Description of $E_{in}$ &amp; $E_{out}$</a>
+  <a href="#equilibria">Equilibria of Equations and Their Stability （平衡解與穩定性）</a>
+  <a href="#linstab">Linearized Stability of Equilibria</a>
+  <a href="#single-eq" class=sub>I. Single Equations</a>
+  <a href="#sys22" class=sub>II. 2 by 2 Systems</a>
+  <a href="#climate-stab">例：氣候平衡點的穩定性 (Stability of climate equilibria)</a>
+  <a href="#second-order">Second Order ODEs and Modeling</a>
+  <a href="#linear2">(A) Linear 2nd Order ODEs with Constant Coefficients</a>
+  <a href="#homog2" class=sub>General solutions to homogeneous equation</a>
+  <a href="#const-coef">General Solutions of Some 2nd Order ODEs</a>
+  <a href="#charEq" class=sub>(A) $ay''+by'+cy=0$</a>
+  <a href="#reduction2" class=sub>More on the Reduction of Order</a>
+  <a href="#euler-eq" class=sub>(B) Euler Equations</a>
+  <a href="#general-lin2" class=sub>(C) Some General Linear 2nd Order Equations</a>
+  <a href="#adjoint" class=sub>(D) Exact Equations and the Integrating Factors (Adjoint Equations)</a>
+  <a href="#varparam">Variation of Parameters for the Second-order Inhomogeneous ODEs</a>
+  <a href="#vp-method" class=sub>Method of finding $y_p(t)$ (Variation of parameters)</a>
+  <a href="#nth-order">General $n$-th Order Linear ODEs</a>
+  <a href="#nth-homog" class=sub>Homogeneous equation of (1) ($g(t)\equiv0$)</a>
+  <a href="#nth-cases" class=sub>Cases of General Solutions</a>
+  <a href="#nth-vp" class=sub>Inhomogeneous Equation (1) ($g(t)\not\equiv0$): Variation of Parameters</a>
+  <a href="#model2">以二階 ODE 建模 (Modeling with second order ODEs)</a>
+  <a href="#spring" class=sub>彈簧與質點 (Mass–spring systems)</a>
+  <a href="#friction" class=sub>摩擦力與阻尼 (Friction and damping)</a>
+  <a href="#nlspring" class=sub>非線性回復力與單擺 (Nonlinear restoring force, pendulum)</a>
+  <a href="#lienard" class=sub>Liénard 方程與能量法</a>
+  <a href="#circuit" class=sub>電路模型 (Electric circuit models)</a>
+  <a href="#circuit-sol" class=sub>RLC 初值問題的解</a>
+  <a href="#vdp" class=sub>非線性電路：van der Pol 方程</a>
+  <a href="#variation">變分法 (Calculus of Variations)</a>
+  <a href="#cv-review" class=sub>複習：函數的極值 (Extrema of functions)</a>
+  <a href="#functional" class=sub>泛函與變分問題 (Functionals and variational problems)</a>
+  <a href="#normed" class=sub>賦範線性空間 (Normed linear spaces)</a>
+  <a href="#first-var" class=sub>泛函的導數：第一變分 (First variation)</a>
+  <a href="#euler-lagrange" class=sub>Euler–Lagrange 方程</a>
+  <a href="#first-integral" class=sub>首次積分 (First integrals)</a>
+  </div>
+</nav>
+
+<main>
+<header id="course">
+  <h1>Mathematical Modeling and Differential Equations</h1>
+  <p class="lede">數學建模・大學部課程講義（Sep. 2025）。由老師手寫講義轉成網頁，數學式以 LaTeX 排版。</p>
+  <div class="meta"><span>目前範圍：講義 A1–A2、p.1–281（全部）</span></div>
+  <div class="cycle" role="img" aria-label="數學建模步驟：真實世界問題經由科學定律寫成數學模型，以分析方法求解，再把模型的解說明回真實世界問題的解">
+  <svg viewBox="0 0 760 330">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>
+    <g font-family="Inter,'Noto Sans TC',sans-serif" font-size="17" fill="var(--ink)" text-anchor="middle">
+      <rect x="10" y="20" width="220" height="86" rx="12" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="120" y="58" font-weight="600">Real-world problems</text><text x="120" y="84" fill="var(--mute)" font-size="15">真實世界的問題</text>
+      <rect x="530" y="20" width="220" height="86" rx="12" fill="var(--blue)"/>
+      <text x="640" y="58" font-weight="600" fill="#fff">Mathematical models</text><text x="640" y="84" fill="#dfe2ff" font-size="15">數學模型（微分方程）</text>
+      <rect x="530" y="222" width="220" height="86" rx="12" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="640" y="258" font-weight="600">Solutions of</text><text x="640" y="282" font-weight="600">mathematical models</text>
+      <rect x="10" y="222" width="220" height="86" rx="12" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="120" y="258" font-weight="600">Solutions of</text><text x="120" y="282" font-weight="600">real-world problems</text>
+      <g stroke="var(--blue)" stroke-width="2.5" fill="none" marker-end="url(#ah)">
+        <path d="M240 63H520"/><path d="M640 114V212"/><path d="M520 265H240"/><path d="M120 214V116"/>
+      </g>
+      <text x="380" y="50" font-weight="600" fill="var(--blue)">formulate</text><text x="380" y="88" font-size="14" fill="var(--mute)">（by the laws in sciences）</text>
+      <text x="660" y="160" text-anchor="start" font-weight="600" fill="var(--blue)" font-size="16">solve</text><text x="660" y="182" text-anchor="start" font-size="14" fill="var(--mute)">(by analysis)</text>
+      <text x="380" y="252" font-weight="600" fill="var(--blue)">interpret</text><text x="380" y="290" font-size="14" fill="var(--mute)">（說明）</text>
+    </g>
+  </svg>
+  </div>
+</header>
+
+<section>
+  <h2>課程資訊 <span class="pg">A1–A2</span></h2>
+  <p><strong>Textbooks</strong></p>
+  <ol>
+    <li>R. Haberman, <em>Mathematical Models — Mechanical Vibrations, Population Dynamics, and Traffic Flow</em>, SIAM Classics in Applied Mathematics.</li>
+    <li>W. E. Boyce and R. C. DiPrima, <em>Elementary Differential Equations and Boundary Value Problems</em>.</li>
+    <li>J. D. Logan, <em>Applied Mathematics</em>, 4th Edition.</li>
+  </ol>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Grade 項目</th><th>比例</th></tr></thead>
+    <tbody><tr><td>Homework</td><td>30%</td></tr><tr><td>Midterm</td><td>30%</td></tr><tr><td>Final</td><td>30%</td></tr><tr><td>Final Report</td><td>10%</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="ch1">
+  <h2>Chapter 1. Introduction <span class="pg">p.1</span></h2>
+  <p><strong>Steps of Math. Modeling</strong>（見上圖）：先根據科學定律把真實問題 <em>formulate</em> 成數學模型，用分析方法 <em>solve</em>，再把模型的解 <em>interpret</em>（說明）回真實世界。</p>
+
+  <h3 id="models">Mathematical Models <span class="pg">p.1–3</span></h3>
+  <ol>
+    <li>In this class, the models are written by differential equations coupled with initial and boundary conditions.</li>
+    <li>Rate of change of physical quantities (density, concentration, momentum, force, pressure, …) play an important role in this step.</li>
+    <li>Models consist of the following types:
+      <p><strong>(A) Ordinary differential equations (systems)</strong> of unknowns with initial or boundary conditions. We call those problems <em>initial value problems (IVP)</em> and <em>boundary value problems (BVP)</em>.</p>
+    </li>
+  </ol>
+
+  <div class="box"><span class="lbl">Examples</span>
+  <p>$u=u(t)$ unknown, solves the IVP：</p>
+  <div class="eq">$$(1.1)\quad\begin{cases} F\big(t,u,u^{(1)},\dots,u^{(k)}\big)=0 & \text{(A)}\\[2pt] u(t_0)=u_0\\ u^{(1)}(t_0)=u_0^{(1)}\\ \quad\vdots\\ u^{(k-1)}(t_0)=u_0^{(k-1)} & \text{(B)}\end{cases}$$</div>
+  <p>where $u^{(m)}\equiv \dfrac{d^m u}{dt^m}$, $0\le m\le k$, and $\{u_0,u_0^{(1)},\dots,u_0^{(k-1)}\}$ are constants. Here, (1.1.A) is a $k$-th order ODE, and (1.1.B) are initial conditions describing the values of $u,u^{(1)},\dots,u^{(k-1)}$ when $t=t_0$.</p>
+  </div>
+
+  <div class="box"><span class="lbl">Note <span class="pg">p.4</span></span>
+  <p>When we have a $k$-th order ODE, the initial conditions of $u$ are given only up to $u^{(k-1)}$, meaning that we can only have $k$ conditions of $u$ (which are conditions of $u,u^{(1)},\dots,u^{(k-1)}$).</p>
+  </div>
+
+  <h3 id="reduction">Reduction of order：把 $k$ 階 ODE 寫成 $k\times k$ 系統 <span class="pg">p.4–9</span></h3>
+  <p>Equation (1.1.A) can be written as a $k\times k$ system of ODEs by the method of <u>reduction of order</u>.</p>
+  <p><strong>(Linear equation case)</strong> Suppose (1.1.A) is given by</p>
+  <div class="eq">$$(1.2)\quad a_k(t)u^{(k)}+a_{k-1}(t)u^{(k-1)}+\cdots+a_1(t)u^{(1)}+a_0(t)u+f(t)=0,\qquad a_k(t)\neq 0$$</div>
+  <p>or</p>
+  <div class="eq">$$(1.3)\quad \sum_{n=0}^{k} a_n(t)\,u^{(n)}+f(t)=0. $$</div>
+  <p>Let</p>
+  <div class="eq">$$(1.4)\quad \begin{cases} y_0(t)\equiv u(t),\\ y_1(t)\equiv u^{(1)}(t),\\ y_2(t)\equiv u^{(2)}(t),\\ \quad\vdots\\ y_{k-1}(t)\equiv u^{(k-1)}(t).\end{cases}$$</div>
+  <p>$\Rightarrow \{y_0,\dots,y_{k-1}\}$ satisfy</p>
+  <div class="eq">$$(1.5)\quad \frac{dy_m}{dt}=y_{m+1}(t),\qquad m=0,\dots,k-2.$$</div>
+  <p>We use the notation “ $\dot{\ }$ ” $=\dfrac{d}{dt}$ (e.g. $\dot y=\dfrac{dy}{dt}$). By (1.5),</p>
+  <div class="eq">$$(1.6)\quad\begin{cases}\dot y_0=y_1 & (m=0)\\ \dot y_1=y_2 & (m=1)\\ \dot y_2=y_3 & (m=2)\\ \quad\vdots\\ \dot y_{k-2}=y_{k-1} & (m=k-2)\end{cases}$$</div>
+  <p>and</p>
+  <div class="eq">$$\begin{aligned}(1.7)\quad \dot y_{k-1}=u^{(k)} &\overset{(1.2)}{=}-\frac{1}{a_k(t)}\Big\{a_{k-1}u^{(k-1)}+\cdots+a_1(t)u^{(1)}+a_0(t)u+f(t)\Big\}\\ &\overset{(1.4)}{=}-\frac{1}{a_k(t)}\Big\{a_{k-1}y_{k-1}+a_{k-2}y_{k-2}+\cdots+a_1y_1+a_0y_0+f(t)\Big\}\\ &=-\frac{1}{a_k}\Big\{\sum_{n=0}^{k-1}a_ny_n+f(t)\Big\}.\end{aligned}$$</div>
+  <p>Let</p>
+  <div class="eq">$$(1.8)\quad Y(t)\equiv\begin{bmatrix}y_0(t)\\ \vdots\\ y_{k-1}(t)\end{bmatrix}=\begin{bmatrix}u(t)\\ u^{(1)}(t)\\ \vdots\\ u^{(k-1)}(t)\end{bmatrix}.$$</div>
+  <p>From (1.6), (1.7), we have the following $k\times k$ ODE system:</p>
+  <div class="eq">$$(1.9)\quad \dot Y=\begin{bmatrix}0&1&0&\cdots&0\\0&0&1&\cdots&0\\ \vdots&&&\ddots&\vdots\\ 0&0&\cdots&&1\\ b_0&b_1&b_2&\cdots&b_{k-1}\end{bmatrix}Y+\begin{bmatrix}0\\0\\ \vdots\\ -\frac{1}{a_k}f(t)\end{bmatrix},$$</div>
+  <p>where</p>
+  <div class="eq">$$(1.10)\quad b_0=-\frac{a_0}{a_k},\; b_1=-\frac{a_1}{a_k},\;\dots,\; b_{k-1}=-\frac{a_{k-1}}{a_k},\qquad\text{or}\quad b_j=-\frac{a_j}{a_k},\; j=0,1,2,\dots,k-1.$$</div>
+  <p>Let</p>
+  <div class="eq">$$(1.11)\quad A(t)\equiv\left[\begin{array}{c|c}\begin{matrix}0\\ \vdots\\ 0\end{matrix} & I_{(k-1)\times(k-1)}\\ \hline b_0 & b_1\ \cdots\ b_{k-1}\end{array}\right],\qquad G(t)\equiv\begin{bmatrix}0\\ \vdots\\ 0\\ -\frac{f(t)}{a_k}\end{bmatrix}.$$</div>
+  <p>We finally arrive at a $k\times k$ ODE system:</p>
+  <div class="eq">$$(1.12)\quad \dot Y=A(t)\,Y+G(t).$$</div>
+  <div class="box"><span class="lbl">Note</span><p>System (1.12) is a <u>linear system</u> since the coefficients (or the elements of $A(t)$) are only functions of $t$ (indep. of $u$).</p></div>
+  <p>Next, the initial condition (1.1.B) gives</p>
+  <div class="eq">$$(1.13)\quad\begin{cases}y_0(t_0)=u_0\\ y_1(t_0)=u_0^{(1)}\\ \quad\vdots\\ y_{k-1}(t_0)=u_0^{(k-1)}\end{cases}\qquad\Rightarrow\qquad (1.14)\quad Y(t_0)=Y_0\equiv\begin{bmatrix}u_0\\u_0^{(1)}\\ \vdots\\ u_0^{(k-1)}\end{bmatrix}.$$</div>
+  <p>Therefore, the IVP (1.1) becomes</p>
+  <div class="eq">$$(1.15)\quad\begin{cases}\dot Y=A(t)\cdot Y+G(t),\\ Y(t_0)=Y_0,\end{cases}$$</div>
+  <p>where $Y$ is in (1.8), $A(t)$ and $G(t)$ are in (1.11), and $Y_0$ is in (1.14).</p>
+
+  <div class="box"><span class="lbl">Example <span class="pg">p.10–11</span></span>
+  <p>Suppose we have the following IVP</p>
+  <div class="eq">$$(1.16)\quad\begin{cases}u'''+(u+t)u''+u'+t^2u=\cos t,\\ u(0)=1,\quad u'(0)=3,\quad u''(0)=2.\end{cases}$$</div>
+  <p>Let $y_0\equiv u,\ y_1\equiv u',\ y_2\equiv u''$ $\;(y_3\equiv u''')$. Then</p>
+  <div class="eq">$$\begin{aligned}\dot y_0&=u'=y_1,\\ \dot y_1&=u''=y_2,\\ \dot y_2&=u'''=-(u+t)u''-u'-t^2u+\cos t=-(y_0+t)y_2-y_1-t^2y_0+\cos t.\end{aligned}$$</div>
+  <p>Let $Y(t)\equiv\begin{bmatrix}y_0\\y_1\\y_2\end{bmatrix}\left(=\begin{bmatrix}u\\u'\\u''\end{bmatrix}\right)$. Then</p>
+  <div class="eq">$$\dot Y=\begin{bmatrix}y_1\\ y_2\\ -y_0y_2-y_1-t^2y_0-ty_2\end{bmatrix}+\begin{bmatrix}0\\0\\ \cos t\end{bmatrix}=F(Y,t)+G(t),$$</div>
+  <div class="eq">$$F(Y,t)=\begin{bmatrix}y_1\\ y_2\\ -(y_0+t)y_2-y_1-t^2y_0\end{bmatrix},\quad G(t)=\begin{bmatrix}0\\0\\ \cos t\end{bmatrix},\quad Y(0)=\begin{bmatrix}u(0)\\u'(0)\\u''(0)\end{bmatrix}=\begin{bmatrix}1\\3\\2\end{bmatrix}\equiv Y_0.$$</div>
+  <p>$\Rightarrow$ IVP (1.16) can be written as $\;\begin{cases}\dot Y=F(Y,t)+G(t)\\ Y(0)=Y_0\end{cases}$</p>
+  <p class="zh">註：此例的 $F$ 含 $y_0y_2$ 項，是非線性系統（與 (1.12) 的線性情形對照）。</p>
+  </div>
+
+  <h3 id="pde">(B) Partial differential equations <span class="pg">p.12–15</span></h3>
+  <p>Partial differential equations (PDE) (systems) of unknowns with initial or boundary conditions.</p>
+  <p>$u=u(\tilde x,t)$ unknown (physical quantity), $\tilde x\equiv(x_1,x_2,\dots,x_n)$ variables of space.</p>
+  <div class="eq">$$Du\equiv\Big\{\frac{\partial u}{\partial x_i},\ i=1,\dots,n\Big\},\qquad D^2u\equiv\Big\{\frac{\partial^2u}{\partial x_i\partial x_j},\ 1\le i,j\le n\Big\},\qquad \dots,\qquad D^ku\equiv\Big\{\frac{\partial^ku}{\partial x_1^{\alpha_1}\cdots\partial x_n^{\alpha_n}}\ ;\ \alpha_1+\cdots+\alpha_n=k\Big\}.$$</div>
+  <p>A $k$-th order PDE (partial differential equation) is of the form</p>
+  <div class="eq">$$(1.17)\quad F\big(t,\tilde x,u,u_t,Du,D^2u,\dots,D^ku\big)=0.$$</div>
+  <p>An initial value problem of (1.17) can be described as</p>
+  <div class="eq">$$(1.18)\quad\begin{cases}\text{Equation (1.17)}\\ u(\tilde x,t_0)=u_0(\tilde x)\\ \quad\vdots\\ D^m u(\tilde x,t_0)=u_m(\tilde x)\end{cases}\qquad \tilde x\in\Omega\subseteq\mathbb R^n\ \ (t=t_0),$$</div>
+  <p>where $u_0,\dots,u_m$ are given functions of $\tilde x$.</p>
+
+  <div class="box"><span class="lbl">Examples</span>
+  <p><strong>(A)</strong> $\tilde x=(x,y,z)$, $u(\tilde x,t)=u(x,y,z,t)$. $u$ satisfies the initial value problem</p>
+  <div class="eq">$$(1.19)\quad\begin{cases}u_t+a(\tilde x,t)\cdot\nabla u=0 & \text{(A)}\\ u(x,y,z,0)=u_0(x,y,z), & (x,y,z)\in\mathbb R^3\end{cases}$$</div>
+  <p>$a(\tilde x,t)=\big(a_1(\tilde x,t),a_2(\tilde x,t),a_3(\tilde x,t)\big)$, $\ \nabla u\equiv\Big(\dfrac{\partial u}{\partial x},\dfrac{\partial u}{\partial y},\dfrac{\partial u}{\partial z}\Big)$ (gradient of $u$).</p>
+  <p>Equ. (1.19 A) is called a <u>linear transport equation</u>.</p>
+  <p><strong>(B)</strong> $\tilde x=(x,y,z)$, $u=u(\tilde x,t)$. $u$ satisfies, in $\mathbb R^3\times(t\gt 0)$,</p>
+  <div class="eq">$$(1.20)\quad\begin{cases}u_t=\Delta u & \text{(3-dim. heat equ.)}\\ u(x,y,z,0)=u_0(x,y,z), & (x,y,z)\in\mathbb R^3\end{cases}$$</div>
+  <p>$u$: temperature <span class="zh">（溫度）</span>,</p>
+  <div class="eq">$$\Delta u\equiv\operatorname{div}(\nabla u)=\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}+\frac{\partial^2u}{\partial z^2}\quad\text{(Laplacian of }u).$$</div>
+  <p>$u_t=\Delta u$ is called the 3-dim. heat equation.</p>
+  </div>
+
+  <div class="box"><span class="lbl">Note <span class="pg">p.15</span></span>
+  <p>Model (1.19) describes the phenomenon <span class="zh">（現象）</span> of some physical quantity $u$ propagates <span class="zh">（傳播）</span> along some path in $\mathbb R^3$, and the initial distribution of $u$ is described by $u_0$.</p>
+  <div class="fig" style="min-height:230px" role="img" aria-label="n=1 時，初始波形 u0 沿著路徑隨時間 t 平移傳播">
+    <svg viewBox="0 0 640 230" preserveAspectRatio="xMidYMid meet">
+      <g fill="none" stroke-width="2.4">
+        <path d="M40 200H600" stroke="var(--mute)"/><path d="M200 210V30" stroke="var(--mute)"/><path d="M200 200L330 70" stroke="var(--mute)" stroke-dasharray="5 5"/>
+        <path id="bump" d="M60 198C140 196 160 90 200 90S260 196 340 198" stroke="var(--ink)"/>
+        <use href="#bump" transform="translate(150 -60)" opacity=".75"/><use href="#bump" transform="translate(290 -120)" opacity=".5"/>
+        <g stroke="var(--blue)"><path d="M215 100L340 45"/><path d="M290 185L470 125"/><path d="M370 60L500 10"/></g>
+      </g>
+      <g font-family="Inter,sans-serif" font-size="15" fill="var(--mute)"><text x="208" y="28">u(x,t)</text><text x="608" y="205">x</text><text x="336" y="66">t</text><text x="60" y="30">Fig. (n = 1)</text></g>
+    </svg>
+  </div>
+  <p>Model (1.20) describes the diffusion <span class="zh">（擴散）</span> of temperature in 3-dim space.</p>
+  </div>
+</section>
+
+<section id="solutions">
+  <h2>Solutions of Mathematical Models <span class="pg">p.16–17</span></h2>
+  <p>We obtain the solutions of the mathematical models by:</p>
+  <p><strong>(A)</strong> techniques for ODEs and PDEs if the equations are not too complicated. For the <u>linear first order ODEs</u>, <u>2nd order ODEs with constant coefficients</u>, we construct the <u>exact solutions</u>.</p>
+  <p><strong>(B)</strong> <u>Numerical methods</u> if the model is complicated. Use <u>finite-difference method</u>.</p>
+  <p><strong>For the behavior of solutions:</strong></p>
+  <p><strong>(A)</strong> <u>Linearization of equations</u> near some special solutions, if we are not able to find the exact solutions. Some techniques from analysis (math.) needed to be used!</p>
+  <p><strong>(B)</strong> Use numerical methods.</p>
+
+  <h3 id="des">Differential equations that we consider <span class="pg">p.18–19</span></h3>
+  <p><strong>(A) Ordinary Differential Equations</strong></p>
+  <p>(1) Single equations, e.g. $(*)\ \dot y=ky$:</p>
+  <ol type="i">
+    <li>Separable equations</li>
+    <li>First order linear equations</li>
+    <li>Exact equations (can be nonlinear)</li>
+    <li>Second order equations with constant coefficients</li>
+    <li>Some nonlinear equations</li>
+  </ol>
+  <p>(2) Systems of linear ODEs (2 by 2 systems):</p>
+  <div class="eq">$$\begin{pmatrix}\dot x\\ \dot y\end{pmatrix}=A\begin{pmatrix}x\\ y\end{pmatrix},\qquad A=2\times2\ \text{constant matrix}.$$</div>
+  <p><strong>(B) Partial Differential Equations</strong> <span class="zh">（老師註：meaning that we may not cover!）</span></p>
+  <ol><li>First order linear PDEs</li><li>Heat equations</li><li>Wave equations</li></ol>
+</section>
+
+<section id="separable">
+  <h2>(1) Separable Equations <span class="pg">p.20–22</span></h2>
+  <p>Consider the single 1st order ODE</p>
+  <div class="eq">$$(1.20')\quad \frac{dy}{dt}=f(y),$$</div>
+  <p>$y=y(t)$ is the unknown; $f$ is continuous. Initial Value Problem:</p>
+  <div class="eq">$$(1.21)\quad\begin{cases}\dfrac{dy}{dt}=f(y), & \text{(A)}\\[4pt] y(t_0)=y_0. & \text{(B)}\end{cases}$$</div>
+  <p><strong>Solution of (1.21):</strong> From (1.21)(A), we have</p>
+  <div class="eq">$$(1.22)\quad\frac{dy}{f(y)}=dt\qquad\overset{\text{integrate (1.22)}}{\Longrightarrow}\qquad\int_{y_0}^{y}\frac{ds}{f(s)}=\int_{t_0}^{t}dz=t-t_0 .$$</div>
+  <p class="zh">（積分下限 $y_0$ 來自初始條件，$t_0$ 是初始時間。）</p>
+  <p>Let $F(y)\equiv\displaystyle\int^{y}\frac{ds}{f(s)}$ (omit the constant). Then $\displaystyle\int_{y_0}^{y}\frac{ds}{f(s)}=F(y)-F(y_0)$.</p>
+  <p>$\Rightarrow$ The unknown $y$ satisfies the <u>algebraic equation</u></p>
+  <div class="eq">$$(1.23)\quad F(y)-F(y_0)=t-t_0\quad\Rightarrow\quad F(y)=(t-t_0)+F(y_0)\equiv g(t,t_0,y_0).$$</div>
+  <p>If $F$ is <u>invertible</u> ($F^{-1}$ exists), then</p>
+  <div class="eq">$$y=F^{-1}\big(g(t,t_0,y_0)\big).$$</div>
+  <p><strong>The other way:</strong> $y$ satisfies the following equation</p>
+  <div class="eq">$$H(t,y,t_0,y_0)\equiv F(y)-g(t,t_0,y_0)=0,$$</div>
+  <p>and</p>
+  <div class="eq">$$\frac{\partial H}{\partial y}(t,y,t_0,y_0)=\frac{\partial}{\partial y}\Big(\int^{y}\frac{ds}{f(s)}\Big)=\frac{1}{f(y)}\neq0\quad(H\text{ is invertible w.r.t. }y).$$</div>
+  <p>By the <u>implicit function theorem</u>, there exists a unique $h$ s.t. $\;y=h(t,t_0,y_0)\;$ for $t$ sufficiently close to $t_0$.</p>
+</section>
+
+<section id="logistic">
+  <h2>例：Logistic 方程 <span class="pg">p.22–27</span></h2>
+  <div class="eq">$$(1.24)\quad\begin{cases}\dfrac{dy}{dt}=y(a-by)=by\Big(\dfrac ab-y\Big), & \text{(A)}\\[4pt] y(0)=y_0, & y_0\gt0,\ a,b\gt0.\end{cases}$$</div>
+  <p>This model comes from the population dynamics. The rate of change of the species is proportional to its amount and the difference between some value $\frac ab$ (which is related to the max. of population) and its amount. ((1.24)(A) is separable.)</p>
+  <p><strong>Solution of (1.24):</strong> We have</p>
+  <div class="eq">$$(1.25)\quad\int_{y_0}^{y}\frac{ds}{s\left(\frac ab-s\right)}=\int_0^t b\,dz=bt.$$</div>
+  <p>By the fact that $\dfrac{1}{s\left(\frac ab-s\right)}=\dfrac ba\Big(\dfrac1s+\dfrac{1}{\frac ab-s}\Big)$, we have</p>
+  <div class="eq">$$\int_{y_0}^{y}\frac{ds}{s\left(\frac ab-s\right)}=\frac ba\ln\left|\frac{s}{\frac ab-s}\right|\,\Bigg|_{y_0}^{y}=\frac ba\ln\left|\frac{y\left(\frac ab-y_0\right)}{y_0\left(\frac ab-y\right)}\right|.$$</div>
+  <p>Therefore, (1.25) becomes</p>
+  <div class="eq">$$(1.26)\quad \ln\left|\frac{y\left(\frac ab-y_0\right)}{y_0\left(\frac ab-y\right)}\right|=at.$$</div>
+  <p>Since $y_0$ and $y(t)\gt0$, (1.26) becomes</p>
+  <div class="eq">$$(1.27)\quad \frac{y}{y_0}\left|\frac{\frac ab-y_0}{\frac ab-y}\right|=e^{at}.$$</div>
+
+  <div class="box"><span class="lbl">Claim</span>
+  <p>$\frac ab-y_0$ and $\frac ab-y$ have the same signs.</p>
+  <p><em>pf:</em> First, suppose $0\lt y_0\lt\frac ab$. Then from (1.24)(A) and the continuity of solution, there exists $t_*\gt0$ such that $0\lt y(t)\lt\frac ab$ for $0\le t\lt t_*$. $\Big(\dfrac{dy}{dt}=by\big(\frac ab-y\big)\gt0$ whenever $0\lt y\lt\frac ab$.$\Big)$ So $y\nearrow$ in $[0,t_*]$.</p>
+  <p>Suppose there is a finite $t_{**}\gt t_*$ such that $y(t_{**})=\frac ab$. Then by (1.27), we have</p>
+  <div class="eq">$$\lim_{t\to t_{**}^-}t=\frac1a\lim_{y\to\frac ab}\ln\left|\frac{y\left(\frac ab-y_0\right)}{y_0\left(\frac ab-y\right)}\right|=+\infty,$$</div>
+  <p>which means that $t_{**}\to\infty$. $\Rightarrow y(t)$ will not reach $\frac ab$ for any finite $t\gt0$. $\Rightarrow 0\lt y(t)\lt\frac ab$ for $t\ge0$. $\Rightarrow \frac ab-y_0,\ \frac ab-y(t)$ have the same signs.</p>
+  <p>By the similar proof, we can also show $\frac ab-y_0$ and $\frac ab-y$ have the same signs if $y_0\gt\frac ab$. <strong>(Exercise!)</strong></p>
+  </div>
+
+  <p>Let's go back to (1.27). Equ. (1.27) becomes (we remove the absolute sign)</p>
+  <div class="eq">$$\frac{y}{y_0}\left(\frac{\frac ab-y_0}{\frac ab-y}\right)=e^{at}\qquad\text{or}\qquad \frac{y}{\frac ab-y}=\frac1\mu e^{at},\quad\text{where }\ \mu\equiv\frac{\frac ab-y_0}{y_0}.$$</div>
+  <div class="eq">$$\Rightarrow\ y(t)=\frac{ay_0e^{at}}{a-by_0+by_0e^{at}}\qquad(1.28)\quad =\frac ab\left(\frac{1}{1+\left(\frac{a-by_0}{by_0}\right)e^{-at}}\right),\quad t\ge0.$$</div>
+  <p>From (1.28), we see that $\;y(t)\to\dfrac ab\;$ as $t\to\infty$.</p>
+
+  <div class="box"><span class="lbl">互動圖：調整參數看 (1.28) 的解</span>
+  <div class="ctl">
+    <label>$a$ = <output id="oa">1.0</output><input id="ia" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+    <label>$b$ = <output id="ob">0.5</output><input id="ib" type="range" min="0.1" max="2" step="0.05" value="0.5"></label>
+    <label>$y_0$ = <output id="oy">0.4</output><input id="iy" type="range" min="0.05" max="5" step="0.05" value="0.4"></label>
+  </div>
+  <div class="fig" id="lfig"><svg id="lsvg" role="img" aria-label="logistic 解曲線 y(t) 與水平線 a/b"></svg></div>
+  <p class="zh">虛線是 $y=\frac ab$。把 $y_0$ 拉到 $\frac ab$ 以上，可看到解由上方遞減趨近 $\frac ab$（對應上面的 Exercise）。此互動圖為網頁新增，非講義原有。</p>
+  </div>
+
+  <p>Later, we will study the behavior of solution of (1.24) without solving it. (Convexity of $y$: compute $\ddot y$.)</p>
+</section>
+
+<section id="linear">
+  <h2>(2) First Order Linear Equations <span class="pg">p.27–31</span></h2>
+  <p>Consider the IVP of linear equ.</p>
+  <div class="eq">$$(1.29)\quad\begin{cases}\dfrac{dy}{dt}+a(t)\,y=f(t), & \text{(A)}\\[4pt] y(t_0)=y_0, & \text{(B)}\end{cases}$$</div>
+  <p>where $y=y(t)$ is the unknown; $a(t)$, $f(t)$ are continuous functions.</p>
+  <div class="box"><span class="lbl">Note</span><p>(1.29)(A) is separable if $f(t)\equiv0$.</p></div>
+  <p><strong>Solution of (1.29):</strong> We define</p>
+  <div class="eq">$$(1.30)\quad \mu(t)\equiv e^{\int_{t_0}^{t}a(s)\,ds}.$$</div>
+  <p>$\mu(t)$ is called the <u>integrating factor</u> of (1.29). Multiplying (1.29)(A) by $\mu(t)$, we have</p>
+  <div class="eq">$$(1.31)\quad \mu\frac{dy}{dt}+a\mu\,y=\mu(t)f(t).$$</div>
+  <p>We observe that $a\cdot\mu=\dfrac{d\mu}{dt}$, so (1.31) becomes</p>
+  <div class="eq">$$\mu\frac{dy}{dt}+\frac{d\mu}{dt}y=\frac{d}{dt}\big(\mu(t)y(t)\big)=\mu(t)f(t)\quad\Rightarrow\quad\frac{d}{ds}\big(\mu(s)y(s)\big)=\mu(s)f(s)\quad(\text{change }t\text{ to }s).$$</div>
+  <p>The Fundamental theorem of Calculus (or Net-change theorem) gives</p>
+  <div class="eq">$$\mu(t)y(t)-\mu(t_0)y(t_0)=\int_{t_0}^{t}\frac{d}{ds}\big(\mu(s)y(s)\big)ds=\int_{t_0}^{t}\mu(s)f(s)\,ds.$$</div>
+  <p>Since $\mu(t_0)=1$,</p>
+  <div class="eq">$$(1.32)\quad y(t)=\frac{1}{\mu(t)}\Big\{y(t_0)+\int_{t_0}^{t}\mu(s)f(s)\,ds\Big\}.$$</div>
+  <p>Let $A(t)\equiv\displaystyle\int_{t_0}^{t}a(s)\,ds$ (so $\mu=e^{A}$). Then</p>
+  <div class="eq">$$(1.33)\quad y(t)=e^{-A(t)}\Big\{y_0+\int_{t_0}^{t}e^{A(s)}f(s)\,ds\Big\}=y_0e^{-A(t)}+\int_{t_0}^{t}e^{A(s)-A(t)}f(s)\,ds$$</div>
+  <p>is the solution of (1.29), where $A(t)\equiv\int_{t_0}^{t}a(s)\,ds$.</p>
+
+  <div class="box"><span class="lbl">Example <span class="pg">p.30–31</span></span>
+  <div class="eq">$$(1.34)\quad\begin{cases}\dfrac{dy}{dt}+\dfrac1t\,y=t^2 & ①\\[4pt] y(1)=2 & ②\end{cases}\qquad\Big(a(t)=\frac1t,\ f(t)=t^2\Big)$$</div>
+  <p><em>Sol:</em> Define $\mu(t)\equiv e^{\int_1^t\frac1s ds}\Rightarrow \mu(t)=e^{\ln t}=t$. Multiplying ① by $\mu(t)=t$, we have</p>
+  <div class="eq">$$t\frac{dy}{dt}+y=t^3\ \Rightarrow\ \frac{d}{dt}(ty)=t^3\ \Rightarrow\ \int_1^t\frac{d}{ds}\big(sy(s)\big)ds=\int_1^t s^3ds$$</div>
+  <div class="eq">$$\Rightarrow\ ty(t)-1\cdot y(1)=\frac14t^4-\frac14\ \Rightarrow\ y(t)=\frac1t\Big(\frac14t^4-\frac14+2\Big)$$</div>
+  <div class="eq">$$(1.35)\quad y(t)=\frac14t^3+\frac{7}{4t}.$$</div>
+  <p><strong>Note.</strong> It's easy to check that $y$ in (1.35) satisfies (1.34).</p>
+  </div>
+</section>
+
+<section id="exact">
+  <h2>(3) Exact Equations <span class="pg">p.31–41</span></h2>
+  <p>$y=y(t)\in C^1$ ($y'$ is continuous). Suppose $y$ satisfies the following algebraic equation</p>
+  <div class="eq">$$(1.36)\quad f(t,y)=C\qquad(f\in C^2).$$</div>
+  <p>From the concept of the differential $dy$, we take the total differential to (1.36), and get</p>
+  <div class="eq">$$(1.37)\quad \frac{\partial f}{\partial t}dt+\frac{\partial f}{\partial y}dy=0\qquad\overset{(1.37)}{\Longrightarrow}\qquad (1.38)\quad \frac{dy}{dt}=-\frac{\partial f/\partial t}{\partial f/\partial y}.$$</div>
+  <p>Let</p>
+  <div class="eq">$$(1.39)\quad\begin{cases}M(t,y)\equiv\dfrac{\partial f}{\partial t}(t,y)\\[4pt] N(t,y)\equiv\dfrac{\partial f}{\partial y}(t,y).\end{cases}$$</div>
+  <p>From previous analysis, we see that if $y\in C^1$ satisfies $f(t,y)=C$ for $f\in C^2$, then $y$ satisfies</p>
+  <div class="eq">$$(1.40)\quad M(t,y)\,dt+N(t,y)\,dy=0,$$</div>
+  <p>where $M,N$ are given in (1.39), or $y$ satisfies the ODE $\;\dfrac{dy}{dt}=-\dfrac{M(t,y)}{N(t,y)}$.</p>
+  <p>Conversely, if $y\in C^1$ satisfies (1.40) (or (1.37)), then $y$ satisfies the algebraic equ. (1.36).</p>
+
+  <div class="box"><span class="lbl">Def.</span>
+  <p>We say $\;M(t,y)\,dt+N(t,y)\,dy=0\;$ $\Big($or $\dfrac{dy}{dt}=-\dfrac{M(t,y)}{N(t,y)}\Big)$ is an <u>exact equation</u> if there exists a function $f(t,y)\in C^2$ such that</p>
+  <div class="eq">$$M=\frac{\partial f}{\partial t},\qquad N=\frac{\partial f}{\partial y}.$$</div>
+  <p>The solution $y$ satisfies $f(t,y)=C$.</p>
+  </div>
+
+  <p><strong>Q:</strong> Given a general equation</p>
+  <div class="eq">$$(1.41)\quad M(t,y)\,dt+N(t,y)\,dy=0,$$</div>
+  <p>how we tell it is an exact equation?</p>
+  <p><strong>Ans:</strong> Suppose (1.41) is exact, then there exists $f(t,y)\in C^2$ such that</p>
+  <div class="eq">$$(1.42)\quad\begin{cases}\dfrac{\partial f}{\partial t}(t,y)=M(t,y), & \text{(A)}\\[4pt] \dfrac{\partial f}{\partial y}(t,y)=N(t,y), & \text{(B)}\end{cases}$$</div>
+  <p>and $y$ satisfies $f(t,y)=C$ for some constant $C$ [$y$ lies on a level set of $f$]. From (1.42), we observe that $M,N$ satisfy</p>
+  <div class="eq">$$(1.43)\quad \frac{\partial M}{\partial y}=\frac{\partial^2f}{\partial y\,\partial t}=\frac{\partial^2f}{\partial t\,\partial y}=\frac{\partial N}{\partial t}\qquad(\text{since }f\in C^2).$$</div>
+  <p>Therefore, we have a sufficient condition for (1.41) to be exact:</p>
+  <div class="box"><div class="eq">$$(1.44)\quad\text{If }\ \frac{\partial M}{\partial y}=\frac{\partial N}{\partial t},\ \text{ then }\ M(t,y)\,dt+N(t,y)\,dy=0\ \text{ is exact.}$$</div>
+  <p>$\Rightarrow\exists f\in C^2$ such that $y$ satisfies $f(t,y)=C$.</p></div>
+  <p class="zh">網頁補充：(1.43) 說明這個條件是「必要」的；它同時也是「充分」條件，前提是 $M,N$ 在一個矩形（或單連通）區域上連續可微。</p>
+
+  <h3>How to find $f(t,y)$? <span class="pg">p.35–37</span></h3>
+  <p><strong>Ans:</strong> By (1.42)(A) and the net change formula, we have</p>
+  <div class="eq">$$(1.45)\quad f(t,y)=\int^{t}\frac{\partial f}{\partial s}(s,y)\,ds=\int^{t}M(s,y)\,ds\ \ (\text{treat }y\text{ as a constant})\ \equiv\tilde M(t,y)+k(y).$$</div>
+  <p>Next, to find $k(y)$, we differentiate $f(t,y)$ in (1.45) with respect to $y$, we have</p>
+  <div class="eq">$$\frac{\partial f}{\partial y}\overset{(1.45)}{=}\frac{\partial}{\partial y}\big(\tilde M(t,y)\big)+k'(y)\overset{(1.42)(B)}{=}N(t,y)$$</div>
+  <div class="eq">$$\Rightarrow\ k'(y)=\underbrace{N(t,y)-\frac{\partial}{\partial y}\big(\tilde M(t,y)\big)}_{\text{supposedly indep. of }t}$$</div>
+  <p class="zh">（老師註：There will be somewhere wrong in your calculation if it is dep. on $t$.）</p>
+  <div class="eq">$$\Rightarrow\ k(y)=\int\Big[N(t,y)-\frac{\partial}{\partial y}\big(\tilde M(t,y)\big)\Big]dy,\qquad\text{where }\ \tilde M(t,y)\equiv\int^{t}M(s,y)\,ds.$$</div>
+
+  <div class="box"><span class="lbl">Summary</span>
+  <p>If $M,N$ satisfy (1.44), then $M\,dt+N\,dy=0$ is exact, and the solution $y$ satisfies $f(t,y)=C$ for some constant $C$, where</p>
+  <div class="eq">$$f(t,y)=\tilde M(t,y)+k(y),\qquad\begin{cases}\tilde M\equiv\displaystyle\int^{t}M(s,y)\,ds\\[6pt] k(y)\equiv\displaystyle\int\Big(N-\frac{\partial\tilde M}{\partial y}\Big)dy.\end{cases}$$</div>
+  </div>
+
+  <p><strong>The other way of finding $f(t,y)$:</strong> By (1.42)(B) and the net change formula,</p>
+  <div class="eq">$$(1.46)\quad f(t,y)=\int^{y}\frac{\partial f}{\partial z}(t,z)\,dz=\int^{y}N(t,z)\,dz\ \ (\text{treat }t\text{ as a constant})\ \equiv\tilde N(t,y)+h(t)$$</div>
+  <p>for some $\tilde N$. Differentiate $f(t,y)$ in (1.46) with respect to $t$, we have</p>
+  <div class="eq">$$\frac{\partial f}{\partial t}=\frac{\partial}{\partial t}\big(\tilde N(t,y)\big)+h'(t)=M(t,y)\quad(\text{by }(1.42)(A))$$</div>
+  <div class="eq">$$\Rightarrow\ h'(t)=M(t,y)-\frac{\partial}{\partial t}\big(\tilde N(t,y)\big)\ \Rightarrow\ h(t)=\int\Big[M(t,y)-\frac{\partial}{\partial t}\big(\tilde N(t,y)\big)\Big]dt.$$</div>
+
+  <div class="box"><span class="lbl">Example <span class="pg">p.39–41</span></span>
+  <div class="eq">$$(1.47)\quad \frac{dy}{dt}=\frac{-(y\cos t+2te^y)}{\sin t+t^2e^y-1}\ \Rightarrow\ (y\cos t+2te^y)\,dt+(\sin t+t^2e^y-1)\,dy=0$$</div>
+  <div class="eq">$$\Rightarrow\ \begin{cases}M(t,y)=y\cos t+2te^y,\\ N(t,y)=\sin t+t^2e^y-1,\end{cases}\qquad (1.48)\quad\begin{cases}\dfrac{\partial M}{\partial y}=\cos t+2te^y & \text{(A)}\\[4pt] \dfrac{\partial N}{\partial t}=\cos t+2te^y & \text{(B)}\end{cases}$$</div>
+  <p>$\Rightarrow\dfrac{\partial M}{\partial y}=\dfrac{\partial N}{\partial t}$ $\Rightarrow$ Equation (1.47) is exact! $\Rightarrow\exists f(t,y)$ such that $y$ satisfies $f(t,y)=C$, and $\dfrac{\partial f}{\partial t}=M,\ \dfrac{\partial f}{\partial y}=N$.</p>
+  <p><strong>Finding $f(t,y)$:</strong></p>
+  <div class="eq">$$\frac{\partial f}{\partial t}=M=y\cos t+2te^y\ \Rightarrow\ f(t,y)=\int(y\cos t+2te^y)\,dt=y\sin t+t^2e^y+k(y)\quad(\text{treat }y\text{ as a constant})$$</div>
+  <div class="eq">$$\Rightarrow\ \frac{\partial f}{\partial y}=\sin t+t^2e^y+k'(y)=N=\sin t+t^2e^y-1\ \Rightarrow\ k'(y)=-1\ \Rightarrow\ k(y)=-y\ \ (\text{omit the constant})$$</div>
+  <div class="eq">$$\Rightarrow\ f(t,y)=y\sin t+t^2e^y-y\ \Rightarrow\ y\text{ satisfies}\quad (1.49)\quad y\sin t+t^2e^y-y=C.$$</div>
+  <p><strong>Note.</strong> We need an initial condition $y(t_0)=y_0$ to find $C$. For example, consider (1.47) with</p>
+  <div class="eq">$$(1.50)\quad y(0)=-1.$$</div>
+  <p>Plugging $t=0,\ y=-1$ into (1.49), we have $C=1$. $\Rightarrow$ The solution $y$ of IVP (1.47), (1.50) satisfies</p>
+  <div class="eq">$$y\sin t+t^2e^y-y=1.$$</div>
+  </div>
+  <div class="box"><span class="lbl">Exercise</span><p>Try $\;\dfrac{dy}{dt}=-\dfrac{at+by}{bt+cy}$, $\ a,b,c\gt0$.</p></div>
+</section>
+
+<section id="intfactor">
+  <h2>Integrating Factors <span class="pg">p.41–52</span></h2>
+  <p>Suppose</p>
+  <div class="eq">$$(1.51)\quad M(t,y)\,dt+N(t,y)\,dy=0$$</div>
+  <p>is <u>not exact</u>. <strong>Goal:</strong> Looking for a $C^1$ function $\mu(t)$ (or $\mu(y)$) such that</p>
+  <div class="eq">$$(1.52)\quad \mu(M\,dt+N\,dy)=\mu M\,dt+\mu N\,dy=0$$</div>
+  <p>is exact. Suppose (1.52) is exact, then</p>
+  <div class="eq">$$(1.53)\quad \frac{\partial}{\partial y}(\mu M)=\frac{\partial}{\partial t}(\mu N).$$</div>
+
+  <p><strong>(A) If $\mu=\mu(t)$</strong>, then (1.53) becomes</p>
+  <div class="eq">$$\mu\frac{\partial M}{\partial y}=\frac{d\mu}{dt}N+\mu\frac{\partial N}{\partial t}\ \Rightarrow\ \mu\Big(\frac{\partial M}{\partial y}-\frac{\partial N}{\partial t}\Big)=\frac{d\mu}{dt}N$$</div>
+  <div class="eq">$$\Rightarrow\ \mu\ \text{satisfies}\quad \underbrace{\frac1\mu\frac{d\mu}{dt}}_{\text{fn. of }t\text{ only}}=\underbrace{\frac{\frac{\partial M}{\partial y}-\frac{\partial N}{\partial t}}{N}}_{\text{got to be a fn. of }t\text{ only}}.$$</div>
+  <p>$\Rightarrow$ If $\Big(\dfrac{\partial M}{\partial y}-\dfrac{\partial N}{\partial t}\Big)\Big/N$ is a function of $t$ only, then (1.52) is exact where $\mu$ solves</p>
+  <div class="eq">$$(1.54)\quad \frac1\mu\frac{d\mu}{dt}=\frac{\frac{\partial M}{\partial y}-\frac{\partial N}{\partial t}}{N}.$$</div>
+
+  <p><strong>(B) If $\mu=\mu(y)$</strong>, then (1.53) becomes</p>
+  <div class="eq">$$\frac{d\mu}{dy}M+\mu\frac{\partial M}{\partial y}=\mu\frac{\partial N}{\partial t}\ \Rightarrow\ \mu\ \text{satisfies}\quad (1.55)\quad \underbrace{\frac1\mu\frac{d\mu}{dy}}_{\text{fn. of }y\text{ only}}=-\underbrace{\frac{\frac{\partial M}{\partial y}-\frac{\partial N}{\partial t}}{M}}_{\text{got to be a fn. of }y\text{ only}}.$$</div>
+  <p>$\Rightarrow$ If $\Big(\dfrac{\partial M}{\partial y}-\dfrac{\partial N}{\partial t}\Big)\Big/M$ is only a fn. of $y$, then (1.52) is exact where $\mu=\mu(y)$ solves (1.55).</p>
+
+  <div class="box"><span class="lbl">Example <span class="pg">p.44–46</span></span>
+  <div class="eq">$$(1.56)\quad (3t^2y+2ty+y^3)+(t^2+y^2)\frac{dy}{dt}=0$$</div>
+  <div class="eq">$$\Rightarrow\ \begin{cases}M=3t^2y+2ty+y^3,\\ N=t^2+y^2,\end{cases}\qquad\begin{cases}\dfrac{\partial M}{\partial y}=3t^2+2t+3y^2,\\[4pt] \dfrac{\partial N}{\partial t}=2t.\end{cases}$$</div>
+  <p>$\Rightarrow$ (1.56) is not exact, but</p>
+  <div class="eq">$$\frac{\frac{\partial M}{\partial y}-\frac{\partial N}{\partial t}}{N}=\frac{3(t^2+y^2)}{t^2+y^2}=3,$$</div>
+  <p>which is a fn. of $t$ only. $\Rightarrow\exists\,\mu=\mu(t)$ satisfying $\dfrac1\mu\dfrac{d\mu}{dt}=3$, and $\mu M\,dt+\mu N\,dy=0$ is exact.</p>
+  <div class="eq">$$\mu(t)=e^{3t}\qquad(\mu(t)=Ce^{3t};\ \text{we choose }C\equiv1)$$</div>
+  <div class="eq">$$\Rightarrow\ (3t^2e^{3t}y+2te^{3t}y+e^{3t}y^3)\,dt+e^{3t}(t^2+y^2)\,dy=0\ \text{ is exact.}$$</div>
+  <p>$\Rightarrow\exists f(t,y)\in C^1$ such that</p>
+  <div class="eq">$$(1.57)\quad\begin{cases}\dfrac{\partial f}{\partial t}=3t^2e^{3t}y+2te^{3t}y+e^{3t}y^3 & \text{(A)}\\[4pt] \dfrac{\partial f}{\partial y}=e^{3t}(t^2+y^2) & \text{(B)}\end{cases}$$</div>
+  <p>By (1.57)(B), we have ($t$ is treated as constant)</p>
+  <div class="eq">$$f(t,y)=\int e^{3t}(t^2+y^2)\,dy+h(t)=e^{3t}t^2y+\frac13e^{3t}y^3+h(t)$$</div>
+  <div class="eq">$$\Rightarrow\ \frac{\partial f}{\partial t}=y(3e^{3t}t^2+2te^{3t})+e^{3t}y^3+h'(t)\overset{(1.57)(A)}{=}3t^2e^{3t}y+2te^{3t}y+e^{3t}y^3$$</div>
+  <div class="eq">$$\Rightarrow\ h'(t)=0\ \Rightarrow\ h(t)=C_1\ \Rightarrow\ f(t,y)=e^{3t}t^2y+\frac13e^{3t}y^3+C_1.$$</div>
+  <p>$\Rightarrow y$ satisfies $\;e^{3t}t^2y+\frac13e^{3t}y^3+C_1=C$, or</p>
+  <div class="eq">$$e^{3t}t^2y+\frac13e^{3t}y^3=C_2\quad\text{for some constant }C_2.$$</div>
+  </div>
+
+  <div class="box"><span class="lbl">Note：其他形式的積分因子 <span class="pg">p.47–48</span></span>
+  <p>We may have different kinds of integrating factors for</p>
+  <div class="eq">$$(*)\quad M\,dt+N\,dy=0.$$</div>
+  <p>Suppose $\mu=\mu(t,y)$ is an integrating factor of $(*)$. $\Rightarrow$</p>
+  <div class="eq">$$(**)\quad\frac{\partial}{\partial y}(\mu M)=\frac{\partial}{\partial t}(\mu N)\qquad(\text{see }(1.53)).$$</div>
+  <p>Suppose $\mu=\mu(ty)$. Let $\theta\equiv ty\Rightarrow\mu=\mu(\theta(t,y))$.</p>
+  <div class="eq">$$\frac{\partial}{\partial y}\big(\mu(\theta)M\big)=\frac{\partial\mu}{\partial y}M+\mu(\theta)\frac{\partial M}{\partial y}=\frac{d\mu}{d\theta}\frac{\partial\theta}{\partial y}M+\mu\frac{\partial M}{\partial y}=t\frac{d\mu}{d\theta}M+\mu\frac{\partial M}{\partial y},$$</div>
+  <div class="eq">$$\frac{\partial}{\partial t}(\mu N)=\frac{d\mu}{d\theta}\frac{\partial\theta}{\partial t}N+\mu\frac{\partial N}{\partial t}=\frac{d\mu}{d\theta}yN+\mu\frac{\partial N}{\partial t}.$$</div>
+  <div class="eq">$$\overset{(**)}{\Longrightarrow}\ (tM-yN)\frac{d\mu}{d\theta}=\mu\Big(\frac{\partial N}{\partial t}-\frac{\partial M}{\partial y}\Big)\ \Rightarrow\ \underbrace{\frac1\mu\frac{d\mu}{d\theta}}_{\text{fn. of }\theta=ty}=-\underbrace{\left[\frac{\frac{\partial M}{\partial y}-\frac{\partial N}{\partial t}}{tM-yN}\right]}_{\text{got to be a fn. of }\theta\text{ only}}.$$</div>
+  <p>Suppose $\;G\equiv\dfrac{\frac{\partial M}{\partial y}-\frac{\partial N}{\partial t}}{tM-yN}\;$ is a fn. of $ty$ only, then the integrating factor $\mu=\mu(ty)$ is</p>
+  <div class="eq">$$(1.58)\quad \mu(ty)=e^{-\int^{ty}G(\theta)\,d\theta},$$</div>
+  <p>and $\mu M\,dt+\mu N\,dy=0$ is exact.</p>
+  </div>
+
+  <div class="box"><span class="lbl">Example <span class="pg">p.49–51</span></span>
+  <p>Consider</p>
+  <div class="eq">$$(*)\quad\Big(3t+\frac6y\Big)+\Big(\frac{t^2}{y}+\frac{3y}{t}\Big)\frac{dy}{dt}=0\ \Rightarrow\ \begin{cases}M=3t+\dfrac6y,\\[4pt] N=\dfrac{t^2}{y}+\dfrac{3y}{t}.\end{cases}$$</div>
+  <div class="eq">$$\Rightarrow\ \frac{\partial M}{\partial y}=-\frac{6}{y^2},\qquad\frac{\partial N}{\partial t}=\frac{2t}{y}-\frac{3y}{t^2}\ \Rightarrow\ \text{Equation }(*)\text{ is not exact.}$$</div>
+  <p>We compute</p>
+  <div class="eq">$$G\equiv\frac{\frac{\partial M}{\partial y}-\frac{\partial N}{\partial t}}{tM-yN}=\frac{-\frac{6}{y^2}-\Big(\frac{2t}{y}-\frac{3y}{t^2}\Big)}{3t^2+\frac{6t}{y}-t^2-\frac{3y^2}{t}}=\frac{-\frac{6}{y^2}-\frac{2t}{y}+\frac{3y}{t^2}}{2t^2+\frac{6t}{y}-\frac{3y^2}{t}}=\frac{\frac{1}{y^2t^2}\big\{-6t^2-2yt^3+3y^3\big\}}{\frac{1}{yt}\big\{2yt^3+6t^2-3y^3\big\}}=-\frac{1}{yt},$$</div>
+  <p>which is a fn. of $yt$ only. $\Rightarrow G(ty)=-\dfrac{1}{yt}$ $\Big(G(\theta)=-\dfrac1\theta\Big)$. $\Rightarrow$ By (1.58), the integrating factor $\mu$ is given by</p>
+  <div class="eq">$$\mu(ty)=e^{-\int^{ty}G(\theta)\,d\theta}=e^{\int^{ty}\frac1\theta d\theta}=e^{\ln(ty)}=ty.$$</div>
+  <p>Multiply $(*)$ by $ty$, we have</p>
+  <div class="eq">$$(3t^2y+6t)\,dt+(t^3+3y^2)\,dy=0\ \Rightarrow\ \begin{cases}M=3t^2y+6t\\ N=t^3+3y^2\end{cases}\ \Rightarrow\ \frac{\partial M}{\partial y}=3t^2=\frac{\partial N}{\partial t}\ \Rightarrow\ \text{exact!}$$</div>
+  <p>To find $f(t,y)$, we use $\dfrac{\partial f}{\partial y}=N=t^3+3y^2$:</p>
+  <div class="eq">$$f(t,y)=\int(t^3+3y^2)\,dy=t^3y+y^3+h(t)\ \Rightarrow\ M=\frac{\partial f}{\partial t}=3t^2y+h'(t)=3t^2y+6t$$</div>
+  <div class="eq">$$\Rightarrow\ h'(t)=6t\ \Rightarrow\ h(t)=3t^2\ \Rightarrow\ f(t,y)=t^3y+y^3+3t^2.$$</div>
+  <p>$\Rightarrow$ Solution $y$ of $(*)$ satisfies $\;t^3y+y^3+3t^2=C\;$ for some constant $C$.</p>
+  </div>
+
+  <div class="box"><span class="lbl">Note <span class="pg">p.52</span></span>
+  <p>Suppose $(*)\ M\,dt+N\,dy=0$ is exact. Then $y$ satisfies $f(t,y)=C$ for some $f$ and constant $C$. Suppose $y$ satisfies $y(t_0)=y_0$, then $y$ satisfies</p>
+  <div class="eq">$$f(t,y)=f(t_0,y_0).$$</div>
+  <p>Therefore $f(t,y)$ stays constant along $y(t)$, or we say $f$ is an <u>invariant</u> along the solution of $(*)$.</p>
+  </div>
+</section>
+
+<section id="eu">
+  <h2>Existence and Uniqueness <span class="pg">p.53–63</span></h2>
+  <p>We have studied the first order <em>single</em> ODEs. For the <em>general</em> systems of ODEs, we first state the <u>existence and uniqueness of solutions</u>.</p>
+  <div class="box"><span class="lbl">Theorem (Fundamental theorem of ODEs)</span>
+  <p>Consider the following initial value problem</p>
+  <div class="eq">$$(*)\quad\begin{cases}\dfrac{dy}{dt}=f(t,y) & \text{(A)}\\[4pt] y(t_0)=y_0 & \text{(B)}\end{cases}$$</div>
+  <p>where $y=y(t)=\begin{bmatrix}y_1(t)\\ \vdots\\ y_n(t)\end{bmatrix}$, $f(t,y)=\begin{bmatrix}f_1(t,y)\\ \vdots\\ f_n(t,y)\end{bmatrix}$, and $y_0\equiv\begin{bmatrix}y_{01}\\ \vdots\\ y_{0n}\end{bmatrix}$ is a constant vector. Suppose $\{f_i\}$, $\Big\{\dfrac{\partial f_i}{\partial y_j}\Big\}$, $1\le i,j\le n$, are continuous in a rectangle</p>
+  <div class="eq">$$(1.59)\quad R\equiv\big\{(t,y)\ \big|\ |t-t_0|\lt a,\ |y-y_0|\lt b\ \text{ for some constants }a,b\gt0\big\},$$</div>
+  <p>then there exists a unique solution $y$ of $(*)$ in some interval $|t-t_0|\le h\le a$.</p>
+  <div class="fig" style="min-height:240px" role="img" aria-label="矩形 R 以 (t0,y0) 為中心，解曲線通過 (t0,y0)，解存在於 t0-h 到 t0+h">
+  <svg viewBox="0 0 600 240" preserveAspectRatio="xMidYMid meet"><g font-family="Inter,sans-serif" font-size="14" fill="var(--mute)">
+    <path d="M60 200H580M120 215V10" stroke="var(--mute)" fill="none"/>
+    <rect x="200" y="30" width="300" height="150" fill="none" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="240" y="50" width="220" height="110" fill="none" stroke="var(--blue)" stroke-dasharray="5 4"/>
+    <path d="M245 140C300 138 320 110 350 105S420 70 455 62" stroke="var(--ink)" stroke-width="2.5" fill="none"/>
+    <circle cx="350" cy="105" r="5" fill="var(--blue)"/>
+    <path d="M240 200H460" stroke="var(--blue)" stroke-width="5"/>
+    <g stroke="var(--line)" stroke-dasharray="3 4"><path d="M120 30H200M120 105H350M120 180H200M200 180V200M500 180V200M350 105V200"/></g>
+    <text x="112" y="34" text-anchor="end">y₀+b</text><text x="112" y="109" text-anchor="end">y₀</text><text x="112" y="184" text-anchor="end">y₀−b</text>
+    <text x="200" y="230" text-anchor="middle">t₀−a</text><text x="350" y="230" text-anchor="middle">t₀</text><text x="500" y="230" text-anchor="middle">t₀+a</text>
+    <text x="240" y="230" text-anchor="middle" fill="var(--blue)">t₀−h</text><text x="460" y="230" text-anchor="middle" fill="var(--blue)">t₀+h</text>
+    <text x="512" y="40" fill="var(--ink)">R</text><text x="570" y="194">t</text>
+  </g></svg></div>
+  </div>
+
+  <div class="box"><span class="lbl">Note <span class="pg">p.55–58</span></span>
+  <p><strong>(1)</strong> Any single $n$-th order ODE can be written as an $n$ by $n$ first order system (by the reduction of order), so the above thm. also gives the existence-uniqueness of solutions to the IVP of single $n$-th order ODEs.</p>
+  <p><strong>(2)</strong> The condition “$\big\{\frac{\partial f_i}{\partial y_j},\ 1\le i,j\le n\big\}$ are continuous in $R$” can be relaxed to the following cond.: “$\{f_i(t,y)\}_{i=1}^n$ satisfy</p>
+  <div class="eq">$$(1.60)\quad |f_i(t,y_1)-f_i(t,y_2)|\le K_i\,|y_1-y_2|$$</div>
+  <p>for some constant $K_i$ and for all $(t,y_1),(t,y_2)\in R$.” Condition (1.60) means that $f$ is <u>Lipschitz continuous with respect to $y$</u> in $R$: $\exists K\gt0$ such that</p>
+  <div class="eq">$$(1.60)(A)\quad |f(t,y_1)-f(t,y_2)|\le K\,|y_1-y_2|\quad\text{for all }(t,y_1),(t,y_2)\in R,$$</div>
+  <p>where $R$ is in (1.59).</p>
+  <p><strong>(3)</strong> We can show that, IVP $(*)$ is equivalent to the integral equation</p>
+  <div class="eq">$$(1.61)\quad y(t)=y_0+\int_{t_0}^{t}f(s,y(s))\,ds$$</div>
+  <p>if $y(t)$ is assumed to be continuous. So to show the existence-uniqueness of solution of $(*)$ is equivalent to show (1.61) has a unique solution. We can use the <u>fixed point theorem</u> to show (1.61) exists a unique solution on $|t-t_0|\le h$ for some $h$ related to $M\equiv\max_{(t,y)\in R}|f(t,y)|$ and $K$ in (1.60)(A). <span class="zh">（Later you will learn the fixed point theorem in Advanced Calculus 或 分析導論）</span></p>
+  <p><strong>(4)</strong> From (1.61), we can construct a sequence of approximate solutions $\{y_n(t)\}$ for $(*)$(A)(B):</p>
+  <div class="eq">$$(1.62)\quad\begin{cases}y_{n+1}(t)=y_0+\displaystyle\int_{t_0}^{t}f(s,y_n(s))\,ds, & n=0,1,2,\dots\\[4pt] y_0(t)=y_0.\end{cases}$$</div>
+  <p>We can show that $\{y_n(t)\}\to y(t)$ in $|t-t_0|\le h$, and $y(t)$ is the solution of (1.61), if $f(t,y)$ satisfies (1.60)(A) in $|t-t_0|\le h$.</p>
+  </div>
+
+  <div class="box"><span class="lbl">Example <span class="pg">p.58–63</span></span>
+  <p>Consider the initial-value problem</p>
+  <div class="eq">$$(1.63)\quad\begin{cases}\dfrac{dy}{dt}=2t(1+y) & \text{(A)}\\[4pt] y(0)=0 & \text{(B)}\end{cases}\qquad\Rightarrow\quad\begin{cases}f(t,y)=2t(1+y)\\ (t_0,y_0)=(0,0)\end{cases}$$</div>
+  <p>We wish to apply the existence-uniqueness thm of ODE to (1.63). Choose the rectangle region $R$ to be</p>
+  <div class="eq">$$R\equiv\big\{(t,y)\ \big|\ |t-0|\le1,\ |y-0|\le1\big\}\qquad(\text{choose }a=b=1\text{ in the thm.})$$</div>
+  <p>$\Rightarrow\dfrac{\partial f}{\partial y}=2t$ is continuous in $R$, $f(t,y)=2t(1+y)$ is also continuous in $R$. $\Rightarrow$ By the existence-uniqueness thm, there exists $0\lt h\le1$ such that the solution $y(t)$ of (1.63) exists uniquely in $|t|\le h$.</p>
+  <p><strong>Exact solution of (1.63):</strong></p>
+  <div class="eq">$$\frac{dy}{dt}=2t(1+y)\Rightarrow\frac{dy}{1+y}=2t\,dt\Rightarrow\int_0^y\frac{ds}{1+s}=\int_0^t2z\,dz\Rightarrow\ln|1+y|=t^2\Rightarrow y(t)=e^{t^2}-1;$$</div>
+  <p>it does exist in $|t|\le h$ for any finite $h$.</p>
+  <p><strong>Approximate solutions $\{y_n\}$ for (1.63)</strong> <span class="zh">（逼近解）</span>:</p>
+  <div class="eq">$$(1.64)\quad\begin{cases}y_{n+1}(t)=y_0+\displaystyle\int_{t_0}^{t}f(s,y_n(s))\,ds=\int_0^t2s\big(1+y_n(s)\big)ds=t^2+\int_0^t2s\,y_n(s)\,ds,\\[6pt] y_0(t)=0.\end{cases}$$</div>
+  <p>Let $n=0$ in (1.64): $\;y_1(t)=t^2+\int_0^t2s\,y_0(s)\,ds=t^2.$</p>
+  <p>Let $n=1$: $\;y_2(t)=t^2+\int_0^t2s\cdot s^2\,ds=t^2+\dfrac{1}{2!}t^4.$</p>
+  <p>$n=2$:</p><div class="eq">$$y_3(t)=t^2+\int_0^t2s\Big(s^2+\frac{1}{2!}s^4\Big)ds=t^2+\frac{t^4}{2!}+\frac{t^6}{3!}.$$</div>
+  <p>$n=3$:</p><div class="eq">$$y_4(t)=t^2+\int_0^t2s\Big(s^2+\frac{s^4}{2!}+\frac{s^6}{3!}\Big)ds=t^2+\frac{t^4}{2!}+\frac{t^6}{3!}+\frac{t^8}{4!}.$$</div>
+  <p>Continue the process, we have</p>
+  <div class="eq">$$y_n(t)=\Big(\sum_{k=0}^{n}\frac{t^{2k}}{k!}\Big)-1,$$</div>
+  <p>which is the Taylor polynomial of $e^{t^2}-1$. $\Rightarrow\{y_n(t)\}\xrightarrow[n\to\infty]{}y(t)=e^{t^2}-1$ (the exact solution of (1.63)) for any finite $t$.</p>
+  <p><strong>Note.</strong> $y_n(t)\xrightarrow[n\to\infty]{}\Big(\displaystyle\sum_{k=0}^{\infty}\frac{t^{2k}}{k!}\Big)-1=e^{t^2}-1$; the power series $\sum_{k=0}^{\infty}\frac{t^{2k}}{k!}$ is absolutely convergent for any finite $t$.</p>
+  </div>
+</section>
+
+<section id="numerics">
+  <h2>Numerical Methods for the IVP of First Order Equations <span class="pg">p.64–79</span></h2>
+  <p>We consider the IVP</p>
+  <div class="eq">$$(1)\quad\begin{cases}\dfrac{dy}{dt}=f(t,y) & \text{(A)}\\[4pt] y(t_0)=y_0 & \text{(B)}\end{cases}$$</div>
+  <p><strong>Goal:</strong> Constructing an approximate solution $\hat y(t)$ of (1) for $t\in I$, $I=\{t\ |\ |t-t_0|\lt\tilde h\}$, $\tilde h$ is given in the existence-uniqueness theorem.</p>
+  <h3>Method I. Iteration <span class="pg">p.64–65</span></h3>
+  <p>From the idea of integral equation $y(t)=y_0+\int_{t_0}^{t}f(s,y(s))\,ds$, we can construct a sequence $\{y_n(t)\}$ satisfying</p>
+  <div class="eq">$$(2)\quad\begin{cases}y_0(t)=y_0,\ \text{ and}\\ y_{n+1}(t)=y_0+\displaystyle\int_{t_0}^{t}f(s,y_n(s))\,ds, & n=0,1,2,\dots\end{cases}$$</div>
+  <p>We can show that $\{y_n(t)\}\xrightarrow[n\to\infty]{}y(t)$ in $I$ $\Big(\sup_{t\in I}|y_n(t)-y(t)|\to0$ as $n\to\infty\Big)$ if $f$ and $\Big\{\frac{\partial f_i}{\partial y_j}\Big\}$ are continuous in $R$ (given in the existence-uniqueness thm).</p>
+
+  <h3>Method II. Euler method <span class="pg">p.66–71</span></h3>
+  <p>Consider (1) again. Euler method is given as follows.</p>
+  <p><strong>Step 1.</strong> Let $I\equiv[t_0,t_0+a]$ for some constant $a\gt0$. Divide $I$ into $n$ even pieces $t_0\lt t_1\lt t_2\lt\cdots\lt t_n$:</p>
+  <div class="eq">$$(3)\quad\begin{cases}\Delta t=h\equiv\dfrac an,\\[4pt] t_i\equiv t_0+ih, & i=0,1,2,\dots,n,\\ I_k\equiv[t_{k-1},t_k], & k=1,2,\dots,n.\end{cases}$$</div>
+  <p><strong>Step 2.</strong> We construct an approximate solution $\{y_h(t)\}$ of (1) in the following way. In $I_1\equiv[t_0,t_0+h]$, $y_h(t)$ is solved by</p>
+  <div class="eq">$$(4)\quad\underbrace{\frac{y_h(t)-y_h(t_0)}{t-t_0}}_{\text{average rate of change of }y\text{ in }I_1\ \approx\ \frac{dy}{dt}}=\underbrace{f\big(t_0,y_h(t_0)\big)}_{\approx\ f(t,y(t)),\ t\in I_1},\qquad(5)\quad y_h(t_0)=y_0.$$</div>
+  <div class="eq">$$\Rightarrow\ y_h(t)=y_h(t_0)+f\big(t_0,y_h(t_0)\big)(t-t_0)\overset{(5)}{=}y_0+f(t_0,y_0)(t-t_0),\qquad t\in I_1.$$</div>
+  <p>In particular,</p>
+  <div class="eq">$$(5')\quad y_h(t_1)=y_0+f(t_0,y_0)\,h\equiv y_1.$$</div>
+  <p><strong>Step 3.</strong> Next, in $I_2\equiv[t_0+h,t_0+2h]$ $(=[t_1,t_2])$, $y_h(t)$ is solved by</p>
+  <div class="eq">$$(6)\quad\begin{cases}\dfrac{y_h(t)-y_h(t_1)}{t-t_1}=f\big(t_1,y_h(t_1)\big),\\[4pt] y_h(t_1)=y_1\end{cases}\ \Rightarrow\ y_h(t)=y_1+f(t_1,y_1)(t-t_1)\ \text{ in }I_2,\quad y_h(t_2)=y_1+f(t_1,y_1)h\equiv y_2.$$</div>
+  <p>Continue the process, we have the following formula for $y_h(t)$ in each $I_k$:</p>
+  <div class="eq">$$(7)\quad\begin{cases}y_h(t)=y_{k-1}+f(t_{k-1},y_{k-1})(t-t_{k-1}),\quad t\in[t_{k-1},t_k],\\ y_{k-1}\equiv y_h(t_{k-1}),\quad k=1,2,3,\dots,n.\end{cases}$$</div>
+  <div class="box"><span class="lbl">Note</span><p>$y_h(t)$ in (7) is a piecewise linear function of $t$ in $I$. If $h\to0$, then $y_h(t)\to y(t)$ $\big(|y_h(t)-y(t)|\xrightarrow{h\to0}0,\ \forall t\in I\big)$.</p></div>
+
+  <div class="box"><span class="lbl">Example（Previous case, see p.58）<span class="pg">p.70–72</span></span>
+  <div class="eq">$$\begin{cases}\dfrac{dy}{dt}=2t(1+y), & (f(t,y)=2t(1+y))\\[4pt] y(0)=0. & (t_0=0,\ y_0=0)\end{cases}$$</div>
+  <p>We use the Euler method to construct an approximate solution $y_h(t)$ for $0\le t\le0.3$ by using $h=0.1$.</p>
+  <p>(1) In $[0,0.1]\equiv I_1$:</p><div class="eq">$$y_h(t)=y_0+f(t_0,y_0)(t-t_0)=0+0\cdot(t-0)=0,\quad 0\le t\le0.1\ \Rightarrow\ y_1\equiv y_h(0.1)=0,\ t_1=0.1.$$</div>
+  <p>(2) In $I_2\equiv[0.1,0.2]$:</p><div class="eq">$$\begin{aligned}y_h(t)&=y_1+f(t_1,y_1)(t-t_1)=0+2(0.1)(1+0)(t-0.1)=0.2(t-0.1),\quad t\in[0.1,0.2]\\ \Rightarrow\ y_2&\equiv y_h(0.2)=0.2(0.2-0.1)=0.02.\end{aligned}$$</div>
+  <p>(3) In $I_3\equiv[0.2,0.3]$:</p><div class="eq">$$y_h(t)=y_2+f(t_2,y_2)(t-t_2)=0.02+2(0.2)(1+0.02)(t-0.2)=0.02+0.408(t-0.2),\quad t\in[0.2,0.3].$$</div>
+  <div class="eq">$$\Rightarrow\ y_3=y_h(0.3)=0.02+0.408\cdot(0.1)=0.0608.$$</div>
+  <p class="zh">對照：精確解 $y(0.3)=e^{0.09}-1\approx0.0942$。</p>
+  </div>
+
+  <div class="box"><span class="lbl">互動圖：Euler method 與精確解比較（網頁新增）</span>
+  <div class="ctl">
+    <label>步長 $h$ = <output id="oh">0.10</output><input id="ih" type="range" min="0.02" max="0.3" step="0.02" value="0.1"></label>
+    <label>終點 $T$ = <output id="oT">1.0</output><input id="iT" type="range" min="0.3" max="1.5" step="0.1" value="1"></label>
+  </div>
+  <div class="fig" id="efig"><svg id="esvg" role="img" aria-label="dy/dt=2t(1+y) 的 Euler 折線與精確解 e^{t^2}-1"></svg></div>
+  <p class="zh" id="eout"></p>
+  </div>
+
+  <h3>Error Estimate of Approximate Solutions by Euler Method <span class="pg">p.72–79</span></h3>
+  <p>Consider</p>
+  <div class="eq">$$(*)\quad\begin{cases}\dfrac{dy}{dt}=f(t,y)\\[4pt] y(t_0)=y_0.\end{cases}$$</div>
+  <p>Let $y(t)$ be the exact solution of $(*)$ on $[t_0,a]$, and $y_h(t)$ be the approximate solution of $(*)$ by the Euler method. We estimate the error term $|y-y_h|$ in each interval $\underbrace{[t_0,t_0+h]}_{I_1},\ \underbrace{[t_0+h,t_0+2h]}_{I_2},\ \dots$</p>
+  <p>We first estimate $|y-y_h|$ in $I_1$: Since $y(t)$ is the exact solution of $(*)$, $y$ satisfies</p>
+  <div class="eq">$$(8)\quad y(t)=y_0+\int_{t_0}^{t}f(s,y(s))\,ds\quad\text{for }t\in[t_0,t_0+h].$$</div>
+  <p>Next, by Euler method, $y_h(t)$ is given by</p>
+  <div class="eq">$$(9)\quad y_h(t)=y_0+f(t_0,y_0)(t-t_0)=y_0+\int_{t_0}^{t}f(t_0,y_0)\,ds.$$</div>
+  <p>From (8), (9), we have</p>
+  <div class="eq">$$\begin{aligned}(10)\quad y(t)-y_h(t)&=\int_{t_0}^{t}\big(f(s,y(s))-f(t_0,y_0)\big)ds\\ &=\int_{t_0}^{t}\Big[\big(f(s,y(s))-f(t_0,y(s))\big)+\big(f(t_0,y(s))-f(t_0,y_0)\big)\Big]ds.\end{aligned}$$</div>
+  <p>By applying $\Big|\int_{t_0}^{t}(f+g)\,ds\Big|\le\int_{t_0}^{t}|f|\,ds+\int_{t_0}^{t}|g|\,ds$ to (10), we have</p>
+  <div class="eq">$$(10)(A)\quad |y(t)-y_h(t)|\le\int_{t_0}^{t}\big|f(s,y(s))-f(t_0,y(s))\big|ds+\int_{t_0}^{t}\big|f(t_0,y(s))-f(t_0,y_0)\big|ds\equiv Q_1+Q_2,\quad t\in[t_0,t_0+h].$$</div>
+  <p>Suppose $f$ is $C^1$ w.r.t. $t$ and $y$ in $\bar R\equiv\{(t,y)\ |\ |t-t_0|\le a,\ |y-y_0|\le b\}$.</p>
+  <div class="eq">$$\Rightarrow\ \big|f(s,y(s))-f(t_0,y(s))\big|\le\max_{\bar R}\Big\{\Big|\frac{\partial f}{\partial t}\Big|\Big\}\cdot|s-t_0|\le M_1\cdot h\quad(\text{Mean-value thm}),\qquad M_1\equiv\max_{\bar R}\Big\{\Big|\frac{\partial f}{\partial t}\Big|\Big\}.$$</div>
+  <p>(We can find such $M_1$ since $\frac{\partial f}{\partial t}$ is continuous in closed and bounded region $\bar R$.)</p>
+  <div class="eq">$$\Rightarrow\ (11)\quad Q_1\le\int_{t_0}^{t}M_1h\,ds\le M_1h^2\quad(\text{since }|t-t_0|\le h).$$</div>
+  <p>Next, we estimate $Q_2$: Since $f\in C^1$ w.r.t. $y$ in $\bar R$, there exists a positive constant $K$ such that ($|\partial f/\partial y|$ is bounded in $\bar R$)</p>
+  <div class="eq">$$(12)\quad |f(t_0,y(s))-f(t_0,y_0)|\le K\,|y(s)-y_0|\quad\forall s\in[t_0,t_0+h]\ \Rightarrow\ Q_2\le\int_{t_0}^{t}K|y(s)-y_0|\,ds=K\int_{t_0}^{t}|y(s)-y_0|\,ds,$$</div>
+  <p>where $y(s)$ is the exact solution of $(*)$. From (8), we have</p>
+  <div class="eq">$$(13)\quad |y(s)-y_0|=\Big|\int_{t_0}^{s}f(\theta,y(\theta))\,d\theta\Big|\le\int_{t_0}^{s}|f(\theta,y(\theta))|\,d\theta\le\max_{\bar R}\{|f|\}\cdot|s-t_0|\le M_2h,\qquad M_2\equiv\max_{\bar R}\{|f|\}.$$</div>
+  <p>Plugging (13) into (12), we have</p>
+  <div class="eq">$$(14)\quad Q_2\le K\int_{t_0}^{t}M_2h\,ds\le K_1h^2\qquad(K_1=KM_2).$$</div>
+  <p>By (11), (14) and (10)(A), we finally have $\;|y(t)-y_h(t)|\le C\cdot h^2\;$ for some constant $C$ in $t\in[t_0,t_0+h]$. So there exists $C_1\gt0$ such that</p>
+  <div class="eq">$$y(t_1)=y_h(t_1)+C_1h^2.$$</div>
+  <p>In $I_2$:</p>
+  <div class="eq">$$(15)\quad y(t)=y(t_1)+\int_{t_1}^{t}f(s,y(s))\,ds,\qquad (16)\quad y_h(t)=y_h(t_1)+f\big(t_1,y(t_1)\big)(t-t_1)=y_h(t_1)+\int_{t_1}^{t}f\big(t_1,y(t_1)\big)ds$$</div>
+  <div class="eq">$$\Rightarrow\ y(t)-y_h(t)=C_1h^2+\int_{t_1}^{t}\big\{f(s,y(s))-f(t_1,y(t_1))\big\}ds\quad\text{for }t\in I_2.$$</div>
+  <p>By the similar analysis, we see that $\int_{t_1}^{t}\{f(s,y(s))-f(t_1,y(t_1))\}ds=O(h^2)$ $\Rightarrow y(t)=y_h(t)+O(h^2)$ when $t\in I_2\equiv[t_0+h,t_0+2h]$.</p>
+  <div class="box"><span class="lbl">Summary</span>
+  <p>Consider</p>
+  <div class="eq">$$(17)\quad\begin{cases}y'=f(t,y),\\ y(t_0)=y_0.\end{cases}$$</div>
+  <p>Suppose $f\in C^1$ w.r.t. $t$ and $y$ in a rectangle $R\equiv\{(t,y)\ |\ |t-t_0|\lt a,\ |y-y_0|\lt b\}$. Let $I\equiv[t_0,t_0+a]$ and $h\equiv\frac an$, $I_i\equiv[t_0+(i-1)h,\ t_0+ih]$, $i=1,\dots,n$. Then</p>
+  <div class="eq">$$|y(t)-y_h(t)|=O(h^2)\qquad\forall\,t\in I_i.$$</div>
+  </div>
+  <p class="zh">網頁補充：上式是每一小段上的（局部）誤差；累積 $n=a/h$ 段後，整個區間上的整體誤差為 $O(h)$，可用上方互動圖觀察。</p>
+</section>
+
+<section id="modeling1">
+  <h2>Mathematical Modeling by the First Order ODEs <span class="pg">p.80</span></h2>
+  <ol>
+    <li><strong>Population Dynamics</strong> — Mathematical Ecology. <em>Key idea:</em> Use the data of growth rate per unit time to predict the model.</li>
+    <li><strong>Mathematical Climate</strong> — Energy Balance Model with Greenhouse Effect. <em>Key idea:</em> Conservation of Energy.</li>
+  </ol>
+</section>
+
+<section id="population">
+  <h2>1. Population Dynamics <span class="pg">p.81–92</span></h2>
+  <h3 id="discrete">One-Species Model. I. Discrete model <span class="pg">p.81–87</span></h3>
+  <p>(Difference equations for Iteration.) $N(t)\equiv$ Population of some species, $\Delta t=$ measurement of time (unit time).</p>
+  <div class="eq">$$(1)\quad N(t+\Delta t)=N(t)+(\#\text{ of births})-(\#\text{ of deaths}).$$</div>
+  <p>The reproductive (birth) rate $b$ per unit time measured over time interval $\Delta t$ is, and the death rate $d$ is</p>
+  <div class="eq">$$(2)\quad b\equiv\frac{(\#\text{ of births})}{(\Delta t)\,N(t)},\qquad (3)\quad d\equiv\frac{(\#\text{ of deaths})}{(\Delta t)\,N(t)}.$$</div>
+  <p>Plugging $b,d$ in (2), (3) into (1):</p>
+  <div class="eq">$$\frac{N(t+\Delta t)-N(t)}{(\Delta t)\,N(t)}=b-d\qquad\big(\text{or }N(t+\Delta t)=N(t)+(b-d)\Delta t\,N(t)\big).$$</div>
+  <p>Define the growth rate</p>
+  <div class="eq">$$(4)\quad R\equiv b-d\ \Rightarrow\ \frac{N(t+\Delta t)-N(t)}{(\Delta t)\,N(t)}=R\quad\text{or}\quad\frac{N(t+\Delta t)-N(t)}{\Delta t}=R\cdot N(t).$$</div>
+  <p>The growth rate $R$ can be (A) a constant, $R_0$, or (B) a fn. of $t$, $R(t)$, or (C) a fn. of $N(t)$, $R(N(t))$.</p>
+  <p><strong>(A) $R=R_0$ (constant):</strong></p>
+  <div class="eq">$$N(t+\Delta t)-N(t)=(R_0\Delta t)N(t)\Rightarrow N(t+\Delta t)=(1+R_0\Delta t)N(t)\Rightarrow N(t+2\Delta t)=(1+R_0\Delta t)N(t+\Delta t)=(1+R_0\Delta t)^2N(t)$$</div>
+  <div class="eq">$$\vdots\qquad N(t+m\Delta t)=(1+R_0\Delta t)^mN(t),\quad m=1,2,\dots$$</div>
+  <p><strong>(B) $R=R(t)$ (fn. of $t$):</strong> Let $N_i(t)\equiv N(t+i\Delta t)$, $i=0,1,2,\dots$ Then $N(t+\Delta t)-N(t)=R(t)(\Delta t)N(t)$, so</p>
+  <div class="eq">$$N(t+m\Delta t)=\prod_{i=0}^{m-1}\big(1+R(t+i\Delta t)\Delta t\big)\,N(t)\ \Rightarrow\ N_m(t)=\prod_{i=0}^{m-1}Q(t+i\Delta t,\Delta t)\,N_0(t),\quad m=1,2,\dots$$</div>
+  <p class="zh">（其中 $Q(t,\Delta t)\equiv1+R(t)\Delta t$。）</p>
+  <p><strong>(C) $R=R(N(t))$:</strong></p>
+  <div class="eq">$$N(t+\Delta t)-N(t)=R(N(t))\Delta t\,N(t)\ \Rightarrow\ N(t+\Delta t)=\big(1+R(N(t))\Delta t\big)N(t).$$</div>
+  <p>Let $N_i(t)\equiv N(t+i\Delta t)$, $i=0,1,2,\dots$ (1)</p>
+  <div class="eq">$$(2)\quad N_{k+1}(t)=\big(1+R(N_k(t))\Delta t\big)N_k(t)\equiv Q(N_k(t),\Delta t)\cdot N_k(t),\qquad Q(N(t),\Delta t)=1+R(N(t))\Delta t.$$</div>
+  <p>$\Rightarrow$ Iteration is given by</p>
+  <div class="eq">$$(3)\quad N_{k+1}(t)=T(N_k(t),\Delta t)\quad\text{for }k=0,1,2,\dots,\qquad\text{where}\quad\begin{cases}T(N,\Delta t)\equiv Q(N,\Delta t)\cdot N=(1+R(N)\Delta t)\cdot N,\\ N_k(t)\equiv N(t+k\Delta t).\end{cases}$$</div>
+  <p><strong>Note.</strong> From (2), (3), we have</p>
+  <div class="eq">$$(4)\quad |N_{k+1}(t)-N_k(t)|=|T(N_k(t))-N_k(t)|=|R(N_k(t))N_k(t)|\,\Delta t,\quad k=0,1,2,3,\dots$$</div>
+  <p>We use (4) to estimate $N(t_0+b)$ ($b\gt0$) if $N(t_0)$ is given. Let $I\equiv[t_0,t_0+b]$. Divide $I$ into $n$ subintervals</p><div class="eq">$$[t_0,t_0+\Delta t],\ [t_0+\Delta t,t_0+2\Delta t],\ \dots,\ [t_0+(n-1)\Delta t,\ t_0+n\Delta t],\qquad t_k=t_0+k\Delta t,\ t_n=t_0+b.$$</div>
+  <div class="eq">$$\begin{aligned}(5)\quad |N(t_n)|&=\big|(N(t_n)-N(t_{n-1}))+(N(t_{n-1})-N(t_{n-2}))+\cdots+(N(t_1)-N(t_0))+N(t_0)\big|\\ &\le|N(t_n)-N(t_{n-1})|+|N(t_{n-1})-N(t_{n-2})|+\cdots+|N(t_1)-N(t_0)|+N(t_0)\qquad(N(t_0)\equiv N_0\gt0).\end{aligned}$$</div>
+  <p>We see that $N(t_k)=N_k(t_0)$ defined in (1). Then, by (4) we have</p>
+  <div class="eq">$$|N(t_n)|\le\big|R(N_{n-1})N_{n-1}\big|\Delta t+\big|R(N_{n-2})N_{n-2}\big|\Delta t+\cdots+\big|R(N_0)N_0\big|\Delta t+N(t_0)$$</div>
+  <div class="eq">$$\Rightarrow\ N(t_0+b)\le N(t_0)+(\Delta t)\sum_{i=0}^{n-1}\big|R(N_i)N_i\big|.$$</div>
+
+  <h3 id="continuous">II. Continuous Models <span class="pg">p.87–92</span></h3>
+  <p>From the discrete models, we have</p>
+  <div class="eq">$$(6)\quad\frac{N(t+\Delta t)-N(t)}{\Delta t}=R\cdot N(t),$$</div>
+  <p>where $R$ is the growth rate. Taking the limit $\Delta t\to0$ on (6), we have</p>
+  <div class="eq">$$(7)\quad\frac{dN}{dt}=R\cdot N,$$</div>
+  <p>where $R=R_0$ in case (A), $R=R(t)$ in case (B), and $R=R(N)$ in case (C). We will focus on Case (C) that $R=R(N)$.</p>
+
+  <div class="box"><span class="lbl">Logistic Model in population dynamics</span>
+  <div class="eq">$$(8)\quad\frac{dN}{dt}=R(N)\cdot N,$$</div>
+  <p>where $N=N(t)$ is the population of species, and $R(N)$ is the growth rate: $R(N)=b(N)-d(N)$, where $b(N)=b(N(t))$ is the (instantaneous) birth rate of $N$ at time $t$, and $d(N)=d(N(t))$ is the (instantaneous) death rate of $N$ at time $t$.</p>
+  <p><strong>Key:</strong> What affects $b(N)$ and $d(N)$?</p>
+  <p>Suppose we have the maximum population of the species, called $m_*$ (which is a constant).</p>
+  <p><strong>Note.</strong> $m_*$ is dependent on many effects from the environment, for example, the size of living area, the support of the food.</p>
+  <p><strong>To $d(N)$:</strong> Suppose that $d$ is at a constant rate:</p>
+  <div class="eq">$$(9)\quad d(N)=p\quad\text{for some }p\gt0.$$</div>
+  <p><strong>To $b(N)$:</strong> We observe that (from the data)</p>
+  <div class="eq">$$(10)\quad\begin{cases}b(N)\nearrow & \text{when }N\lt\bar m,\\ b(N)\searrow & \text{when }N\gt\bar m\end{cases}\qquad\text{for some }\bar m\lt m_*.$$</div>
+  <p>$\Rightarrow$ The simplest model for differentiable $b$ is a fn. that satisfies (10):</p>
+  <div class="eq">$$(11)\quad b(N)=\bar mN-\frac12N^2\qquad\Big(b'(N)=\bar m-N\ \begin{cases}\gt0 & \text{when }N\lt\bar m\\ \lt0 & \text{when }N\gt\bar m\end{cases}\Big)$$</div>
+  <p>By (9), (11), we have</p>
+  <div class="eq">$$(12)\quad R(N)=b(N)-d(N)=\bar mN-\frac12N^2-p.$$</div>
+  <p>We suppose that</p>
+  <div class="eq">$$(13)\quad \bar m^2\gt2p.$$</div>
+  <p>From (13), we see that $R(N)$ has two distinct roots $R_1\lt R_2$.</p>
+  <div class="eq">$$\Rightarrow\ (14)\quad\frac{dN}{dt}=R(N)\cdot N=k\,(R_2-N)\,N\,(N-R_1)\quad\text{for some constant }k\ \Big(k=\tfrac12\Big).$$</div>
+  <p>We can also consider the simplified model of (14) by the linearization of $R(N)$:</p>
+  <div class="eq">$$(15)\quad\frac{dN}{dt}=R'(N)\cdot N=(\bar m-N)\cdot N,$$</div>
+  <p>which is what we have studied before.</p>
+  </div>
+</section>
+
+<section id="climate">
+  <h2>2. Mathematical Climate：Energy Balance Model <span class="pg">p.93–97</span></h2>
+  <div class="fig" style="min-height:220px" role="img" aria-label="陽光向下照射穿過大氣層到地球表面為 E_in，地球向外輻射為 E_out">
+  <svg viewBox="0 0 620 220" preserveAspectRatio="xMidYMid meet"><g font-family="Inter,'Noto Sans TC',sans-serif" font-size="14">
+    <path d="M40 140Q310 40 580 140" fill="none" stroke="var(--mute)" stroke-width="2"/>
+    <path d="M70 205Q310 115 550 205" fill="none" stroke="var(--ink)" stroke-width="3"/>
+    <g stroke="#e0a100" stroke-width="2.4" marker-end="url(#ahy)"><path d="M150 20L170 150"/><path d="M250 15L262 118"/><path d="M350 15L352 118"/><path d="M450 20L440 150"/></g>
+    <g stroke="var(--blue)" stroke-width="2.4" marker-end="url(#ah2)"><path d="M210 140L195 30"/><path d="M310 125L318 20"/><path d="M400 130L415 25"/></g>
+    <defs><marker id="ahy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0a100"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>
+    <text x="470" y="40" fill="#b07d00">Sunlight：E_in(T)</text><text x="470" y="62" fill="var(--blue)">E_out(T)</text>
+    <text x="545" y="125" fill="var(--mute)">atmosphere</text><text x="290" y="200" fill="var(--ink)">Earth</text>
+  </g></svg></div>
+  <p>$T=T(t)$: absolute temperature in the atmosphere.</p>
+  <p><strong>(Global) Energy Balance Model</strong> (average of local energy balance law; space effect is also averaged out):</p>
+  <div class="eq">$$(1)\quad C\frac{dT}{dt}=E_{in}(T)-E_{out}(T),$$</div>
+  <p>where $C$ is a positive constant called the (average) heat capacity, $E_{in}(T)$ is the energy (per square meter) from the radiation of sunlight heading inward the atmosphere, and $E_{out}(T)$ is the energy (per square meter) going outward due to the fact that the sunlight will be radiated out (depending on temperature $T$).</p>
+  <div class="box"><span class="lbl">Note</span><p>In equation (1), all the other factors have been omitted (or averaged out), so the temperature of the atmosphere is only affected by the radiation of the sunlight.</p></div>
+
+  <h3 id="ein-eout">Description of $E_{in}$ &amp; $E_{out}$ <span class="pg">p.95–97</span></h3>
+  <p><strong>$E_{in}$:</strong> Treat the earth like a disc (area $\pi R^2$). Amount of solar energy intercepted by the earth $=\pi R^2S_0$.</p>
+  <p>A fraction of solar energy is reflected back into space before it reaches the Earth's surface. This fraction is called the <u>albedo</u>, denoted by $\alpha$.</p>
+  <p><strong>Note.</strong> Normally, $\alpha=\alpha(T)$. But here we first assume that $\alpha$ is a constant.</p>
+  <div class="eq">$$\Rightarrow\ (2)\quad E_{in}=\frac{(1-\alpha)\pi R^2S_0}{4\pi R^2}=(1-\alpha)Q,\qquad Q\equiv\frac14S_0.$$</div>
+  <p><strong>$E_{out}$:</strong> The average amount of energy radiated out per unit area per unit time follows the Stefan–Boltzmann law (black-body radiation)</p>
+  <div class="eq">$$(3)\quad E_{out}:\ T\longmapsto E_{out}(T)=\sigma T^4,$$</div>
+  <p>where $\sigma$ is the Stefan constant. From (1)–(3), we have the following energy balance model</p>
+  <div class="eq">$$(4)\quad C\frac{dT}{dt}=(1-\alpha)Q-\sigma T^4,\qquad 0\lt\alpha\lt1.$$</div>
+  <p>There are some modified versions of energy balance models:</p>
+  <p><strong>(A)</strong> (with Greenhouse Effect)</p>
+  <div class="eq">$$(5)\quad C\frac{dT}{dt}=(1-\alpha)Q-\varepsilon\sigma T^4.$$</div>
+  <p>Greenhouse gas will reduce the effect of black body radiation. $\varepsilon$ is considered as a fn. of $T$.</p>
+  <p><strong>(B)</strong></p>
+  <div class="eq">$$(6)\quad C\frac{dT}{dt}=(1-\alpha(T))Q-\varepsilon\sigma T^4,$$</div>
+  <p>where albedo $\alpha(T)$ is</p>
+  <div class="eq">$$(7)\quad\alpha(T)=0.5-0.2\tanh\Big(\frac{T-265}{10}\Big).$$</div>
+</section>
+
+<section id="equilibria">
+  <h2>Equilibria of Equations and Their Stability <span class="zh">（平衡解與穩定性）</span> <span class="pg">p.98–101</span></h2>
+  <p>Consider the following equation (or system)</p>
+  <div class="eq">$$(1)\quad y'=f(y),\qquad y\equiv\begin{bmatrix}y_1(t)\\ \vdots\\ y_n(t)\end{bmatrix},\quad f(y)\equiv\begin{bmatrix}f_1(y)\\ \vdots\\ f_n(y)\end{bmatrix},\quad f\in C^1.$$</div>
+  <div class="box"><span class="lbl">Def. (Equilibrium solutions of (1))</span>
+  <p>We say $y(t)=y_*$ (or simply, $y_*$) is an equilibrium solution of (1) if</p>
+  <div class="eq">$$(2)\quad f(y_*)=0.$$</div>
+  </div>
+  <p><strong>Note.</strong> (1) $y_*$ is a constant vector solving $f_1(y_*)=0,\ \dots,\ f_n(y_*)=0$. (2) $y(t)=y_*$ is a solution of (1) since $\dfrac{d}{dt}(y_*)=f(y_*)\ (=0)$.</p>
+  <div class="box"><span class="lbl">Examples</span>
+  <p><strong>(1) (population dynamics)</strong></p>
+  <div class="eq">$$(3)\quad y'=k(1-y)y,\quad k\gt0\ \Rightarrow\ f(y)=k(1-y)y\ \Rightarrow\ f(y_*)=0\ \text{implies that }y_*=0\text{ or }y_*=1\ \ (\text{equilibrium solutions}).$$</div>
+  <p><strong>(2) (energy balance models)</strong> For</p>
+  <div class="eq">$$(4)\quad C\frac{dT}{dt}=(1-\alpha)Q-\sigma T^4,\qquad Q=\frac14S_0,$$</div>
+  <p>the equilibrium $T_*$ satisfies</p>
+  <div class="eq">$$(1-\alpha)Q-\sigma T_*^4=0\ \Rightarrow\ T_*=\sqrt[4]{\frac{(1-\alpha)Q}{\sigma}}.$$</div>
+  <p>To (6) $\;C\dfrac{dT}{dt}=(1-\alpha(T))Q-\varepsilon\sigma T^4$, the equilibrium $T_*$ satisfies</p>
+  <div class="eq">$$(6')\quad (1-\alpha(T_*))Q=\varepsilon\sigma T_*^4\ \Rightarrow\ Q\,\alpha(T_*)+\varepsilon\sigma T_*^4=Q\ \Rightarrow\ (7')\quad H(T_*,\varepsilon,\sigma)=Q,$$</div>
+  <p>where $H\equiv Q\,\alpha(T_*)+\varepsilon\sigma T_*^4$. We may have more than one $T_*$ for equation (7′).</p>
+  </div>
+  <p>Now, we have an important topic about equilibria of systems:</p>
+  <p><strong>Q:</strong> Suppose we have</p>
+  <div class="eq">$$(8)\quad\begin{cases}y'=f(y) & \text{(A)}\\ y(t_0)=y_0,\end{cases}$$</div>
+  <p>where $y_0$ is a constant vector close to some equilibrium $y_*$ of (8)(A), but $y_0\neq y_*$. Does $y(t)\to y_*$ as $t\to\infty$? $\big($or $\lim_{t\to\infty}y(t)=y_*$?$\big)$</p>
+</section>
+
+<section id="linstab">
+  <h2>Linearized Stability of Equilibria <span class="pg">p.102–115</span></h2>
+  <h3 id="single-eq">I. Single Equations <span class="pg">p.102–107</span></h3>
+  <p>Suppose we have the following IVP:</p>
+  <div class="eq">$$(1)\quad\begin{cases}y'=f(y), & \text{(A)}\quad(f\text{ is a smooth fn. of }y)\\ y(0)=y_0. & \text{(B)}\end{cases}$$</div>
+  <p>Suppose $y=y_*$ is an equilibrium of $y'=f(y)$; i.e., (2) $f(y_*)=0$. Also, we assume that $y_0$ is sufficiently close to $y_*$; i.e.,</p>
+  <div class="eq">$$(3)\quad \bar y_0\equiv y_0-y_*\ll1.$$</div>
+  <p><strong>Note.</strong> If $y_0=y_*$, then $y(t)=y_*\ \forall t$. Since $y_0\neq y_*$, the solution $y$ of (1) is not a constant, $y=y(t)$. We let</p>
+  <div class="eq">$$(4)\quad y(t)\equiv y_*+\bar y(t),\quad t\ge0,\ \text{ for some }\bar y\text{ to be determined.}$$</div>
+  <p>Plugging (4) into (1)(A), and using the Taylor expansion of $f$, we have</p>
+  <div class="eq">$$(5)\quad (y_*+\bar y)'=f(y_*+\bar y)=f(y_*)+f'(y_*)\bar y+O(|\bar y|^2).$$</div>
+  <p>Using $(y_*)'=0$, $f(y_*)=0$, and $|\bar y(t)|$ is sufficiently small when $t$ is small, we can omit the $O(|\bar y|^2)$ term, and (5) is approximated (or linearized) as</p>
+  <div class="eq">$$(6)\quad \bar y'(t)=f'(y_*)\,\bar y(t).$$</div>
+  <p>Next, by (3) we have (7) $\bar y(0)=\bar y_0\equiv y_0-y_*$. We finally have the IVP for $\bar y(t)$:</p>
+  <div class="eq">$$(8)\quad\begin{cases}\bar y'=f'(y_*)\,\bar y,\\ \bar y(0)=\bar y_0.\end{cases}$$</div>
+  <p>Let $a\equiv f'(y_*)$ (which is a constant) $\Rightarrow\bar y(t)=\bar y_0e^{at}$, $t\ge0$.</p>
+  <div class="eq">$$\Rightarrow\ (9)\quad \bar y(t)\ \begin{cases}\xrightarrow{t\to\infty}0 & \text{if }a\lt0,\\ =\bar y_0 & \text{if }a=0,\\ \xrightarrow{t\to\infty}\pm\infty & \text{if }a\gt0.\end{cases}$$</div>
+  <div class="box"><span class="lbl">Summary</span>
+  <p>By (9), we have the following summary:</p>
+  <p><strong>(A)</strong> If $f'(y_*)\lt0$, then $\bar y(t)\to0$ as $t\to\infty$, which means that the solution $y(t)$ of (1) satisfies $y(t)\to y_*$ as $t\to\infty$. We say the equilibrium $y=y_*$ is <u>linearized asymptotically stable</u>.</p>
+  <p><strong>(B)</strong> If $f'(y_*)=0$, then $|y(t)-y_*|\lt C$ for some constant $C$ and for every $t$. We say the equilibrium $y=y_*$ is <u>linearized stable</u>. ($|\bar y(t)|\lt C\ \forall t$)</p>
+  <p><strong>(C)</strong> If $f'(y_*)\gt0$, then $\bar y(t)\to\pm\infty$ as $t\to\infty$ $\Rightarrow|y(t)-y_*|\to\infty$ as $t\to\infty$. We say $y=y_*$ is <u>linearized unstable</u>.</p>
+  </div>
+  <div class="fig" style="min-height:170px" role="img" aria-label="三種情形的相線：(A) 兩側都流向 y*；(B) y(t) 在 (y*-C, y*+C) 內移動；(C) 兩側都離開 y*">
+  <svg viewBox="0 0 640 170" preserveAspectRatio="xMidYMid meet"><g font-family="Inter,sans-serif" font-size="14" fill="var(--mute)">
+    <defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>
+    <text x="10" y="36">(A)</text><path d="M60 30H300" stroke="var(--mute)"/><g stroke="var(--blue)" stroke-width="2.2" marker-end="url(#pa)"><path d="M70 30H160"/><path d="M290 30H200"/></g><circle cx="180" cy="30" r="6" fill="var(--ink)"/><text x="180" y="56" text-anchor="middle">y*</text>
+    <text x="330" y="36">(B)</text><path d="M380 30H620" stroke="var(--mute)"/><path d="M420 22V38M580 22V38" stroke="var(--ink)" stroke-width="2"/><path d="M430 30C470 18 530 42 570 30" stroke="var(--blue)" stroke-width="2.2" fill="none"/><circle cx="500" cy="30" r="6" fill="var(--ink)"/><text x="500" y="56" text-anchor="middle">y*</text><text x="420" y="16" text-anchor="middle">y*−C</text><text x="580" y="16" text-anchor="middle">y*+C</text>
+    <text x="10" y="126">(C)</text><path d="M60 120H300" stroke="var(--mute)"/><g stroke="var(--blue)" stroke-width="2.2" marker-end="url(#pa)"><path d="M165 120H70"/><path d="M195 120H290"/></g><circle cx="180" cy="120" r="6" fill="var(--ink)"/><text x="180" y="146" text-anchor="middle">y*</text>
+    <text x="330" y="126" fill="var(--ink)">(A) 漸近穩定　(B) 穩定　(C) 不穩定</text>
+  </g></svg></div>
+
+  <div class="box"><span class="lbl">Example 1 <span class="pg">p.107–108</span></span>
+  <div class="eq">$$(10)\quad\begin{cases}\dot y=ky(1-y)\equiv f(y), & k\gt0\\ y(0)=y_0\end{cases}$$</div>
+  <p>$\Rightarrow$ Equilibria are $y=0$ and $y=1$. And $f'(y)=k(1-2y)$ $\Rightarrow f'(0)=k\gt0$, $f'(1)=-k\lt0$.</p>
+  <p>$\Rightarrow$ $y=0$ is <u>linearized unstable</u> and $y=1$ is <u>linearized asymptotically stable</u>.</p>
+  <p>Indeed, if we set (11) $y_0=\frac12$ or $y_0=1\frac12$, then by solving (10) exactly the expression of $y(t)$, we can see that $\lim_{t\to\infty}y(t)=1$ if $y_0$ is in (11). If we set $y_0=-\frac12$, then by solving $y(t)$, we can observe that $y(t)\to-\infty$. See the figure below.</p>
+  </div>
+
+  <div class="box"><span class="lbl">Example 2 <span class="pg">p.109–110</span></span>
+  <div class="eq">$$(12)\quad\begin{cases}\dot y=ky^2, & k\gt0\\ y(0)=y_0.\end{cases}$$</div>
+  <p>Equilibrium of (12) is $y=0$. The linearized equation for $\bar y$ ($\equiv y$) is</p>
+  <div class="eq">$$\begin{cases}\bar y'=f'(0)\bar y=0\\ \bar y(0)=y_0\end{cases}\ \Rightarrow\ \bar y(t)=y_0\quad\forall t\ge0\qquad(|\bar y-0|=|y_0|\lt C\text{ for some }C)$$</div>
+  <p>$\Rightarrow y=0$ is linearized stable. But if we solve for $y$ exactly:</p>
+  <div class="eq">$$\int_{y_0}^{y}\frac{dy}{y^2}=\int_0^tk\,dt\ \Rightarrow\ \frac1{y_0}-\frac1y=kt\ \Rightarrow\ y(t)=\frac{y_0}{1-y_0kt},\quad t\ge0$$</div>
+  <div class="eq">$$\Rightarrow\ \begin{cases}y(t)\to0\ \text{ as }t\to\infty & \text{if }y_0\lt0,\\ y(t)\to+\infty\ \text{ as }t\to\dfrac{1}{y_0k} & \text{if }y_0\gt0.\end{cases}$$</div>
+  <p>So, in the case that $f'(y_*)=0$, the linearized stability does not imply $y(t)\xrightarrow{t\to\infty}y_*$ in the real situation (means $O(|\bar y|^2)$ cannot be neglected!).</p>
+  </div>
+
+  <div class="box"><span class="lbl">Example 3 <span class="pg">p.110–111</span></span>
+  <div class="eq">$$(13)\quad\begin{cases}y'=y(1-y)(y-2)=-y(y-1)(y-2)\equiv f(y)\\ y(0)=y_0\end{cases}$$</div>
+  <p>Equilibria are $y=0,1,2$.</p>
+  <div class="eq">$$f'(y)=-\big((y-1)(y-2)+y(y-2)+y(y-1)\big)=-(3y^2-6y+2)\ \Rightarrow\ f'(0)=-2\lt0,\quad f'(1)=+1\gt0,\quad f'(2)=-2\lt0.$$</div>
+  <p>$\Rightarrow y=0$ and $y=2$ are linearized asymptotically stable, and $y=1$ is linearized unstable.</p>
+  </div>
+  <p><strong>Note.</strong> There is the other way to observe the stability of $y_*$. See the following example:</p>
+  <div class="box"><span class="lbl">Example 4 <span class="pg">p.112–115</span></span>
+  <div class="eq">$$(14)\quad\begin{cases}y'=y^2(y-1)(y-2),\\ y(0)=y_0.\end{cases}$$</div>
+  <p>Equilibria are $y=0,1,2$. <strong>Case Studies:</strong></p>
+  <p>(A) If $y_{01}\lt0$: then $f(y_0)=y_0^2(y_0-1)(y_0-2)\gt0\Rightarrow y'(0)\gt0$, $y(t)\nearrow$ as $t\nearrow$ (but $y(t)$ cannot touch $y=0$).</p>
+  <p>(B) If $0\lt y_{01}\lt1$, then $y'(0)=f(y_0)\gt0\Rightarrow y(t)\nearrow$ as $t\nearrow$, but cannot touch $y=1$.</p>
+  <p>(C) If $1\lt y_{02}\lt2$, then $y'(0)=f(y_0)\lt0\Rightarrow y(t)\searrow$ as $t\nearrow$, but cannot touch $y=1$.</p>
+  <p>(D) If $y_{03}\gt2$, then $y'(0)=f(y_0)\gt0\Rightarrow y(t)\nearrow$ as $t\nearrow$, $y(t)$ goes up without bound.</p>
+  <div class="fig" style="min-height:280px"><svg id="phsvg" role="img" aria-label="y'=y^2(y-1)(y-2) 的多條解曲線"></svg></div>
+  <p class="zh">上圖以數值方法畫出不同 $y_0$ 的解曲線（網頁新增）。</p>
+  <p>From the above figure, we observe that</p>
+  <p>(1) The solution curves lower than $y=0$ are approaching $y=0$; the solution curves higher than $y=0$ but lower than $y=1$ are away from $y=0$, but the distances between solution curves and $y=0$ are less than 1. $\Rightarrow y=0$ is <u>linearized stable</u>. ($\lim_{t\to\infty}|y(t)-0|$ may not be 0, but $|y(t)-0|\lt C$.)</p>
+  <p>(2) The solution curves in between $y=0$ and $y=2$ approach $y=1$ $\Rightarrow y=1$ is linearized asymptotically stable.</p>
+  <p>(3) The solution curves above the equilibrium $y=1$ are away from $y=2$ $\Rightarrow y=2$ is linearized unstable.</p>
+  </div>
+
+  <h3 id="sys22">II. 2 by 2 Systems <span class="pg">p.116–120</span></h3>
+  <div class="eq">$$(15)\quad\begin{cases}\dot x=f(x,y)\\ \dot y=g(x,y)\end{cases}\qquad\Big(\dot x\equiv\frac{dx}{dt}\Big),\quad f,g\text{ are smooth functions.}$$</div>
+  <p>Let $U\equiv\begin{bmatrix}x\\y\end{bmatrix}$, $F(U)\equiv\begin{bmatrix}f\\g\end{bmatrix}$ $\Rightarrow\dot U=F(U)$. Let $U_*\equiv\begin{bmatrix}x_*\\y_*\end{bmatrix}$ be an equilibrium $\Rightarrow$ (16) $F(U_*)=\begin{bmatrix}0\\0\end{bmatrix}$.</p>
+  <p>Let $U(t)\equiv U_*+\bar U$, $\bar U(t)\equiv\begin{bmatrix}\bar x(t)\\ \bar y(t)\end{bmatrix}$. Then (15) becomes</p>
+  <div class="eq">$$(17)\quad \frac{d}{dt}(U_*+\bar U)=F(U_*)+DF(U_*)\cdot\bar U+O(|\bar U|^2).$$</div>
+  <p>By $\dot U_*=F(U_*)=0$ and omitting $O(|\bar U|^2)$, we have</p>
+  <div class="eq">$$(18)\quad\dot{\bar U}=DF(U_*)\cdot\bar U,\qquad\text{where}\quad (19)\quad DF(U_*)=\begin{bmatrix}\dfrac{\partial f}{\partial x}&\dfrac{\partial f}{\partial y}\\[6pt] \dfrac{\partial g}{\partial x}&\dfrac{\partial g}{\partial y}\end{bmatrix}(x_*,y_*)\ \text{ is a 2 by 2 matrix.}$$</div>
+  <p>Let $\lambda_1(U_*),\lambda_2(U_*)$ be the eigenvalues of $DF(U_*)$, and let $R_1(U_*),R_2(U_*)$ be the right eigenvectors of $DF(U_*)$. Let $A\equiv DF(U_*)$,</p>
+  <div class="eq">$$(20)\quad \Lambda\equiv\begin{bmatrix}\lambda_1(U_*)&0\\0&\lambda_2(U_*)\end{bmatrix},\qquad R\equiv\big[R_1(U_*),\ R_2(U_*)\big].$$</div>
+  <p><strong>We only consider the case that</strong></p>
+  <div class="eq">$$(21)\quad\lambda_1(U_*)\text{ and }\lambda_2(U_*)\text{ are distinct and the real part is non-zero}$$</div>
+  <p>$\Rightarrow R^{-1}$ exists and (22) $R^{-1}AR=\Lambda$. Let</p>
+  <div class="eq">$$(23)\quad \bar V(t)\equiv R^{-1}\cdot\bar U(t)=\begin{bmatrix}\bar V_1(t)\\ \bar V_2(t)\end{bmatrix}.$$</div>
+  <p>Then, multiplying (18) by $R^{-1}$ we have</p>
+  <div class="eq">$$R^{-1}\dot{\bar U}=R^{-1}A\bar U=R^{-1}AR\,(R^{-1}\bar U)=\Lambda\cdot\bar V\ \Rightarrow\ (24)\quad\dot{\bar V}=\Lambda\bar V\quad\text{or}\quad(25)\quad\dot{\bar V}_i(t)=\lambda_i(U_*)\,\bar V_i(t),\ i=1,2.$$</div>
+  <p>Next,</p>
+  <div class="eq">$$(26)\quad \bar V(0)=R^{-1}\bar U(0)=R^{-1}\begin{bmatrix}\bar x_0\\ \bar y_0\end{bmatrix}\equiv\begin{bmatrix}v_0\\w_0\end{bmatrix}\equiv\bar V_0.$$</div>
+  <p>By solving (25) with (26), we have $\bar V_1(t)=v_0e^{\lambda_1(U_*)t}$, $\bar V_2(t)=w_0e^{\lambda_2(U_*)t}$.</p>
+  <div class="eq">$$\Rightarrow\ \bar U(t)\equiv\begin{bmatrix}\bar x(t)\\ \bar y(t)\end{bmatrix}=R\cdot\bar V(t)=R\begin{bmatrix}v_0e^{\lambda_1(U_*)t}\\ w_0e^{\lambda_2(U_*)t}\end{bmatrix}\ \Rightarrow\ (27)\quad\begin{cases}\bar x(t)=A_1e^{\lambda_1(U_*)t}+A_2e^{\lambda_2(U_*)t}\\ \bar y(t)=B_1e^{\lambda_1(U_*)t}+B_2e^{\lambda_2(U_*)t}\end{cases},\ t\ge0.$$</div>
+  <div class="box"><span class="lbl">Summary</span>
+  <p><strong>(A)</strong> We have $\bar x(t)\to0$, $\bar y(t)\to0$ as $t\to\infty$ if $\lambda_1(U_*),\lambda_2(U_*)$ are both negative. In this case, we say $\begin{bmatrix}x_*\\y_*\end{bmatrix}$ is <u>linearized asymptotically stable</u>, which means that $U(t)\to U_*$ as $t\to\infty$.</p>
+  <p><strong>(B)</strong> If $\lambda_1(U_*),\lambda_2(U_*)$ are both positive, then $\bar x(t)\to\pm\infty$, $\bar y(t)\to\pm\infty$ as $t\to\infty$. We say $\begin{bmatrix}x_*\\y_*\end{bmatrix}$ is <u>linearized unstable</u>.</p>
+  <p><strong>(C)</strong> If $\lambda_1(U_*),\lambda_2(U_*)$ are of the opposite signs, for example, $\lambda_1(U_*)\lt0\lt\lambda_2(U_*)$. Then, by (27) we see that</p>
+  <div class="eq">$$(28)\quad\begin{cases}\bar x(t)\xrightarrow{t\to\infty}\pm\infty & \text{if }A_2\neq0\\ \bar y(t)\xrightarrow{t\to\infty}\pm\infty & \text{if }B_2\neq0\end{cases}\qquad\text{but}\qquad\begin{cases}\bar x(t)\xrightarrow{t\to\infty}0 & \text{if }A_2=0\\ \bar y(t)\xrightarrow{t\to\infty}0 & \text{if }B_2=0.\end{cases}$$</div>
+  <p>The values of $A_2,B_2$ depend on the initial data $\bar x(0)=\bar x_0$, $\bar y(0)=\bar y_0$. In this case, $U_*$ is neither linearized asymptotically stable nor linearized unstable. We say $U=U_*$ is a <u>saddle</u>, or we say $U=U_*$ <u>has the saddle property</u>.</p>
+  <p><strong>(D)</strong> If $\lambda_1(U_*),\lambda_2(U_*)$ are complex numbers (they will be conjugate), for example, $\lambda_1(U_*)=a+bi$, $\lambda_2(U_*)=a-bi$. Then $U=U_*$ is linearized asymptotically stable if $a\lt0$; $U=U_*$ is linearized unstable if $a\gt0$.</p>
+  </div>
+
+  <div class="box"><span class="lbl">Example <span class="pg">p.121–125</span></span>
+  <div class="eq">$$\begin{cases}\dot x=x(x+ay+1)\equiv f\\ \dot y=y(y-bx)\equiv g\end{cases}\qquad\text{where }a,b\text{ are constants. Suppose }1+ab\neq0.$$</div>
+  <p><strong>Equilibria:</strong></p>
+  <div class="eq">$$\begin{cases}x(x+ay+1)=0\\ y(y-bx)=0\end{cases}\ \Rightarrow\ \begin{cases}x=0\\ y=0\end{cases};\quad\begin{cases}x=-1\\ y=0\end{cases};\quad\begin{cases}x=-\dfrac{1}{1+ab}\\[6pt] y=-\dfrac{b}{1+ab}\end{cases}$$</div>
+  <p>Let $U\equiv\begin{bmatrix}x\\y\end{bmatrix}$, $F(U)\equiv\begin{bmatrix}f\\g\end{bmatrix}$</p>
+  <div class="eq">$$\Rightarrow\ DF(U)=\begin{bmatrix}\dfrac{\partial f}{\partial x}&\dfrac{\partial f}{\partial y}\\[6pt]\dfrac{\partial g}{\partial x}&\dfrac{\partial g}{\partial y}\end{bmatrix}=\begin{bmatrix}2x+ay+1 & ax\\ -by & 2y-bx\end{bmatrix}.$$</div>
+  <p><strong>(A)</strong> $x=0,\ y=0$ $\Rightarrow DF=\begin{bmatrix}1&0\\0&0\end{bmatrix}$. Eigenvalues of $DF$ are $\lambda_1=1\gt0$, $\lambda_2=0$. Since $\bar x(t)=\bar x_0e^{t}\to\pm\infty$ whenever $\bar x_0\neq0$, $\begin{bmatrix}0\\0\end{bmatrix}$ is <u>linearized unstable</u>.</p>
+  <p><strong>(B)</strong> $x=-1,\ y=0$ $\Rightarrow DF=\begin{bmatrix}-1&-a\\0&b\end{bmatrix}$. Eigenvalues of $DF$ are $\lambda_1=-1$, $\lambda_2=b$. $\Rightarrow\begin{bmatrix}-1\\0\end{bmatrix}$ is <u>linearized asymptotically stable</u> if $b\lt0$ (and a saddle if $b\gt0$).</p>
+  <p><strong>(C)</strong> $x=-\dfrac{1}{1+ab},\ y=-\dfrac{b}{1+ab}$. Using $x+ay+1=0$ and $y-bx=0$ at this point,</p>
+  <div class="eq">$$DF=\begin{bmatrix}x+(x+ay+1) & ax\\ -by & y+(y-bx)\end{bmatrix}=\begin{bmatrix}-\dfrac{1}{1+ab} & -\dfrac{a}{1+ab}\\[6pt] \dfrac{b^2}{1+ab} & -\dfrac{b}{1+ab}\end{bmatrix}=-\frac{1}{1+ab}\begin{bmatrix}1&a\\-b^2&b\end{bmatrix}\equiv Q.$$</div>
+  <div class="eq">$$\Rightarrow\ \begin{cases}\lambda_1+\lambda_2=\operatorname{Trace}Q=-\dfrac{1+b}{1+ab},\\[6pt] \lambda_1\cdot\lambda_2=\det Q=\dfrac{b+ab^2}{(1+ab)^2}=\dfrac{b}{1+ab}.\end{cases}$$</div>
+  <p>Suppose $1+ab\gt0$.</p>
+  <ul>
+    <li>If $b\gt0$, then $\lambda_1\lambda_2\gt0$ and $\lambda_1+\lambda_2=-\frac{1+b}{1+ab}\lt0$, so $\lambda_1,\lambda_2$ are both negative (or complex with negative real part). $\Rightarrow\begin{bmatrix}-\frac{1}{1+ab}\\ -\frac{b}{1+ab}\end{bmatrix}$ is <u>linearized asymptotically stable</u>.</li>
+    <li>If $b\lt0$, then $\lambda_1\lambda_2\lt0$: the eigenvalues have opposite signs, and the equilibrium is a <u>saddle</u>.</li>
+  </ul>
+  <p>Suppose $1+ab\lt0$. Then $\lambda_1\lambda_2=\frac{b}{1+ab}\gt0$ exactly when $b\lt0$, and in that case $\lambda_1+\lambda_2=-\frac{1+b}{1+ab}$ has the same sign as $1+b$:</p>
+  <ul>
+    <li>If $-1\lt b\lt0$, then $\lambda_1+\lambda_2\gt0$, so the equilibrium is <u>linearized unstable</u>.</li>
+    <li>If $b\lt-1$, then $\lambda_1+\lambda_2\lt0$, so it is <u>linearized asymptotically stable</u>.</li>
+    <li>If $b\gt0$, then $\lambda_1\lambda_2\lt0$ and it is a <u>saddle</u>.</li>
+  </ul>
+  </div>
+</section>
+
+<section id="climate-stab">
+  <h2>例：氣候平衡點的穩定性 <span class="zh">(Stability of climate equilibria)</span> <span class="pg">p.126–128</span></h2>
+  <p>Energy balance model:</p>
+  <div class="eq">$$(1)\quad\frac{dT}{dt}=\frac1C\Big[(1-\alpha)Q-\varepsilon\sigma T^4\Big]\equiv f(T).$$</div>
+  <p><strong>If $\alpha$ is a constant</strong> ($0\lt\alpha\lt1$), the equilibrium $T_*$ is unique:</p>
+  <div class="eq">$$(2)\quad T_*=\sqrt[4]{\frac{(1-\alpha)Q}{\varepsilon\sigma}}\ \Rightarrow\ f'(T_*)=-\frac{4\varepsilon\sigma}{C}T_*^3\lt0.$$</div>
+  <p>$\Rightarrow$ Equilibrium $T=T_*$ is <u>linearized asymptotically stable</u>.</p>
+  <p><strong>If $\alpha$ is a function of $T$:</strong> $\alpha=\alpha(T)$. Suppose $T_*$ is an equilibrium $\Rightarrow$</p>
+  <div class="eq">$$(2')\quad (1-\alpha(T_*))Q=\varepsilon\sigma T_*^4.$$</div>
+  <p>Also</p>
+  <div class="eq">$$(3)\quad f'(T_*)=\frac1C\Big(-\alpha'(T_*)Q-4\varepsilon\sigma T_*^3\Big).$$</div>
+  <p>By (2′), we have</p>
+  <div class="eq">$$(4)\quad \varepsilon\sigma T_*^3=\Big(\frac{1-\alpha(T_*)}{T_*}\Big)Q\ \Rightarrow\ f'(T_*)=\frac QC\Big(-\alpha'(T_*)-\frac{4(1-\alpha(T_*))}{T_*}\Big).$$</div>
+  <p>We see that $\dfrac{1-\alpha(T_*)}{T_*}\gt0$, so $f'(T_*)\lt0$ if $\alpha'(T)\gt0$ near $T_*$; then $T=T_*$ is linearized asymptotically stable. For example, if $\alpha(T)=aT+b$ for $a\gt0$, then $T=T_*$ is linearized asymptotically stable.</p>
+</section>
+
+<section id="second-order">
+  <h2>Second Order ODEs and Modeling <span class="pg">p.129–131</span></h2>
+  <p><strong>Equations.</strong> Linear 2nd order ODEs and IVP:</p>
+  <div class="eq">$$(1)\quad a_2(t)y''(t)+a_1(t)y'(t)+a_0(t)y(t)=f(t),\qquad\text{or}\qquad (2)\quad\sum_{k=0}^{2}a_k(t)\,y^{(k)}(t)=f(t),$$</div>
+  <p>$y=y(t)$ unknown; $a_0(t),a_1(t),a_2(t),f(t)$ are continuous functions, $a_2(t)\neq0$. IVP:</p>
+  <div class="eq">$$(3)\quad\begin{cases}\sum_{k=0}^{2}a_k(t)\,y^{(k)}=f(t)\\ y(t_0)=y_0\\ y'(t_0)=y_0'.\end{cases}$$</div>
+  <p><strong>Nonlinear 2nd order ODEs:</strong></p>
+  <div class="eq">$$(4)\quad y''+h(y)\,y'+k(y)=f(t).$$</div>
+  <p>We will focus on the following cases:</p>
+  <p>(A) $\{a_0,a_1,a_2\}$ in (1) are constants or some special fns of $t$. We construct the solutions of (1), and the general solution of (3).</p>
+  <p>(B) Equation (4) with $f(t)\equiv0$. We study the behavior of solution for (4).</p>
+  <p><strong>Note.</strong> It's difficult to find the exact solutions to the IVPs of (4).</p>
+</section>
+
+<section id="linear2">
+  <h2>(A) Linear 2nd Order ODEs with Constant Coefficients <span class="pg">p.131–144</span></h2>
+  <p>Consider</p>
+  <div class="eq">$$(5)\quad a_2y''+a_1y'+a_0y=f(t),$$</div>
+  <p>where $\{a_i\}_{i=0}^2$ are constants and $a_2\neq0$. $f(t)\equiv0$: homogeneous equation; $f(t)\not\equiv0$: inhomogeneous equation.</p>
+  <h3 id="homog2">General solutions to homogeneous equation <span class="pg">p.131–133</span></h3>
+  <p>We start at</p>
+  <div class="eq">$$(6)\quad y''+p(t)y'+q(t)y=g(t),\qquad p,q\ \text{continuous},\ \alpha\lt t\lt\beta\ \ (\alpha,\beta\text{ can be }-\infty,\infty).$$</div>
+  <p>Also, consider the initial-value problem</p>
+  <div class="eq">$$(7)\quad\begin{cases}y''+p(t)y'+q(t)y=g(t), & \alpha\lt t\lt\beta,\\ y(t_0)=y_0,\\ y'(t_0)=y_0', & t_0\in(\alpha,\beta).\end{cases}$$</div>
+  <p>We define</p>
+  <div class="eq">$$(8)\quad L[y](t)\equiv y''(t)+p(t)y'(t)+q(t)y(t).$$</div>
+  <div class="box"><span class="lbl">Existence &amp; uniqueness thm of (7)</span>
+  <p>If $p(t),q(t)$ and $g(t)$ are continuous on $I\equiv(\alpha,\beta)$, then IVP (7) has a unique solution on $I$.</p>
+  </div>
+  <div class="box"><span class="lbl">Example</span>
+  <p>$p,q\in C^0(I)$, $I$ contains $0$.</p>
+  <div class="eq">$$(*)\quad\begin{cases}y''+p(t)y'+q(t)y=0,\\ y(0)=0,\\ y'(0)=0.\end{cases}$$</div>
+  <p>The fn. $y(t)\equiv0$ is the only solution of $(*)$ since $y=0$ satisfies $(*)$ and there is exactly one solution of $(*)$ by the existence &amp; uniqueness thm.</p>
+  </div>
+
+  <div class="box"><span class="lbl">Theorem (Principle of Superposition) <span class="pg">p.134–135</span></span>
+  <p>If $y_1(t),y_2(t)$ are solutions of</p>
+  <div class="eq">$$(9)\quad y''+p(t)y'+q(t)y=0,$$</div>
+  <p>then</p>
+  <div class="eq">$$(10)\quad y(t)\equiv C_1y_1(t)+C_2y_2(t)$$</div>
+  <p>is also a solution of (9) for every constants $C_1,C_2$.</p>
+  <p><em>pf:</em> We have</p>
+  <div class="eq">$$\begin{cases}y_1''+p(t)y_1'+q(t)y_1=0 & (11)\\ y_2''+p(t)y_2'+q(t)y_2=0 & (12)\end{cases}$$</div>
+  <p>$(11)\times C_1+(12)\times C_2$ $\Rightarrow$ $(C_1y_1+C_2y_2)''+p(t)(C_1y_1+C_2y_2)'+q(t)(C_1y_1+C_2y_2)=0$ $\Rightarrow y''+p(t)y'+q(t)y=0$ ($y$ is also a solution of (9)). $\#$</p>
+  </div>
+
+  <p>Suppose</p>
+  <div class="eq">$$(13)\quad y(t)=C_1y_1(t)+C_2y_2(t)$$</div>
+  <p>for some $C_1$ and $C_2$, where $y_1,y_2$ are solutions of (9).</p>
+  <p><strong>Q:</strong> What is the condition of $y_1,y_2$ such that $y$ in (13) is the unique solution of</p>
+  <div class="eq">$$(14)\quad\begin{cases}y''+p(t)y'+q(t)y=0, & t\in I & \text{(A)}\\ y(t_0)=y_0,\quad y'(t_0)=y_0' & & \text{(B)}\end{cases}$$</div>
+  <p><strong>Ans:</strong> By the superposition principle, $y$ in (13) is indeed a solution of (14)(A). Next, $y$ also satisfies initial condition (14)(B), so</p>
+  <div class="eq">$$\begin{cases}y(t_0)=C_1y_1(t_0)+C_2y_2(t_0)=y_0,\\ y'(t_0)=C_1y_1'(t_0)+C_2y_2'(t_0)=y_0'\end{cases}\ \Rightarrow\ (15)\quad\underbrace{\begin{bmatrix}y_1(t_0)&y_2(t_0)\\ y_1'(t_0)&y_2'(t_0)\end{bmatrix}}_{A}\begin{bmatrix}C_1\\C_2\end{bmatrix}=\begin{bmatrix}y_0\\y_0'\end{bmatrix}.$$</div>
+  <p>Suppose $\begin{bmatrix}y_0\\y_0'\end{bmatrix}\neq\begin{bmatrix}0\\0\end{bmatrix}$. If $A$ is not singular, then there exist unique $C_1,C_2$ satisfying (15). Define the <u>Wronskian</u> for $y_1(t),y_2(t)$:</p>
+  <div class="eq">$$(16)\quad W(y_1,y_2)(t)\equiv\begin{vmatrix}y_1(t)&y_2(t)\\ y_1'(t)&y_2'(t)\end{vmatrix}.$$</div>
+  <p>$\Rightarrow$ If $W(y_1,y_2)(t_0)\neq0$, then $\exists!\,(C_1,C_2)$ such that $y(t)\equiv C_1y_1(t)+C_2y_2(t)$ is the unique solution of (14).</p>
+
+  <div class="box"><span class="lbl">Example <span class="pg">p.137–138</span></span>
+  <p>Consider</p>
+  <div class="eq">$$(*)\quad\begin{cases}y''-3y'+2y=0, & ①\\ y(0)=1,\quad y'(0)=2. & ②\end{cases}$$</div>
+  <p>We observe that $y_1(t)=e^t$ and $y_2(t)=e^{2t}$ both satisfy ①. Next,</p>
+  <div class="eq">$$W(y_1,y_2)(t)=\begin{vmatrix}e^t&e^{2t}\\ e^t&2e^{2t}\end{vmatrix}=e^{3t}\ \Rightarrow\ W(y_1,y_2)(0)=1\neq0$$</div>
+  <p>$\Rightarrow y(t)\equiv C_1y_1(t)+C_2y_2(t)=C_1e^t+C_2e^{2t}$ is the unique solution of $(*)$, where $C_1,C_2$ solve</p>
+  <div class="eq">$$\begin{bmatrix}y_1(0)&y_2(0)\\ y_1'(0)&y_2'(0)\end{bmatrix}\begin{bmatrix}C_1\\C_2\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}\ \Rightarrow\ \begin{bmatrix}1&1\\1&2\end{bmatrix}\begin{bmatrix}C_1\\C_2\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}\ \Rightarrow\ C_1=0,\ C_2=1$$</div>
+  <p>$\Rightarrow y(t)=e^{2t}$ is the unique solution of $(*)$.</p>
+  </div>
+
+  <div class="box"><span class="lbl">Note (Concept of general solutions) <span class="pg">p.138-1, 138-2</span></span>
+  <p>Consider the 2nd order ODE $\ (*)\ y''+p(t)y'+q(t)y=0$ on $I$. The solutions $y_1,y_2$ of $(*)$ that satisfy</p>
+  <p>① $W(y_1,y_2)(t)\neq0$ on $I$</p>
+  <p>form a <u>fundamental set of solutions</u> of $(*)$. That is, all possible solutions of $(*)$ on $I$ can only be of the form</p>
+  <p>② $y=C_1y_1+C_2y_2$ on $I$.</p>
+  <p>It means $\{y_1,y_2\}$ form a <u>basis</u> of solution space of $(*)$. We say $y_1,y_2$ are <u>linear independent</u> on $I$ if $y_1,y_2$ satisfy ①. For 2nd order ODEs, we only need 2 linear indep. solutions to form a basis of solution space since only two constants $C_1,C_2$ in ② needed to be solved from two initial conditions.</p>
+  <p><strong>Q:</strong> Does $W(y_1,y_2)(t_0)\neq0$, $t_0\in I$, imply $W(y_1,y_2)(t)\neq0\ \forall t\in I$? <strong>Ans:</strong> Yes (by Abel's formula), in the next page.</p>
+  </div>
+
+  <div class="box"><span class="lbl">Theorem (Abel's Thm) <span class="pg">p.139–142</span></span>
+  <p>If $y_1,y_2$ are solutions of $y''+p(t)y'+q(t)y=0$, where $p,q$ are continuous on $I$, then the Wronskian $W(y_1,y_2)(t)$ is given by</p>
+  <div class="eq">$$W(y_1,y_2)(t)=C\exp\Big[-\int p(t)\,dt\Big],\qquad t\in I,$$</div>
+  <p>where $C$ is a constant dependent on $y_1,y_2$ but not on $t$. Moreover, $W(y_1,y_2)$ is either identically $0$ or never $0$ on $I$.</p>
+  <p><em>Proof:</em> Since $y_1,y_2$ are solutions, $y_1''+py_1'+qy_1=0$ ①, $y_2''+py_2'+qy_2=0$ ②. $(-y_2)\times①+(y_1)\times②$:</p>
+  <div class="eq">$$③\quad (y_1y_2''-y_2y_1'')+p(t)(y_1y_2'-y_2y_1')=0.$$</div>
+  <p>Let ④ $W(t)\equiv y_1(t)y_2'(t)-y_2(t)y_1'(t)$ $\Rightarrow$ ⑤ $W'(t)=(y_1y_2')'-(y_2y_1')'=y_1y_2''-y_2y_1''$. Plugging ④, ⑤ into ③, we have $W'+p(t)W=0$, which is a first order linear equation (or a separable equation):</p>
+  <div class="eq">$$\Rightarrow\ \int\frac{dW}{W}=-\int p(t)\,dt\ \Rightarrow\ W(t)=Ce^{-\int p(t)\,dt}.\qquad\#$$</div>
+  </div>
+
+  <div class="box"><span class="lbl">Example <span class="pg">p.140</span></span>
+  <p>Consider $\ (*)\ 2t^2y''+3ty'-y=0$, $t\gt0$ ($I=(0,\infty)$)</p>
+  <div class="eq">$$\Rightarrow\ y''+\frac{3}{2t}y'-\frac{1}{2t^2}y=0\qquad\Big(p(t)=\frac{3}{2t},\ q(t)=-\frac{1}{2t^2}\ \text{are continuous on }I\Big).$$</div>
+  <p>If $y_1,y_2$ are solutions of $(*)$, then by Abel's thm</p>
+  <div class="eq">$$W(y_1,y_2)(t)=C\exp\Big(-\int p(t)\,dt\Big)=C\exp\Big(-\frac32\ln t\Big)=Ct^{-3/2}\neq0\ \text{ on }I.$$</div>
+  <p>Indeed, $y_1=t^{1/2}$ and $y_2=t^{-1}$ are solutions of $(*)$, and</p>
+  <div class="eq">$$W(y_1,y_2)(t)=\begin{vmatrix}t^{1/2}&t^{-1}\\ \frac12t^{-1/2}&-t^{-2}\end{vmatrix}=-\frac32t^{-3/2}\neq0\ \text{ on }I.$$</div>
+  </div>
+
+  <div class="box"><span class="lbl">Summary <span class="pg">p.142–144</span></span>
+  <p>Suppose we have</p>
+  <div class="eq">$$(17)\quad y''+p(t)y'+q(t)y=0,\ t\in I,\qquad\text{and}\qquad (18)\quad\begin{cases}y''+p(t)y'+q(t)y=0, & t\in I\\ y(t_0)=y_0,\quad y'(t_0)=y_0' & \text{(B)}\end{cases}$$</div>
+  <p>where $t_0\in I$, $p,q$ are continuous in $I$. Suppose $y_1,y_2$ are solutions of (17), and $W(y_1,y_2)(t_0)\neq0$ (which means that $W(y_1,y_2)(t)\neq0\ \forall t\in I$ by Abel's thm). Then the solution of (18) can be expressed as</p>
+  <div class="eq">$$(19)\quad y(t)=C_1y_1(t)+C_2y_2(t),\qquad\text{where }C_1,C_2\text{ solve}\qquad(20)\quad\begin{bmatrix}y_1(t_0)&y_2(t_0)\\ y_1'(t_0)&y_2'(t_0)\end{bmatrix}\begin{bmatrix}C_1\\C_2\end{bmatrix}=\begin{bmatrix}y_0\\y_0'\end{bmatrix}.$$</div>
+  <p><strong>Def.</strong> We say $\{y_1,y_2\}$ form a <u>fundamental set of solutions</u> to (17) on $I$ if $y_1,y_2$ are solutions of (17) on $I$, and $W(y_1,y_2)(t)\neq0\ \forall t\in I$. In addition, we say $y=C_1y_1(t)+C_2y_2(t)$ is the <u>general solution</u> of (17).</p>
+  <p><strong>Note.</strong> The form of the general solution of (17) is unique, i.e., if the general solutions of (17) are $y=C_1y_1+C_2y_2$ and $y=\tilde C_1\tilde y_1+\tilde C_2\tilde y_2$, then every solution can be written in either form. It means every solution of (17) can only be $y=C_1y_1+C_2y_2$ where $\{y_1,y_2\}$ is a fundamental set of solutions.</p>
+  </div>
+</section>
+
+<section id="const-coef">
+  <h2>General Solutions of Some 2nd Order ODEs <span class="pg">p.145–153</span></h2>
+  <h3 id="charEq">(A) $ay''+by'+cy=0$ <span class="pg">p.145</span></h3>
+  <div class="eq">$$(21)\quad ay''+by'+cy=0,\qquad a\neq0.$$</div>
+  <p>We look for the solution of the form (22) $y=e^{mt}$ for $m$ to be determined $\Rightarrow$ (23) $y'=me^{mt}$, $y''=m^2e^{mt}$. Plugging (22), (23) into (21), we have $(am^2+bm+c)e^{mt}=0$</p>
+  <div class="eq">$$\Rightarrow\ (24)\quad am^2+bm+c=0,$$</div>
+  <p>which is called the <u>characteristic equation</u> of (21).</p>
+  <p><strong>(I) If $b^2-4ac\gt0$</strong>, then</p>
+  <div class="eq">$$m_1=\frac{1}{2a}\Big\{-b-\sqrt{b^2-4ac}\Big\},\qquad m_2=\frac{1}{2a}\Big\{-b+\sqrt{b^2-4ac}\Big\},$$</div>
+  <p>and $y_1=e^{m_1t}$, $y_2=e^{m_2t}$ are solutions of (21). Moreover,</p>
+  <div class="eq">$$W(y_1,y_2)(t)=\begin{vmatrix}e^{m_1t}&e^{m_2t}\\ m_1e^{m_1t}&m_2e^{m_2t}\end{vmatrix}=(m_2-m_1)e^{(m_1+m_2)t}\neq0\quad\text{since }m_1\neq m_2.$$</div>
+  <p>$\Rightarrow\{y_1,y_2\}$ form a fundamental set of solutions to (21), and $\;y=C_1e^{m_1t}+C_2e^{m_2t}\;$ is the general solution of (21).</p>
+  <p><strong>(II) If $b^2-4ac\lt0$:</strong> Define</p>
+  <div class="eq">$$(25)\quad\alpha\equiv-\frac{b}{2a},\qquad\beta\equiv\frac{1}{2a}\sqrt{4ac-b^2}\quad(\text{real numbers})\ \Rightarrow\ m_1=\alpha-\beta i,\quad m_2=\alpha+\beta i.$$</div>
+  <div class="eq">$$\Rightarrow\ \tilde y_1\equiv e^{m_1t}=e^{\alpha t}e^{-\beta ti}=e^{\alpha t}(\cos\beta t-i\sin\beta t),\qquad\tilde y_2\equiv e^{m_2t}=e^{\alpha t}(\cos\beta t+i\sin\beta t)$$</div>
+  <p>are solutions of (21). (Note: $e^{i\theta}=\cos\theta+i\sin\theta$, Euler formula.) By superposition principle,</p>
+  <div class="eq">$$y_1\equiv\frac12(\tilde y_1+\tilde y_2)=e^{\alpha t}\cos\beta t,\qquad y_2\equiv\frac1{2i}(\tilde y_2-\tilde y_1)=e^{\alpha t}\sin\beta t$$</div>
+  <p>are solutions of (21). In addition,</p>
+  <div class="eq">$$W(y_1,y_2)(t)=\begin{vmatrix}e^{\alpha t}\cos\beta t & e^{\alpha t}\sin\beta t\\ \alpha e^{\alpha t}\cos\beta t-\beta e^{\alpha t}\sin\beta t & \alpha e^{\alpha t}\sin\beta t+\beta e^{\alpha t}\cos\beta t\end{vmatrix}=\beta e^{2\alpha t}(\cos^2\beta t+\sin^2\beta t)=\beta e^{2\alpha t}\neq0.$$</div>
+  <p>$\Rightarrow\{y_1=e^{\alpha t}\cos\beta t,\ y_2=e^{\alpha t}\sin\beta t\}$ form a fundamental set of solutions to (21). The general solution of (21) is</p>
+  <div class="eq">$$(26)\quad y=C_1y_1+C_2y_2=C_1e^{\alpha t}\cos\beta t+C_2e^{\alpha t}\sin\beta t,\qquad\alpha=-\frac{b}{2a},\ \beta=\frac{1}{2a}\sqrt{4ac-b^2}.$$</div>
+  <p><strong>(III) If $b^2=4ac$</strong>, then $m_1=m_2=-\dfrac{b}{2a}$. We only get one solution</p>
+  <div class="eq">$$(27)\quad y_1(t)=e^{-\frac{b}{2a}t}.$$</div>
+  <p>To get $y_2(t)$, we use the method called <u>reduction of order</u>: Suppose the other solution is</p>
+  <div class="eq">$$(27')\quad y_2(t)=y_1(t)v(t)=e^{-\frac{b}{2a}t}v(t)$$</div>
+  <p>for some $v(t)$ needed to be decided.</p>
+  <div class="eq">$$\Rightarrow\ y_2'=e^{-\frac{b}{2a}t}\Big(-\frac{b}{2a}v+v'\Big),\qquad y_2''=e^{-\frac{b}{2a}t}\Big\{v''-\frac bav'+\frac{b^2}{4a^2}v\Big\}\overset{b^2=4ac}{=}e^{-\frac{b}{2a}t}\Big\{v''-\frac bav'+\frac cav\Big\}.$$</div>
+  <div class="eq">$$\Rightarrow\ 0=ay_2''+by_2'+cy_2=e^{-\frac{b}{2a}t}\Big\{av''-bv'+cv+bv'-\frac{b^2}{2a}v+cv\Big\}\overset{b^2=4ac}{=}e^{-\frac{b}{2a}t}\{av''+2cv-2cv\}=ae^{-\frac{b}{2a}t}v''(t)$$</div>
+  <p>$\Rightarrow v''(t)=0\Rightarrow v(t)=At+B$. We only need one $v(t)$, so we choose $A=1$, $B=0$ (why we cannot let $A=0$, $B=1$?) $\Rightarrow v(t)=t$, and</p>
+  <div class="eq">$$(28)\quad y_2(t)=v(t)y_1(t)=te^{-\frac{b}{2a}t}.$$</div>
+  <p>Next,</p>
+  <div class="eq">$$W(y_1,y_2)(t)=\begin{vmatrix}e^{-\frac{b}{2a}t}&te^{-\frac{b}{2a}t}\\ -\frac{b}{2a}e^{-\frac{b}{2a}t}&\big(1-\frac{bt}{2a}\big)e^{-\frac{b}{2a}t}\end{vmatrix}=e^{-\frac bat}\begin{vmatrix}1&t\\ -\frac{b}{2a}&1-\frac{bt}{2a}\end{vmatrix}=e^{-\frac bat}\gt0$$</div>
+  <p>$\Rightarrow\big\{y_1=e^{-\frac{b}{2a}t},\ y_2=te^{-\frac{b}{2a}t}\big\}$ form a fundamental set of solutions to (21), and the general solution is</p>
+  <div class="eq">$$(29)\quad y=C_1e^{-\frac{b}{2a}t}+C_2te^{-\frac{b}{2a}t}.$$</div>
+
+  <h3 id="reduction2">More on the Reduction of Order <span class="pg">p.151-1 – 151-3</span></h3>
+  <div class="eq">$$(*)\quad y''+p(t)y'+q(t)y=0.$$</div>
+  <p>Suppose $y_1$ is a solution of $(*)$. To find $y_2$, we let</p>
+  <div class="eq">$$(30)\quad y_2=u(t)\,y_1\qquad\Rightarrow\qquad(31)\quad\begin{cases}y_2'=uy_1'+u'y_1\\ y_2''=uy_1''+2u'y_1'+u''y_1.\end{cases}$$</div>
+  <p>Plugging (31) into $(*)$, we have</p>
+  <div class="eq">$$y_1u''+(p(t)y_1+2y_1')u'+\underbrace{(y_1''+p(t)y_1'+q(t)y_1)}_{=0\text{ since }y_1\text{ is a solution of }(*)}u=0\ \Rightarrow\ u''+\Big(\frac{p(t)y_1+2y_1'}{y_1}\Big)u'=0.$$</div>
+  <p>Let $v(t)\equiv u'$, $\ a(t)\equiv p(t)+2\Big(\dfrac{y_1'}{y_1}\Big)=p(t)+2(\ln|y_1|)'$.</p>
+  <div class="eq">$$\Rightarrow\ v'+a(t)v=0\ \Rightarrow\ v(t)=Ce^{-\int a(t)dt}\ \Rightarrow\ u(t)=\int Ce^{-\int^t a(s)ds}dt.$$</div>
+  <p>We may choose $C\equiv1$:</p>
+  <div class="eq">$$(32)\quad u(t)=\int e^{-\int^t a(s)\,ds}\,dt;\qquad a(t)=p(t)+2\frac{y_1'}{y_1}.$$</div>
+  <div class="box"><span class="lbl">Example</span>
+  <p>$(t-1)y''-ty'+y=0$. We observe that $y_1(t)=e^t$ is a solution, $p(t)=-\Big(\dfrac{t}{t-1}\Big)$. Let $y_2(t)\equiv u(t)y_1$. By (32),</p>
+  <div class="eq">$$a(t)\equiv p(t)+2\frac{y_1'}{y_1}=-\frac{t}{t-1}+2=\frac{t-2}{t-1}=1-\frac{1}{t-1}\ \Rightarrow\ \int^ta(s)\,ds=\int^t\Big(1-\frac{1}{s-1}\Big)ds=t-\ln|t-1|$$</div>
+  <div class="eq">$$\Rightarrow\ u(t)=\int e^{-t+\ln|t-1|}dt=\int(t-1)e^{-t}dt=-te^{-t}\quad(t\gt1).$$</div>
+  <p>$\Rightarrow y_2(t)=u(t)y_1(t)=(-te^{-t})e^t=-t$; since any constant multiple of a solution is a solution, we take $y_2(t)=t$. And</p>
+  <div class="eq">$$W(y_1,y_2)(t)=\begin{vmatrix}e^t&t\\ e^t&1\end{vmatrix}=e^t(1-t)\neq0\quad\forall\,t\neq1.$$</div>
+  </div>
+
+  <div class="box"><span class="lbl">Examples <span class="pg">p.152–153</span></span>
+  <p><strong>(1)</strong> $(*)\ y''-4y'+3y=0$ $\Rightarrow$ Characteristic equation is $m^2-4m+3=0$ $\Rightarrow m_1=1,\ m_2=3$ $\Rightarrow y_1=e^t,\ y_2=e^{3t}$ form a fundamental set of solution, and the general solution of $(*)$ is $y=C_1e^t+C_2e^{3t}$.</p>
+  <p><strong>(2)</strong> $(*)\ y''-2y'+3y=0$ $\Rightarrow m^2-2m+3=0$ $\Rightarrow m_{1,2}=1\mp\sqrt2i$ ($\alpha=1,\ \beta=\sqrt2$)</p>
+  <div class="eq">$$\Rightarrow\ y_1(t)=e^{\alpha t}\cos(\beta t)=e^t\cos(\sqrt2t),\qquad y_2(t)=e^{\alpha t}\sin(\beta t)=e^t\sin(\sqrt2t)$$</div>
+  <p>form a fundamental set of solutions. The general solution is $y=C_1y_1+C_2y_2=e^t\big(C_1\cos(\sqrt2t)+C_2\sin(\sqrt2t)\big)$.</p>
+  <p><strong>(3)</strong> $(*)\ y''+4y'+4y=0$ $\Rightarrow m^2+4m+4=0\Rightarrow m=-2$ $\Rightarrow\{y_1=e^{-2t},\ y_2=te^{-2t}\}$ form a fundamental set of solution. The general solution is $y=C_1e^{-2t}+C_2te^{-2t}$.</p>
+  </div>
+
+  <h3 id="euler-eq">(B) Euler Equations <span class="pg">p.154–159-3</span></h3>
+  <div class="eq">$$(*)\quad t^2y''+\alpha ty'+\beta y=0,\quad t\gt0,\qquad\alpha,\beta\text{ are constants},\quad{}'=\frac{d}{dt}.$$</div>
+  <p><strong>Change of variables:</strong> Let $x=\ln t\Rightarrow t=e^x\Rightarrow y=y(t)=y(e^x)\equiv Y(x)$.</p>
+  <div class="eq">$$\Rightarrow\ \frac{dy}{dt}=\frac{dy}{dx}\frac{dx}{dt}=\dot Y\cdot\frac1t=e^{-x}\dot Y,\qquad\frac{d^2y}{dt^2}=\frac{d}{dx}\big(e^{-x}\dot Y\big)\frac{dx}{dt}=\big(-e^{-x}\dot Y+e^{-x}\ddot Y\big)e^{-x}=-e^{-2x}\dot Y+e^{-2x}\ddot Y,\quad\dot{}\equiv\frac{d}{dx}.$$</div>
+  <p>$\Rightarrow$ Equation $(*)$ becomes $0=e^{2x}\big(e^{-2x}\ddot Y-e^{-2x}\dot Y\big)+\alpha e^x\big(e^{-x}\dot Y\big)+\beta Y$</p>
+  <div class="eq">$$\Rightarrow\ ①\quad\ddot Y+(\alpha-1)\dot Y+\beta Y=0,\qquad Y(x)\equiv y(t).$$</div>
+  <p>The characteristic equation for ① is $\;m^2+(\alpha-1)m+\beta=0.$</p>
+  <p><strong>(I) If $(\alpha-1)^2-4\beta\gt0$</strong>, then</p>
+  <div class="eq">$$m_1=\frac12\Big((1-\alpha)-\sqrt{(\alpha-1)^2-4\beta}\Big),\qquad m_2=\frac12\Big((1-\alpha)+\sqrt{(\alpha-1)^2-4\beta}\Big),$$</div>
+  <p>and $Y_1(x)=e^{m_1x}=e^{m_1\ln t}=t^{m_1}=y_1(t)$, $Y_2(x)=e^{m_2x}=t^{m_2}=y_2(t)$, $t\gt0$, are solutions of $(*)$.</p>
+  <div class="eq">$$W(y_1,y_2)(t)=\begin{vmatrix}t^{m_1}&t^{m_2}\\ m_1t^{m_1-1}&m_2t^{m_2-1}\end{vmatrix}=(m_2-m_1)t^{m_1+m_2-1}=(m_2-m_1)t^{(1-\alpha)-1}=(m_2-m_1)t^{-\alpha}\gt0\ \text{ when }t\gt0.$$</div>
+  <p>$\Rightarrow\{y_1\equiv t^{m_1},\ y_2\equiv t^{m_2}\}$ forms a fundamental set of solutions. $y=C_1t^{m_1}+C_2t^{m_2}$ is the general solution of $(*)$.</p>
+  <p><strong>(II) If $(\alpha-1)^2-4\beta\lt0$</strong>, then $m_1=a-bi$, $m_2=a+bi$, where $a=\frac12(1-\alpha)$, $b=\frac12\sqrt{4\beta-(\alpha-1)^2}$.</p>
+  <div class="eq">$$\Rightarrow\ Y_1(x)=e^{ax}\cos(bx),\quad Y_2(x)=e^{ax}\sin(bx)\ \Rightarrow\ y_1(t)=e^{a\ln t}\cos(b\ln t)=t^a\cos(b\ln t),\quad y_2(t)=t^a\sin(b\ln t).$$</div>
+  <p><strong>Claim:</strong> $W(y_1(t),y_2(t))\neq0\ \forall t\gt0$. (Exercise)</p>
+  <p>$\Rightarrow\{y_1=t^a\cos(b\ln t),\ y_2=t^a\sin(b\ln t)\}$ forms a fundamental set of solutions, and $\;y=t^a\big(C_1\cos(b\ln t)+C_2\sin(b\ln t)\big)\;$ is the general solution of Euler equation.</p>
+  <p><strong>(III) If $(\alpha-1)^2=4\beta$</strong>, then $m_1=m_2=\frac12(1-\alpha)\equiv a$.</p>
+  <div class="eq">$$\Rightarrow\ y_1(t)=Y_1(x)=e^{ax}=t^a,\qquad y_2(t)=Y_2(x)=xe^{ax}=t^a\ln t$$</div>
+  <p>are solutions of Euler equation, and $W(y_1,y_2)(t)=\begin{vmatrix}t^a&t^a\ln t\\ at^{a-1}&at^{a-1}\ln t+t^{a-1}\end{vmatrix}=t^{2a-1}\gt0\ \forall t\gt0$.</p>
+  <p>$\Rightarrow\{y_1=t^a,\ y_2=t^a\ln t\}$ forms a fundamental set of solutions, and $y=C_1t^a+C_2t^a\ln t$ is the general solution, where $a=\frac12(1-\alpha)$.</p>
+
+  <div class="box"><span class="lbl">Examples <span class="pg">p.159-1 – 159-3</span></span>
+  <p><strong>(1)</strong> $(*)\ t^2y''-4ty'+6y=0$ ($\alpha=-4$, $\beta=6$). Let $x\equiv\ln t$ ($t=e^x$) $\Rightarrow y(t)=y(e^x)\equiv Y(x)$ $\Rightarrow\ddot Y-5\dot Y+6Y=0\Rightarrow m^2-5m+6=0\Rightarrow m=2$ and $3$.</p>
+  <div class="eq">$$\Rightarrow\ Y_1(x)=e^{2x}=t^2=y_1(t),\quad Y_2(x)=e^{3x}=t^3=y_2(t)\ \Rightarrow\ y(t)=C_1t^2+C_2t^3\ \text{ is the general solution.}$$</div>
+  <p><strong>(2)</strong> $(*)\ t^2y''+7ty'+10y=0$ ($\alpha=7$, $\beta=10$). Let $x\equiv\ln t$ $\Rightarrow Y$ solves $\ddot Y+6\dot Y+10Y=0$ $\Rightarrow m^2+6m+10=0$</p>
+  <div class="eq">$$\Rightarrow\ m=\frac12(-6\pm2i)=-3\pm i\ \Rightarrow\ Y_1(x)=e^{-3x}\cos x=t^{-3}\cos(\ln t)=y_1(t),\quad Y_2(x)=e^{-3x}\sin x=t^{-3}\sin(\ln t)=y_2(t).$$</div>
+  <p>$\Rightarrow$ The general solution of $(*)$ is $\;y=C_1t^{-3}\cos(\ln t)+C_2t^{-3}\sin(\ln t)$.</p>
+  <p><strong>(3)</strong> $(*)\ t^2y''+3ty'+y=0$ ($\alpha=3$, $\beta=1$). $x=\ln t$ $\Rightarrow Y(x)\equiv y(t)=y(e^x)$ satisfies $\ddot Y+2\dot Y+Y=0\Rightarrow m^2+2m+1=0\Rightarrow m=-1$</p>
+  <div class="eq">$$\Rightarrow\ Y_1(x)=e^{-x}=e^{-\ln t}=\frac1t=y_1,\qquad Y_2(x)=xe^{-x}=(\ln t)e^{-\ln t}=\frac1t\ln t=y_2.$$</div>
+  <p>$\Rightarrow$ The general solution is $\;y=C_1\Big(\dfrac1t\Big)+C_2\Big(\dfrac1t\ln t\Big)$. $\#$</p>
+  </div>
+
+  <h3 id="general-lin2">(C) Some General Linear 2nd Order Equations <span class="pg">p.160–164</span></h3>
+  <div class="eq">$$(*)\quad y''+p(t)y'+q(t)y=0,\quad y=y(t);\qquad q\in C^1\text{ on }I,\ p,q\text{ are continuous on }I.$$</div>
+  <p><strong>(I) Change of Variables:</strong> If $q(t)\gt0$, let</p>
+  <div class="eq">$$x\equiv u(t)=\int(q(t))^{1/2}dt\ \Rightarrow\ \frac{dx}{dt}=(q(t))^{1/2},\qquad y'=\frac{dy}{dt}=\frac{dy}{dx}\frac{dx}{dt}=\frac{dy}{dx}(q(t))^{1/2},$$</div>
+  <div class="eq">$$y''=\frac{d}{dt}\Big(\frac{dy}{dx}(q(t))^{1/2}\Big)=(q(t))^{1/2}\frac{d^2y}{dx^2}\underbrace{\frac{dx}{dt}}_{(q(t))^{1/2}}+\frac12(q(t))^{-1/2}q'(t)\frac{dy}{dx}=q(t)\frac{d^2y}{dx^2}+\frac{q'}{2q^{1/2}}\frac{dy}{dx}.$$</div>
+  <p>$\Rightarrow$ Equation $(*)$ becomes</p>
+  <div class="eq">$$q(t)\frac{d^2y}{dx^2}+\Big(p(t)(q(t))^{1/2}+\frac{q'}{2q^{1/2}}\Big)\frac{dy}{dx}+q(t)y=0\ \Rightarrow\ (33)\quad\frac{d^2y}{dx^2}+\Big(\frac{q'(t)+2p(t)q(t)}{2(q(t))^{3/2}}\Big)\frac{dy}{dx}+y=0.$$</div>
+  <p>If</p>
+  <div class="eq">$$(34)\quad\frac{q'(t)+2p(t)q(t)}{2(q(t))^{3/2}}=k$$</div>
+  <p>for some constant $k$, then equation (33) becomes</p>
+  <div class="eq">$$(35)\quad\frac{d^2y}{dx^2}+k\frac{dy}{dx}+y=0,$$</div>
+  <p>whose general solutions can be constructed by the previous method. $\Rightarrow y=\tilde y(x)=\tilde y(u(t))$ solves $(*)$ with $x=u(t)=\int\sqrt{q(t)}\,dt$ if $\tilde y(x)$ solves $\dfrac{d^2\tilde y}{dx^2}+k\dfrac{d\tilde y}{dx}+\tilde y=0$, where $k\equiv\dfrac{q'(t)+2p(t)q(t)}{2(q(t))^{3/2}}$ is a constant.</p>
+  <div class="box"><span class="lbl">Example</span>
+  <p>$y''+p(t)y'+q(t)y=0$. Suppose $\dfrac{q'+2pq}{2q^{3/2}}=k$ for some constant $k$. $\Rightarrow q$ satisfies the following 1st order ODE when $p$ is given:</p>
+  <div class="eq">$$(36)\quad q'=2q\big(k\sqrt q-p\big).$$</div>
+  <p>We look for the case of $p$ such that $k\sqrt q-p\equiv g(q)$, i.e.,</p>
+  <div class="eq">$$(37)\quad p=k\sqrt q-g(q)\quad\text{for some }g(q).$$</div>
+  <p>Then, by (36), $q$ satisfies the <u>separable</u> equation</p>
+  <div class="eq">$$(38)\quad q'=2q\cdot g(q)\equiv G(q).$$</div>
+  <p>For example, if $g(q)=1$, then $q$ solves $q'=2q$ $\Rightarrow q(t)=me^{2t}$, $m\gt0$. Then, by (37),</p>
+  <div class="eq">$$p(t)=k\sqrt q-g(q)=k\sqrt m\,e^t-1.$$</div>
+  <p>It means that the equ.</p>
+  <div class="eq">$$(39)\quad y''+\big(k\sqrt m\,e^t-1\big)y'+me^{2t}y=0$$</div>
+  <p>allows us to use the transformation $x=\int(q(t))^{1/2}dt=\int\sqrt m\,e^t\,dt=\sqrt m\,e^t$ to transform it into $\tilde y''+k\tilde y'+\tilde y=0$, where $\tilde y(x)=\tilde y(x(t))$ is the solution of (39).</p>
+  </div>
+
+  <h3 id="adjoint">(D) Exact Equations and the Integrating Factors (Adjoint Equations) <span class="pg">p.165–169</span></h3>
+  <p>Consider</p>
+  <div class="eq">$$(40)\quad P(t)y''+Q(t)y'+R(t)y=0,$$</div>
+  <p>where $P,Q,R$ are continuous fns on $I$ ($P\in C^2$, $Q\in C^1$, $R\in C^0$). We have $P(t)y''=(P(t)y')'-P'(t)y'$, and $(Q-P')y'=((Q-P')y)'-Q'(t)y+P''(t)y$. Then, (40) becomes</p>
+  <div class="eq">$$\begin{aligned}0&=(P(t)y')'+(Q(t)-P'(t))y'+R(t)y=(Py')'+((Q-P')y)'+(P''-Q'+R)y\\ (41)\quad&=\big(Py'+(Q-P')y\big)'+(P''-Q'+R)y.\end{aligned}$$</div>
+  <p>If</p>
+  <div class="eq">$$(42)\quad P''(t)-Q'(t)+R(t)=0$$</div>
+  <p>in (41), then equ. (40) becomes</p>
+  <div class="eq">$$(43)\quad\big(P(t)y'+(Q(t)-P'(t))y\big)'=0.$$</div>
+  <p>Integrating (43), we obtain</p>
+  <div class="eq">$$(44)\quad P(t)y'+f(t)y=C,\qquad\text{where}\quad(45)\quad f(t)\equiv Q(t)-P'(t),\qquad\text{or}\quad(46)\quad y'+\Big(\frac{f(t)}{P(t)}\Big)y=\frac{C}{P(t)},$$</div>
+  <p>which is a <u>first order linear equation</u>. Solving (46) we obtain a solution $y_1$. To obtain $y_2$, we use the method of <u>reduction of order</u>.</p>
+  <div class="box"><span class="lbl">Def.</span><p>We say equ. (40) is <u>exact</u> if $P,Q,R$ satisfy</p>
+  <div class="eq">$$(47)\quad P''-Q'+R=0.$$</div></div>
+  <p>In the cases that (47) does not hold, we look for the <u>integrating factor</u> for (40). Let $\mu(t)$ be a $C^2$ fn.</p>
+  <div class="eq">$$\Rightarrow\ \mu Py''+\mu Qy'+\mu Ry=0\ \Rightarrow\ 0=(\mu Py')'+\big[(\mu Q-(\mu P)')y\big]'+\big[(\mu P)''-(\mu Q)'+\mu R\big]y$$</div>
+  <div class="eq">$$\Rightarrow\ (48)\quad 0=\big[\mu Py'+(\mu Q-(\mu P)')y\big]'+\big\{P\mu''+(2P'-Q)\mu'+(P''-Q'+R)\mu\big\}y.$$</div>
+  <p>If</p>
+  <div class="eq">$$(49)\quad P\mu''+(2P'-Q)\mu'+(P''-Q'+R)\mu=0$$</div>
+  <p>in (48), then equ. (40) becomes $\big(\mu Py'+(\mu Q-(\mu P)')y\big)'=0$ $\Rightarrow y$ solves</p>
+  <div class="eq">$$(50)\quad\mu Py'+(\mu Q-(\mu P)')y=C\ \text{ for some }C\ \Rightarrow\ (51)\quad y'+\frac{F(t)}{\mu P(t)}y=\frac{C}{\mu P(t)}\quad(\text{1st order linear equation}),$$</div>
+  <p>where</p>
+  <div class="eq">$$(52)\quad F(t)\equiv\mu(t)Q(t)-(\mu(t)P(t))'.$$</div>
+  <p>The function $\mu$ is called an <u>integrating factor</u> for equation (40), where $\mu$ satisfies (49). And, equ. (49) is called the <u>adjoint equ.</u> of (40).</p>
+  <div class="box"><span class="lbl">Def.</span>
+  <p>We say equation (40) is <u>self-adjoint</u> if (40) is identical to its adjoint equ., i.e.,</p>
+  <div class="eq">$$2P'-Q=Q\quad(53),\qquad P''-Q'+R=R\quad(54).$$</div>
+  <p>From (53), $P'=Q$, and then $P''-Q'+R=Q'-Q'+R=R$. We have:</p>
+  <p>(1) If $P'=Q$, then equ. (40) is self-adjoint.</p>
+  <p>(2) The equ. of the form $y''+R(t)y=0$ ($P=1$, $Q=0$) is always self-adjoint.</p>
+  </div>
+</section>
+
+<section id="varparam">
+  <h2>Variation of Parameters for the Second-order Inhomogeneous ODEs <span class="pg">p.170–177</span></h2>
+  <p>Consider the IVP of inhomogeneous equ.</p>
+  <div class="eq">$$(1)\quad\begin{cases}y''+p(t)y'+q(t)y=g(t) & \text{(A)}\\ y(t_0)=y_0,\quad y'(t_0)=y_0' & \text{(B)}\end{cases}\qquad p,q,g\ \text{continuous on }I\text{ containing }t_0.$$</div>
+  <p>Suppose $y_1,y_2$ are solutions of</p>
+  <div class="eq">$$(2)\quad y''+p(t)y'+q(t)y=0,$$</div>
+  <p>and $W(y_1,y_2)(t_0)\neq0$ ($y_1,y_2$ form a fundamental set of solutions) $\Rightarrow$ The general solution of (1)(A) is</p>
+  <div class="eq">$$(3)\quad y=C_1y_1+C_2y_2+y_p(t),$$</div>
+  <p>where $y_p(t)$ is a <u>particular solution</u> of (1)(A). $\Rightarrow$ The solution of (1) is given by</p>
+  <div class="eq">$$(4)\quad y=C_1y_1+C_2y_2+y_p(t),$$</div>
+  <p>where $C_1,C_2$ solves</p>
+  <div class="eq">$$\begin{cases}C_1y_1(t_0)+C_2y_2(t_0)+y_p(t_0)=y(t_0)=y_0\\ C_1y_1'(t_0)+C_2y_2'(t_0)+y_p'(t_0)=y'(t_0)=y_0'\end{cases}\Rightarrow\underbrace{\begin{bmatrix}y_1(t_0)&y_2(t_0)\\ y_1'(t_0)&y_2'(t_0)\end{bmatrix}}_{A}\begin{bmatrix}C_1\\C_2\end{bmatrix}=\begin{bmatrix}y_0-y_p(t_0)\\ y_0'-y_p'(t_0)\end{bmatrix}$$</div>
+  <div class="eq">$$\Rightarrow\ (5)\quad\begin{bmatrix}C_1\\C_2\end{bmatrix}=A^{-1}\cdot\begin{bmatrix}y_0-y_p(t_0)\\ y_0'-y_p'(t_0)\end{bmatrix}.$$</div>
+
+  <h3 id="vp-method">Method of finding $y_p(t)$ (Variation of parameters) <span class="pg">p.172–175</span></h3>
+  <p>We let</p>
+  <div class="eq">$$(6)\quad y_p(t)\equiv u_1(t)y_1(t)+u_2(t)y_2(t),$$</div>
+  <p>where $u_1(t),u_2(t)$ are functions needed to be determined. We need <u>two equations</u> for $u_1,u_2$! From (6), we have</p>
+  <div class="eq">$$(7)\quad y_p'=u_1y_1'+u_2y_2'+(y_1u_1'+y_2u_2').$$</div>
+  <p>First, we look for $u_1,u_2$ satisfying</p>
+  <div class="eq">$$(8)\quad y_1u_1'+y_2u_2'=0.$$</div>
+  <p>$\Rightarrow$ From (7), we have</p>
+  <div class="eq">$$(9)\quad y_p'=u_1y_1'+u_2y_2'\ \Rightarrow\ (10)\quad y_p''=u_1y_1''+u_2y_2''+(u_1'y_1'+u_2'y_2').$$</div>
+  <p>Plugging (9) &amp; (10) into (1)(A), we have</p>
+  <div class="eq">$$(11)\quad u_1(y_1''+py_1'+qy_1)+u_2(y_2''+py_2'+qy_2)+u_1'y_1'+u_2'y_2'=g(t).$$</div>
+  <p>Since $y_1,y_2$ are solutions of (2), equ. (11) becomes</p>
+  <div class="eq">$$(12)\quad y_1'u_1'+y_2'u_2'=g(t).$$</div>
+  <p>$\Rightarrow$ From (8), (12), $u_1,u_2$ solve the ODE system</p>
+  <div class="eq">$$(13)\quad\underbrace{\begin{bmatrix}y_1&y_2\\ y_1'&y_2'\end{bmatrix}}_{B(t)}\begin{bmatrix}u_1'\\u_2'\end{bmatrix}=\begin{bmatrix}0\\g(t)\end{bmatrix}.$$</div>
+  <p>Since $W(y_1,y_2)(t)\equiv\det B(t)\neq0$, $u_1',u_2'$ are</p>
+  <div class="eq">$$(14)\quad\begin{bmatrix}u_1'\\u_2'\end{bmatrix}=(B(t))^{-1}\begin{bmatrix}0\\g(t)\end{bmatrix}=\frac{1}{W(y_1,y_2)(t)}\begin{bmatrix}y_2'&-y_2\\ -y_1'&y_1\end{bmatrix}\begin{bmatrix}0\\g(t)\end{bmatrix}=\frac{1}{W(y_1,y_2)(t)}\begin{bmatrix}-g(t)y_2(t)\\ g(t)y_1(t)\end{bmatrix}.$$</div>
+  <p>Integrating (14), we have</p>
+  <div class="eq">$$(15)\quad u_1(t)=-\int\frac{y_2(t)g(t)}{W(y_1,y_2)(t)}dt,\qquad u_2(t)=\int\frac{y_1(t)g(t)}{W(y_1,y_2)(t)}dt.$$</div>
+  <p>We may skip the constants in (15) since we only need one $u_1$ and one $u_2$. $\Rightarrow y_p(t)=u_1(t)y_1(t)+u_2(t)y_2(t)$ where $u_1,u_2$ are in (15).</p>
+  <div class="box"><span class="lbl">Example <span class="pg">p.175–177</span></span>
+  <p>Find the general solution of $\ (*)\ y''-2y'+y=\dfrac{e^t}{1+t^2}$.</p>
+  <p><em>Sol:</em> $y_1=e^t$, $y_2=te^t$ form a fundamental set of solutions to $y''-2y'+y=0$, with $W(y_1,y_2)(t)=\begin{vmatrix}e^t&te^t\\ e^t&e^t+te^t\end{vmatrix}=e^{2t}$. $\Rightarrow$ The particular solution $y_p$ of $(*)$ is $y_p(t)=u_1(t)y_1+u_2(t)y_2=u_1e^t+u_2te^t$, where</p>
+  <div class="eq">$$u_1=-\int\frac{y_2g(t)}{W(y_1,y_2)(t)}dt=-\int\frac{te^t\cdot\frac{e^t}{1+t^2}}{e^{2t}}dt=-\int\frac{t}{1+t^2}dt=-\frac12\ln(1+t^2),$$</div>
+  <div class="eq">$$u_2=\int\frac{y_1g(t)}{W(y_1,y_2)}dt=\int\frac{e^t\cdot\frac{e^t}{1+t^2}}{e^{2t}}dt=\int\frac{1}{1+t^2}dt=\tan^{-1}(t).$$</div>
+  <div class="eq">$$\Rightarrow\ y_p(t)=\Big(-\frac12\ln(1+t^2)\Big)e^t+(\tan^{-1}t)\cdot te^t=e^t\Big(t\tan^{-1}t-\frac12\ln(1+t^2)\Big).$$</div>
+  <p>$\Rightarrow$ The general solution of $(*)$ is</p>
+  <div class="eq">$$y=C_1y_1+C_2y_2+y_p(t)=C_1e^t+C_2te^t+e^t\Big(t\tan^{-1}t-\frac12\ln(1+t^2)\Big).\qquad\#$$</div>
+  </div>
+</section>
+
+<section id="nth-order">
+  <h2>General $n$-th Order Linear ODEs <span class="pg">p.178–199</span></h2>
+  <div class="eq">$$(1)\quad y^{(n)}+P_1(t)y^{(n-1)}+P_2(t)y^{(n-2)}+\cdots+P_{n-1}(t)y'+P_n(t)y=g(t),\quad t\in I,$$</div>
+  <p>$\{P_1,\dots,P_n,g\}$ are continuous on $I$. IVP:</p>
+  <div class="eq">$$(2)\quad\begin{cases}\text{Equ. (1)}\\ y(t_0)=y_0,\ y'(t_0)=y_0',\ \dots,\ y^{(n-1)}(t_0)=y_0^{(n-1)} & \text{(B)}\end{cases}\qquad t_0\in I.$$</div>
+  <p><strong>Existence &amp; uniqueness of solution to IVP (2):</strong> There exists a unique solution $y(t)$ of (2) on $\tilde I\subseteq I$, $t_0\in\tilde I$.</p>
+  <h3 id="nth-homog">Homogeneous equation of (1) ($g(t)\equiv0$) <span class="pg">p.179–182</span></h3>
+  <p>If $\{y_1(t),\dots,y_n(t)\}$ are solutions of (1) with $g(t)\equiv0$ on $I$, then</p>
+  <div class="eq">$$(3)\quad y=C_1y_1+\cdots+C_ny_n$$</div>
+  <p>is also a solution of (1) (superposition principle). Furthermore, if $W(y_1,\dots,y_n)(t_0)\neq0$ for any $t_0\in I$, then $y$ in (3) is a general solution of (1), where</p>
+  <div class="eq">$$W(y_1,\dots,y_n)(t)\equiv\begin{vmatrix}y_1&\cdots&y_n\\ y_1'&\cdots&y_n'\\ y_1''&\cdots&y_n''\\ \vdots&&\vdots\\ y_1^{(n-1)}&\cdots&y_n^{(n-1)}\end{vmatrix}(t)$$</div>
+  <p>is the Wronskian of $y_1,\dots,y_n$. We also call $\{y_1,\dots,y_n\}$ form a fundamental set of solutions to equ. (1).</p>
+  <div class="box"><span class="lbl">Abel Thm.</span>
+  <div class="eq">$$(4)\quad W(y_1,\dots,y_n)(t)=C\exp\Big\{-\int P_1(t)\,dt\Big\}.$$</div>
+  <p>So by (4), $W(y_1,\dots,y_n)(t_0)\neq0$ implies that $W(y_1,\dots,y_n)(t)\neq0\ \forall t\in I$.</p>
+  </div>
+  <p><strong>The relation between the linear independence and Wronskian.</strong></p>
+  <p><strong>Def.</strong> We say a set of functions $\{y_1(t),\dots,y_n(t)\}$ are <u>linear independent</u> on $I$ if</p>
+  <div class="eq">$$(5)\quad\sum_{i=1}^{n}C_iy_i(t)=0\ \text{ for all }t\in I\quad\text{implies}\quad C_1=C_2=\cdots=C_n=0.$$</div>
+  <div class="box"><span class="lbl">Thm.</span>
+  <p>If $\{y_1,\dots,y_n\}$ are $C^{n-1}$ functions on $I$, and $W(y_1,\dots,y_n)(t_0)\neq0$ for some $t_0\in I$, then $\{y_1,\dots,y_n\}$ are linear indep. on $I$.</p>
+  <p><em>pf:</em> Suppose $\exists\{C_1,\dots,C_n\}$ such that</p>
+  <div class="eq">$$(6)\quad\sum_{i=1}^{n}C_iy_i(t)=0\quad\forall t\in I\ \Rightarrow\ (7)\quad\sum_{i=1}^{n}C_iy_i^{(k)}(t_0)=0,\quad t_0\in I,\ k=1,\dots,n-1,$$</div>
+  <p>where $y_i^{(k)}$ is the $k$-th derivative of $y_i$. Equations (6) &amp; (7) can be written as</p>
+  <div class="eq">$$\underbrace{\begin{bmatrix}y_1(t_0)&\cdots&y_n(t_0)\\ y_1'(t_0)&\cdots&y_n'(t_0)\\ \vdots&&\vdots\\ y_1^{(n-1)}(t_0)&\cdots&y_n^{(n-1)}(t_0)\end{bmatrix}}_{A(t_0)}\begin{bmatrix}C_1\\C_2\\ \vdots\\C_n\end{bmatrix}=\begin{bmatrix}0\\0\\ \vdots\\0\end{bmatrix}.$$</div>
+  <p>Since $W(y_1,\dots,y_n)(t_0)\neq0$, $A(t_0)$ is invertible. Therefore,</p>
+  <div class="eq">$$\begin{bmatrix}C_1\\ \vdots\\C_n\end{bmatrix}=A^{-1}(t_0)\cdot\begin{bmatrix}0\\ \vdots\\0\end{bmatrix}=\begin{bmatrix}0\\ \vdots\\0\end{bmatrix}\ \Rightarrow\ \{y_1,\dots,y_n\}\ \text{are linear indep. on }I.\quad\#$$</div>
+  </div>
+
+  <h3 id="nth-cases">Cases of General Solutions <span class="pg">p.183–191</span></h3>
+  <p><strong>(A) Equations with constant coefficients.</strong> $\{P_1,\dots,P_n\}$ are constants and $g(t)\equiv0$. $\Rightarrow$ Char. equation is</p>
+  <div class="eq">$$(8)\quad m^n+P_1m^{n-1}+\cdots+P_{n-1}m+P_n=0.$$</div>
+  <p>Suppose the roots of (8) are $\{\lambda_1,\dots,\lambda_n\}$.</p>
+  <p><strong>(I)</strong> $\{\lambda_1,\dots,\lambda_n\}$ are real and distinct: $\{y_k(t)=e^{\lambda_kt},\ k=1,\dots,n\}$ form a fundamental set of solutions to (1). The general solution of (1) is $y=\sum_{k=1}^{n}C_ky_k(t)$.</p>
+  <p><strong>(II)</strong> $\{\lambda_1=a_1-b_1i,\ \dots,\ \lambda_m=a_m-b_mi\}$ and $\{\bar\lambda_1=a_1+b_1i,\ \dots,\ \bar\lambda_m=a_m+b_mi\}$ are complex numbers (and $a_i\neq a_j$ if $i\neq j$), and $\{\lambda_{2m+1},\dots,\lambda_n\}$ are real and distinct</p>
+  <div class="eq">$$\Rightarrow\ \Big\{y_i=e^{a_it}\cos b_it,\ \ \bar y_i=e^{a_it}\sin b_it,\ 1\le i\le m;\ \ y_{2m+1}=e^{\lambda_{2m+1}t},\ \dots,\ y_n=e^{\lambda_nt}\Big\}$$</div>
+  <p>form a fundamental set of solutions.</p>
+  <p><strong>(III)</strong> Roots of char. equations are all real, and $\lambda_1=\lambda_2=\cdots=\lambda_m$, $\{\lambda_{m+1},\dots,\lambda_n\}$ are distinct. We can show that</p>
+  <div class="eq">$$y_1=e^{\lambda_1t},\ y_2=te^{\lambda_1t},\ y_3=t^2e^{\lambda_1t},\ \dots,\ y_m=t^{m-1}e^{\lambda_1t},\quad\text{and}\quad\{y_k=e^{\lambda_kt},\ k=m+1,\dots,n\}$$</div>
+  <p>are solutions of (1) and they form a fundamental set of solutions.</p>
+  <p><strong>(IV) Combination of cases (II) &amp; (III):</strong> Suppose we have the following cases: $\lambda_1=\lambda_2=\cdots=\lambda_k=a-bi$, $\bar\lambda_1=\bar\lambda_2=\cdots=\bar\lambda_k=a+bi$, $\{\lambda_{2k+1},\dots,\lambda_n\}$ are as described in previous cases. Then the fundamental set of solutions consists of</p>
+  <div class="eq">$$y_1=e^{at}\cos bt,\ \bar y_1=e^{at}\sin bt,\ y_2=te^{at}\cos bt,\ \bar y_2=te^{at}\sin bt,\ \dots,\ y_k=t^{k-1}e^{at}\cos bt,\ \bar y_k=t^{k-1}e^{at}\sin bt,$$</div>
+  <p>and another solutions given in cases (I)–(III).</p>
+  <div class="box"><span class="lbl">Example <span class="pg">p.187–189</span></span>
+  <p>Suppose we have a ninth order linear homogeneous equation whose char. equ. is</p>
+  <div class="eq">$$(m^2+2m+3)^2(m^2+1)(m-3)^3=0.$$</div>
+  <p>Find a fundamental set of solutions of this equation and the general solution.</p>
+  <p><em>Sol:</em> The roots of char. equ. are $m=3$ of multiplicity 3; $m=\pm i$ of multiplicity 1; $m=-1\pm\sqrt2i$ of multiplicity 2.</p>
+  <p>① $m=3$: $\ y_1=e^{3t},\ y_2=te^{3t},\ y_3=t^2e^{3t}$.</p>
+  <p>② $m=\pm i$: $\ y_4=\cos t,\ y_5=\sin t$.</p>
+  <p>③ $m=-1\pm\sqrt2i$: $\ y_6=e^{-t}\cos\sqrt2t,\ y_7=e^{-t}\sin\sqrt2t,\ y_8=te^{-t}\cos\sqrt2t,\ y_9=te^{-t}\sin\sqrt2t$.</p>
+  <p>$\Rightarrow\{y_1,\dots,y_9\}$ given in ①–③ form a fundamental set of solutions ($W(y_1,\dots,y_9)(t)\neq0$ for $t\in\mathbb R$, why? Ans: By Abel's thm.) General solution of this equ. is $\;y=\sum_{i=1}^{9}C_iy_i$.</p>
+  </div>
+
+  <p><strong>(B) Euler Equations ($n=3$).</strong> Consider</p>
+  <div class="eq">$$(9)\quad t^3y'''+\alpha t^2y''+\beta ty'+\gamma y=0,\quad t\gt0,\qquad\alpha,\beta,\gamma\text{ are constants}.$$</div>
+  <p>Let $x\equiv\ln t$, $t\gt0$ $\Rightarrow t=e^x$, $Y(x)\equiv y(e^x)$.</p>
+  <div class="eq">$$\Rightarrow\ y'=\frac{dY}{dx}\cdot\frac{dx}{dt}=\frac1t\dot Y=e^{-x}\dot Y,\qquad y''=\frac{d}{dx}(e^{-x}\dot Y)\frac{dx}{dt}=(-e^{-x}\dot Y+e^{-x}\ddot Y)e^{-x}=e^{-2x}\ddot Y-e^{-2x}\dot Y,$$</div>
+  <div class="eq">$$y'''=\frac{d}{dx}\big(e^{-2x}\ddot Y-e^{-2x}\dot Y\big)e^{-x}=\big\{-2e^{-2x}\ddot Y+e^{-2x}\dddot Y+2e^{-2x}\dot Y-e^{-2x}\ddot Y\big\}e^{-x}=e^{-3x}\dddot Y-3e^{-3x}\ddot Y+2e^{-3x}\dot Y.$$</div>
+  <div class="eq">$$\begin{aligned}\Rightarrow\ 0&=t^3y'''+\alpha t^2y''+\beta ty'+\gamma y\\ &=e^{3x}\big(e^{-3x}\dddot Y-3e^{-3x}\ddot Y+2e^{-3x}\dot Y\big)+\alpha e^{2x}\big(e^{-2x}\ddot Y-e^{-2x}\dot Y\big)+\beta e^x\big(e^{-x}\dot Y\big)+\gamma Y\\ &=Y^{(3)}-3Y^{(2)}+2Y^{(1)}+\alpha Y^{(2)}-\alpha Y^{(1)}+\beta Y^{(1)}+\gamma Y=Y^{(3)}+(\alpha-3)Y^{(2)}+(2-\alpha+\beta)Y^{(1)}+\gamma Y\end{aligned}$$</div>
+  <div class="eq">$$(10)\quad\frac{d^3Y}{dx^3}+(\alpha-3)\frac{d^2Y}{dx^2}+(2-\alpha+\beta)\frac{dY}{dx}+\gamma Y=0.$$</div>
+  <p>Char. equ. of (10) is</p>
+  <div class="eq">$$(11)\quad m^3+(\alpha-3)m^2+(2-\alpha+\beta)m+\gamma=0.$$</div>
+  <div class="box"><span class="lbl">Example <span class="pg">p.191–192</span></span>
+  <p>$t^3y'''+3t^2y''+ty'-y=0$ $\Rightarrow\alpha=3,\ \beta=1,\ \gamma=-1$. By (11), char. equ. is</p>
+  <div class="eq">$$m^3-1=(m-1)(m^2+m+1)=0\ \Rightarrow\ m_1=1,\quad m_2=\frac12(-1-\sqrt3\,i),\quad m_3=\frac12(-1+\sqrt3\,i)$$</div>
+  <div class="eq">$$\Rightarrow\ y_1=e^x=t,\qquad y_2=e^{-\frac12x}\cos\Big(\frac{\sqrt3}{2}x\Big)=t^{-\frac12}\cos\Big(\frac{\sqrt3}{2}\ln t\Big),\qquad y_3=e^{-\frac12x}\sin\Big(\frac{\sqrt3}{2}x\Big)=t^{-\frac12}\sin\Big(\frac{\sqrt3}{2}\ln t\Big)$$</div>
+  <p>form a fundamental set of solutions.</p>
+  </div>
+
+  <h3 id="nth-vp">Inhomogeneous Equation (1) ($g(t)\not\equiv0$): Variation of Parameters <span class="pg">p.192–199</span></h3>
+  <p>Suppose we have</p>
+  <div class="eq">$$(12)\quad y^{(n)}+P_1(t)y^{(n-1)}+\cdots+P_{n-1}(t)y'+P_n(t)y=g(t)\ \text{ on }I.$$</div>
+  <p>Let $\{y_1,\dots,y_n\}$ be a fundamental set of solutions of</p>
+  <div class="eq">$$(13)\quad y^{(n)}+P_1(t)y^{(n-1)}+\cdots+P_{n-1}(t)y'+P_n(t)y=0.$$</div>
+  <p>To find a particular solution $y_p(t)$ of (12), we set</p>
+  <div class="eq">$$(13\text{-}1)\quad y_p(t)\equiv u_1(t)y_1+\cdots+u_n(t)y_n$$</div>
+  <p>for some $u_1,\dots,u_n$.</p>
+  <div class="eq">$$\Rightarrow\ (14)\quad y_p'(t)=(u_1y_1'+u_2y_2'+\cdots+u_ny_n')+(y_1u_1'+y_2u_2'+\cdots+y_nu_n').$$</div>
+  <p>Set</p>
+  <div class="eq">$$(15)\quad y_1u_1'+\cdots+y_nu_n'=0\ \text{ in (14)}\ \Rightarrow\ y_p'=u_1y_1'+\cdots+u_ny_n'$$</div>
+  <div class="eq">$$\Rightarrow\ (16)\quad y_p''=u_1y_1''+\cdots+u_ny_n''+(y_1'u_1'+\cdots+y_n'u_n').$$</div>
+  <p>Again, we set</p>
+  <div class="eq">$$(17)\quad y_1'u_1'+\cdots+y_n'u_n'=0\ \text{ in (16)}.$$</div>
+  <p>Continue the process, we have</p>
+  <div class="eq">$$(18)\quad y_1^{(m)}u_1'+y_2^{(m)}u_2'+\cdots+y_n^{(m)}u_n'=0,\quad m=0,1,2,\dots,n-2,$$</div>
+  <p>and</p>
+  <div class="eq">$$(19)\quad y_p^{(m)}=u_1y_1^{(m)}+\cdots+u_ny_n^{(m)},\quad m=1,2,3,\dots,n-1.$$</div>
+  <p>Plugging $\{y_p^{(m)}\}$ in (19) into the equ. (12), we have</p>
+  <div class="eq">$$(20)\quad y_1^{(n-1)}u_1'+\cdots+y_n^{(n-1)}u_n'=g(t).$$</div>
+  <p>Set</p>
+  <div class="eq">$$(21)\quad A_{n\times n}(t)\equiv\begin{bmatrix}y_1&\cdots&y_n\\ y_1'&\cdots&y_n'\\ \vdots&&\vdots\\ y_1^{(n-1)}&\cdots&y_n^{(n-1)}\end{bmatrix}(t).$$</div>
+  <p>Then (18), (20) become $A(t)\cdot\begin{bmatrix}u_1'\\ \vdots\\u_n'\end{bmatrix}=\begin{bmatrix}0\\ \vdots\\0\\g(t)\end{bmatrix}$. Since $\det A(t)=W(y_1,\dots,y_n)(t)\neq0$,</p>
+  <div class="eq">$$(22)\quad\frac{d}{dt}\begin{bmatrix}u_1\\ \vdots\\u_n\end{bmatrix}=A^{-1}(t)\cdot\begin{bmatrix}0\\ \vdots\\0\\g\end{bmatrix}.$$</div>
+  <p>By the Cramer's rule, we have $\;u_m'(t)=\dfrac{W_m(t)}{W(t)}g(t),\ m=1,2,\dots,n,$ where</p>
+  <div class="eq">$$(23)\quad W(t)=W(y_1,\dots,y_n)(t),\qquad (24)\quad W_m(t)=\det\begin{bmatrix}y_1&\cdots&y_{m-1}&0&y_{m+1}&\cdots&y_n\\ y_1'&\cdots&y_{m-1}'&0&y_{m+1}'&\cdots&y_n'\\ \vdots&&&\vdots&&&\vdots\\ y_1^{(n-1)}&\cdots&y_{m-1}^{(n-1)}&1&y_{m+1}^{(n-1)}&\cdots&y_n^{(n-1)}\end{bmatrix}.$$</div>
+  <div class="eq">$$\Rightarrow\ (25)\quad u_m(t)=\int_{t_0}^{t}\frac{W_m(s)}{W(s)}g(s)\,ds,\quad m=1,2,\dots,n,\ \text{ for arbitrary }t_0,$$</div>
+  <p>and</p>
+  <div class="eq">$$(26)\quad y_p(t)=\sum_{m=1}^{n}u_m(t)\,y_m(t)$$</div>
+  <p>is a particular solution of (12).</p>
+
+  <div class="box"><span class="lbl">Example <span class="pg">p.196–199</span></span>
+  <p>$(*)\ y'''-y''-y'+y=g(t)$. Find a particular solution.</p>
+  <p><em>Sol:</em> It is easy to find that $y_1=e^t$, $y_2=te^t$ and $y_3=e^{-t}$ form a fundamental set of solutions to $y'''-y''-y'+y=0$.</p>
+  <div class="eq">$$W(t)=\begin{vmatrix}e^t&te^t&e^{-t}\\ e^t&e^t+te^t&-e^{-t}\\ e^t&2e^t+te^t&e^{-t}\end{vmatrix}=4e^t,\qquad W_1(t)=\begin{vmatrix}0&te^t&e^{-t}\\ 0&e^t+te^t&-e^{-t}\\ 1&2e^t+te^t&e^{-t}\end{vmatrix}=-(2t+1),$$</div>
+  <div class="eq">$$W_2(t)=\begin{vmatrix}e^t&0&e^{-t}\\ e^t&0&-e^{-t}\\ e^t&1&e^{-t}\end{vmatrix}=2,\qquad W_3(t)=\begin{vmatrix}e^t&te^t&0\\ e^t&e^t+te^t&0\\ e^t&2e^t+te^t&1\end{vmatrix}=e^{2t}.$$</div>
+  <div class="eq">$$\Rightarrow\ u_1(t)=\int_{t_0}^{t}\frac{W_1(s)}{W(s)}g(s)\,ds=-\frac14\int_{t_0}^{t}(2s+1)e^{-s}g(s)\,ds,\qquad u_2(t)=\frac12\int_{t_0}^{t}e^{-s}g(s)\,ds,\qquad u_3(t)=\frac14\int_{t_0}^{t}e^{s}g(s)\,ds.$$</div>
+  <p>For example, if $g(t)=4e^{t}$, then (choose $t_0=0$)</p>
+  <div class="eq">$$u_1(t)=-\int_0^t(2s+1)\,ds=-(t^2+t),\qquad u_2(t)=\int_0^t2\,ds=2t,\qquad u_3(t)=\int_0^te^{2s}\,ds=\frac12e^{2t}-\frac12.$$</div>
+  <div class="eq">$$\Rightarrow\ y_p(t)=\sum_{m=1}^{3}u_m(t)y_m(t)=-(t^2+t)e^t+2t\cdot te^t+\Big(\frac12e^{2t}-\frac12\Big)e^{-t}=e^t\Big(t^2-t+\frac12\Big)-\frac12e^{-t}.$$</div>
+  <p>Since $-\frac12e^{-t}$ solves the homogeneous equation, we may drop it: $\;y_p(t)=e^t\big(t^2-t+\tfrac12\big)$. $\#$</p>
+  <p class="zh">驗算：$(D-1)^2(D+1)\big[e^tp(t)\big]=e^t(p'''+2p'')$，取 $p=t^2-t+\frac12$ 得 $4e^t=g(t)$。</p>
+  </div>
+</section>
+
+<section id="model2">
+  <h2>以二階 ODE 建模 <span class="zh">(Modeling with second order ODEs)</span> <span class="pg">p.200–231</span></h2>
+
+  <h3 id="spring">彈簧與質點 <span class="zh">(Mass–spring systems)</span> <span class="pg">p.200–203</span></h3>
+  <p>A mass $m$ attached to a spring moves along the $x$-axis; $x(t)$ is the displacement from the natural position. By Newton's 2nd law,</p>
+  <div class="eq">$$(1)\quad m\,x''=F.$$</div>
+  <p><strong>Hooke's law.</strong> The restoring force of the spring is proportional to the displacement: $F=-kx$, $k\gt0$ (spring constant).</p>
+  <div class="eq">$$\Rightarrow\ (2)\quad m\,x''+k\,x=0.$$</div>
+  <p>Multiplying (2) by $x'$:</p>
+  <div class="eq">$$(3)\quad \frac{d}{dt}\Big(\frac m2(x')^2+\frac k2x^2\Big)=x'\big(mx''+kx\big)=0.$$</div>
+  <p>$\Rightarrow$ The total energy $E(t)=\underbrace{\tfrac m2(x')^2}_{\text{kinetic}}+\underbrace{\tfrac k2x^2}_{\text{potential}}$ is <u>conserved</u> along solutions of (2).</p>
+
+  <div class="box"><span class="lbl">Example (spring with gravity)</span>
+  <p>A mass hangs vertically on a spring; $y$ is measured upward. Then</p>
+  <div class="eq">$$(4)\quad m\,y''=-k\,y-mg.$$</div>
+  <p>The equilibrium position is $y^*=-\dfrac{mg}{k}$. Let $z=y-y^*$ $\Rightarrow$ $m\,z''=-k\,z$, which is again of the form (2). So gravity only shifts the equilibrium.</p>
+  </div>
+
+  <h3 id="friction">摩擦力與阻尼 <span class="zh">(Friction and damping)</span> <span class="pg">p.203–207</span></h3>
+  <p>Typical models of the friction force $F_f$:</p>
+  <div class="eq">$$(5)\quad F_f=-c\,x',\quad c\gt0\qquad(\text{linear / viscous damping})$$</div>
+  <div class="eq">$$(6)\quad F_f=\begin{cases}\ \ \gamma, & x'\lt0\\ -\gamma, & x'\gt0\end{cases}\qquad(\text{Coulomb / dry friction})$$</div>
+  <div class="eq">$$(7)\quad F_f=-\alpha\,x'|x'|,\quad\alpha\gt0\qquad(\text{Newtonian damping})$$</div>
+  <p><strong>Linear damping.</strong> With (5),</p>
+  <div class="eq">$$(8)\quad m\,x''+c\,x'+k\,x=0.$$</div>
+  <p>Let</p>
+  <div class="eq">$$(9)\quad E(t)=\frac m2(x')^2+\frac k2x^2\ \Rightarrow\ \frac{dE}{dt}=x'\big(mx''+kx\big)=-c\,(x')^2\le0.$$</div>
+  <p>$\Rightarrow$ Energy is dissipated. The characteristic equation of (8) is $m\omega^2+c\,\omega+k=0$:</p>
+  <div class="eq">$$\omega=\frac1{2m}\Big\{-c\pm\sqrt{c^2-4km}\Big\}.$$</div>
+  <p>If $c\gt0$, both roots have negative real parts $\Rightarrow x(t)\to0$ as $t\to\infty$:</p>
+  <ul>
+    <li>$c^2\gt4km$: overdamped（過阻尼）, two negative real roots;</li>
+    <li>$c^2=4km$: critically damped（臨界阻尼）, a double root $-c/2m$;</li>
+    <li>$c^2\lt4km$: underdamped（欠阻尼）, $x(t)$ oscillates with amplitude $\sim e^{-ct/2m}$.</li>
+  </ul>
+  <p><strong>Newtonian damping.</strong> With (7),</p>
+  <div class="eq">$$(10)\quad m\,x''+\alpha|x'|x'+k\,x=0\ \Rightarrow\ \frac{dE}{dt}=-\alpha|x'|(x')^2\le0.$$</div>
+  <p>Equation (10) is <u>nonlinear</u>, but the energy is still non-increasing.</p>
+
+  <h3 id="nlspring">非線性回復力與單擺 <span class="zh">(Nonlinear restoring force, pendulum)</span> <span class="pg">p.207–209</span></h3>
+  <p>In general, the restoring force is a function of $x$:</p>
+  <div class="eq">$$(11)\quad m\,x''+f(x)=0.$$</div>
+  <p>(A) Mass on a <em>hard</em> spring:</p>
+  <div class="eq">$$(12)\quad m\,x''=-k\,(1+a^2x^2)\,x.$$</div>
+  <p>(B) Mass on a <em>soft</em> spring:</p>
+  <div class="eq">$$(13)\quad m\,x''=-k\,(1-a^2x^2)\,x\equiv-f(x)\qquad(|x|\lt\tfrac1a).$$</div>
+  <p>Here $f(x)=k(1-a^2x^2)x$ satisfies $f'(x)=k(1-3a^2x^2)\gt0$ for $|x|\lt\frac1{\sqrt3\,a}$, and $f''(x)=-6ka^2x\lt0$ for $0\lt x\lt\frac1a$: the restoring force grows more slowly than linearly.</p>
+
+  <div class="box"><span class="lbl">Example (Motion of pendulum)</span>
+  <p>A mass $m$ on a rod of length $\ell$; $x$ is the angle from the vertical. The tangential component of gravity gives</p>
+  <div class="eq">$$m\ell\,x''=-mg\sin x\ \Rightarrow\ (14)\quad x''=-\frac g\ell\sin x\equiv-f(x),\qquad f(x)=\frac g\ell\sin x.$$</div>
+  <p class="zh">小角度時 $\sin x\approx x$，得 $x''+\frac g\ell x=0$，週期約 $2\pi\sqrt{\ell/g}$（網頁補充）。</p>
+  </div>
+
+  <p><strong>Energy for (15).</strong> Consider</p>
+  <div class="eq">$$(15)\quad x''+f(x)=0.$$</div>
+  <p>Define</p>
+  <div class="eq">$$(16)\quad F(x)\equiv\int_{x_0}^{x}f(s)\,ds,\qquad (17)\quad E\big(x(t),x'(t)\big)\equiv\frac12\big(x'(t)\big)^2+F\big(x(t)\big).$$</div>
+  <p>Differentiating $E$:</p>
+  <div class="eq">$$\frac{dE}{dt}=x'x''+f(x)\,x'=x'\underbrace{\big(x''+f(x)\big)}_{=0}=0.$$</div>
+  <p>$\Rightarrow$ The energy function $E$ is <u>conserved</u> along the solution $x$ of (15). (Here $x_0\equiv x(0)$.)</p>
+
+  <h3 id="lienard">Liénard 方程與能量法 <span class="pg">p.209–218</span></h3>
+  <p>More general nonlinear second order ODEs are of the form</p>
+  <div class="eq">$$(18)\quad x''+f(x)\,x'+g(x)=0,\qquad f,g\ \text{continuous}.$$</div>
+  <p>Define</p>
+  <div class="eq">$$(19)\quad G(x)\equiv\int_{x_0}^{x}g(s)\,ds,\qquad (20)\quad E(t)=E(x,x')(t)\equiv\frac12\big(x'(t)\big)^2+G\big(x(t)\big).$$</div>
+  <p>Then</p>
+  <div class="eq">$$\frac{dE}{dt}=x'\big(x''+g(x)\big)=x'\big(-f(x)x'\big)=-f(x)(x')^2.$$</div>
+  <div class="eq">$$\Rightarrow\ E(t)\le E\big(x(0),x'(0)\big)\quad\text{if } f(x(t))\ge0\ \ \forall t\ge0.$$</div>
+  <p><strong>Note.</strong> Equation (18) is called the <u>Liénard equation</u> when $f,g$ are $C^1$ functions, $f(x)\ge0\ \forall x\in\mathbb R$, and $x\,g(x)\gt0\ \forall x\neq0$.</p>
+
+  <div class="box"><span class="lbl">Example (Duffing equation with damping)</span>
+  <div class="eq">$$(21)\quad x''+f(x)\,x'+\big(\omega^2x+\beta x^3\big)=0,$$</div>
+  <p>where $f(x)\ge0$ ($f(x)x'$ is the damping term), $\omega,\beta$ are positive constants, $f\in C^1(\mathbb R)$. The energy function $E$ in (20) for this equation is (take $x_0=0$)</p>
+  <div class="eq">$$(22)\quad E(x,x')(t)\equiv\frac12\big(x'(t)\big)^2+\frac12\omega^2x^2+\frac14\beta x^4\qquad(E\text{ is a convex function}).$$</div>
+  <p>Again we have</p>
+  <div class="eq">$$\frac{dE}{dt}=x'\big(-f(x)x'\big)=-f(x)(x')^2\le0$$</div>
+  <div class="eq">$$\Rightarrow\ (23)\quad E\big(x(t_2),x'(t_2)\big)\le E\big(x(t_1),x'(t_1)\big)\quad\text{if }t_2\ge t_1.$$</div>
+  <p>Given $t\ge0$, let the constant $E_t\equiv E\big(x(t),x'(t)\big)$. Then</p>
+  <div class="eq">$$(24)\quad E_t\le E_0\equiv E\big(x(0),x'(0)\big).$$</div>
+  </div>
+
+  <p><strong>Geometric picture.</strong> Let $x'\equiv y$. Then</p>
+  <div class="eq">$$E(x,y)=\frac12y^2+\frac12\omega^2x^2+\frac14\beta x^4,$$</div>
+  <p>which is a function of $x,y$. For given $t\ge0$,</p>
+  <div class="eq">$$\Gamma_t\equiv\big\{(x,y)\ \big|\ E(x,y)=E_t\big\}$$</div>
+  <p>forms a closed level curve of $E$. Let $P(\Gamma_t)$ be the projection of $\Gamma_t$ onto the $x$–$y$ plane. From (23) and the form of $E$ in (22), $P(\Gamma_{t_2})$ is inside the region enclosed by $P(\Gamma_{t_1})$ if $t_2\gt t_1$. We use the notation</p>
+  <div class="eq">$$(25)\quad P(\Gamma_{t_2})\subset P(\Gamma_{t_1}).$$</div>
+  <p>Choose a sequence of times</p>
+  <div class="eq">$$(26)\quad\{t_0\lt t_1\lt t_2\lt\cdots\lt t_n\}.$$</div>
+  <p>Also assume that $f$ in (21) satisfies</p>
+  <div class="eq">$$(27)\quad\begin{cases}f(x)\gt0, & \forall x\neq0\\ f(0)=0, & f\in C^1.\end{cases}$$</div>
+  <div class="eq">$$\Rightarrow\ E_{t'}\le E_t\ \ \forall t'\gt t\ \Rightarrow\ E_{t_j}\le E_{t_i}\ \ \forall j\gt i\ \Rightarrow\ P(\Gamma_{t_{i+1}})\subset P(\Gamma_{t_i}),\quad i=0,1,\dots,n-1.$$</div>
+
+  <div class="box"><span class="lbl">互動圖：阻尼 Duffing 方程的相軌跡與能量等高線（網頁新增）</span>
+  <p class="zh">方程 $x''+c\,x^2x'+(\omega^2x+\beta x^3)=0$，即取 $f(x)=c\,x^2$（滿足 (27)）。灰色為 $E(x,y)$ 的等高線 $P(\Gamma_t)$，藍色為從 $(x_0,0)$ 出發的軌跡：它一圈一圈穿過越來越小的等高線，趨向 $(0,0)$。$c=0$ 時能量守恆，軌跡就是一條封閉等高線。</p>
+  <div class="ctl">
+    <label>阻尼 $c$ = <output id="dc_o">0.60</output><input id="dc" type="range" min="0" max="2" step="0.05" value="0.6"></label>
+    <label>$\beta$ = <output id="db_o">1.00</output><input id="db" type="range" min="0" max="3" step="0.1" value="1"></label>
+    <label>$x_0$ = <output id="dx_o">2.0</output><input id="dx" type="range" min="0.5" max="2.4" step="0.1" value="2"></label>
+  </div>
+  <div class="fig" style="min-height:320px"><svg id="dsvg" role="img" aria-label="阻尼 Duffing 方程在 x-y 平面的軌跡與能量等高線"></svg></div>
+  <p class="zh" id="dout"></p>
+  </div>
+
+  <p>From the figure, the trajectory of the solution $x(t)$ is confined in a neighborhood of the equilibrium $(0,0)$ of</p>
+  <div class="eq">$$x''+f(x)\,x'+(\omega^2x+\beta x^3)=0\qquad\Big(\text{or}\ \begin{cases}x'=y\\ y'=-f(x)\,y-\omega^2x-\beta x^3\end{cases}\Big).$$</div>
+  <p>Note that the global minimum of $E(x,y)$ is $E(0,0)=0$, and by</p>
+  <div class="eq">$$\frac{dE}{dt}=-f(x)(x')^2\lt0\quad\text{whenever }x\neq0,\ x'\neq0\qquad(\text{assumption (27)}),$$</div>
+  <p>we have $\displaystyle\lim_{t_n\to\infty}E\big(x(t_n),x'(t_n)\big)=0$. By the continuity of $E$,</p>
+  <div class="eq">$$\Rightarrow\ \lim_{t_n\to\infty}x(t_n)=0,\qquad\lim_{t_n\to\infty}x'(t_n)=0.$$</div>
+  <p class="zh">網頁補充：$dE/dt$ 只在 $x=0$ 或 $x'=0$ 的點為 $0$，而這些點上（除原點外）軌跡不會停留，因此 $E$ 一定持續下降到 $0$；嚴格的論證可用 LaSalle 不變原理。</p>
+
+  <div class="box"><span class="lbl">Summary <span class="pg">p.217–218</span></span>
+  <p>Consider</p>
+  <div class="eq">$$(28)\quad x''+f(x)\,x'+(\omega^2x+\beta x^3)=0,$$</div>
+  <p>where $f$ satisfies (27). Write (28) as the $2\times2$ system</p>
+  <div class="eq">$$(29)\quad\begin{cases}x'=y\\ y'=-f(x)\,y-(\omega^2x+\beta x^3).\end{cases}$$</div>
+  <p>Then $(0,0)$ is the only equilibrium, and $(0,0)$ is <u>asymptotically stable</u>, i.e.,</p>
+  <div class="eq">$$(30)\quad\lim_{t\to\infty}\big(x(t),y(t)\big)=(0,0)\quad\text{if }(x(t),y(t))\text{ satisfies}\quad(31)\ \begin{cases}\text{System (29)}\\ (x(0),y(0))=(x_0,y_0)\neq(0,0).\end{cases}$$</div>
+  <p>For the general system</p>
+  <div class="eq">$$(32)\quad x''+f(x)\,x'+g(x)=0,$$</div>
+  <p>we assume $f$ satisfies (27), and $g$ satisfies</p>
+  <div class="eq">$$(33)\quad G(x)\equiv\int_0^xg(s)\,ds\gt0\ \ \forall x\neq0,\qquad g(0)=0,\ \ g(x)\neq0\ \ \forall x\neq0.$$</div>
+  <p>Then (32) can be written as</p>
+  <div class="eq">$$(34)\quad\begin{cases}x'=y\\ y'=-f(x)\,y-g(x).\end{cases}$$</div>
+  <p>$\Rightarrow$ $(0,0)$ is the only equilibrium of (34). Define $E\big(x(t),y(t)\big)\equiv\frac12y^2(t)+G\big(x(t)\big)$:</p>
+  <div class="eq">$$\Rightarrow\ \frac{dE}{dt}=y'y+g(x)\,x'=y\big(y'+g(x)\big)=-f(x)\,y^2\le0\quad\forall x,y\ \Rightarrow\ (0,0)\text{ is stable.}$$</div>
+  </div>
+
+  <h3 id="circuit">電路模型 <span class="zh">(Electric circuit models)</span> <span class="pg">p.219–229</span></h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>量</th><th>符號</th><th>單位</th></tr></thead><tbody>
+    <tr><td>Current（電流）</td><td>$I=I(t)$</td><td>amperes (A)</td></tr>
+    <tr><td>Resistance（電阻）</td><td>$R$</td><td>ohms (Ω)</td></tr>
+    <tr><td>Capacitance（電容）</td><td>$C$</td><td>farads (F)</td></tr>
+    <tr><td>Inductance（電感）</td><td>$L$</td><td>henrys (H)</td></tr>
+    <tr><td>Charge（電荷量）</td><td>$Q=Q(t)$</td><td>coulombs (C)</td></tr>
+    <tr><td>Impressed voltage（外加電壓）</td><td>$E(t)$</td><td>volts (V)</td></tr>
+  </tbody></table></div>
+  <p>$R,C,L$ are all positive constants. The circuit is a closed loop through a resistor $R$, a capacitor $C$, an inductor $L$ and a voltage source $E(t)$ (RLC circuit). The current is the rate of change of charge:</p>
+  <div class="eq">$$(1)\quad I=\frac{dQ}{dt}.$$</div>
+  <p>The flow of current in the circuit is governed by <u>Kirchhoff's 2nd law</u>: “In a closed circuit, the impressed voltage is equal to the sum of the voltage drops in the rest of the circuit.” Laws of electricity:</p>
+  <p>(A) The voltage drop across the resistor is $IR$. &nbsp; (B) The voltage drop across the capacitor is $Q/C$. &nbsp; (C) The voltage drop across the inductor is $L\,\dfrac{dI}{dt}$.</p>
+  <p>From Kirchhoff's 2nd law and (A)–(C),</p>
+  <div class="eq">$$(2)\quad E(t)=IR+\frac QC+L\frac{dI}{dt}.$$</div>
+  <p>Using (1), we have the following inhomogeneous linear 2nd order ODE for the charge:</p>
+  <div class="eq">$$(3)\quad L\frac{d^2Q}{dt^2}+R\frac{dQ}{dt}+\frac1CQ=E(t),\qquad(4)\quad\begin{cases}Q(t_0)=Q_0\\ Q'(t_0)=I(t_0)=I_0.\end{cases}$$</div>
+  <p>On the other hand, we can differentiate (2) to obtain (using $\frac{dQ}{dt}=I$)</p>
+  <div class="eq">$$(5)\quad L\,I''+R\,I'+\frac1CI=E'(t),\qquad(6)\quad\begin{cases}I(t_0)=I_0\\ I'(t_0)=\dfrac1L\Big(E(t_0)-I_0R-\dfrac{Q_0}{C}\Big)\quad\text{by (2)}.\end{cases}$$</div>
+  <p>Here $Q_0$ is provided by the initial conditions (4).</p>
+
+  <h3 id="circuit-sol">RLC 初值問題的解 <span class="pg">p.222–229</span></h3>
+  <p>Consider</p>
+  <div class="eq">$$(7)\quad\begin{cases}LQ''+RQ'+\dfrac1CQ=E(t) & \text{(A)}\\ Q(t_0)=Q_0,\quad Q'(t_0)=Q_0'.\end{cases}$$</div>
+  <p>The characteristic equation of (7)-(A) with $E(t)\equiv0$ is $Lm^2+Rm+\frac1C=0$:</p>
+  <div class="eq">$$m_1=\frac1{2L}\Big\{-R-\sqrt{R^2-4\tfrac LC}\Big\},\qquad m_2=\frac1{2L}\Big\{-R+\sqrt{R^2-4\tfrac LC}\Big\}.$$</div>
+  <p>To use variation of parameters, divide (7)-(A) by $L$: $\;Q''+\frac RLQ'+\frac1{LC}Q=\frac1LE(t)$. So the right-hand side is $E(t)/L$.</p>
+
+  <p><strong>(A) $R^2\gt4\frac LC$.</strong> The general solution of (7)-(A) with $E\equiv0$ is</p>
+  <div class="eq">$$\tilde y=C_1e^{m_1t}+C_2e^{m_2t}\qquad(y_1=e^{m_1t},\ y_2=e^{m_2t}).$$</div>
+  <p>Since $R^2-4\frac LC\lt R^2$ and $R,L,C\gt0$, we get $m_1,m_2\lt0$ $\Rightarrow\displaystyle\lim_{t\to\infty}\tilde y(t)=0$. The general solution of (7)-(A) is $y=\tilde y+y_p=C_1e^{m_1t}+C_2e^{m_2t}+y_p(t)$, where $y_p$ is a particular solution. Let $y_p=u_1y_1+u_2y_2$:</p>
+  <div class="eq">$$\begin{bmatrix}y_1&y_2\\ y_1'&y_2'\end{bmatrix}\begin{bmatrix}u_1'\\ u_2'\end{bmatrix}=\begin{bmatrix}0\\ E(t)/L\end{bmatrix}\ \Rightarrow\ u_1'=\frac{-y_2(t)E(t)}{L\,W(y_1,y_2)(t)},\quad u_2'=\frac{y_1(t)E(t)}{L\,W(y_1,y_2)(t)},$$</div>
+  <div class="eq">$$W(y_1,y_2)(t)=\begin{vmatrix}e^{m_1t}&e^{m_2t}\\ m_1e^{m_1t}&m_2e^{m_2t}\end{vmatrix}=(m_2-m_1)e^{(m_1+m_2)t}=\frac{\sqrt{R^2-4\frac LC}}{L}\,e^{(m_1+m_2)t}.$$</div>
+  <div class="eq">$$\Rightarrow\ u_1'=-k\,e^{-m_1t}E(t),\quad u_2'=k\,e^{-m_2t}E(t),\qquad k\equiv\frac1{\sqrt{R^2-4\frac LC}}.$$</div>
+  <div class="eq">$$\Rightarrow\ y_p(t)=k\Big[\underbrace{\int_0^te^{m_2(t-s)}E(s)\,ds}_{I_2(t)}-\underbrace{\int_0^te^{m_1(t-s)}E(s)\,ds}_{I_1(t)}\Big].$$</div>
+  <p>If $|E(t)|\le M$ for all $t\ge0$, then since $m_1,m_2\lt0$,</p>
+  <div class="eq">$$|I_j(t)|\le M\int_0^te^{m_j(t-s)}ds\le\frac M{|m_j|}\equiv M_j\quad\forall t\ge0,\ j=1,2.$$</div>
+  <p>So the solution stays bounded when the impressed voltage is bounded.</p>
+
+  <p><strong>(B) $R^2=4\frac LC$.</strong> Then $y_1=e^{-\frac R{2L}t}$, $y_2=t\,e^{-\frac R{2L}t}$, and</p>
+  <div class="eq">$$W(y_1,y_2)(t)=\begin{vmatrix}e^{-\frac R{2L}t}&te^{-\frac R{2L}t}\\ -\frac R{2L}e^{-\frac R{2L}t}&e^{-\frac R{2L}t}-\frac R{2L}te^{-\frac R{2L}t}\end{vmatrix}=e^{-\frac RLt}.$$</div>
+  <div class="eq">$$\Rightarrow\ u_1'=-\frac1L\,t\,e^{\frac R{2L}t}E(t),\qquad u_2'=\frac1L\,e^{\frac R{2L}t}E(t).$$</div>
+  <div class="eq">$$\Rightarrow\ y_p=u_1y_1+u_2y_2=\frac1L\int_0^t(t-s)\,e^{\frac R{2L}(s-t)}E(s)\,ds.$$</div>
+  <p>If $|E(s)|\le M$ for all $s\ge0$,</p>
+  <div class="eq">$$|y_p(t)|\le\frac ML\int_0^t(t-s)\,e^{-\frac R{2L}(t-s)}ds\le\frac ML\int_0^\infty\tau e^{-\frac R{2L}\tau}d\tau=\frac ML\Big(\frac{2L}{R}\Big)^2=\frac{4ML}{R^2}.$$</div>
+  <p class="zh">最後一個積分可用分部積分（IBP）算出：$\int_0^\infty\tau e^{-\lambda\tau}d\tau=1/\lambda^2$。</p>
+
+  <p><strong>(C) $R^2\lt4\frac LC$.</strong> Let</p>
+  <div class="eq">$$a\equiv-\frac R{2L},\qquad b\equiv\frac1{2L}\sqrt{4\tfrac LC-R^2}\ \Rightarrow\ y_1(t)=e^{at}\cos(bt),\quad y_2(t)=e^{at}\sin(bt).$$</div>
+  <div class="eq">$$W(y_1,y_2)=\begin{vmatrix}e^{at}\cos bt&e^{at}\sin bt\\ ae^{at}\cos bt-be^{at}\sin bt&ae^{at}\sin bt+be^{at}\cos bt\end{vmatrix}=b\,e^{2at}.$$</div>
+  <div class="eq">$$\Rightarrow\ u_1'=-\frac1{bL}e^{-at}\sin(bt)\,E(t),\qquad u_2'=\frac1{bL}e^{-at}\cos(bt)\,E(t).$$</div>
+  <div class="eq">$$\begin{aligned}\Rightarrow\ y_p&=\frac1{bL}\int_0^te^{a(t-s)}\big[\sin bt\cos bs-\cos bt\sin bs\big]E(s)\,ds\\ &=\frac1{bL}\int_0^te^{a(t-s)}\sin\big(b(t-s)\big)E(s)\,ds.\end{aligned}$$</div>
+  <p>If $|E(s)|\le M$, since $|\sin(b(t-s))|\le1$ and $a\lt0$,</p>
+  <div class="eq">$$|y_p(t)|\le\frac M{bL}\int_0^te^{a(t-s)}ds\le\frac M{bL\,|a|}=\frac{2M}{bR}.$$</div>
+
+  <h3 id="vdp">非線性電路：van der Pol 方程 <span class="pg">p.230–231</span></h3>
+  <p>From Kirchhoff's law we have</p>
+  <div class="eq">$$(8)\quad LQ''+RQ'+\frac1CQ=E(t)\ \Rightarrow\ Q''+\frac RLQ'+\frac1{LC}Q=\frac1LE(t),$$</div>
+  <p>where $L,R,C$ are constants. If $L,R$ and $C$ are functions of $Q$, then (8) becomes a nonlinear 2nd order ODE. For example:</p>
+  <p>(A) van der Pol equation (van der Pol oscillator), $\varepsilon\gt0$:</p>
+  <div class="eq">$$(9)\quad x''+\varepsilon(x^2-1)\,x'+x=0.$$</div>
+  <p>Equation (9) is a special form of the Liénard equation</p>
+  <div class="eq">$$(10)\quad x''+f(x)\,x'+g(x)=0.$$</div>
+  <p>For (9), define $E(t)\equiv\frac12\big(x'(t)\big)^2+\frac12x^2(t)$:</p>
+  <div class="eq">$$\Rightarrow\ \frac{dE}{dt}=x'(x''+x)=-\varepsilon(x^2-1)(x')^2\ \begin{cases}\lt0 & \text{if }|x|\gt1\\ \gt0 & \text{if }|x|\lt1\end{cases}\qquad(x'\neq0).$$</div>
+  <p class="zh">網頁補充：這裡 $f(x)=\varepsilon(x^2-1)$ 在 $|x|\lt1$ 時為負，不滿足 (27)：小振幅時能量增加、大振幅時能量減少，因此軌跡既不衰減到原點也不發散，而是趨向一條封閉軌道（極限環，limit cycle）。</p>
+</section>
+
+<section id="variation">
+  <h2>變分法 <span class="zh">(Calculus of Variations)</span> <span class="pg">p.232–281</span></h2>
+
+  <h3 id="cv-review">複習：函數的極值 <span class="zh">(Extrema of functions)</span> <span class="pg">p.232–234</span></h3>
+  <p>Given $f:\underbrace{(a,b)}_{I}\to\mathbb R$. $f$ has a relative minimum (maximum, respectively) at a point $x_0\in I$ if</p>
+  <div class="eq">$$(1)\quad f(x_0)\le f(x)\quad\big(f(x_0)\ge f(x),\ \text{resp.}\big)\qquad\forall x\in B_\delta(x_0)=\{x\ |\ |x-x_0|\lt\delta\}\ \text{ for some }\delta\gt0.$$</div>
+  <p>If $f$ is differentiable on $I$ and (1) holds, then</p>
+  <div class="eq">$$(2)\quad f'(x_0)=0.$$</div>
+  <p>Condition (2) is called the <u>necessary condition</u> for a local (relative) extremum of $f$ at $x_0$. The following conditions are <u>sufficient conditions</u> for $f$ having a relative extremum at $x_0$:</p>
+  <div class="eq">$$(3)\quad f'(x_0)=0,\qquad f''(x_0)\lt0\ \ (\text{rel. max})\qquad\big(f''(x_0)\gt0\ \text{for rel. min}\big).$$</div>
+  <p>If (2) holds, then we say $f$ is <u>stationary</u> at $x=x_0$, and $x=x_0$ is called a <u>critical point</u> of $f$.</p>
+  <p>In the above problems, we deal with the following <u>optimization problem</u></p>
+  <div class="eq">$$(4)\quad\min_{x\in I}f(x)\qquad\Big(\text{or }\max_{x\in I}f(x)\Big),$$</div>
+  <p>where $I$ is an <u>interval</u> in $\mathbb R$ and $f:I\to\mathbb R$. In this subject, we study the generalization of problem (4) in which $I$ becomes <u>a family of functions</u> (or a function space); for example, the interval $I$ becomes</p>
+  <div class="eq">$$\mathcal A\equiv\{g\in C^0([a,b])\}=\text{continuous functions on }[a,b].$$</div>
+
+  <h3 id="functional">泛函與變分問題 <span class="zh">(Functionals and variational problems)</span> <span class="pg">p.235–242</span></h3>
+  <p>The function $f$ in (4) is extended to a <u>functional</u> $J:\mathcal A\to\mathbb R$, where $\mathcal A$ is some function space. Then the optimization problem becomes: “Finding some $f\in\mathcal A$ such that $J(f)$ has the extreme value.”</p>
+  <div class="box"><span class="lbl">Example</span>
+  <div class="eq">$$(5)\quad\mathcal A\equiv\big\{f\in C^1([a,b])\ \big|\ f(a)=f(b)=0\big\}\qquad(f'\text{ is continuous on }[a,b]).$$</div>
+  <p>Define the functional $J:\mathcal A\to\mathbb R$ by</p>
+  <div class="eq">$$(6)\quad J(f)\equiv\int_a^b\Big(f(x)^2+\big(f'(x)\big)^2\Big)dx.$$</div>
+  <p>Then the optimization problem</p>
+  <div class="eq">$$(7)\quad\min_{f\in\mathcal A}J(f)$$</div>
+  <p>is called a <u>variational problem</u> of $J$ for $f\in\mathcal A$: we wish to find $f\in\mathcal A$ such that $J(f)$ has a relative (or absolute) minimum. It is easy to see that $J(f)\ge0\ \forall f\in\mathcal A$. So the absolute minimum of $J$ is attained at $0$, and obviously $g(x)\equiv0$ is a <u>minimizer</u> of $J$ (note that $g\in\mathcal A$).</p>
+  </div>
+
+  <p><strong>Examples of calculus of variations.</strong> The following examples of variational problems (functionals) are of the form</p>
+  <div class="eq">$$(8)\quad J(y)=\int_a^b\mathcal L\big(x,y(x),y'(x)\big)\,dx,\qquad y\in\mathcal A,$$</div>
+  <p>for some function space $\mathcal A$. The function $\mathcal L$ is called the <u>Lagrangian</u>.</p>
+
+  <div class="box"><span class="lbl">Example 1 (Arclength)</span>
+  <p>$\mathcal A\equiv\{y\in C^1([a,b])\ |\ y(a)=y_0,\ y(b)=y_1\}$. Define the functional</p>
+  <div class="eq">$$(9)\quad J(y)\equiv\int_a^b\sqrt{1+\big(y'(x)\big)^2}\,dx,\qquad y\in\mathcal A.$$</div>
+  <p>$\Rightarrow$ The functional $J$ maps any function $y\in\mathcal A$ into the arclength of the graph of $y$ over $[a,b]$, from $P(a,y_0)$ to $Q(b,y_1)$. Calculus of variations is to minimize $J(y)$ over all $y\in\mathcal A$.</p>
+  <p><strong>Note.</strong> Later we will show that the minimizer of $J$ is $y_0(x)$ whose graph is the straight line connecting $P(a,y_0)$ and $Q(b,y_1)$:</p>
+  <div class="eq">$$y_0(x)=\frac{y_1-y_0}{b-a}(x-a)+y_0.$$</div>
+  </div>
+
+  <div class="box"><span class="lbl">Example (Brachistochrone Problem，最速降線問題)</span>
+  <p>A bead（珠子）slides without friction along a curve $y=y(x)$ from $P(0,b)$ (at $t=0$, arclength $s=0$) to $Q(a,0)$ (at $t=T$, $s=S$) under gravity.</p>
+  <p><strong>Goal:</strong> find the trajectory $y=y(x)$, $y(0)=b$, $y(a)=0$, such that the time of descent $T$ is minimized.</p>
+  <p><strong>Formulation.</strong> The time of descent from $P$ to $Q$:</p>
+  <div class="eq">$$(10)\quad T=\int_0^T1\,dt=\int_0^S\frac{dt}{ds}\,ds,$$</div>
+  <p>using the arclength function $s=s(t)$ ($\Rightarrow t=t(s)$); $S$ is the total arclength of the curve. Since</p>
+  <div class="eq">$$(11)\quad\frac{ds}{dt}=v\ (\text{speed of the bead}),\qquad ds=\big(1+(y'(x))^2\big)^{1/2}dx,$$</div>
+  <p>by change of variables, $T$ in (10) becomes</p>
+  <div class="eq">$$(12)\quad T=\int_0^a\frac1v\big(1+(y'(x))^2\big)^{1/2}dx.$$</div>
+  <p>Since there is no friction between the bead and the curve, we have conservation of total energy:</p>
+  <div class="eq">$$\frac12mv^2+mgy=0+mgb\ \Rightarrow\ (13)\quad v=\sqrt{2g\big(b-y(x)\big)}.$$</div>
+  <p>Plugging $v$ in (13) into (12), the time of descent becomes</p>
+  <div class="eq">$$T=T(y)=\int_0^a\frac{\sqrt{1+(y'(x))^2}}{\sqrt{2g\big(b-y(x)\big)}}\,dx=\int_0^a\mathcal L(y,y')\,dx,\qquad\mathcal L(y,y')=\frac{\sqrt{1+(y')^2}}{\sqrt{2g(b-y)}}.$$</div>
+  </div>
+
+  <h3 id="normed">賦範線性空間 <span class="zh">(Normed linear spaces)</span> <span class="pg">p.243–251</span></h3>
+  <p><strong>Necessary conditions for extrema.</strong> Recall that the necessary condition for $f$ to have a relative min at $x=x_0$ is $f'(x_0)=0$, that is,</p>
+  <div class="eq">$$(14)\quad\lim_{x\to x_0}\frac{f(x)-f(x_0)}{x-x_0}=0.$$</div>
+  <p>But in the problem of calculus of variations, the definition of derivative in (14) cannot be applied to functionals: there is no traditional meaning of dividing by $y-y_0$ for $y,y_0\in\mathcal A$ (it is a function, not a number). We need a new definition for the <u>derivatives of functionals</u>.</p>
+  <p>To define the derivative of a functional $J$ at some $y_0\in\mathcal A$, we require a notion of closeness in $\mathcal A$, so that $J(y_0)$ can be compared to $J(y)$ when $y$ is close to $y_0$. $\Rightarrow$ We need $\mathcal A$ to have a linear algebraic structure. In particular, we assume that $\mathcal A$ is a subset of a <u>normed linear space</u>, i.e., it has the structure of a vector space and a distance (norm, metric) between elements.</p>
+
+  <div class="box"><span class="lbl">Def. (Real linear space)</span>
+  <p>A collection $V$ of objects $\{u,v,\dots\}$ is called a real linear space if $V$ satisfies</p>
+  <ol>
+    <li>There is a binary operation “$+$” on $V$ such that $u+v\in V$ if $u,v\in V$.</li>
+    <li>“$+$” is commutative and associative: $u+v=v+u$, $(u+v)+w=u+(v+w)$.</li>
+    <li>There is a zero element $0\in V$ (identity under “$+$”) such that $0+u=u\ \forall u\in V$.</li>
+    <li>$\alpha u\in V$ if $u\in V$ and $\alpha\in\mathbb R$.</li>
+    <li>For any $u\in V$, there exists $v\in V$ s.t. $u+v=0$ (inverse).</li>
+    <li>$\alpha(\beta u)=(\alpha\beta)u$, $(\alpha+\beta)u=\alpha u+\beta u$, $\alpha(u+v)=\alpha u+\alpha v$ $\ \forall u,v\in V$, $\alpha,\beta\in\mathbb R$.</li>
+    <li>$1\cdot u=u\ \forall u\in V$.</li>
+  </ol>
+  </div>
+  <p><strong>Examples.</strong> (A) $C([a,b])$ is a real linear space with addition and scalar multiplication defined as $(f+g)(x)=f(x)+g(x)$, $(\alpha f)(x)=\alpha f(x)$.</p>
+  <p>(B) $C^n([a,b])\equiv\Big\{f\ \Big|\ \dfrac{d^kf}{dx^k},\ 0\le k\le n,\ \text{are continuous on }[a,b]\Big\}$ (the derivatives at $x=a,b$ are one-sided derivatives) is also a real linear space.</p>
+  <p>Now we define the notion of “norm” on a real linear space, from which we can define the distance between $u$ and $v$ in $V$, or the “size” of $u\in V$.</p>
+  <div class="box"><span class="lbl">Def. (Norm)</span>
+  <p>Let $V$ be a real linear space. A <u>norm</u> on $V$ is a mapping $\|\cdot\|:V\to\mathbb R^+\cup\{0\}$, $y\mapsto\|y\|$, satisfying</p>
+  <p>(A) $\|y\|=0$ iff $y=0$; &nbsp; (B) $\|\alpha y\|=|\alpha|\,\|y\|\ \ \forall y\in V,\ \alpha\in\mathbb R$; &nbsp; (C) $\|y_1+y_2\|\le\|y_1\|+\|y_2\|$.</p>
+  <p>The real linear space $V$ with norm $\|\cdot\|$, denoted by $(V,\|\cdot\|)$, is called a <u>normed linear space</u>.</p>
+  </div>
+  <p><strong>Examples.</strong> (A) $V\equiv C([a,b])$ with</p>
+  <div class="eq">$$(15)\quad\|y\|_M\equiv\max_{a\le x\le b}|y(x)|.$$</div>
+  <p>(Exercise: show $\|\cdot\|_M$ is a norm.) $\Rightarrow(C([a,b]),\|\cdot\|_M)$ is a normed linear space.</p>
+  <p>(B) Let $V\equiv C^1([a,b])$. Define</p>
+  <div class="eq">$$(16)\quad\|y\|_W\equiv\max_{a\le x\le b}|y(x)|+\max_{a\le x\le b}|y'(x)|\qquad\text{for every }y\in V.$$</div>
+  <p>$\Rightarrow\|\cdot\|_W$ is a norm, and $(V,\|\cdot\|_W)$ is a normed linear space (Ex!).</p>
+  <p><strong>Note.</strong> The norm in (15) is called the <u>strong norm</u>, the one in (16) the <u>weak norm</u>. In $C^1([a,b])$, $\|y_1-y_2\|_W\lt\varepsilon$ implies $\|y_1-y_2\|_M\lt\varepsilon$ for any $y_1,y_2\in C^1([a,b])$. But $\|y_1-y_2\|_M\lt\varepsilon$ does not imply $\|y_1-y_2\|_W\lt C\varepsilon$. For example, given $0\lt\varepsilon\ll1$, let $V\equiv C^1([0,2\pi])$,</p>
+  <div class="eq">$$f(x)\equiv\frac\varepsilon2\cos\Big(\frac x\varepsilon\Big),\quad g(x)\equiv\frac\varepsilon2\sin\Big(\frac x\varepsilon\Big)\ \Rightarrow\ \|f-g\|_M\le\varepsilon,\ \text{but}\ \|f-g\|_W\le\varepsilon+\max_{0\le x\le2\pi}|f'(x)-g'(x)|\le\varepsilon+C$$</div>
+  <p>for some constant $C$ independent of $\varepsilon$.</p>
+  <p class="zh">網頁補充：$f'-g'=-\frac12\big(\sin\frac x\varepsilon+\cos\frac x\varepsilon\big)$，其最大絕對值為 $\frac{\sqrt2}2$，不會隨 $\varepsilon\to0$ 變小；所以兩函數在 $\|\cdot\|_M$ 下很近，在 $\|\cdot\|_W$ 下卻不近。</p>
+
+  <h3 id="first-var">泛函的導數：第一變分 <span class="zh">(First variation)</span> <span class="pg">p.251–263</span></h3>
+  <p>Recall: $f:(a,b)\to\mathbb R$ is a $C^1$ function. Choose $x_0\in(a,b)$:</p>
+  <div class="eq">$$\Delta f\equiv f(x_0+\Delta x)-f(x_0)=f'(x_0)\Delta x+o(\Delta x),$$</div>
+  <p>where $f'(x_0)\Delta x\equiv df(x_0,\Delta x)$ is called the <u>differential of $f$ at $x_0$</u>; it is the linear part of $\Delta f$. We wish to extend this idea to functionals.</p>
+  <p>Consider a functional $J:\mathcal A\to\mathbb R$, $\mathcal A$ a subset of a normed linear space $(V,\|\cdot\|)$. Let $y_0\in\mathcal A$. To increment $y_0$ we fix an element $h\in V$ such that</p>
+  <div class="eq">$$(17)\quad y_0+\varepsilon h\in\mathcal A\quad\text{for sufficiently small }\varepsilon.$$</div>
+  <p><strong>Note.</strong> $\varepsilon h$ in (17) is called the <u>variation</u> of $y_0$, denoted by $\delta y_0$. The total change of $J$ due to the variation $\delta y_0$ is</p>
+  <div class="eq">$$(18)\quad\Delta J\equiv J(y_0+\delta y_0)-J(y_0)=J(y_0+\varepsilon h)-J(y_0).$$</div>
+  <p>For given $y_0\in\mathcal A$ and $h$, $J(y_0+\varepsilon h)$ is a function of $\varepsilon$ only. Define</p>
+  <div class="eq">$$(19)\quad\mathcal J(\varepsilon)\equiv J(y_0+\varepsilon h),\qquad(20)\quad\mathcal J(0)=J(y_0).$$</div>
+  <p>If $\mathcal J$ is a $C^1$ function of $\varepsilon$, then by (18)–(20),</p>
+  <div class="eq">$$(21)\quad\Delta J=\mathcal J(\varepsilon)-\mathcal J(0)=\mathcal J'(0)\,\varepsilon+o(\varepsilon).$$</div>
+  <p>$\Rightarrow\mathcal J'(0)\varepsilon$ in (21) is like a differential of $J$.</p>
+  <div class="box"><span class="lbl">Def. (First variation of $J$)</span>
+  <p>Let $J:\mathcal A\to\mathbb R$ be a functional, $\mathcal A\subseteq V$ for some normed linear space $V$. Let $y_0\in\mathcal A$ and $h\in V$ such that $y_0+\varepsilon h\in\mathcal A$ for all sufficiently small $\varepsilon$. The <u>first variation</u> (or <u>Gâteaux derivative</u>) of $J$ at $y_0$ in the direction of $h$ is</p>
+  <div class="eq">$$(22)\quad\delta J(y_0,h)\equiv\mathcal J'(0)=\frac{d}{d\varepsilon}\big(J(y_0+\varepsilon h)\big)\Big|_{\varepsilon=0},$$</div>
+  <p>provided that the derivative exists. Such $h$ for which (22) exists is called an <u>admissible variation</u> at $y_0$.</p>
+  </div>
+
+  <div class="box"><span class="lbl">Example</span>
+  <p>Let $\mathcal A\equiv C^2([0,1])$ $(=V)$, $y_0(x)=x\in\mathcal A$, $h(x)=x^2\in\mathcal A$. Define $J$ on $\mathcal A$ by</p>
+  <div class="eq">$$J(y)\equiv\int_0^1\big(x^2-y^2+(y')^2\big)dx,\qquad y\in\mathcal A.$$</div>
+  <div class="eq">$$\begin{aligned}\Rightarrow\ J(y_0+\varepsilon h)&=\int_0^1\Big(x^2-(x+\varepsilon x^2)^2+(1+2\varepsilon x)^2\Big)dx=\int_0^1\big(-\varepsilon^2x^4-2\varepsilon x^3+4\varepsilon^2x^2+4\varepsilon x+1\big)dx\\ &=\Big[-\frac15\varepsilon^2x^5-\frac12\varepsilon x^4+\frac43\varepsilon^2x^3+2\varepsilon x^2+x\Big]_0^1=-\frac15\varepsilon^2-\frac12\varepsilon+\frac43\varepsilon^2+2\varepsilon+1=\frac{17}{15}\varepsilon^2+\frac32\varepsilon+1.\end{aligned}$$</div>
+  <div class="eq">$$\Rightarrow\ \delta J(y_0,h)=\frac{d}{d\varepsilon}\Big(\frac{17}{15}\varepsilon^2+\frac32\varepsilon+1\Big)\Big|_{\varepsilon=0}=\frac{34}{15}\varepsilon+\frac32\Big|_{\varepsilon=0}=\frac32,$$</div>
+  <p>which is the first variation of $J$ at $y_0$ in the direction of $h$.</p>
+  </div>
+
+  <p><strong>Necessary conditions</strong> (for $y_0$ to be a minimizer of $J$). Let $J:\mathcal A\to\mathbb R$, $\mathcal A\subseteq V$, and let $y_0\in\mathcal A$ be a local minimum of $J$ relative to a norm $\|\cdot\|$ in $V$. Also let $h\in V$ be such that</p>
+  <div class="eq">$$(23)\quad y_0+\varepsilon h\in\mathcal A\quad\text{for sufficiently small }\varepsilon.$$</div>
+  <p>Then $\mathcal J(\varepsilon)\equiv J(y_0+\varepsilon h)$ has a local minimum at $\varepsilon=0$</p>
+  <div class="eq">$$\Rightarrow\ (24)\quad\mathcal J'(0)\equiv\delta J(y_0,h)=0$$</div>
+  <p>for all $h$ satisfying (23) that are admissible variations at $y_0$.</p>
+  <div class="box"><span class="lbl">Thm.</span>
+  <p>Let $J:\mathcal A\to\mathbb R$ be a functional, $\mathcal A\subseteq V$. If $y_0\in\mathcal A$ provides a local minimum for $J$ relative to the norm $\|\cdot\|$, then</p>
+  <div class="eq">$$(25)\quad\delta J(y_0,h)=0\quad\text{for all admissible variations }h.$$</div>
+  <p>That is, $J$ is <u>stationary</u> at $y_0$ in all directions of admissible variations.</p>
+  </div>
+
+  <div class="box"><span class="lbl">Example</span>
+  <p>Consider $J:C^1([0,2\pi])\to\mathbb R$, $J(y)=\int_0^{2\pi}(y')^2dx$. Let $y_0(x)\equiv x$, $h(x)\equiv\sin x\in\mathcal A\equiv C^1([0,2\pi])$.</p>
+  <div class="eq">$$\begin{aligned}\Rightarrow\ J(y_0+\varepsilon h)&=\int_0^{2\pi}(1+\varepsilon\cos x)^2dx=\int_0^{2\pi}\big(\varepsilon^2\cos^2x+2\varepsilon\cos x+1\big)dx\\ &=\varepsilon^2\int_0^{2\pi}\frac{1+\cos2x}{2}dx+2\varepsilon\sin x\Big|_0^{2\pi}+2\pi=\pi\varepsilon^2+2\pi.\end{aligned}$$</div>
+  <div class="eq">$$\Rightarrow\ \delta J(y_0,h)=\frac{d}{d\varepsilon}\big(\pi\varepsilon^2+2\pi\big)\Big|_{\varepsilon=0}=2\pi\varepsilon\Big|_{\varepsilon=0}=0.$$</div>
+  <p>$\Rightarrow J$ is stationary at $y_0$ in the direction $h$.</p>
+  </div>
+
+  <p><strong>Recall</strong> (summary of the definitions). Choose $y_0\in\mathcal A$ and $h\in V$ such that $y_0+\varepsilon h\in\mathcal A$ for sufficiently small $\varepsilon$ ($\varepsilon h\equiv\delta y_0$ is the variation of $y_0$). Then</p>
+  <div class="eq">$$\Delta J\equiv J(y_0+\delta y_0)-J(y_0)=\mathcal J(\varepsilon)-\mathcal J(0)=\mathcal J'(0)\,\varepsilon+o(\varepsilon),\qquad\mathcal J(\varepsilon)\equiv J(y_0+\varepsilon h).$$</div>
+  <p><u>Necessary condition</u> for $y_0\in\mathcal A$ to be a local (relative) minimum of $J$: $\delta J(y_0,h)=0$ for all $h\in V$ satisfying $y_0+\varepsilon h\in\mathcal A$.</p>
+  <p>Similarly, we can define the <u>second variation of $J$ at $y_0$ in the direction of $h$</u> by</p>
+  <div class="eq">$$\delta^2J(y_0,h)\equiv\frac{d^2}{d\varepsilon^2}\big(J(y_0+\varepsilon h)\big)\Big|_{\varepsilon=0}.$$</div>
+
+  <div class="box"><span class="lbl">Example</span>
+  <p>$\mathcal A\equiv\{y\in C^1([0,1])\ |\ y(0)=0,\ y(1)=1\}\subset C^1([0,1])\equiv V$. Define $J(y)\equiv\int_0^1\big(1+(y')^2\big)dx$ for $y\in\mathcal A$. Let $y_0(x)\equiv x$, $h(x)\equiv x(1-x)$ $\Rightarrow y_0+\varepsilon h=x+\varepsilon x(1-x)\in\mathcal A$ (it equals $0$ at $x=0$ and $1$ at $x=1$).</p>
+  <div class="eq">$$\begin{aligned}J(y_0+\varepsilon h)&=\int_0^1\Big(1+\big(1+\varepsilon(1-2x)\big)^2\Big)dx=\int_0^1\Big(4\varepsilon^2x^2-4\varepsilon(1+\varepsilon)x+(\varepsilon^2+2\varepsilon+2)\Big)dx\\ &=\frac43\varepsilon^2-2\varepsilon(1+\varepsilon)+\varepsilon^2+2\varepsilon+2=\frac{\varepsilon^2}3+2.\end{aligned}$$</div>
+  <div class="eq">$$\Rightarrow\ \delta J(y_0,h)=\frac{d}{d\varepsilon}\Big(\frac{\varepsilon^2}3+2\Big)\Big|_{\varepsilon=0}=\frac23\varepsilon\Big|_{\varepsilon=0}=0,\qquad\delta^2J(y_0,h)=\frac{d^2}{d\varepsilon^2}\Big(\frac{\varepsilon^2}3+2\Big)\Big|_{\varepsilon=0}=\frac23\gt0.$$</div>
+  <p>$\Rightarrow J$ is stationary at $y_0(x)=x$ in the direction of $h$.</p>
+  <p><strong>Q:</strong> Can we say $y_0(x)=x$ is a local min of $J$?</p>
+  <p class="zh">網頁補充：可以，而且是全域最小。對任何 $h\in C^1([0,1])$、$h(0)=h(1)=0$，$J(y_0+h)=J(y_0)+2\int_0^1h'\,dx+\int_0^1(h')^2dx=J(y_0)+\int_0^1(h')^2dx\ge J(y_0)$，因為 $\int_0^1h'\,dx=h(1)-h(0)=0$。注意只看單一方向 $h$ 的二階變分 $\gt0$ 還不夠，要對所有方向都成立。</p>
+  </div>
+
+  <h3 id="euler-lagrange">Euler–Lagrange 方程 <span class="pg">p.264–275</span></h3>
+  <p>Consider the problem of calculus of variations</p>
+  <div class="eq">$$(1)\quad(\text{local})\ \min_{y\in\mathcal A}J(y)\qquad(\text{finding a local min of }J),$$</div>
+  <div class="eq">$$(2)\quad J(y)\equiv\int_a^b\mathcal L(x,y,y')\,dx,\qquad y\in C^2([a,b]),\qquad(3)\quad y(a)=y_0,\ y(b)=y_1.$$</div>
+  <p>$\mathcal L$ is a given $C^2$ function of $x,y$ and $y'$, and $\|\cdot\|$ is some norm in $C^2([a,b])$. Here $V\equiv C^2([a,b])$ and $\mathcal A\equiv\{y\in C^2([a,b])\ \text{satisfying (3)}\}$. Given $y\in\mathcal A$, to make $y+\varepsilon h\in\mathcal A$ we need to restrict $h$ to satisfy</p>
+  <div class="eq">$$(4)\quad h(a)=h(b)=0,\qquad h\in C^2([a,b]).$$</div>
+  <p>(Then $(y+\varepsilon h)(a)=y(a)+\varepsilon h(a)=y_0$ and $(y+\varepsilon h)(b)=y_1$, so $y+\varepsilon h\in\mathcal A$.) Next, since $J(y+\varepsilon h)=\int_a^b\mathcal L(x,y+\varepsilon h,y'+\varepsilon h')\,dx$, it follows that</p>
+  <div class="eq">$$\frac{d}{d\varepsilon}J(y+\varepsilon h)=\int_a^b\frac{\partial}{\partial\varepsilon}\mathcal L(x,y+\varepsilon h,y'+\varepsilon h')\,dx=\int_a^b\Big[\mathcal L_y(\cdot)\,h+\mathcal L_{y'}(\cdot)\,h'\Big]dx,$$</div>
+  <p>where $\mathcal L_y\equiv\dfrac{\partial\mathcal L}{\partial y}$, $\mathcal L_{y'}\equiv\dfrac{\partial\mathcal L}{\partial y'}$, evaluated at $(x,y+\varepsilon h,y'+\varepsilon h')$. $\Rightarrow$ A necessary condition for $y$ to be a local min of $J$ is</p>
+  <div class="eq">$$(5)\quad0=\int_a^b\Big[\mathcal L_y(x,y,y')\,h+\mathcal L_{y'}(x,y,y')\,h'\Big]dx\qquad\Big(\text{i.e. }\delta J(y,h)=\frac{d}{d\varepsilon}J(y+\varepsilon h)\Big|_{\varepsilon=0}=0\Big)$$</div>
+  <p>for all $h\in\{h\in C^2([a,b])\ |\ h(a)=h(b)=0\}$. Using integration by parts on the second term of (5) and $h(a)=h(b)=0$, we finally arrive at</p>
+  <div class="eq">$$(6)\quad0=\int_a^b\Big[\mathcal L_y(x,y,y')-\frac{d}{dx}\mathcal L_{y'}(x,y,y')\Big]h(x)\,dx.$$</div>
+  <p class="zh">網頁補充：分部積分的那一步是 $\int_a^b\mathcal L_{y'}h'\,dx=\big[\mathcal L_{y'}h\big]_a^b-\int_a^b\frac{d}{dx}(\mathcal L_{y'})\,h\,dx$，而邊界項因 $h(a)=h(b)=0$ 消失。</p>
+  <p>Let</p>
+  <div class="eq">$$(7)\quad f(x)\equiv\Big(\mathcal L_y-\frac{d}{dx}\mathcal L_{y'}\Big)\big(x,y(x),y'(x)\big).$$</div>
+  <p>Then $f\in C^0([a,b])$ and $f$ satisfies (from (6))</p>
+  <div class="eq">$$(8)\quad\int_a^bf(x)\,h(x)\,dx=0.$$</div>
+  <div class="box"><span class="lbl">Lemma</span>
+  <p>If $f$ is continuous on $[a,b]$ and $f$ satisfies (8) for all $h\in\{h\in C^2([a,b])\ |\ h(a)=h(b)=0\}$, then $f(x)=0\ \forall x\in[a,b]$.</p>
+  <p class="zh">網頁補充（證明想法）：若某點 $f(x_0)\gt0$，由連續性在某小區間 $(c,d)$ 上 $f\gt0$；取 $h=(x-c)^3(d-x)^3$（在 $(c,d)$ 內，區間外為 $0$），它屬於 $C^2$ 且 $h(a)=h(b)=0$，但 $\int fh\,dx\gt0$，矛盾。</p>
+  </div>
+  <p>From (6)–(8) and the above Lemma, we have the following theorem.</p>
+  <div class="box"><span class="lbl">Thm. (Euler–Lagrange equation)</span>
+  <p>If a function $y$ provides a local minimum for the functional</p>
+  <div class="eq">$$(9)\quad J(y)=\int_a^b\mathcal L(x,y,y')\,dx,$$</div>
+  <p>where $y\in C^2([a,b])$, $y(a)=y_0$, $y(b)=y_1$, then $y$ must satisfy the Euler–Lagrange equation</p>
+  <div class="eq">$$(10)\quad\mathcal L_y(x,y,y')-\frac{d}{dx}\Big(\mathcal L_{y'}(x,y,y')\Big)=0\qquad\text{for all }x\in[a,b].$$</div>
+  </div>
+  <p><strong>Note.</strong></p>
+  <p>(i) Equation (10) only holds for $J$ of the form (9).</p>
+  <p>(ii) $y(x)$ satisfying (10) is a <u>stationary point</u> (extremal) of $J$ in (9), since $\delta J(y,h)=0\ \forall h$. But it does not indicate that $y$ is a local min (it could be a local max, or neither).</p>
+  <p>(iii) Equation (10) is a 2nd order ODE for $y$. Indeed, by the chain rule, (10) can be written as</p>
+  <div class="eq">$$(11)\quad\mathcal L_y(x,y,y')-\mathcal L_{y'x}(x,y,y')-\mathcal L_{y'y}(x,y,y')\,y'-\mathcal L_{y'y'}(x,y,y')\,y''=0,$$</div>
+  <p>which is a 2nd order ODE if $\mathcal L_{y'y'}\neq0$. Here $\mathcal L_{y'x}\equiv\dfrac{\partial^2\mathcal L}{\partial x\partial y'}$, $\mathcal L_{y'y}\equiv\dfrac{\partial^2\mathcal L}{\partial y\partial y'}$, $\mathcal L_{y'y'}\equiv\dfrac{\partial^2\mathcal L}{\partial y'^2}$.</p>
+
+  <div class="box"><span class="lbl">Example (A) Arclength functional</span>
+  <div class="eq">$$J(y)=\int_a^b\sqrt{1+(y')^2}\,dx,\qquad y\in C^2([a,b]),\ y(a)=y_0,\ y(b)=y_1.$$</div>
+  <p>$\Rightarrow\mathcal L(x,y,y')=\sqrt{1+(y')^2}$ (only a function of $y'$) $\Rightarrow\mathcal L_y=0$, $\mathcal L_{y'}=\dfrac{y'}{\sqrt{1+(y')^2}}$. Equation (10) becomes</p>
+  <div class="eq">$$\frac{d}{dx}\Big(\frac{y'}{\sqrt{1+(y')^2}}\Big)=0\ \Rightarrow\ \frac{y'}{\sqrt{1+(y')^2}}=C\ \Rightarrow\ y'=K\ \text{ for some constant }K$$</div>
+  <div class="eq">$$\Rightarrow\ y(x)=Kx+M,\ y(a)=y_0,\ y(b)=y_1\ \Rightarrow\ y(x)=\frac{y_1-y_0}{b-a}\,x+\frac{by_0-ay_1}{b-a},$$</div>
+  <p>which is a linear function connecting $(a,y_0)$ and $(b,y_1)$.</p>
+  </div>
+
+  <div class="box"><span class="lbl">Example (B) Brachistochrone problem</span>
+  <div class="eq">$$J(y)=\int_0^a\frac{\sqrt{1+(y')^2}}{\sqrt{2g(b-y)}}\,dx\ \Rightarrow\ (12)\quad\mathcal L(x,y,y')=\frac{\sqrt{1+(y')^2}}{\sqrt{2g(b-y)}}\ \text{ is only a function of }y\text{ and }y'.$$</div>
+  <p><strong>Claim:</strong> for $\mathcal L=\mathcal L(y,y')$ as in (12), the Euler–Lagrange equation implies $\mathcal L(y,y')-y'\mathcal L_{y'}(y,y')=C$.</p>
+  <p><em>Pf:</em> Suppose $y$ satisfies (10). Then</p>
+  <div class="eq">$$\begin{aligned}\frac{d}{dx}\big(\mathcal L(y,y')-y'\mathcal L_{y'}(y,y')\big)&=\frac{d\mathcal L}{dx}-y''\mathcal L_{y'}-y'\frac{d}{dx}\mathcal L_{y'}=\mathcal L_yy'+\mathcal L_{y'}y''-y''\mathcal L_{y'}-y'\frac{d}{dx}\mathcal L_{y'}\\ &=y'\Big(\mathcal L_y-\frac{d}{dx}\mathcal L_{y'}\Big)=0\quad\text{since }y\text{ satisfies (10)}.\end{aligned}$$</div>
+  <div class="eq">$$\Rightarrow\ (13)\quad\frac{d}{dx}\Big(\mathcal L(y,y')-y'\mathcal L_{y'}(y,y')\Big)=0\ \Rightarrow\ \mathcal L-y'\mathcal L_{y'}=C.\qquad\#$$</div>
+  <p>So by (12) and (13),</p>
+  <div class="eq">$$\frac{\sqrt{1+(y')^2}}{\sqrt{2g(b-y)}}-y'\frac{\partial}{\partial y'}\Big(\frac{\sqrt{1+(y')^2}}{\sqrt{2g(b-y)}}\Big)=C\ \Rightarrow\ \frac1{\sqrt{2g}}\Big(\frac{\sqrt{1+(y')^2}}{\sqrt{b-y}}-\frac{(y')^2}{\sqrt{b-y}\sqrt{1+(y')^2}}\Big)=C.$$</div>
+  <p>Absorbing $\sqrt{2g}$ into the constant (still called $C$):</p>
+  <div class="eq">$$\sqrt{1+(y')^2}-\frac{(y')^2}{\sqrt{1+(y')^2}}=C\sqrt{b-y}\ \Rightarrow\ \frac1{\sqrt{1+(y')^2}}=C\sqrt{b-y}\ \Rightarrow\ \Big(\frac{dy}{dx}\Big)^2=\frac{1-C^2(b-y)}{C^2(b-y)}$$</div>
+  <div class="eq">$$\Rightarrow\ (14)\quad dx=-\frac{\sqrt{b-y}}{\sqrt{C_1-(b-y)}}\,dy,\qquad C_1\equiv\frac1{C^2}.$$</div>
+  <p>(We choose the “$-$” sign since $\frac{dy}{dx}\lt0$ from the figure.) We parametrize $y$ by</p>
+  <div class="eq">$$(15)\quad b-y=C_1\sin^2\frac\phi2\ \Rightarrow\ \frac{dy}{d\phi}=-C_1\cos\frac\phi2\sin\frac\phi2.$$</div>
+  <div class="eq">$$\Rightarrow\ \frac{dx}{d\phi}=-\frac{\sqrt{\sin^2\frac\phi2}}{\sqrt{1-\sin^2\frac\phi2}}\Big(-C_1\cos\frac\phi2\sin\frac\phi2\Big)=C_1\sin^2\frac\phi2=\frac{C_1}2(1-\cos\phi)\ \Rightarrow\ x(\phi)=\frac{C_1}2(\phi-\sin\phi)+C_2.$$</div>
+  <p>We have the following parametrization $(x(\phi),y(\phi))$ for the path in the $x$–$y$ plane:</p>
+  <div class="eq">$$(16)\quad\begin{cases}x(\phi)=\dfrac{C_1}2(\phi-\sin\phi)+C_2\\[4pt] y(\phi)=b-C_1\sin^2\dfrac\phi2,\end{cases}$$</div>
+  <p>which is a <u>cycloid</u>（擺線）.</p>
+  <p class="zh">網頁補充：曲線過起點 $P(0,b)$（$\phi=0$）得 $C_2=0$；$C_1$ 與終點的 $\phi_1$ 由 $x(\phi_1)=a$、$y(\phi_1)=0$ 決定。</p>
+  </div>
+
+  <div class="box"><span class="lbl">互動圖：最速降線與直線的下滑時間（網頁新增）</span>
+  <p class="zh">起點 $P(0,b)$，$b=1$ 公尺，$g=9.8\ \text{m/s}^2$，終點 $Q(a,0)$。藍色為擺線 (16)，灰色虛線為直線。下滑時間：擺線 $T=\phi_1\sqrt{C_1/(2g)}$，直線 $T=\sqrt{2(a^2+b^2)/(gb)}$。</p>
+  <div class="ctl">
+    <label>終點 $a$ = <output id="ba_o">2.0</output><input id="ba" type="range" min="0.3" max="4" step="0.1" value="2"></label>
+  </div>
+  <div class="fig" style="min-height:260px"><svg id="bsvg" role="img" aria-label="從 P 到 Q 的擺線與直線"></svg></div>
+  <p class="zh" id="bout"></p>
+  </div>
+
+  <div class="box"><span class="lbl">Summary (Euler–Lagrange equation) <span class="pg">p.275–276</span></span>
+  <p>If $y$ provides a local min for $J(y)=\int_a^b\mathcal L(x,y,y')\,dx$, where $y\in C^2([a,b])$, $y(a)=y_0$, $y(b)=y_1$, then $y$ satisfies the Euler–Lagrange equation</p>
+  <div class="eq">$$(*)\quad\mathcal L_y-\frac{d}{dx}\big(\mathcal L_{y'}\big)=0.$$</div>
+  <p>Equation $(*)$ provides a necessary condition for a local min. The solutions of $(*)$ are called the (local) <u>extremals</u>. If $y$ is an extremal, then the first variation</p>
+  <div class="eq">$$(**)\quad\delta J(y,h)=0\qquad\forall h\in V\ \text{with}\ h(a)=h(b)=0,$$</div>
+  <p>and $J$ is stationary at $y$ in all directions $h$. $\Rightarrow$ If $y\in C^2([a,b])$, then equations $(*)$ and $(**)$ are equivalent.</p>
+  </div>
+
+  <h3 id="first-integral">首次積分 <span class="zh">(First integrals)</span> <span class="pg">p.276–281</span></h3>
+  <p>Euler–Lagrange equation</p>
+  <div class="eq">$$(1)\quad\mathcal L_y(x,y,y')-\frac{d}{dx}\Big(\mathcal L_{y'}(x,y,y')\Big)=0$$</div>
+  <p>is a second order ODE. We study the following types of Lagrangians so that (1) can be reduced to a simpler equation involving only $x$, $y$ and $y'$ (but not $y''$).</p>
+  <p><strong>(A) $\mathcal L=\mathcal L(x,y)$.</strong> $\Rightarrow\mathcal L_{y'}=0$ $\Rightarrow$ the E–L equation becomes $\mathcal L_y(x,y)=0$, which is an algebraic equation of $y$ $\Rightarrow g(x,y)=C$ for some $g$ and for any $x$.</p>
+  <p><strong>(B) $\mathcal L=\mathcal L(x,y')$.</strong> Then the E–L equation becomes</p>
+  <div class="eq">$$(2)\quad\frac{d}{dx}\big(\mathcal L_{y'}(x,y')\big)=0.$$</div>
+  <p>Integrating (2) w.r.t. $x$, we have</p>
+  <div class="eq">$$(3)\quad\mathcal L_{y'}(x,y')=C\quad\text{for any constant }C.$$</div>
+  <p><em>Example.</em> $\mathcal L(x,y')=f(x)+g(x)(y')^2\Rightarrow\mathcal L_{y'}=2g(x)y'$. By (3), the E–L equation becomes</p>
+  <div class="eq">$$2g(x)\,y'=C\ \Rightarrow\ y'=\frac{C}{2g(x)}\ \Rightarrow\ y=\int\frac{C}{2g(x)}\,dx.$$</div>
+  <p><strong>(C) $\mathcal L=\mathcal L(y,y')$.</strong> Then the E–L equation (1) becomes</p>
+  <div class="eq">$$(4)\quad\mathcal L(y,y')-y'\mathcal L_{y'}(y,y')=C\quad\text{for any constant }C.$$</div>
+  <p><em>Proof.</em></p>
+  <div class="eq">$$(5)\quad\frac{d}{dx}\Big(\mathcal L(y,y')-y'\mathcal L_{y'}(y,y')\Big)=\mathcal L_yy'+\mathcal L_{y'}y''-y'\frac{d}{dx}\big(\mathcal L_{y'}\big)-y''\mathcal L_{y'}=y'\Big(\mathcal L_y-\frac{d}{dx}\big(\mathcal L_{y'}\big)\Big).$$</div>
+  <p>$\Rightarrow$ If $y$ satisfies the E–L equation, then from (5), $\frac{d}{dx}(\mathcal L-y'\mathcal L_{y'})=0\Rightarrow\mathcal L(y,y')-y'\mathcal L_{y'}(y,y')=C$ for any constant $C$. Conversely, if $\mathcal L_y-\frac{d}{dx}(\mathcal L_{y'})=0$, then from (5) $\mathcal L-y'\mathcal L_{y'}=C$ for some constant $C$. $\Rightarrow$ The E–L equation (1) is equivalent to $\mathcal L-y'\mathcal L_{y'}=C$ if $\mathcal L=\mathcal L(y,y')$ (for solutions with $y'\not\equiv0$). $\#$</p>
+  <div class="box"><span class="lbl">Definition</span>
+  <p>A <u>first integral</u> of a second order ODE</p>
+  <div class="eq">$$(6)\quad F(x,y,y',y'')=0$$</div>
+  <p>is an expression of the form $g(x,y,y')$ which is a constant when $y$ is a solution of (6).</p>
+  </div>
+  <p><strong>Examples.</strong> (A) If $\mathcal L=\mathcal L(x,y')$, then $\mathcal L_{y'}(x,y')$ is a first integral of the E–L equation (that is, $\mathcal L_{y'}(x,y')=C$ when $y$ solves the E–L equation). (B) If $\mathcal L=\mathcal L(y,y')$, then $\mathcal L-y'\mathcal L_{y'}$ is a first integral of the E–L equation.</p>
+  <div class="box"><span class="lbl">Example</span>
+  <p>$\mathcal L(y,y')=y^2+yy'+(y'-2)^2$.</p>
+  <div class="eq">$$\Rightarrow\ \mathcal L-y'\mathcal L_{y'}=y^2+yy'+(y')^2-4y'+4-y'\big(y+2(y'-2)\big)=-(y')^2+y^2+4$$</div>
+  <p>is a first integral of the E–L equation.</p>
+  <p><strong>Note.</strong> The E–L equation for this problem is</p>
+  <div class="eq">$$\mathcal L_y-\frac{d}{dx}\big(\mathcal L_{y'}\big)=0\ \Rightarrow\ (2y+y')-\frac{d}{dx}\big(y+2(y'-2)\big)=0\ \Rightarrow\ y''=y.$$</div>
+  <p class="zh">網頁補充（驗算）：若 $y''=y$，則 $\frac{d}{dx}\big(y^2-(y')^2+4\big)=2yy'-2y'y''=0$，確實是常數。</p>
+  </div>
+</section>
+
+
+</main>
+</div>
+
+<script>
+{
+const s=document.getElementById('lsvg'),ia=document.getElementById('ia'),ib=document.getElementById('ib'),iy=document.getElementById('iy');
+const oa=document.getElementById('oa'),ob=document.getElementById('ob'),oy=document.getElementById('oy');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const a=+ia.value,b=+ib.value,y0=+iy.value,K=a/b;
+  oa.textContent=a.toFixed(1);ob.textContent=b.toFixed(2);oy.textContent=y0.toFixed(2);
+  const T=8/a,ymax=Math.max(K,y0)*1.15,L=44,R=16,Tp=14,B=30;
+  const X=t=>L+(W-L-R)*t/T,Y=y=>Tp+(H-Tp-B)*(1-y/ymax);
+  const f=t=>K/(1+((a-b*y0)/(b*y0))*Math.exp(-a*t));
+  let d='';for(let i=0;i<=200;i++){const t=T*i/200;d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(f(t)).toFixed(1)}
+  const sm=W<520;
+  s.innerHTML=`<g font-family="Inter,sans-serif" font-size="13" fill="var(--mute)">
+  <path d="M${L} ${Tp}V${H-B}H${W-R}" stroke="var(--mute)" fill="none"/>
+  <path d="M${L} ${Y(K)}H${W-R}" stroke="var(--blue)" stroke-dasharray="6 5" fill="none"/>
+  <text x="${L-6}" y="${Y(K)+4}" text-anchor="end" fill="var(--blue)">a/b</text>
+  <text x="${W-R}" y="${H-B-8}" text-anchor="end">t</text><text x="${L-6}" y="${Tp+10}" text-anchor="end">y</text>
+  ${sm?'':`<text x="${L-6}" y="${H-B+4}" text-anchor="end">0</text><text x="${X(T)}" y="${H-12}" text-anchor="middle">${T.toFixed(1)}</text>`}
+  <path d="${d}" stroke="var(--ink)" stroke-width="2.6" fill="none"/>
+  <circle cx="${X(0)}" cy="${Y(y0)}" r="5" fill="var(--blue)"/>
+  <text x="${L+8}" y="${Y(y0)+(y0>K?-8:16)}" fill="var(--ink)">y₀</text></g>`;
+};
+[ia,ib,iy].forEach(e=>e.addEventListener('input',draw));
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+<script>
+{
+const s=document.getElementById('bsvg'),ia=document.getElementById('ba'),oa=document.getElementById('ba_o'),out=document.getElementById('bout');
+const g=9.8,b=1;
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const a=+ia.value;oa.textContent=a.toFixed(1);
+ const r=p=>(p-Math.sin(p))/(1-Math.cos(p));let lo=1e-6,hi=2*Math.PI-1e-6;for(let i=0;i<80;i++){const m=(lo+hi)/2;r(m)<a/b?lo=m:hi=m}
+ const p1=(lo+hi)/2,C1=2*b/(1-Math.cos(p1));
+ const pts=[];for(let i=0;i<=200;i++){const p=p1*i/200;pts.push([C1/2*(p-Math.sin(p)),b-C1*Math.sin(p/2)**2])}
+ const ymin=Math.min(0,...pts.map(q=>q[1]))-0.12,L=40,R=16,Tp=14,B=26,sc=Math.min((W-L-R)/a,(H-Tp-B)/(b-ymin));
+ const X=v=>L+v*sc,Y=v=>Tp+(b-v)*sc;
+ const d=pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
+ const Tc=p1*Math.sqrt(C1/(2*g)),Tl=Math.sqrt(2*(a*a+b*b)/(g*b));
+ s.innerHTML=`<g font-family="Inter,sans-serif" font-size="13" fill="var(--mute)"><path d="M${L} ${Tp}V${Y(ymin)}M${L} ${Y(0)}H${W-R}" stroke="var(--mute)"/>
+ <path d="M${X(0)} ${Y(b)}L${X(a)} ${Y(0)}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 4"/>
+ <path d="${d}" stroke="var(--blue)" stroke-width="2.4" fill="none"/>
+ <circle cx="${X(0)}" cy="${Y(b)}" r="4" fill="var(--ink)"/><circle cx="${X(a)}" cy="${Y(0)}" r="4" fill="var(--ink)"/>
+ <text x="${X(0)+8}" y="${Y(b)+4}" fill="var(--ink)">P(0, 1)</text><text x="${X(a)-6}" y="${Y(0)+18}" text-anchor="end" fill="var(--ink)">Q(${a.toFixed(1)}, 0)</text></g>`;
+ out.textContent=`擺線 ${Tc.toFixed(3)} 秒，直線 ${Tl.toFixed(3)} 秒，擺線快 ${((1-Tc/Tl)*100).toFixed(1)}%。`+(a/b>Math.PI/2?'（a/b > π/2 時擺線會先降到 Q 以下再上升，仍然比較快。）':'');};
+ia.addEventListener('input',draw);const ro=new ResizeObserver(draw);ro.observe(s);
+}
+
+</script>
+<script>
+{
+const s=document.getElementById('dsvg'),ic=document.getElementById('dc'),ib=document.getElementById('db'),ix=document.getElementById('dx'),oc=document.getElementById('dc_o'),ob=document.getElementById('db_o'),ox=document.getElementById('dx_o'),out=document.getElementById('dout');
+const w2=1;
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const c=+ic.value,b=+ib.value,x0=+ix.value;oc.textContent=c.toFixed(2);ob.textContent=b.toFixed(2);ox.textContent=x0.toFixed(1);
+ const E=(x,y)=>y*y/2+w2*x*x/2+b*x**4/4,F=(x,y)=>[y,-c*x*x*y-w2*x-b*x**3];
+ const E0=E(x0,0),xm=2.6,ym=Math.max(Math.sqrt(2*E0)*1.1,1.5);
+ const L=36,R=12,Tp=12,B=26,pw=W-L-R,ph=H-Tp-B,sc=Math.min(pw/(2*xm),ph/(2*ym));
+ const cx=L+pw/2,cy=Tp+ph/2,X=v=>cx+v*sc,Y=v=>cy-v*sc;
+ let lv='';for(let k=1;k<=6;k++){const e=E0*k/6;let d='';for(let i=0;i<=180;i++){const th=2*Math.PI*i/180,ct=Math.cos(th),st=Math.sin(th);
+   let lo=0,hi=10;for(let j=0;j<40;j++){const r=(lo+hi)/2;E(r*ct,r*st)>e?hi=r:lo=r}d+=(i?'L':'M')+X(lo*ct).toFixed(1)+' '+Y(lo*st).toFixed(1)}
+   lv+=`<path d="${d}Z" stroke="var(--mute)" stroke-opacity=".45" fill="none"/>`}
+ let x=x0,y=0,h=0.01,d='M'+X(x).toFixed(1)+' '+Y(y).toFixed(1),T=40;
+ for(let t=0;t<T;t+=h){const k1=F(x,y),k2=F(x+h*k1[0]/2,y+h*k1[1]/2),k3=F(x+h*k2[0]/2,y+h*k2[1]/2),k4=F(x+h*k3[0],y+h*k3[1]);
+  x+=h*(k1[0]+2*k2[0]+2*k3[0]+k4[0])/6;y+=h*(k1[1]+2*k2[1]+2*k3[1]+k4[1])/6;if(Math.round(t/h)%3==0)d+='L'+X(x).toFixed(1)+' '+Y(y).toFixed(1)}
+ s.innerHTML=`<g font-family="Inter,sans-serif" font-size="13" fill="var(--mute)"><path d="M${L} ${cy}H${W-R}M${cx} ${Tp}V${H-B}" stroke="var(--mute)"/>${lv}
+ <path d="${d}" stroke="var(--blue)" stroke-width="1.8" fill="none"/><circle cx="${X(x0)}" cy="${Y(0)}" r="4" fill="var(--blue)"/><circle cx="${cx}" cy="${cy}" r="3" fill="var(--ink)"/>
+ <text x="${W-R}" y="${cy-6}" text-anchor="end">x</text><text x="${cx+6}" y="${Tp+12}">y = x′</text></g>`;
+ out.textContent=`E(0) = ${E0.toFixed(3)}，t = ${T} 時 E = ${E(x,y).toFixed(4)}。`+(c===0?'c = 0：能量守恆，軌跡是封閉曲線。':'能量隨時間遞減，軌跡趨向原點。');};
+[ic,ib,ix].forEach(e=>e.addEventListener('input',draw));const ro=new ResizeObserver(draw);ro.observe(s);
+}
+
+</script>
+<script>
+{
+const s=document.getElementById('esvg'),ih=document.getElementById('ih'),iT=document.getElementById('iT'),oh=document.getElementById('oh'),oT=document.getElementById('oT'),out=document.getElementById('eout');
+const f=(t,y)=>2*t*(1+y),ex=t=>Math.exp(t*t)-1;
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const h=+ih.value,T=+iT.value;oh.textContent=h.toFixed(2);oT.textContent=T.toFixed(1);
+ const pts=[[0,0]];let t=0,y=0;while(t<T-1e-9){const st=Math.min(h,T-t);y+=f(t,y)*st;t+=st;pts.push([t,y]);}
+ const ym=ex(T)*1.08,L=46,R=14,Tp=12,B=28,X=v=>L+(W-L-R)*v/T,Y=v=>Tp+(H-Tp-B)*(1-v/ym);
+ let d='';for(let i=0;i<=160;i++){const u=T*i/160;d+=(i?'L':'M')+X(u).toFixed(1)+' '+Y(ex(u)).toFixed(1)}
+ const e=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+ s.innerHTML=`<g font-family="Inter,sans-serif" font-size="13" fill="var(--mute)"><path d="M${L} ${Tp}V${H-B}H${W-R}" stroke="var(--mute)" fill="none"/>
+ <path d="${d}" stroke="var(--ink)" stroke-width="2.4" fill="none"/><path d="${e}" stroke="var(--blue)" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+ ${pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="var(--blue)"/>`).join('')}
+ <text x="${W-R}" y="${H-B-8}" text-anchor="end">t</text><text x="${L-6}" y="${H-B+4}" text-anchor="end">0</text><text x="${L-6}" y="${Tp+10}" text-anchor="end">${ym.toFixed(2)}</text>
+ <text x="${L+10}" y="${Tp+14}" fill="var(--ink)">— 精確解 e^{t²}−1</text><text x="${L+10}" y="${Tp+32}" fill="var(--blue)">- - Euler 折線</text></g>`;
+ out.textContent=`t = ${T.toFixed(1)}：Euler 近似 ${y.toFixed(4)}，精確值 ${ex(T).toFixed(4)}，誤差 ${(ex(T)-y).toFixed(4)}。h 減半時誤差約減半（整體誤差 O(h)）。`;};
+[ih,iT].forEach(e=>e.addEventListener('input',draw));const ro=new ResizeObserver(draw);ro.observe(s);
+}
+
+</script>
+<script>
+{
+const s=document.getElementById('phsvg');
+const f=y=>y*y*(y-1)*(y-2);
+const y0s=[-1.2,-0.6,-0.25,0.15,0.5,0.85,1.2,1.5,1.85,2.05];
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const T=6,lo=-1.3,hi=2.6,L=40,R=14,Tp=10,B=24,X=t=>L+(W-L-R)*t/T,Y=v=>Tp+(H-Tp-B)*(hi-v)/(hi-lo);
+ let paths='';
+ for(const y0 of y0s){let y=y0,t=0,d='M'+X(0)+' '+Y(y).toFixed(1);const h=0.01;
+  while(t<T&&y<hi&&y>lo){const k1=f(y),k2=f(y+h*k1/2),k3=f(y+h*k2/2),k4=f(y+h*k3);y+=h*(k1+2*k2+2*k3+k4)/6;t+=h;d+='L'+X(t).toFixed(1)+' '+Y(Math.min(Math.max(y,lo),hi)).toFixed(1);}
+  paths+=`<path d="${d}" stroke="var(--ink)" stroke-width="1.8" fill="none"/><circle cx="${X(0)}" cy="${Y(y0)}" r="3" fill="var(--ink)"/>`;}
+ s.innerHTML=`<g font-family="Inter,sans-serif" font-size="13" fill="var(--mute)"><path d="M${L} ${Tp}V${H-B}" stroke="var(--mute)"/>
+ ${[0,1,2].map(e=>`<path d="M${L} ${Y(e)}H${W-R}" stroke="var(--blue)" stroke-dasharray="6 4"/><text x="${L-6}" y="${Y(e)+4}" text-anchor="end" fill="var(--blue)">y=${e}</text>`).join('')}
+ ${paths}<text x="${W-R}" y="${H-6}" text-anchor="end">t</text></g>`;};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+
+</script>
+</body>
+</html>

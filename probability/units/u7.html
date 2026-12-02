@@ -1,0 +1,207 @@
+<div class="unit-kicker">UNIT 07　重複很多次之後</div>
+<h1 class="unit">單元 7　極限定理</h1>
+<div class="unit-tag">從 Markov、Chebyshev 不等式到大數法則與中央極限定理</div>
+
+<p class="lead">前六個單元研究一個固定的實驗。本單元問：同一個實驗獨立重複很多次時，會發生什麼？主線是
+\[\text{Markov／Chebyshev 不等式}\Longrightarrow\text{弱大數法則}\Longrightarrow\text{中央極限定理}\Longrightarrow\text{強大數法則}.\]
+三個問題貫穿這條主線：只知道平均或變異數時，能否控制大偏差的機率？為什麼樣本平均會穩定？穩定之後，剩下的誤差長什麼樣子？答案分別是 Chebyshev 不等式、大數法則與中央極限定理。強大數法則（§7.5）會用到單元 1 的 \(\liminf/\limsup\)、機率的連續性，以及單元 3 的 Borel–Cantelli 第一引理；這是全書的工具最後一次匯合。</p>
+
+<div class="tbox q"><div class="tt">貫穿本單元的問題</div><div class="tb">
+<p>新聞報導一項民調：「隨機抽樣 1000 人，支持率 52%，抽樣誤差在正負 3.1 個百分點以內（95% 信賴水準）。」</p>
+<p>這個「3.1」是怎麼算出來的？為什麼調查兩千多萬人的支持率和調查三億人的支持率，都只需要大約一千個樣本？「正負 3.1 個百分點」又沒有保證什麼？</p>
+</div></div>
+<div data-sim="poll"></div>
+
+<p>§7.1 給出一個保守的答案，§7.4 給出報導中的數字，<a class="refx" data-r="x7-20">例 7.20</a> 把兩者並列，並說明這個數字依賴哪些建模假設。</p>
+<p><b>閱讀起點</b>　單元 1 的 \(\limsup/\liminf\) 與機率的連續性；單元 3 的 Borel–Cantelli 引理；單元 4 的期望值、變異數與 i.i.d.；單元 6 的轉換與 Cauchy–Schwarz 不等式。</p>
+<p><b>如何讀本單元</b>　本單元出現四種收斂的概念，請特別留意它們的差別（§7.6 的總覽表），以及每個極限定理的結論是哪一種收斂。中央極限定理只在較強的假設下證明，一般情形列為引用結果；強大數法則則在四階動差的假設下完整證明。</p>
+<p><b>本單元在全書的位置</b>　本單元對應 B&amp;T 第 5 章，也是本講義的最後一個單元。B&amp;T 把強大數法則與中央極限定理的證明放在章後習題（Problem 5.18*、5.12*），本講義放入正文。</p>
+
+<h2 id="s7-1"><span class="num">7.1</span>只知道平均與變異數，能說什麼？Markov 與 Chebyshev 不等式</h2>
+<div class="box thm" id="x7-1"><span class="hd">定理 7.1<span class="ttl">（Markov 不等式）</span></span>若 \(X\ge0\)，則對每個 \(a\gt 0\)，\(\P(X\ge a)\le\dfrac{\E[X]}a\)。</div>
+<div class="proof"><span class="hd">證明.</span> 逐點比較：\(a\one_{\{X\ge a\}}\le X\)（若 \(X\ge a\)，左邊是 \(a\le X\)；否則左邊是 \(0\le X\)）。取期望值，由單調性與單元 4 命題 4.19，\(a\P(X\ge a)\le\E[X]\)。</div>
+<p>證明只用了指示函數與期望值的單調性（與<a class="refx" data-u="u6" data-r="x6-12">單元 6 引理 6.12</a> 的論證相同），所以 Markov 不等式對任何非負隨機變數成立，不必知道分布（\(\E X=\infty\) 時不等式顯然成立）。</p>
+<div class="box thm" id="x7-2"><span class="hd">定理 7.2<span class="ttl">（Chebyshev 不等式）</span></span>若 \(\E[X^2]\lt \infty\)，\(\mu=\E X\)，\(\sigma^2=\var X\)，則對每個 \(c\gt 0\)，\(\P(|X-\mu|\ge c)\le\dfrac{\sigma^2}{c^2}\)。</div>
+<div class="proof"><span class="hd">證明.</span> \(\{|X-\mu|\ge c\}=\{(X-\mu)^2\ge c^2\}\)。對 \((X-\mu)^2\) 用 Markov 不等式。</div>
+<p>取 \(c=k\sigma\)，Chebyshev 不等式變成 \(\P(|X-\mu|\ge k\sigma)\le1/k^2\)：不論分布是什麼，偏離平均 2 個標準差以上的機率至多 \(\frac14\)，3 個標準差以上至多 \(\frac19\)。與常態分布的實際值（約 4.6% 與 0.3%，單元 5 例 5.23）相比，這個界很保守；這是「對所有分布都成立」的代價。</p>
+<div class="box thm" id="x7-3"><span class="hd">命題 7.3</span>若 \(\P(a\le X\le b)=1\)，則 \(\var(X)\le(b-a)^2/4\)。</div>
+<div class="proof"><span class="hd">證明.</span> 令 \(\mu=\E X\)。對任意常數 \(c\)，寫 \(X-c=(X-\mu)+(\mu-c)\)，平方後取期望值；交叉項是 \(2(\mu-c)\E[X-\mu]=0\)，所以 \(\E[(X-c)^2]=\var X+(\mu-c)^2\ge\var X\)。取 \(c=(a+b)/2\)，則 \(|X-c|\le(b-a)/2\) 的機率為 1，故 \(\var X\le\E[(X-c)^2]\le(b-a)^2/4\)。</div>
+<p>例如 Bernoulli(\(p\)) 取值於 \([0,1]\)，所以 \(p(1-p)\le\frac14\)，不論 \(p\) 是多少（等號在 \(p=\frac12\)）。貫穿問題會用到這一點。</p>
+
+<h2 id="s7-2"><span class="num">7.2</span>樣本平均為什麼會穩定？弱大數法則</h2>
+<div class="box thm" id="x7-4"><span class="hd">定理 7.4<span class="ttl">（弱大數法則）</span></span>設 \(X_1,X_2,\dots\) i.i.d.，\(\E X_1=\mu\)，\(\var X_1=\sigma^2\lt \infty\)。令 \(M_n=(X_1+\cdots+X_n)/n\)。則對每個 \(\varepsilon\gt 0\)，
+\[\lim_{n\to\infty}\P(|M_n-\mu|\ge\varepsilon)=0.\]</div>
+<div class="proof"><span class="hd">證明.</span> 令 \(S_n=X_1+\cdots+X_n\)。由線性，\(\E M_n=\frac1n\cdot n\mu=\mu\)。由單元 4 系 4.44，\(\var(S_n)=n\sigma^2\)；再由 \(\var(aX)=a^2\var(X)\)，\(\var M_n=\var(S_n)/n^2=\sigma^2/n\)。由 Chebyshev，\(\P(|M_n-\mu|\ge\varepsilon)\le\sigma^2/(n\varepsilon^2)\to0\)。</div>
+<div class="box note" id="x7-5"><span class="hd">附註 7.5</span>證明只用到 \(\var(\sum X_i)=\sum\var X_i\)，所以「i.i.d.」可以減弱為「兩兩不相關、期望值相同、變異數一致有界」。</div>
+<div class="box ex" id="x7-6"><span class="hd">例 7.6<span class="ttl">（相對頻率）</span></span>令 \(X_i=\one_{A_i}\)，其中 \(A_i\) 是第 \(i\) 次獨立試驗成功，\(\P(A_i)=p\)。則 \(M_n\) 是前 \(n\) 次的成功比例，弱大數法則說 \(M_n\) 以高機率接近 \(p\)。</div>
+<div class="box note" id="x7-7"><span class="hd">注意 7.7<span class="ttl">（這不是機率的定義）</span></span>弱大數法則常被說成「機率就是長期頻率」的證明。精確地說：它是一個模型內的定理——在一個指定了 \(\P(A_i)=p\) 與獨立性的模型中，頻率以高機率接近 \(p\)。它說明公理化的機率與頻率直覺是相容的；它沒有、也不能從頻率推出公理。</div>
+<div class="tbox warn"><div class="tt">大數法則不是「補償法則」</div><div class="tb"><p>公正硬幣連擲 10 次都是正面，接下來是否「該」出現反面了？不會：在獨立試驗的模型中，第 11 次正面的機率仍是 \(\frac12\)（單元 4 習題 A4 的無記憶性）。那麼正面比例如何回到 \(\frac12\)？靠的是稀釋，不是補償。再擲 1000 次，正面的期望個數是 500，總比例的期望約為 \(\frac{10+500}{1010}\approx0.505\)：前 10 次的偏差沒有被抵銷，只是被大量的新試驗沖淡了。正面個數與 \(n/2\) 的差距甚至會越來越大（典型大小 \(\sqrt n\)，§7.4），只是相對於 \(n\) 越來越小。「這麼久沒中，下次應該要中」是賭徒謬誤，大數法則不支持它。</p></div></div>
+<div data-sim="lln"></div>
+
+<h2 id="s7-3"><span class="num">7.3</span>依機率收斂</h2>
+<div class="box def" id="x7-8"><span class="hd">定義 7.8<span class="ttl">（依機率收斂）</span></span>隨機變數列 \(Y_n\) <b>依機率收斂</b>到隨機變數 \(Y\)（或常數 \(c\)），記為 \(Y_n\toP Y\)，若對每個 \(\varepsilon\gt 0\)，\(\lim_{n\to\infty}\P(|Y_n-Y|\ge\varepsilon)=0\)。</div>
+<p>弱大數法則即 \(M_n\toP\mu\)。</p>
+<div class="box ex" id="x7-9"><span class="hd">例 7.9</span>\(X_1,X_2,\dots\) i.i.d. Unif[0,1]，\(Y_n=\min(X_1,\dots,X_n)\)。對 \(0\lt \varepsilon\lt 1\)，\(\P(Y_n\ge\varepsilon)=(1-\varepsilon)^n\to0\)，故 \(Y_n\toP0\)。</div>
+<div class="box thm" id="x7-10"><span class="hd">命題 7.10<span class="ttl">（依機率收斂的運算）</span></span>設 \(Y_n\toP a\)、\(Z_n\toP b\)（\(a,b\) 為常數）。
+(a) \(Y_n+Z_n\toP a+b\)。(b) 若 \(g\) 在 \(a\) 連續，則 \(g(Y_n)\toP g(a)\)。(c) \(Y_nZ_n\toP ab\)；若 \(b\ne0\)，則 \(Y_n/Z_n\toP a/b\)（在 \(Z_n\ne0\) 處定義商）。</div>
+<div class="proof"><span class="hd">證明.</span> (a) 若 \(|Y_n+Z_n-a-b|\ge\varepsilon\)，則 \(|Y_n-a|\ge\varepsilon/2\) 或 \(|Z_n-b|\ge\varepsilon/2\)。故 \(\P(|Y_n+Z_n-a-b|\ge\varepsilon)\le\P(|Y_n-a|\ge\varepsilon/2)+\P(|Z_n-b|\ge\varepsilon/2)\to0\)。
+<br>(b) 給定 \(\varepsilon\gt 0\)，取 \(\delta\gt 0\) 使 \(|y-a|\lt \delta\Rightarrow|g(y)-g(a)|\lt \varepsilon\)。則 \(\{|g(Y_n)-g(a)|\ge\varepsilon\}\subseteq\{|Y_n-a|\ge\delta\}\)。
+<br>(c) 由 (b)，\(-Z_n\toP-b\)；由 (a)，\(Y_n\pm Z_n\toP a\pm b\)；再由 (b)（\(g(t)=t^2\)）與 (a)，\(Y_nZ_n=\frac14\big[(Y_n+Z_n)^2-(Y_n-Z_n)^2\big]\toP ab\)。商：由 (b)（\(g(t)=1/t\) 在 \(b\ne0\) 連續）得 \(1/Z_n\toP1/b\)，再用乘積。</div>
+<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb"><p>Markov 不等式只用到期望值的單調性；Chebyshev 是它套用在 \((X-\mu)^2\) 上；弱大數法則是 Chebyshev 套用在樣本平均上，因為 \(\var(M_n)=\sigma^2/n\)。整條推理不需要知道分布，只需要平均、變異數與「兩兩不相關」。代價是界很保守：它對所有具有這個變異數的分布同時成立，自然不會對任何一個特定分布很精確。</p></div></div>
+
+<h2 id="s7-4"><span class="num">7.4</span>誤差長什麼樣子？依分布收斂與中央極限定理</h2>
+<p>弱大數法則說 \(M_n-\mu\to0\)。要看清楚誤差的形狀，必須放大。\(S_n-n\mu\) 的標準差是 \(\sigma\sqrt n\)：除以 \(n\) 會把它壓到 0（這就是大數法則），不除又會越來越分散；除以 \(\sigma\sqrt n\)，則變異數永遠是 1。所以適當的尺度是 \(\sqrt n\)，而不是 \(n\)。下面定理中的 \(Z_n\) 就是把 \(S_n\) 標準化：\(\E Z_n=0\)、\(\var Z_n=1\)。</p>
+<div class="box def" id="x7-11"><span class="hd">定義 7.11<span class="ttl">（依分布收斂）</span></span>\(Y_n\) <b>依分布收斂</b>到 \(Y\)，記為 \(Y_n\toD Y\)，若在 \(F_Y\) 的每個連續點 \(y\)，\(F_{Y_n}(y)\to F_Y(y)\)。</div>
+<div class="box ex" id="x7-12"><span class="hd">例 7.12<span class="ttl">（為什麼只要求連續點）</span></span>\(Y_n=1/n\)（常數）、\(Y=0\)。直觀上 \(Y_n\to Y\)。但 \(F_{Y_n}(0)=0\) 而 \(F_Y(0)=1\)；在 \(F_Y\) 唯一的不連續點 0，收斂失敗。在其他每一點都收斂。</div>
+<p>依分布收斂只涉及分布，\(Y_n\) 甚至可以定義在不同的機率空間上。它是三種收斂中最弱的一種：</p>
+<div class="box thm" id="x7-13"><span class="hd">命題 7.13</span>若 \(Y_n\toP c\)（常數），則 \(Y_n\toD c\)。</div>
+<div class="proof"><span class="hd">證明.</span> 常數 \(c\) 的 CDF 是 \(F(y)=0\)（\(y\lt c\)）、1（\(y\ge c\)），在 \(y\ne c\) 處連續。若 \(y\lt c\)，則 \(\{Y_n\le y\}\subseteq\{|Y_n-c|\ge c-y\}\)，故 \(F_{Y_n}(y)\le\P(|Y_n-c|\ge c-y)\to0=F(y)\)。若 \(y\gt c\)，則 \(\{Y_n\gt y\}\subseteq\{|Y_n-c|\ge y-c\}\)，故 \(1-F_{Y_n}(y)\le\P(|Y_n-c|\ge y-c)\to0\)，即 \(F_{Y_n}(y)\to1=F(y)\)。</div>
+<div class="box thm" id="x7-14"><span class="hd">定理 7.14<span class="ttl">（中央極限定理）</span></span>設 \(X_1,X_2,\dots\) i.i.d.，\(\E X_1=\mu\)，\(\var X_1=\sigma^2\in(0,\infty)\)。令 \(S_n=X_1+\cdots+X_n\)、
+\[Z_n=\frac{S_n-n\mu}{\sigma\sqrt n}.\]
+則 \(Z_n\toD Z\sim N(0,1)\)，即對每個 \(z\in\R\)，\(\P(Z_n\le z)\to\Phi(z)\)（\(\Phi\) 處處連續，所以每一點都是連續點）。</div>
+<p>我們在較強的假設下給出證明，它依賴一個引用結果。</p>
+<div class="box cite" id="x7-15"><span class="src">〔以特徵函數表述時為 Lévy 連續性定理；見 [Dur19]〕</span><span class="hd">引用結果 7.15<span class="ttl">（轉換的連續性定理）</span></span>若存在 \(a\gt 0\) 使得對所有 \(|s|\lt a\)，\(M_{Z_n}(s)\to M_Z(s)\lt \infty\)，則 \(Z_n\toD Z\)。</div>
+<div class="proof"><span class="hd">證明（假設 \(M_{X_1}\) 在 0 附近有限）.</span> 令 \(Y_i=(X_i-\mu)/\sigma\)，則 \(\E Y_i=0\)、\(\E Y_i^2=1\)，\(Z_n=\sum_iY_i/\sqrt n\)。記 \(M_Y\) 為 \(Y_1\) 的轉換；它在 0 附近有限。
+<p><b>步驟 1：化為單一個轉換。</b>\(Y_i\) 獨立同分布，由單元 6 定理 6.26，
+\[M_{Z_n}(s)=\prod_{i=1}^nM_{Y_i}\Big(\frac s{\sqrt n}\Big)=M_Y\Big(\frac s{\sqrt n}\Big)^n;\]
+對固定的 \(s\)，\(n\) 夠大時右邊有限。</p>
+<p><b>步驟 2：\(M_Y\) 在 0 附近的形狀。</b>由單元 6 引用結果 6.27，\(M_Y\) 在 0 附近可微任意多次，且 \(M_Y(0)=1\)、\(M_Y'(0)=\E Y_1=0\)、\(M_Y''(0)=\E Y_1^2=1\)。由 Taylor 定理，\(M_Y(t)=1+\frac{t^2}2+r(t)\)，其中 \(r(t)/t^2\to0\)（\(t\to0\)）。</p>
+<p><b>步驟 3：取極限。</b>\(s=0\) 時兩邊都是 1。固定 \(s\ne0\)，令 \(u_n=\frac{s^2}{2n}+r\big(\frac s{\sqrt n}\big)\)，則 \(M_Y(s/\sqrt n)=1+u_n\)。因為
+\[n\,r\Big(\frac s{\sqrt n}\Big)=s^2\cdot\frac{r(s/\sqrt n)}{(s/\sqrt n)^2}\longrightarrow0,\]
+所以 \(nu_n\to s^2/2\gt 0\)；特別地 \(u_n\to0\)，且 \(n\) 夠大時 \(u_n\gt 0\)。再由 \(\lim_{u\to0}\frac{\log(1+u)}u=1\)，
+\[\log M_{Z_n}(s)=n\log(1+u_n)=nu_n\cdot\frac{\log(1+u_n)}{u_n}\longrightarrow\frac{s^2}2.\]
+故 \(M_{Z_n}(s)\to e^{s^2/2}\)，而這正是 \(N(0,1)\) 的轉換（單元 6 例 6.25(v)）。由引用結果 7.15，\(Z_n\toD Z\)。</p></div>
+<p>步驟 3 與高微中 \((1+\frac xn)^n\to e^x\) 的證明是同一個計算，只是多了一個相對於 \(\frac1n\) 可以忽略的餘項。注意證明只用到 \(Y_1\) 的前兩個動差：平均決定了 \(t\) 的一次項為零，變異數決定了二次項的係數；分布的其他細節都進了餘項 \(r\)，在極限中消失。這就是為什麼極限分布與 \(X_i\) 的分布無關。</p>
+<div class="box cite" id="x7-16"><span class="src">〔以特徵函數證明；見 [Dur19]〕</span><span class="hd">引用結果 7.16<span class="ttl">（一般情形）</span></span>定理 7.14 在只假設 \(\sigma^2\lt \infty\) 時成立。</div>
+<div class="box thm" id="x7-17"><span class="hd">系 7.17<span class="ttl">（樣本平均的 CLT）</span></span>在定理 7.14 的條件下，\(\sqrt n(M_n-\mu)/\sigma\toD N(0,1)\)。粗略地說，\(M_n\approx\mu+\frac\sigma{\sqrt n}Z\)：誤差的大小是 \(\sigma/\sqrt n\)，形狀是常態。</div>
+<div class="box thm" id="x7-18"><span class="hd">系 7.18<span class="ttl">（de Moivre–Laplace）</span></span>若 \(S_n\sim\mathrm{Bin}(n,p)\)，\(0\lt p\lt 1\)，則 \(\dfrac{S_n-np}{\sqrt{np(1-p)}}\toD N(0,1)\)。</div>
+<div class="proof"><span class="hd">證明.</span> \(S_n\) 與 \(n\) 個 i.i.d. Bernoulli(\(p\)) 之和同分布（單元 4 定理 4.48），而 Bernoulli 的轉換對所有 \(s\) 有限。</div>
+<div data-sim="clt"></div>
+<div class="box ex" id="x7-19"><span class="hd">例 7.19<span class="ttl">（連續性修正）</span></span>\(S\sim\mathrm{Bin}(100,\frac12)\)，\(\E S=50\)、\(\sigma_S=5\)。把 \(\P(S=k)\) 看成以 \(k\) 為中心、寬度 1 的長條面積，則 \(\P(S\le55)\) 是到 55.5 為止的長條總面積。因 \(S\) 只取整數，\(\P(S\le55)=\P(S\le55.5)\)；用後者做常態近似：\(\Phi\big(\frac{55.5-50}5\big)=\Phi(1.1)\approx0.864\)，與精確值 0.864 幾乎相同。若不修正，\(\Phi(1)\approx0.841\)，誤差明顯較大。</div>
+<div class="box ex" id="x7-20"><span class="hd">例 7.20<span class="ttl">（回到貫穿問題：民調的抽樣誤差）</span></span>建模假設：受訪者是從母體中隨機抽出的，各人是否支持彼此獨立，支持的機率都是 \(p\)（真實支持率）。母體很大時，不放回抽樣與放回抽樣幾乎沒有差別（單元 2 習題 A6），所以可設 \(X_1,\dots,X_n\) i.i.d. Bernoulli(\(p\))，估計值為 \(M_n\)。由命題 7.3，\(\sigma^2=p(1-p)\le\frac14\)，所以 \(M_n\) 的標準差至多 \(\frac1{2\sqrt n}\)。\(n=1000\) 時這是 0.0158。
+<ul><li>中央極限定理：\(\P\big(|M_n-p|\le1.96\cdot\frac1{2\sqrt n}\big)\approx\P(|Z|\le1.96)\approx0.95\)（單元 5 例 5.23）。\(1.96\times0.0158\approx0.031\)，這就是報導中的「正負 3.1 個百分點」。</li>
+<li>Chebyshev：只能保證 \(\P(|M_n-p|\ge0.031)\le\frac{1/4}{1000\times0.031^2}\approx0.26\)，遠比 0.05 保守。</li></ul>
+兩個界都只依賴 \(n\)，不依賴母體大小：這就是為什麼兩千多萬人與三億人都只需要約一千個樣本。
+<p>但「正負 3.1 個百分點」只描述在上述模型中的抽樣誤差。若抽樣並不隨機（例如只打市話）、受訪者拒答的傾向與立場有關、或回答不誠實，模型的假設就不成立，誤差可以遠大於 3.1 個百分點，而這些都不會反映在這個數字裡。另外，「95%」也來自中央極限定理的近似，不是精確值。</p></div>
+<div class="tbox warn"><div class="tt">中央極限定理說的是什麼，沒說什麼</div><div class="tb"><p>中央極限定理說的是標準化的和 \(Z_n\) 的分布趨近 \(N(0,1)\)。它沒有說每個 \(X_i\) 會變成常態，也沒有說 \(S_n\) 本身的分布收斂（\(S_n\) 的分布越來越分散）。它需要 \(\sigma^2\lt \infty\)：若 \(X_i\) 是 i.i.d. 標準 Cauchy，\(M_n\) 對每個 \(n\) 都還是標準 Cauchy（單元 6 的延伸閱讀框），既不集中也不趨近常態。最後，它是極限定理，對固定的 \(n\) 只是近似；近似的好壞取決於分布的形狀（偏斜的分布需要更大的 \(n\)）。</p></div></div>
+<div class="tbox ext"><div class="tt">延伸閱讀｜中央極限定理的誤差有多大：Berry–Esseen 定理（可略讀）</div><div class="tb"><p>中央極限定理只說 \(\P(Z_n\le z)\to\Phi(z)\)，沒有說收斂多快。Berry–Esseen 定理補上了速度：若 \(\E|X_1|^3\lt \infty\)，則存在一個與分布無關的絕對常數 \(C\)，使得
+\[\sup_{z\in\R}\big|\P(Z_n\le z)-\Phi(z)\big|\le\frac{C\,\E|X_1-\mu|^3}{\sigma^3\sqrt n}.\]
+誤差以 \(1/\sqrt n\) 的速度趨於零，而常數取決於分布的「偏斜程度」\(\E|X_1-\mu|^3/\sigma^3\)。[Dur19] 第 3 章給出帶明確常數的證明；目前已知的估計可以把 \(C\) 降到 \(\frac12\) 以下（例如 \(C\le0.4748\)）。這說明了上面易錯框的最後一句：偏斜的分布需要更大的 \(n\)。</p></div></div>
+
+<h2 id="s7-5"><span class="num">7.5</span>每一條樣本路徑都收斂嗎？強大數法則</h2>
+<p>弱大數法則談的是固定的大 \(n\)：\(M_n\) 遠離 \(\mu\) 的機率很小。它沒有說：對一個實際觀察到的無窮序列，\(M_n(\omega)\) 會收斂到 \(\mu\)。後者是關於整條樣本路徑的敘述。</p>
+<div class="box def" id="x7-21"><span class="hd">定義 7.21<span class="ttl">（幾乎必然收斂）</span></span>\(Y_n\) <b>幾乎必然收斂</b>（almost surely）到 \(Y\)，記為 \(Y_n\toAS Y\)，若 \(\P\big(\{\omega:Y_n(\omega)\to Y(\omega)\}\big)=1\)。</div>
+<p>這個定義要求 \(\{\omega:Y_n(\omega)\to Y(\omega)\}\) 是事件。這正是單元 1 \(\liminf\) 的用途：</p>
+<div class="box thm" id="x7-22"><span class="hd">命題 7.22</span>若 \(Y_n,Y\) 是隨機變數，則
+\[\{Y_n\to Y\}=\bigcap_{k=1}^\infty\liminf_{n\to\infty}\Big\{|Y_n-Y|\lt \frac1k\Big\}\in\F.\]</div>
+<div class="proof"><span class="hd">證明.</span> \(Y_n(\omega)\to Y(\omega)\) 當且僅當：對每個 \(k\)，從某個 \(N\) 起，所有 \(n\ge N\) 都有 \(|Y_n(\omega)-Y(\omega)|\lt 1/k\)。後半句正是 \(\omega\in\liminf_n\{|Y_n-Y|\lt 1/k\}\)（<a class="refx" data-u="u1" data-r="x1-4">單元 1 定義 1.4</a>）。由單元 4 命題 4.9，\(|Y_n-Y|\) 是隨機變數，所以 \(\{|Y_n-Y|\lt 1/k\}\in\F\)；由單元 1 命題 1.10，\(\liminf\) 與可數交集仍在 \(\F\) 中。</div>
+<div class="box thm" id="x7-23"><span class="hd">引理 7.23<span class="ttl">（以「無窮多次」刻畫）</span></span>\(Y_n\toAS Y\) 當且僅當對每個 \(\varepsilon\gt 0\)，\(\P(|Y_n-Y|\ge\varepsilon\io)=0\)。</div>
+<div class="proof"><span class="hd">證明.</span> 由命題 7.22 與單元 1 命題 1.5(b)，\(\{Y_n\to Y\}^c=\bigcup_k\limsup_n\{|Y_n-Y|\ge1/k\}\)。(⇐) 右邊是可數多個零機率事件的聯集，由可數次可加性機率為 0。(⇒) 給定 \(\varepsilon\)，取 \(k\) 使 \(1/k\le\varepsilon\)，則 \(\limsup_n\{|Y_n-Y|\ge\varepsilon\}\subseteq\limsup_n\{|Y_n-Y|\ge1/k\}\subseteq\{Y_n\to Y\}^c\)，機率為 0。</div>
+<div class="box thm" id="x7-24"><span class="hd">系 7.24<span class="ttl">（充分條件）</span></span>若對每個 \(\varepsilon\gt 0\)，\(\sum_n\P(|Y_n-Y|\ge\varepsilon)\lt \infty\)，則 \(Y_n\toAS Y\)。</div>
+<div class="proof"><span class="hd">證明.</span> 由 Borel–Cantelli 第一引理（<a class="refx" data-u="u3" data-r="x3-25">單元 3 定理 3.25</a>），\(\P(|Y_n-Y|\ge\varepsilon\io)=0\)；再用引理 7.23。</div>
+<div class="box thm" id="x7-25"><span class="hd">定理 7.25<span class="ttl">（幾乎必然收斂蘊含依機率收斂）</span></span>若 \(Y_n\toAS Y\)，則 \(Y_n\toP Y\)。</div>
+<div class="proof"><span class="hd">證明.</span> 固定 \(\varepsilon\gt 0\)，令 \(D_n=\bigcup_{m\ge n}\{|Y_m-Y|\ge\varepsilon\}\)。\(D_n\) 對 \(n\) 遞減，而它們的交集依定義就是 \(\limsup_m\{|Y_m-Y|\ge\varepsilon\}\)；由引理 7.23，這個交集的機率是 0，再由機率的連續性，\(\P(D_n)\to0\)。而 \(\P(|Y_n-Y|\ge\varepsilon)\le\P(D_n)\)。</div>
+<div class="box ex" id="x7-26"><span class="hd">例 7.26<span class="ttl">（依機率收斂不蘊含幾乎必然收斂）</span></span>對 \(k\ge0\)，令 \(I_k=\{2^k,2^k+1,\dots,2^{k+1}-1\}\)（\(|I_k|=2^k\)）：\(I_0=\{1\}\)、\(I_1=\{2,3\}\)、\(I_2=\{4,5,6,7\}\)，依此類推，每個正整數恰屬於一個 \(I_k\)。設 \(T_k\) 在 \(I_k\) 上均勻分布。對 \(n\in I_k\)，令 \(Y_n=\one_{\{T_k=n\}}\)。也就是說，在第 \(k\) 個區段中，恰有一個隨機位置的 \(Y_n\) 等於 1，其餘都是 0。
+<ul><li>\(Y_n\toP0\)：對 \(n\in I_k\) 與 \(0\lt \varepsilon\lt 1\)，\(\P(|Y_n|\ge\varepsilon)=\P(T_k=n)=2^{-k}\)，而 \(n\to\infty\) 時 \(k\to\infty\)。</li>
+<li>\(Y_n\) 不幾乎必然收斂到 0：對每個 \(\omega\) 與每個 \(k\)，恰有一個 \(n=T_k(\omega)\in I_k\) 使 \(Y_n(\omega)=1\)。所以每條樣本路徑都有無窮多個 1，\(\{Y_n\to0\}=\varnothing\)。</li></ul>
+與 Borel–Cantelli 對照：\(\sum_n\P(Y_n=1)=\sum_k2^k\cdot2^{-k}=\infty\)，第一引理的條件不成立，正好與結論一致。</div>
+<div class="box thm" id="x7-27"><span class="hd">定理 7.27<span class="ttl">（強大數法則，四階動差版）</span></span>設 \(X_1,X_2,\dots\) i.i.d.，\(\E[X_1^4]\lt \infty\)，\(\mu=\E X_1\)。則 \(M_n=(X_1+\cdots+X_n)/n\toAS\mu\)。</div>
+<div class="proof"><span class="hd">證明.</span> 令 \(Y_i=X_i-\mu\)，\(K=\E[Y_1^4]\lt \infty\)，\(\sigma^2=\E[Y_1^2]\)；由 Cauchy–Schwarz（單元 6 定理 6.13，取兩個變數為 \(Y_1^2\) 與常數 1），\(\sigma^4=\E[Y_1^2\cdot1]^2\le\E[Y_1^4]=K\)。令 \(S_n=Y_1+\cdots+Y_n\)，則 \(M_n-\mu=S_n/n\)。
+<p><b>步驟 1：計算 \(\E[S_n^4]\)。</b>
+\[\E[S_n^4]=\sum_{i,j,k,l=1}^n\E[Y_iY_jY_kY_l],\]
+每一項可積，因為 \(|y_iy_jy_ky_l|\le\frac14(y_i^4+y_j^4+y_k^4+y_l^4)\)（算幾不等式）。若某個指標只出現一次，例如 \(i\)，則 \(Y_i\) 與其餘因子的乘積是不同 \(X\) 的函數。由單元 4 定理 4.41 與單元 5 引用結果 5.14(iv)，該項等於 \(\E[Y_i]\cdot\E[\cdots]=0\)。留下的只有兩種：</p>
+<ul><li>四個指標全相同：\(n\) 項，每項 \(\E[Y_i^4]=K\)；</li>
+<li>兩個相異值各出現兩次：把四個位置分成兩對的方式有 3 種（\(i=j\) 且 \(k=l\)；\(i=k\) 且 \(j=l\)；\(i=l\) 且 \(j=k\)），每種方式中兩對所取的相異值有 \(n(n-1)\) 種有序選法；由獨立性，每項等於 \(\E[Y_a^2]\E[Y_b^2]=\sigma^4\)。</li></ul>
+<p>（三個指標相同、另一個不同的情形，屬於「某個指標只出現一次」，已經是 0。）所以
+\[\E[S_n^4]=nK+3n(n-1)\sigma^4\le nK+3n(n-1)K\le3n^2K.\]
+檢查 \(n=2\)：\((Y_1+Y_2)^4\) 展開後，期望值不為零的項是 \(Y_1^4+Y_2^4+6Y_1^2Y_2^2\)，給出 \(2K+6\sigma^4\)，與公式一致。</p>
+<p><b>步驟 2：四階 Markov 不等式。</b>對 \(\varepsilon\gt 0\)，由 Markov 不等式套用於 \(S_n^4\)，
+\[\P(|M_n-\mu|\ge\varepsilon)=\P(S_n^4\ge n^4\varepsilon^4)\le\frac{\E[S_n^4]}{n^4\varepsilon^4}\le\frac{3K}{\varepsilon^4n^2}.\]</p>
+<p><b>步驟 3：Borel–Cantelli。</b>\(\sum_n3K/(\varepsilon^4n^2)\lt \infty\)，由系 7.24，\(M_n\toAS\mu\)。</p></div>
+<p>比較弱大數法則的證明：Chebyshev 給出 \(1/n\)，其和發散，Borel–Cantelli 用不上；多付出四階動差，換到 \(1/n^2\)，就夠了。</p>
+<div class="box cite" id="x7-28"><span class="src">〔Kolmogorov；見 [Ete81, Dur19]〕</span><span class="hd">引用結果 7.28<span class="ttl">（強大數法則，一般版）</span></span>若 \(X_1,X_2,\dots\) i.i.d. 且 \(\E|X_1|\lt \infty\)，則 \(M_n\toAS\E X_1\)。</div>
+<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb"><p>強大數法則的證明用上了全書的工具：單元 1 的 \(\liminf/\limsup\) 讓「\(M_n\to\mu\)」成為一個事件，機率的連續性與可數次可加性處理無窮多個事件，單元 3 的 Borel–Cantelli 第一引理把「機率總和有限」轉成「只發生有限次」，單元 4 的獨立性與單元 6 的 Cauchy–Schwarz 控制四階動差。單元 1 把可數可加性列為公理，在這裡得到最完整的回報。</p></div></div>
+
+<h2 id="s7-6"><span class="num">7.6</span>收斂模式的總覽</h2>
+<div class="box def" id="x7-29"><span class="hd">定義 7.29<span class="ttl">（均方收斂）</span></span>若 \(\E[(Y_n-Y)^2]\to0\)，稱 \(Y_n\) <b>均方收斂</b>（in \(L^2\)）到 \(Y\)。</div>
+<div class="box thm" id="x7-30"><span class="hd">命題 7.30</span>均方收斂蘊含依機率收斂。</div>
+<div class="proof"><span class="hd">證明.</span> 由 Markov 不等式，\(\P(|Y_n-Y|\ge\varepsilon)\le\E[(Y_n-Y)^2]/\varepsilon^2\)。</div>
+<p>弱大數法則的證明其實先證了 \(\E[(M_n-\mu)^2]=\sigma^2/n\to0\)，即均方收斂，再由上面的命題得到依機率收斂。</p>
+<div class="tbl-wrap"><table>
+<tr><th>模式</th><th>意思</th><th>本講義的例子</th></tr>
+<tr><td>逐點收斂</td><td>每個 \(\omega\) 都有 \(Y_n(\omega)\to Y(\omega)\)</td><td>高微中的函數列收斂</td></tr>
+<tr><td>幾乎必然</td><td>除一個零機率集合外逐點收斂</td><td>強大數法則</td></tr>
+<tr><td>均方</td><td>\(\E[(Y_n-Y)^2]\to0\)</td><td>弱大數法則的證明</td></tr>
+<tr><td>依機率</td><td>對每個 \(\varepsilon\)，\(\P(|Y_n-Y|\ge\varepsilon)\to0\)</td><td>弱大數法則</td></tr>
+<tr><td>依分布</td><td>在連續點 \(F_{Y_n}\to F_Y\)</td><td>中央極限定理</td></tr></table></div>
+<p>蘊含關係為
+\[\text{逐點}\Rightarrow\text{幾乎必然}\Rightarrow\text{依機率}\Rightarrow\text{依分布},\qquad\text{均方}\Rightarrow\text{依機率}.\]
+第一個箭頭顯然；第二個是定理 7.25；第三個在極限為常數時是命題 7.13（一般情形亦成立）。反向都不成立：例 7.26 說明依機率不蘊含幾乎必然；若 \(X\sim\mathrm{Bernoulli}(\frac12)\)、\(Y_n=1-X\)，則 \(Y_n\) 與 \(X\) 同分布，故 \(Y_n\toD X\)，但 \(|Y_n-X|=1\)，不依機率收斂。</p>
+
+<h2 id="s7-7"><span class="num">7.7</span>本單元小結：哪些可以證明，哪些需要引用？</h2>
+<div class="tbl-wrap"><table>
+<tr><th>層次</th><th>本單元的內容</th></tr>
+<tr><td><span class="tag def">定義</span></td><td>依機率收斂（定義 7.8）、依分布收斂（定義 7.11）、幾乎必然收斂（定義 7.21）、均方收斂</td></tr>
+<tr><td><span class="tag thm">由前面推出</span></td><td>Markov、Chebyshev 不等式；弱大數法則；依機率收斂的運算；各收斂模式間的蘊含與反例；中央極限定理（轉換在 0 附近有限時，依賴引用結果 7.15）；de Moivre–Laplace；強大數法則（四階動差版，完整證明）</td></tr>
+<tr><td><span class="tag model">建模假設</span></td><td>i.i.d. 抽樣（單元 4 建模假設 4.45）；貫穿問題中「隨機抽樣、各受訪者獨立」</td></tr>
+<tr><td><span class="tag cite">引用結果</span></td><td>轉換的連續性定理（7.15）；中央極限定理一般情形（7.16）；強大數法則一般版（7.28）</td></tr></table></div>
+<p>回到貫穿問題：「正負 3.1 個百分點」來自中央極限定理，\(1.96\times\frac1{2\sqrt{1000}}\approx0.031\)；Chebyshev 只能給出保守得多的界。兩者都只依賴樣本數，不依賴母體大小。但這個數字只量化了在隨機抽樣模型中的誤差；抽樣是否隨機、受訪者是否誠實，是模型之外的問題，數學無法替我們回答。</p>
+<h3>全書回顧</h3>
+<p>七個單元始終區分五種主張。<b>公理</b>只有 Kolmogorov 的三條（單元 1）。<b>定義</b>可以在給定的模型中檢查（條件機率、獨立、隨機變數、期望值、各種收斂）。<b>定理</b>由公理與定義推出，包括本單元的大數法則。<b>建模假設</b>把實驗翻譯成機率模型：等可能、獨立、i.i.d.、二元常態、隨機抽樣；它們只能由經驗判斷是否合理，而每個單元的貫穿問題都顯示，換一個假設，答案就跟著改變。<b>引用結果</b>是更高等課程中的定理（測度論與分析），本講義使用但不證明，並標明可以在哪裡找到證明。弱大數法則常被說成「機率就是長期頻率」的證明；讀完全書應該能說清楚：它是模型內的定理，說明公理化的機率與頻率直覺相容，而不是從頻率推出公理（§7.2 的注意）。</p>
+
+<h2 id="s7-8"><span class="num">7.8</span>習題</h2>
+<p>本單元的習題都是 A 類，練習不等式、收斂的定義，以及極限定理的使用條件。建議先遮住詳解，自己寫出理由再對照。標有〔選作〕的題目可以先跳過。</p>
+
+<div class="exercise" id="e7-1"><div class="hd">習題 A1：是非判斷</div>
+判斷下列敘述是否正確，並各用一兩句話說明理由（錯誤的請舉反例）。
+<p>(a) Markov 不等式 \(\P(X\ge a)\le\E[X]/a\) 對任何可積的隨機變數成立。<br>(b) 若 \(X_1,X_2,\dots\) i.i.d. 標準 Cauchy，則樣本平均 \(M_n\toP0\)。<br>(c) 若 \(Y_n\toD Y\)，則 \(Y_n\toP Y\)。<br>(d) 若 \(Y_n\toAS Y\)，則 \(Y_n\toP Y\)。<br>(e) 擲公正硬幣 1000 次，正面數至少 600 的機率不超過 0.03。<br>(f) 中央極限定理說：\(n\) 很大時，\(S_n\) 的分布就是 \(N(n\mu,n\sigma^2)\)。</p></div>
+<details class="sol"><summary>詳解｜每個極限定理都附帶條件，每種收斂都有不同的強度</summary>
+<p>(a) 錯。需要 \(X\ge0\)。設 \(X\) 各以 \(\frac12\) 取 \(-100\) 與 1，則 \(\E X=-49.5\)，\(\P(X\ge1)=\frac12\)，右邊卻是負數。</p>
+<p>(b) 錯。\(M_n\) 對每個 \(n\) 都是標準 Cauchy（單元 6 的延伸閱讀框），\(\P(|M_n|\ge1)=\frac12\) 不趨於 0。大數法則需要 \(\E|X_1|\lt \infty\)，Cauchy 不滿足。</p>
+<p>(c) 錯。\(X\sim\mathrm{Bernoulli}(\frac12)\)、\(Y_n=1-X\)：同分布，但 \(|Y_n-X|=1\)（§7.6）。極限是常數時才成立（命題 7.13 的逆，見習題 A3 的附註）。</p>
+<p>(d) 對。定理 7.25。</p>
+<p>(e) 對。正面數 \(S\) 的平均 500、變異數 250。由 Chebyshev，\(\P(S\ge600)\le\P(|S-500|\ge100)\le250/100^2=0.025\)。（中央極限定理給出的近似值小得多，約 \(10^{-10}\) 的量級。）</p>
+<p>(f) 錯。定理說的是標準化的 \(Z_n\) 依分布收斂到 \(N(0,1)\)；對固定的 \(n\)，\(S_n\) 的分布只是近似常態（例如二項分布永遠是離散的）。</p></details>
+
+<div class="exercise" id="e7-2"><div class="hd">習題 A2：民調要抽幾個人？</div>
+沿用例 7.20 的模型。希望抽樣誤差不超過 3 個百分點的機率至少 95%，即 \(\P(|M_n-p|\le0.03)\ge0.95\)。
+<p>(a) 只用 Chebyshev 不等式與 \(p(1-p)\le\frac14\)，\(n\) 至少要多大才能保證？<br>(b) 用中央極限定理的近似，\(n\) 大約要多大？<br>(c) 若要把誤差縮小一半（1.5 個百分點），樣本數要變成幾倍？</p></div>
+<details class="sol"><summary>詳解｜誤差與 \(1/\sqrt n\) 成正比：精度加倍，樣本要四倍</summary>
+<p>(a) 需要 \(\frac{1/4}{n\cdot0.03^2}\le0.05\)，即 \(n\ge\frac{0.25}{0.05\times0.0009}\approx5556\)。</p>
+<p>(b) 需要 \(1.96\cdot\frac1{2\sqrt n}\le0.03\)，即 \(n\ge\big(\frac{1.96\times0.5}{0.03}\big)^2\approx1067.1\)，取 \(n=1068\)。</p>
+<p>(c) 兩種方法中所需的 \(n\) 都與 \(\varepsilon^{-2}\) 成正比，所以誤差減半需要 4 倍的樣本。Chebyshev 與中央極限定理的差距（約 5 倍）是「不知道分布」的代價。</p></details>
+
+<div class="exercise" id="e7-3"><div class="hd">習題 A3：最大值的兩種收斂</div>
+設 \(X_1,X_2,\dots\) i.i.d. Unif[0,1]，\(V_n=\max(X_1,\dots,X_n)\)。
+<p>(a) 證明 \(V_n\toP1\)。(b) 證明 \(n(1-V_n)\toD W\)，其中 \(W\sim\mathrm{Exp}(1)\)。(c) (a) 與 (b) 的關係，和弱大數法則與中央極限定理的關係有什麼類似之處？</p></div>
+<details class="sol"><summary>詳解｜先證收斂，再放大誤差看它的形狀</summary>
+<p>(a) 對 \(0\lt \varepsilon\lt 1\)，\(\P(|V_n-1|\ge\varepsilon)=\P(V_n\le1-\varepsilon)=(1-\varepsilon)^n\to0\)（單元 6 §6.1 的 i.i.d. 最大值公式）。</p>
+<p>(b) 對 \(t\ge0\) 與 \(n\gt t\)，\(\P(n(1-V_n)\gt t)=\P\big(V_n\lt 1-\frac tn\big)=\big(1-\frac tn\big)^n\to e^{-t}\)。所以 \(n(1-V_n)\) 的 CDF 在每一點趨於 \(1-e^{-t}\)（\(t\ge0\)）與 0（\(t\lt 0\)），即 Exp(1) 的 CDF。</p>
+<p>(c) (a) 說誤差 \(1-V_n\) 趨於零；(b) 說把誤差放大適當的倍數（這裡是 \(n\)，在中央極限定理中是 \(\sqrt n\)）之後，它有一個非退化的極限分布。附註：(a) 也可以由 (b) 推出，因為 \(1-V_n=\frac1n\cdot n(1-V_n)\)；一般地，若 \(Y_n\toD c\)（常數），則 \(Y_n\toP c\)，證明與命題 7.13 類似。</p></details>
+
+<div class="exercise" id="e7-4"><div class="hd">習題 A4：擲 600 次骰子</div>
+擲一顆公正骰子 600 次，令 \(S\) 為出現 6 點的次數。
+<p>(a) 求 \(\E S\) 與 \(\var S\)。(b) 用 Chebyshev 不等式估計 \(\P(|S-100|\ge20)\) 的上界。(c) 用 de Moivre–Laplace 與連續性修正近似 \(\P(S\ge120)\)。（精確值約為 0.0180。）</p></div>
+<details class="sol"><summary>詳解｜Chebyshev 給上界，中央極限定理給近似值</summary>
+<p>(a) \(S\sim\mathrm{Bin}(600,\frac16)\)，\(\E S=100\)，\(\var S=600\cdot\frac16\cdot\frac56\approx83.3\)，標準差約 9.13。</p>
+<p>(b) \(\P(|S-100|\ge20)\le83.3/400\approx0.208\)。</p>
+<p>(c) \(\P(S\ge120)=\P(S\ge119.5)\approx1-\Phi\big(\frac{119.5-100}{9.13}\big)=1-\Phi(2.14)\approx0.016\)。與精確值 0.018 相近；差異來自二項分布在 \(p=\frac16\) 時的偏斜（延伸閱讀框中的 Berry–Esseen 定理）。</p></details>
+
+<div class="exercise" id="e7-5"><div class="hd">習題 A5：定義、定理、建模假設，還是引用結果？</div>
+把下列各項歸入「定義」「由前面推出的定理」「建模假設」「引用結果」之一，並各用一句話說明。
+<p>(i) 若 \(X\ge0\)，則 \(\P(X\ge a)\le\E[X]/a\)。<br>(ii) \(Y_n\toP Y\) 指對每個 \(\varepsilon\gt 0\)，\(\P(|Y_n-Y|\ge\varepsilon)\to0\)。<br>(iii) 若 \(\E|X_1|\lt \infty\)，則 i.i.d. 樣本平均幾乎必然收斂到 \(\E X_1\)。<br>(iv) 若 \(\E[X_1^4]\lt \infty\)，則 i.i.d. 樣本平均幾乎必然收斂到 \(\E X_1\)。<br>(v) 民調的受訪者是從母體中隨機抽出的。<br>(vi) 機率就是長期相對頻率的極限。<br>(vii) 若轉換在 0 附近逐點收斂到 \(M_Z\)，則依分布收斂到 \(Z\)。<br>(viii) 中央極限定理（只假設 \(\sigma^2\lt \infty\)）。</p></div>
+<details class="sol"><summary>詳解｜大數法則是模型內的定理，不是機率的定義</summary>
+<p>(i) 定理（Markov 不等式 7.1）。(ii) 定義（定義 7.8）。(iii) 引用結果（引用結果 7.28）。(iv) 定理（定理 7.27，本講義完整證明）。(v) 建模假設；例 7.20 的「正負 3.1 個百分點」完全依賴它。(vi) 都不是：本講義的機率由公理定義；大數法則說明，在 i.i.d. 模型中頻率以機率 1 收斂到機率，但這是模型內的定理，不是定義（§7.2 的注意）。(vii) 引用結果（引用結果 7.15）。(viii) 引用結果（引用結果 7.16）；在轉換存在的假設下則是本講義證明的定理 7.14。</p></details>
+
+<div class="exercise optional" id="e7-6"><div class="hd">習題 A6：〔選作〕Monte Carlo 估計 \(\pi\)</div>
+設 \(U_1,U_2,\dots\) i.i.d. Unif[0,1]，\(g(u)=4\sqrt{1-u^2}\)，\(\hat\pi_n=\frac1n\sum_{i=1}^ng(U_i)\)。
+<p>(a) 證明 \(\hat\pi_n\toAS\pi\)。(b) 求 \(\var(g(U_1))\)，並用中央極限定理估計 \(n=10^4\) 時 \(\hat\pi_n\) 的典型誤差。(c) 要讓典型誤差小於 \(10^{-4}\)，\(n\) 大約要多大？這說明 Monte Carlo 方法的什麼特性？</p></div>
+<details class="sol"><summary>詳解｜Monte Carlo 的誤差是 \(\sigma/\sqrt n\)，與維度無關，但收斂很慢</summary>
+<p>(a) \(g(U_i)\) 是 i.i.d.（單元 4 定理 4.41）且 \(0\le g\le4\)，所以 \(\E[g(U_1)^4]\lt \infty\)。由強大數法則（定理 7.27），\(\hat\pi_n\toAS\E[g(U_1)]=\int_0^14\sqrt{1-u^2}\,du=\pi\)（四分之一單位圓面積的 4 倍）。</p>
+<p>(b) \(\E[g(U_1)^2]=\int_0^116(1-u^2)\,du=\frac{32}3\)，故 \(\var(g(U_1))=\frac{32}3-\pi^2\approx0.797\)，標準差約 0.893。由中央極限定理，\(\hat\pi_n-\pi\approx\frac{0.893}{\sqrt n}Z\)；\(n=10^4\) 時典型誤差約 0.009。</p>
+<p>(c) 需要 \(0.893/\sqrt n\approx10^{-4}\)，即 \(n\approx8\times10^7\)。誤差只以 \(1/\sqrt n\) 的速度下降：每多一位準確的小數，計算量就要乘以 100。但這個速度不依賴積分的維度，這是 Monte Carlo 在高維積分中仍然有用的原因。</p></details>
+
+<h2 id="s7-src">符號與閱讀來源</h2>
+<p><b>符號</b>　\(\toP\)、\(\toD\)、\(\toAS\) 分別為依機率、依分布、幾乎必然收斂；\(M_n\) 為樣本平均，\(S_n\) 為和，\(Z_n\) 為標準化的和；\(\Phi\) 為標準常態 CDF。</p>
+<p><b>與主教科書的對照</b>　[BT08] 第 5 章依序處理 Markov 與 Chebyshev 不等式、弱大數法則、依機率收斂、中央極限定理與強大數法則；中央極限定理與強大數法則的證明分別放在 Problem 5.12* 與 5.18*。本講義把兩個證明放入正文：中央極限定理在轉換存在的假設下證明（連續性定理列為引用結果），強大數法則在四階動差的假設下完整證明，並明確寫出「\(M_n\to\mu\)」是一個事件、以及 Borel–Cantelli 引理的角色。</p>
+<p><b>延伸閱讀</b>　[Gha18] 第 11 章（獨立隨機變數之和與極限定理）。[BH19] 第 10 章有大量模擬與直觀說明。只假設一階動差的強大數法則有一個初等的證明，見 [Ete81]；特徵函數、Lévy 連續性定理與 Berry–Esseen 定理見 [Dur19] 第 2、3 章。</p>

@@ -1,0 +1,148 @@
+<div class="cover">
+  <div class="en">PROBABILITY　A Course for Mathematics Majors</div>
+  <h1>機率論講義</h1>
+  <div class="tagline">從 Kolmogorov 公理到極限定理</div>
+  <p class="small">七個單元・每單元附 A 類習題與詳解<br>Y.-C. Lee　Department of Mathematics, National Central University<br>
+  主教科書：D. P. Bertsekas and J. N. Tsitsiklis, <i>Introduction to Probability</i>, 2nd ed., Athena Scientific, 2008</p>
+</div>
+
+<div class="unit-cards">
+  <button onclick="go('u1')"><span class="k">UNIT 01</span><b>機率空間</b><span class="qq">在 \([0,1]\) 中均勻取一點：每點機率為 0，為什麼仍取得到？</span></button>
+  <button onclick="go('u2')"><span class="k">UNIT 02</span><b>計數與等可能模型</b><span class="qq">兩顆球放進兩個盒子，同盒的機率是 \(1/2\) 還是 \(2/3\)？</span></button>
+  <button onclick="go('u3')"><span class="k">UNIT 03</span><b>條件化與獨立</b><span class="qq">三扇門：換門贏的機率是 \(2/3\) 還是 \(1/2\)？</span></button>
+  <button onclick="go('u4')"><span class="k">UNIT 04</span><b>離散隨機變數</b><span class="qq">\(n\) 封信隨機裝，平均裝對幾封？</span></button>
+  <button onclick="go('u5')"><span class="k">UNIT 05</span><b>一般隨機變數</b><span class="qq">木棍隨機折成三段，能圍成三角形的機率？</span></button>
+  <button onclick="go('u6')"><span class="k">UNIT 06</span><b>隨機變數的進階主題</b><span class="qq">期中考高分的人，期末考為什麼往往「退步」？</span></button>
+  <button onclick="go('u7')"><span class="k">UNIT 07</span><b>極限定理</b><span class="qq">民調「正負 3.1 個百分點」從何而來？</span></button>
+</div>
+
+<div class="tbox"><div class="tt">版權聲明與 AI 協作聲明</div><div class="tb">
+<p>版權聲明 © 2026 Y.-C. Lee。本講義版權所有。如引用或重製，請註明來源。未經授權，禁止轉載、散布或作為商業用途。授課老師如需在課堂上使用或改編本講義，請來信與原作者聯繫：yclee@math.ncu.edu.tw</p>
+<p>本講義以作者 114-2「機率論」課程的自編講義為底稿，編寫時使用生成式 AI（Anthropic Claude）協助改寫、編排、交叉檢查與數值驗算。內容取捨、各主張的身分安排與最終文字，由作者決定並負責。發現錯誤，歡迎來信指正。</p>
+<p class="small">本網頁版由 PDF 講義轉製，加入互動實驗與可收合的詳解；如與 PDF 原文有出入，以 PDF 為準。</p>
+</div></div>
+
+<h2 id="s-pre">前言</h2>
+<p>這本講義寫給數學系大二、修一學期機率論的同學；很多讀者可能同時在修高等微積分或分析導論。內容涵蓋主教科書 [BT08] 的第 1–5 章，另外加入二元常態分布，分成七個單元。</p>
+<p>高中學到的機率，是「有利情形數除以全部情形數」。這個公式在有限、等可能的情形下很好用，但它沒辦法回答「在 \([0,1]\) 中均勻取一點」這種問題，也沒有說明「等可能」從何而來。本講義從 Kolmogorov 的三條公理出發，重新建立機率論：什麼是事件、機率必須滿足什麼、隨機變數是什麼、期望值什麼時候存在，最後證明大數法則與中央極限定理。</p>
+<h3>三個特色</h3>
+<ol>
+<li><b>嚴格性貫穿全書。</b>單元 1 引入的 \(\sigma\)-代數、集合列的上下極限與機率的連續性，在後面都被實際用到：隨機變數要求可測性，CDF 的右連續性由機率的連續性證明，強大數法則由 Borel–Cantelli 引理證明。需要測度論才能證明的少數結果，都明確標為「引用結果」，並註明可以在哪裡找到證明。</li>
+<li><b>每條主張都標明身分。</b>一個機率答案，通常是「一個數學定理」加上「一個建模假設」。本講義把定義、公理、建模假設、定理與引用結果用不同的方框區分（見〈閱讀約定〉）。全書反覆出現的一句話是：<b>公理不替我們選模型。</b>每個單元開頭的「貫穿本單元的問題」都會示範：同一句話，換一個建模假設，答案就跟著改變。</li>
+<li><b>主線之外有一層教學層。</b>每個單元都有開場、里程碑框、易錯框、延伸閱讀框與小結表；單元末是自編的 A 類習題，詳解緊接在題目下方。</li>
+</ol>
+<p><b>與主教科書的關係</b>　[BT08] 是一本以直觀見長的教科書。本講義沿用它的範圍、章序與記號（PMF \(p_X\)、PDF \(f_X\)、轉換 \(M_X\) 等），並補上它刻意略過的部分：事件的 \(\sigma\)-代數與隨機變數的可測性、以 CDF 定義密度、系統的計數方法（單元 2）、Borel–Cantelli 引理、正文中的強大數法則與中央極限定理證明，以及二元常態分布。每個單元末的〈符號與閱讀來源〉逐項說明本講義與 [BT08] 的差異。</p>
+<p><b>習題</b>　每個單元附 6 題 A 類習題，練習該單元新引入的觀念，以說理為主，詳解緊接在題目下方；標有〔選作〕的題目可以先跳過。另冊的習題集（編寫中）收錄 B 類（選自 [BT08] 的章後題，詳解獨立撰寫）與 C 類（選自 [Gha18] 第 4 版的較難題）。</p>
+
+<h2 id="s-guide">使用指南</h2>
+<h3>七個單元</h3>
+<div class="tbl-wrap"><table>
+<tr><th>單元</th><th>標題</th><th>貫穿本單元的問題</th><th>對應 B&amp;T</th></tr>
+<tr><td>1</td><td>機率空間</td><td>在 \([0,1]\) 中均勻取一點：每點機率為 0，為什麼仍取得到？</td><td>§1.1–1.2</td></tr>
+<tr><td>2</td><td>計數與等可能模型</td><td>兩顆球放進兩個盒子，同盒的機率是 \(1/2\) 還是 \(2/3\)？</td><td>§1.6</td></tr>
+<tr><td>3</td><td>條件化與獨立</td><td>三扇門：換門贏的機率是 \(2/3\) 還是 \(1/2\)？</td><td>§1.3–1.5</td></tr>
+<tr><td>4</td><td>離散隨機變數</td><td>\(n\) 封信隨機裝，平均裝對幾封？</td><td>第 2 章</td></tr>
+<tr><td>5</td><td>一般隨機變數</td><td>木棍隨機折成三段，能圍成三角形的機率？</td><td>第 3 章</td></tr>
+<tr><td>6</td><td>隨機變數的進階主題</td><td>期中考高分的人，期末考為什麼往往「退步」？</td><td>第 4 章</td></tr>
+<tr><td>7</td><td>極限定理</td><td>民調「正負 3.1 個百分點」從何而來？</td><td>第 5 章</td></tr>
+</table></div>
+<h3>先備知識</h3>
+<p>高中的排列組合與機率；高微程度的實數、數列與級數（特別是絕對收斂級數可以任意重排）、瑕積分、重積分與 Fubini 定理、冪級數。不需要測度論：凡是需要測度論的結果都放在「引用結果」框中，陳述但不證明。</p>
+<p>同時在修高微的讀者，可能會遇到課堂上還沒教到的工具（例如 Fubini 定理、冪級數的逐項微分）。正文在用到這些工具的地方都會標出「高微」；可以先接受結論，學到之後再回頭補上，不影響主線的閱讀。</p>
+<h3>閱讀路線</h3>
+<ul>
+<li><b>主線路線：</b>讀正文、里程碑框與易錯框，略過「延伸閱讀」框與標有〔選作〕的習題。這條路線涵蓋一學期課程的全部內容，前後完整，不會因略過的部分而斷裂。<span class="small">（網頁版：勾選左下角「主線路線」即可自動隱藏這些部分。）</span></li>
+<li><b>完整路線：</b>加讀延伸閱讀框。它們處理嚴格性的細節（如不可測集合、Cantor 分布、Borel 悖論）或指向更進一步的理論（如特徵函數、Berry–Esseen 定理），適合想銜接研究所測度論機率的讀者。</li>
+</ul>
+<h3>方框一覽</h3>
+<p>正文中的數學敘述以左邊線或外框的顏色標示身分：</p>
+<div class="box def"><span class="hd">定義</span>（示意）綠色左邊線是定義。</div>
+<div class="box axiom"><span class="hd">公理</span>（示意）灰色外框是公理。全書只有一組公理：Kolmogorov 公理（公理 1.18）。</div>
+<div class="box model"><span class="hd">建模假設</span>（示意）橘色左邊線是建模假設。</div>
+<div class="box thm"><span class="hd">定理</span>（示意）藍色左邊線、淺底色是定理、命題、引理與系，附完整證明。</div>
+<div class="box cite"><span class="src">〔領域；見 [書目代號]〕</span><span class="hd">引用結果</span>（示意）淡藍色左邊線是引用結果，右側標明所屬領域與可查證明的書目。</div>
+<p>教學層的方框則有灰色或紅色的標題列：</p>
+<div class="tbox q"><div class="tt">貫穿本單元的問題</div><div class="tb">每個單元開頭的問題，在單元中段回答，在小結再呼應一次。網頁版在這裡附上<b>互動實驗</b>。</div></div>
+<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb">里程碑：整理「到這裡建立了什麼」，可用來複習。</div></div>
+<div class="tbox warn"><div class="tt">易錯框</div><div class="tb">指出常見的混淆，例如「機率為零不等於不可能」「獨立不是互斥」。</div></div>
+<div class="tbox ext"><div class="tt">延伸閱讀｜延伸閱讀框（可略讀）</div><div class="tb">可以略讀；跳過不影響主線。點標題列可收合。</div></div>
+<h3>習題怎麼用</h3>
+<p>每題 A 類習題放在藍色左邊線的框中，詳解緊接在下方，詳解的標題是一句可以帶走的結論（「詳解｜⋯⋯」）。建議先遮住詳解，自己寫出理由，再對照。<span class="small">（網頁版的詳解預設收合，按「看詳解」展開。）</span>習題中常有一題「定義、公理、建模假設、定理，還是引用結果？」，練習本講義最核心的紀律：先分清身分，再談對錯。</p>
+<h3>編號與引用</h3>
+<ul>
+<li>定義、定理、例題等共用一個編號系統，各單元內獨立編號：「定理 4.20」是單元 4 的第 20 個編號項目。式號亦同。</li>
+<li>網頁版中，虛線底的交叉引用可以點擊，會跳到該項目並短暫標亮。</li>
+</ul>
+<h3>這本書是怎麼做出來的</h3>
+<ol>
+<li><b>底稿。</b>作者 114-2 學期在中央大學數學系開授「機率論」課程時的自編講義（英文，共 6 章；第 6 章沒有收入本講義）。主教科書是 [BT08] 的第 1–5 章；[Gha18] 第 4 版是例題與習題的參考。各單元結尾的〈符號與閱讀來源〉列出取材之處，以及與主教科書刻意不同的地方。</li>
+<li><b>作者做的事。</b>課程內容與底稿；全講義的架構，包括 7 個單元的切分、新增的計數單元，以及從 Kolmogorov 公理出發；主張身分系統的取捨；主線與教學層約 7:3 的原則；逐版審閱，並裁決每一處寫法。</li>
+<li><b>AI 做的事。</b>依作者的指示，先由底稿整理出理論主線，再逐單元加上教學層（開場、貫穿問題、里程碑框、易錯框、延伸閱讀框、小結表）；重寫與重排段落，統一記號與用語；補寫證明步驟；撰寫各單元 A 類習題與詳解的初稿；提出單元切分、例子與圖的方案供作者取捨；合併成書並把跨單元引用全部改成可點擊的連結；以自學讀者的角度做一輪通讀，補上跳得太快的推導；編排版面與封面。</li>
+<li><b>查核。</b>新增的數值例子、數值表與圖中的資料，都以程式（Python）重新計算過。書中的歷史敘述（St. Petersburg 悖論的由來、Galton 與「回歸」一詞），以及 [Fel68] 第 II 章、[Rud76] 第 8 章（Stirling 公式，8.22）的引用，都對照原書或可取得的來源查核過。</li>
+<li><b>責任。</b>內容的取捨與最終的文字由作者決定並負責。發現錯誤，歡迎來信指正（信箱在封面）。</li>
+</ol>
+
+<h2 id="s-conv">閱讀約定：主張的身分</h2>
+<p>每條數學敘述都屬於下列身分之一。</p>
+<div class="tbl-wrap"><table>
+<tr><td><span class="tag def">定義</span></td><td>引入名詞或記號。不能被證明或否證，只能問它是否有用。</td></tr>
+<tr><td><span class="tag axiom">公理</span></td><td>機率模型必須滿足的條件（Kolmogorov 公理）。它定義了「機率模型」這種數學物件，本身不是關於自然界的陳述。</td></tr>
+<tr><td><span class="tag model">建模假設</span></td><td>關於某個實驗的判斷，用來選擇模型，例如「各結果等可能」「各次試驗互不影響」。數學無法證明它；它可能對某個實驗成立、對另一個實驗不成立。</td></tr>
+<tr><td><span class="tag thm">定理、命題、引理、系</span></td><td>由定義、公理（以及明說的建模假設）推出的結果，附完整證明。</td></tr>
+<tr><td><span class="tag method">方法</span></td><td>一套計算程序（例如 CDF 法）。它不斷言結論，只指示要算什麼。</td></tr>
+<tr><td><span class="tag cite">引用結果</span></td><td>本講義使用但不證明的數學定理，右側標明其所屬領域（測度論、分析等）與可查證明的書目。它們不是新的公理，而是更高等課程中的定理。</td></tr>
+<tr><td>例、注意、附註</td><td>說明與示例。</td></tr>
+</table></div>
+
+<h3>全書的公理、建模假設與引用結果</h3>
+<div class="tbl-wrap"><table>
+<tr><th>編號</th><th>內容</th></tr>
+<tr><th colspan="2">公理</th></tr>
+<tr><td><a class="refx" data-u="u1" data-r="x1-18">1.18</a></td><td>Kolmogorov 公理：非負、正規化、可數可加</td></tr>
+<tr><th colspan="2">建模假設</th></tr>
+<tr><td><a class="refx" data-u="u1" data-r="x1-28">1.28</a></td><td>等可能（有限樣本空間）</td></tr>
+<tr><td><a class="refx" data-u="u2" data-r="x2-27">2.27</a></td><td>Maxwell–Boltzmann 模型：標號結果等可能</td></tr>
+<tr><td><a class="refx" data-u="u2" data-r="x2-28">2.28</a></td><td>Bose–Einstein 模型：佔位向量等可能</td></tr>
+<tr><td><a class="refx" data-u="u2" data-r="x2-29">2.29</a></td><td>Fermi–Dirac 模型：每格至多一個，佔位向量等可能</td></tr>
+<tr><td><a class="refx" data-u="u3" data-r="x3-19">3.19</a></td><td>\(n\) 次獨立試驗</td></tr>
+<tr><td><a class="refx" data-u="u4" data-r="x4-45">4.45</a></td><td>i.i.d. 抽樣</td></tr>
+<tr><td><a class="refx" data-u="u6" data-r="x6-32">6.32</a></td><td>隨機和：個數與各項獨立</td></tr>
+<tr><th colspan="2">引用結果</th></tr>
+<tr><td><a class="refx" data-u="u1" data-r="x1-17">1.17</a></td><td>Vitali：\([0,1]\) 的所有子集上沒有均勻機率</td></tr>
+<tr><td><a class="refx" data-u="u1" data-r="x1-30">1.30</a></td><td>\([0,1]\) 上均勻機率（Lebesgue 測度）的存在</td></tr>
+<tr><td><a class="refx" data-u="u2" data-r="x2-37">2.37</a></td><td>Stirling 公式的常數 \(\sqrt{2\pi}\)</td></tr>
+<tr><td><a class="refx" data-u="u3" data-r="x3-24">3.24</a></td><td>無窮多個獨立事件的存在</td></tr>
+<tr><td><a class="refx" data-u="u4" data-r="x4-46">4.46</a></td><td>i.i.d. 序列的存在</td></tr>
+<tr><td><a class="refx" data-u="u5" data-r="x5-5">5.5</a></td><td>CDF 決定分布</td></tr>
+<tr><td><a class="refx" data-u="u5" data-r="x5-10">5.10</a></td><td>密度對 Borel 集的積分</td></tr>
+<tr><td><a class="refx" data-u="u5" data-r="x5-14">5.14</a></td><td>一般期望值理論（線性、期望值規則、獨立乘積）</td></tr>
+<tr><td><a class="refx" data-u="u5" data-r="x5-25">5.25</a></td><td>聯合密度的積分</td></tr>
+<tr><td><a class="refx" data-u="u5" data-r="x5-35">5.35</a></td><td>CDF 分解推出獨立</td></tr>
+<tr><td><a class="refx" data-u="u6" data-r="x6-27">6.27</a></td><td>由轉換求動差</td></tr>
+<tr><td><a class="refx" data-u="u6" data-r="x6-28">6.28</a></td><td>轉換決定分布</td></tr>
+<tr><td><a class="refx" data-u="u6" data-r="x6-33">6.33</a></td><td>獨立隨機變數分組後仍獨立</td></tr>
+<tr><td><a class="refx" data-u="u6" data-r="x6-49">6.49</a></td><td>聯合常態（非退化）有二元常態密度</td></tr>
+<tr><td><a class="refx" data-u="u6" data-r="x6-52">6.52</a></td><td>多元轉換決定聯合分布</td></tr>
+<tr><td><a class="refx" data-u="u7" data-r="x7-15">7.15</a></td><td>轉換的連續性定理</td></tr>
+<tr><td><a class="refx" data-u="u7" data-r="x7-16">7.16</a></td><td>中央極限定理的一般情形</td></tr>
+<tr><td><a class="refx" data-u="u7" data-r="x7-28">7.28</a></td><td>強大數法則的一般版</td></tr>
+</table></div>
+
+<h3>記號</h3>
+<div class="tbl-wrap"><table>
+<tr><td>\((\Omega,\F,\P)\)</td><td>機率空間：樣本空間、事件的 \(\sigma\)-代數、機率測度</td></tr>
+<tr><td>\(\B(\R)\)</td><td>實數線上的 Borel \(\sigma\)-代數</td></tr>
+<tr><td>\(\one_A\)</td><td>事件 \(A\) 的指示函數</td></tr>
+<tr><td>\(\bigdcup\)</td><td>互斥聯集</td></tr>
+<tr><td>\(\{A_n\io\}\)</td><td>\(\limsup_n A_n\)：無窮多個 \(A_n\) 發生</td></tr>
+<tr><td>\([n]\), \(|A|\)</td><td>\(\{1,\dots,n\}\)；有限集合 \(A\) 的元素個數</td></tr>
+<tr><td>\((n)_k\), \(\binom{n}{k}\)</td><td>下降階乘 \(n(n-1)\cdots(n-k+1)\)；\(k\) 元子集的個數</td></tr>
+<tr><td>\(\{X\in B\}\)</td><td>\(X^{-1}(B)=\{\omega: X(\omega)\in B\}\)</td></tr>
+<tr><td>\(\P_X\), \(F_X\)</td><td>\(X\) 的分布與 CDF</td></tr>
+<tr><td>\(p_X\), \(f_X\)</td><td>PMF 與 PDF（與 B&amp;T 相同）</td></tr>
+<tr><td>\(\E,\ \var,\ \cov,\ \rho\)</td><td>期望值、變異數、共變異數、相關係數</td></tr>
+<tr><td>\(M_X(s)\)</td><td>轉換（動差生成函數），B&amp;T 稱為 transform</td></tr>
+<tr><td>\(\Phi,\ \varphi\)</td><td>標準常態的 CDF 與密度；\(\Phi\) 的數值表在單元 5 例 5.23 之前</td></tr>
+<tr><td>\(\toP,\ \toD,\ \toAS\)</td><td>依機率、依分布、幾乎必然收斂</td></tr>
+</table></div>
+<p>本講義寫 \(A\cap B\)，不採用部分教科書的 \(AB\) 簡寫；\(\sigma\)-代數記為 \(\F\)，以免與事件 \(A\) 混淆。</p>

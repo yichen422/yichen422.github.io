@@ -1,0 +1,201 @@
+<div class="unit-kicker">UNIT 03　新資訊如何改變機率</div>
+<h1 class="unit">單元 3　條件化與獨立</h1>
+<div class="unit-tag">從「在 \(B\) 裡面重新數」到條件機率、Bayes 公式與獨立性</div>
+
+<p class="lead">在等可能的有限模型中，得知事件 \(B\) 發生之後，自然的做法是只看 \(B\) 裡的結果，重新數一次：\(A\) 的新機率是 \(|A\cap B|/|B|\)。分子分母同除以 \(|\Omega|\)，這就是 \(\P(A\cap B)/\P(B)\)。這個式子不再提到計數，所以可以拿來當一般機率空間上的定義。</p>
+<p>定義本身很短，難的是使用。「得知 \(B\) 發生」這句話要成立，\(B\) 必須是我們實際觀察到的事件；而觀察到什麼，取決於資訊是怎麼來的。這又是一個建模的問題。另一方面，「兩次擲硬幣互不影響」這類直覺，要先有條件機率的語言才能說清楚，最後卻以一個不需要條件機率的乘積式來定義。</p>
+
+<div class="tbox q"><div class="tt">貫穿本單元的問題</div><div class="tb">
+<p>三扇門中有一扇後面是汽車，其餘兩扇後面是羊。你選了 1 號門。主持人打開 3 號門，後面是羊，並問你要不要改選 2 號門。</p>
+<p>有人說：剩下兩扇門，汽車在哪一扇的機率各是 \(1/2\)，換不換都一樣。也有人說：換門贏得汽車的機率是 \(2/3\)。哪一個對？如果主持人並不知道汽車在哪裡，只是隨手打開一扇你沒選的門，碰巧是羊，答案會不同嗎？</p>
+</div></div>
+<div data-sim="monty"></div>
+
+<p>§3.1 給出定義，§3.2 的三個計算工具足以回答貫穿問題，<a class="refx" data-r="x3-10">例 3.10</a> 把兩種主持人的答案並列。§3.3–§3.4 處理獨立性，§3.5 用它回答「一列事件會不會發生無窮多次」。</p>
+<p><b>閱讀起點</b>　單元 1 的機率空間、公理、機率的連續性與集合列的上極限；單元 2 的等可能模型與逐步選取原則。</p>
+<p><b>如何讀本單元</b>　本單元請特別留意三種不同的東西：條件機率與獨立的定義、由定義推出的定理（乘法規則、全機率定理、Bayes 公式），以及每個例子中的建模假設（主持人的行為、檢驗的準確率、「互不影響」）。</p>
+<p><b>本單元與下一單元</b>　本單元對應 B&amp;T §1.3–1.5，並補上 Borel–Cantelli 引理（B&amp;T 沒有）。單元 4 引入離散隨機變數；隨機變數的獨立性將由本單元事件的獨立性來定義，而<a class="refx" data-r="x3-19">建模假設 3.19</a> 的獨立試驗會直接產生二項分布與幾何分布。</p>
+
+<h2 id="s3-1"><span class="num">3.1</span>得知 \(B\) 發生之後，機率該怎麼改？</h2>
+<div class="box def" id="x3-1"><span class="hd">定義 3.1<span class="ttl">（條件機率）</span></span>設 \(B\in\F\) 且 \(\P(B)\gt 0\)。對 \(A\in\F\)，定義 \(\displaystyle\P(A\mid B)=\frac{\P(A\cap B)}{\P(B)}.\)</div>
+<p>條件機率是定義。它的動機是：得知 \(B\) 發生後，把注意力限制在 \(B\) 上，並按比例重新正規化。在等可能模型中，它就是 \(|A\cap B|/|B|\)，即「在 \(B\) 裡面重新數」。下面的定理說明這個定義確實產生一個新的機率模型，因此單元 1 的所有定理（補集、單調性、排容、連續性⋯⋯）都可以直接用於條件機率。</p>
+<div class="box ex" id="x3-2"><span class="hd">例 3.2</span>擲一顆公正骰子（等可能），\(A\) 為「點數是 2」，\(B\) 為「偶數點」。則 \(\P(A\mid B)=\frac{1/6}{1/2}=\frac13\)：得知是偶數之後，可能的結果只剩 2, 4, 6 三個，仍然等可能。另一方面，若 \(A'\) 為「點數至多 2」，則 \(\P(A'\mid B)=\frac{\P(\{2\})}{\P(B)}=\frac13\)，恰好等於 \(\P(A')=\frac13\)：得知 \(B\) 並沒有改變 \(A'\) 的機率。§3.3 會把這種情形稱為獨立。</div>
+<div class="box thm" id="x3-3"><span class="hd">定理 3.3</span>設 \(\P(B)\gt 0\)。則 \(A\mapsto\P(A\mid B)\) 是 \((\Omega,\F)\) 上的機率測度。</div>
+<div class="proof"><span class="hd">證明.</span> 非負性顯然；\(\P(\Omega\mid B)=\P(B)/\P(B)=1\)。若 \(A_n\) 兩兩互斥，則 \(A_n\cap B\) 亦兩兩互斥，由可數可加性（單元 1 公理 (P3)），\(\P\big(\bigdcup_nA_n\mid B\big)=\P\big(\bigdcup_n(A_n\cap B)\big)/\P(B)=\sum_n\P(A_n\mid B)\)。</div>
+<p>定義要求 \(\P(B)\gt 0\)。對機率為零的事件取條件，需要完全不同的工具（見 §3.5 末的延伸閱讀框）。</p>
+
+<h2 id="s3-2"><span class="num">3.2</span>乘法規則、全機率定理與 Bayes 公式</h2>
+<div class="box thm" id="x3-4"><span class="hd">定理 3.4<span class="ttl">（乘法規則）</span></span>若 \(\P(A_1\cap\cdots\cap A_{n-1})\gt 0\)，則
+\[\P(A_1\cap\cdots\cap A_n)=\P(A_1)\,\P(A_2\mid A_1)\,\P(A_3\mid A_1\cap A_2)\cdots\P(A_n\mid A_1\cap\cdots\cap A_{n-1}).\]</div>
+<div class="proof"><span class="hd">證明.</span> 條件保證所有出現的條件事件機率為正（它們都包含 \(A_1\cap\cdots\cap A_{n-1}\)）。把右邊每個條件機率依定義寫開，分子分母依次相消，只剩 \(\P(A_1\cap\cdots\cap A_n)\)。例如 \(n=3\) 時，右邊是
+\[\P(A_1)\cdot\frac{\P(A_1\cap A_2)}{\P(A_1)}\cdot\frac{\P(A_1\cap A_2\cap A_3)}{\P(A_1\cap A_2)}=\P(A_1\cap A_2\cap A_3).\]</div>
+<div class="box ex" id="x3-5"><span class="hd">例 3.5<span class="ttl">（乘法規則與逐步選取）</span></span>袋中有 5 個紅球、3 個藍球，不放回地依序取 2 個。令 \(R_i\) 為第 \(i\) 次取到紅球。採用等可能的 2-排列模型，\(|\Omega|=8\cdot7=56\)。第一個球是紅球的排列有 \(|R_1|=5\cdot7=35\) 個，兩個都是紅球的有 \(|R_1\cap R_2|=5\cdot4=20\) 個。所以 \(\P(R_1)=\frac{35}{56}=\frac58\)，而依定義
+\[\P(R_2\mid R_1)=\frac{\P(R_1\cap R_2)}{\P(R_1)}=\frac{20/56}{35/56}=\frac47,\]
+正是「取走一個紅球之後，剩下 7 個球中有 4 個紅球」的直覺。實際解題時我們通常反過來用：先由實驗的描述直接寫下 \(\P(R_1)=\frac58\) 與 \(\P(R_2\mid R_1)=\frac47\)（這一步是建模），再由乘法規則得到 \(\P(R_1\cap R_2)=\frac58\cdot\frac47=\frac5{14}\)，與計數的答案 \(\frac{20}{56}\) 相同。單元 2 的逐步選取原則（<a class="refx" data-u="u2" data-r="x2-7">定理 2.7</a>）在等可能模型中就是乘法規則；乘法規則的好處是不需要等可能。</div>
+<div class="box def" id="x3-6"><span class="hd">定義 3.6<span class="ttl">（分割）</span></span>有限或可數多個事件 \(B_1,B_2,\dots\) 若兩兩互斥且聯集為 \(\Omega\)，稱為 \(\Omega\) 的一個<b>分割</b>。</div>
+<div class="box thm" id="x3-7"><span class="hd">定理 3.7<span class="ttl">（全機率定理）</span></span>設 \(\{B_i\}\) 是分割，且每個 \(\P(B_i)\gt 0\)。則對每個 \(A\in\F\)，\(\displaystyle\P(A)=\sum_i\P(A\mid B_i)\,\P(B_i).\)</div>
+<div class="proof"><span class="hd">證明.</span> \(A=\bigdcup_i(A\cap B_i)\)。由可數（或有限）可加性，\(\P(A)=\sum_i\P(A\cap B_i)=\sum_i\P(A\mid B_i)\P(B_i)\)。</div>
+<p>這裡允許可數分割，正是因為我們把可數可加性列為公理。</p>
+<div class="box thm" id="x3-8"><span class="hd">定理 3.8<span class="ttl">（Bayes 公式）</span></span>在定理 3.7 的條件下，若 \(\P(A)\gt 0\)，則
+\[\P(B_j\mid A)=\frac{\P(A\mid B_j)\,\P(B_j)}{\sum_i\P(A\mid B_i)\,\P(B_i)}.\]</div>
+<div class="proof"><span class="hd">證明.</span> \(\P(B_j\mid A)=\P(A\cap B_j)/\P(A)\)；分子用定義寫成 \(\P(A\mid B_j)\P(B_j)\)，分母用全機率定理。</div>
+<div class="box ex" id="x3-9"><span class="hd">例 3.9<span class="ttl">（偽陽性）</span></span>某疾病盛行率 0.1%。檢驗對患者呈陽性的機率為 0.95，對非患者呈陽性的機率為 0.05。令 \(D\) 為患病、\(+\) 為陽性。題目給的三個數字是 \(\P(D)=0.001\)、\(\P(+\mid D)=0.95\)、\(\P(+\mid D^c)=0.05\)，要求的是 \(\P(D\mid+)\)。對分割 \(\{D,D^c\}\) 用 Bayes 公式，
+\[\P(D\mid+)=\frac{0.95\times0.001}{0.95\times0.001+0.05\times0.999}=\frac{0.00095}{0.0509}\approx0.0187.\]
+陽性者真正患病的機率不到 2%。
+<p>換成人數來讀：設想 100,000 人接受檢驗。其中約 100 人患病，約 95 人呈陽性；其餘 99,900 人沒有患病，卻約有 4,995 人呈陽性。陽性者共約 5,090 人，真正患病的只有 95 人，\(95/5090\approx1.87\%\)。偽陽性淹沒了真陽性，是因為沒有患病的人實在太多。</p>
+<p>這裡三個輸入數字（盛行率、敏感度、偽陽性率）是模型輸入；Bayes 公式本身只是定義的推論。</p></div>
+<div data-sim="bayes"></div>
+<div class="tbox warn"><div class="tt">\(\P(A\mid B)\) 與 \(\P(B\mid A)\) 是兩回事</div><div class="tb">
+<p>例 3.9 中，\(\P(+\mid D)=0.95\)，\(\P(D\mid+)\approx0.019\)，相差五十倍。把兩者混為一談的錯誤非常普遍，在法庭上被稱為「檢察官謬誤」：把「若被告無辜，出現這項證據的機率很小」說成「出現這項證據，被告無辜的機率很小」。兩者的關係是
+\[\P(B\mid A)=\P(A\mid B)\,\frac{\P(B)}{\P(A)},\]
+連接它們的比值 \(\P(B)/\P(A)\) 正是 Bayes 公式中先驗機率所扮演的角色。盛行率很低時，這個比值很小，\(\P(D\mid+)\) 就被壓得很低。</p></div></div>
+<p>現在可以回答貫穿問題。關鍵是：觀察到的事件不是「3 號門後面是羊」這個靜態的事實，而是「主持人打開了 3 號門，後面是羊」；它的機率取決於主持人怎麼選門。</p>
+<div class="box ex" id="x3-10"><span class="hd">例 3.10<span class="ttl">（回到貫穿問題：兩種主持人）</span></span>令 \(C_k\) 為汽車在 \(k\) 號門後，\(H_3\) 為主持人打開 3 號門。假設 \(\P(C_1)=\P(C_2)=\P(C_3)=1/3\)，你選 1 號門。
+<ul><li><b>知情的主持人</b>（建模假設）：主持人一定打開一扇你沒選、後面是羊的門；若兩扇都是羊，各以機率 \(1/2\) 選一扇。於是 \(\P(H_3\mid C_1)=1/2\)、\(\P(H_3\mid C_2)=1\)、\(\P(H_3\mid C_3)=0\)。由 Bayes 公式，
+\[\P(C_2\mid H_3)=\frac{1\cdot\frac13}{\frac12\cdot\frac13+1\cdot\frac13+0\cdot\frac13}=\frac23,\qquad \P(C_1\mid H_3)=\frac13.\]
+換門贏得汽車的機率是 \(2/3\)。</li>
+<li><b>不知情的主持人</b>（另一個建模假設）：主持人在 2、3 號門中等可能地隨手打開一扇，他的選擇與汽車的位置無關；也就是對每個 \(k\)，\(\P(H_3\mid C_k)=1/2\)。觀察到的事件是 \(G=H_3\cap C_3^c\)（打開 3 號門且是羊）。於是
+\[\P(G\cap C_1)=\P(H_3\mid C_1)\P(C_1)=\tfrac12\cdot\tfrac13=\tfrac16,\qquad \P(G\cap C_2)=\tfrac16,\qquad G\cap C_3=\varnothing,\]
+所以 \(\P(G)=\frac13\)，而 \(\P(C_2\mid G)=\dfrac{1/6}{1/6+1/6}=\dfrac12\)。換不換都一樣。（在這個模型中，主持人有 \(\frac13\) 的機率直接打開汽車所在的門；我們是在這件事沒有發生的條件下計算。）</li></ul>
+「剩下兩扇門各 \(1/2\)」的直覺，就是單元 2 d’Alembert 式的錯誤：把等可能放在「剩下的門」上，卻沒有檢查觀察到的資訊是怎麼產生的。</div>
+<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb"><p>條件機率只有一條定義，三個工具（乘法規則、全機率定理、Bayes 公式）都是定義與可加性的直接推論，不含任何新的假設。例子中所有的「內容」都在建模假設裡：盛行率與準確率、主持人的行為、球是否放回。用條件機率解題的第一步，是寫清楚你觀察到的事件是什麼，以及它是怎麼產生的。</p></div></div>
+
+<h2 id="s3-3"><span class="num">3.3</span>什麼叫兩個事件「獨立」？</h2>
+<div class="box def" id="x3-11"><span class="hd">定義 3.11<span class="ttl">（兩個事件的獨立）</span></span>事件 \(A,B\) 稱為<b>獨立</b>（independent），若 \(\P(A\cap B)=\P(A)\,\P(B)\)。</div>
+<div class="box thm" id="x3-12"><span class="hd">命題 3.12</span>若 \(\P(B)\gt 0\)，則 \(A,B\) 獨立當且僅當 \(\P(A\mid B)=\P(A)\)。</div>
+<div class="proof"><span class="hd">證明.</span> 兩邊同乘 \(\P(B)\gt 0\) 即得乘積式；反之亦然。</div>
+<p>例如例 3.2 中，\(A'=\{1,2\}\) 與 \(B=\{2,4,6\}\) 獨立：\(\P(A'\cap B)=\frac16=\frac13\cdot\frac12\)。但 \(A''=\{1,2,3\}\) 與 \(B\) 不獨立：\(\P(A''\cap B)=\frac16\ne\frac12\cdot\frac12\)。兩個事件是否獨立，要用乘積式檢查，不能憑「看起來有沒有關係」判斷。</p>
+<div class="box note" id="x3-13"><span class="hd">注意 3.13<span class="ttl">（為什麼用乘積式當定義）</span></span>「\(\P(A\mid B)=\P(A)\)」比較符合「得知 \(B\) 不影響 \(A\)」的直覺，但它要求 \(\P(B)\gt 0\)，而且看起來不對稱。乘積式對機率為零的事件也有意義，並且明顯對稱。因此本講義以乘積式為定義，條件機率的形式則是命題 3.12 給出的等價刻畫。</div>
+<div class="tbox warn"><div class="tt">獨立不是互斥</div><div class="tb"><p>「\(A\) 與 \(B\) 沒有關係」常被誤解成「\(A\) 與 \(B\) 不會同時發生」。其實兩者幾乎相反：若 \(A,B\) 互斥且 \(\P(A),\P(B)\gt 0\)，則 \(\P(A\cap B)=0\ne\P(A)\P(B)\)，它們不獨立。得知 \(A\) 發生，就確定 \(B\) 沒有發生，這是最強烈的「有關係」。互斥是集合的性質，不需要機率就能判斷；獨立是機率測度的性質，換一個 \(\P\) 就可能改變。</p></div></div>
+<div class="box def" id="x3-14"><span class="hd">定義 3.14<span class="ttl">（一族事件的獨立）</span></span>事件 \(A_1,\dots,A_n\) 稱為（相互）獨立，若對每個至少含兩個元素的指標集 \(S\subseteq\{1,\dots,n\}\)，
+\[\P\Big(\bigcap_{i\in S}A_i\Big)=\prod_{i\in S}\P(A_i).\]
+任意一族事件 \(\{A_i\}_{i\in I}\)（\(I\) 可以是無窮集）稱為獨立，若其中每個有限子族都獨立。若只要求 \(|S|=2\) 的情形，稱為<b>兩兩獨立</b>。</div>
+<div class="box ex" id="x3-15"><span class="hd">例 3.15<span class="ttl">（兩兩獨立但不相互獨立）</span></span>擲兩次公正硬幣（等可能，\(|\Omega|=4\)）。令 \(A\)＝第一次正面，\(B\)＝第二次正面，\(C\)＝兩次結果相同。則 \(\P(A)=\P(B)=\P(C)=1/2\)，任兩者交集的機率都是 \(1/4\)，故兩兩獨立。但 \(A\cap B\cap C=\{HH\}\)，機率 \(1/4\ne1/8\)。</div>
+<div class="box ex" id="x3-16"><span class="hd">例 3.16<span class="ttl">（三重乘積成立不足以推出獨立）</span></span>\(\Omega=\{1,\dots,8\}\)，等可能。令 \(A=B=\{1,2,3,4\}\)、\(C=\{1,5,6,7\}\)。則 \(\P(A\cap B\cap C)=\P(\{1\})=1/8=\P(A)\P(B)\P(C)\)，但 \(\P(A\cap B)=1/2\ne1/4\)。</div>
+<p>兩個例子合起來說明：定義 3.14 要求所有子族的乘積式，少了哪一層都不行。</p>
+<div class="box thm" id="x3-17"><span class="hd">命題 3.17</span>若 \(\{A_i\}_{i\in I}\) 獨立，則把其中任意多個 \(A_i\) 換成 \(A_i^c\) 之後，所得的一族仍然獨立。</div>
+<div class="proof"><span class="hd">證明.</span> 只需證明：換掉一個事件保持獨立；換有限多個就重複此步驟，而無窮族的獨立只涉及有限子族。設把 \(A_j\) 換成 \(A_j^c\)。取任一含 \(j\) 的有限子族，令 \(C\) 為其中其他事件的交集（若沒有其他事件，取 \(C=\Omega\)）。由獨立性，\(\P(A_j\cap C)=\P(A_j)\P(C)\)，且 \(\P(C)\) 等於各因子之積。於是
+\[\P(A_j^c\cap C)=\P(C)-\P(A_j\cap C)=\P(C)\big(1-\P(A_j)\big)=\P(A_j^c)\P(C).\]</div>
+<p>由定理 3.3，\(\P(\cdot\mid C)\) 本身是機率測度，所以可以在它之下談獨立。</p>
+<div class="box def" id="x3-18"><span class="hd">定義 3.18<span class="ttl">（條件獨立）</span></span>設 \(\P(C)\gt 0\)。事件 \(A,B\) 稱為在給定 \(C\) 之下<b>條件獨立</b>，若 \(\P(A\cap B\mid C)=\P(A\mid C)\,\P(B\mid C)\)；即 \(A,B\) 在機率測度 \(\P(\cdot\mid C)\) 之下獨立。</div>
+<p>條件獨立與獨立互不蘊含。例 3.15 中 \(A,B\) 獨立；但令 \(E\)＝恰好一次正面，則 \(\P(A\cap B\mid E)=0\)，而 \(\P(A\mid E)=\P(B\mid E)=1/2\)，所以給定 \(E\) 時 \(A,B\) 不條件獨立。反方向的例子見習題 A3：同一個人做兩次檢驗，給定是否患病時兩次結果條件獨立，兩次結果本身卻不獨立。</p>
+
+<h2 id="s3-4"><span class="num">3.4</span>獨立是定義，「互不影響」是建模假設</h2>
+<p>定義 3.14 是一個可以在給定模型中檢查的數學性質。另一方面，「兩次擲硬幣互不影響」是關於實驗的判斷，數學無法證明它。我們做的是：把這個判斷寫成建模假設，並據此選擇機率測度，使得對應的事件在模型中獨立。</p>
+<div class="box model" id="x3-19"><span class="hd">建模假設 3.19<span class="ttl">（\(n\) 次獨立試驗）</span></span>一個實驗重複 \(n\) 次，每次成功的機率為 \(p\in[0,1]\)，且各次結果互不影響。對應的模型為 \(\Omega=\{0,1\}^n\)、\(\F=2^\Omega\)，
+\[p(\omega)=p^{k(\omega)}(1-p)^{n-k(\omega)},\qquad k(\omega)=\omega_1+\cdots+\omega_n.\]</div>
+<p>這個公式的來源是：若各次試驗互不影響，一個特定的結果序列的機率，應該是各次機率的乘積；例如 \(n=3\) 時 \(\omega=(1,0,1)\) 的機率是 \(p\cdot(1-p)\cdot p\)。一般地 \(p(\omega)=\prod_{i=1}^np^{\omega_i}(1-p)^{1-\omega_i}\)，其中第 \(i\) 個因子在 \(\omega_i=1\) 時是 \(p\)、在 \(\omega_i=0\) 時是 \(1-p\)；合併同類因子就是上面的式子。注意推理的方向：「互不影響」是選擇這個 \(p(\omega)\) 的理由，不是定理。下面的定理則檢查：這樣選出的模型，確實讓各次試驗在定義 3.14 的意義下獨立。（要成為合法的離散機率空間還需要 \(\sum_\omega p(\omega)=1\)，見命題 3.21 之後的說明。）</p>
+<div class="box thm" id="x3-20"><span class="hd">定理 3.20</span>在建模假設 3.19 的模型中，令 \(A_i=\{\omega:\omega_i=1\}\)。則 \(\P(A_i)=p\)，且 \(A_1,\dots,A_n\) 相互獨立。</div>
+<div class="proof"><span class="hd">證明.</span> 取 \(S\subseteq\{1,\dots,n\}\)，\(|S|=m\)。\(\bigcap_{i\in S}A_i\) 由「\(S\) 中各座標為 1、其餘座標任意」的 \(\omega\) 組成，故
+\[\P\Big(\bigcap_{i\in S}A_i\Big)=p^m\sum_{(\omega_j)_{j\notin S}}\prod_{j\notin S}p^{\omega_j}(1-p)^{1-\omega_j}=p^m\prod_{j\notin S}\big(p+(1-p)\big)=p^m.\]
+第二個等號是反過來用分配律：對各個自由座標「分別取 0 或 1 的所有組合」求和，等於各座標各自求和之後再相乘。例如只有兩個自由座標時，\(\sum_{a,b\in\{0,1\}}u_av_b=(u_0+u_1)(v_0+v_1)\)，這裡 \(u_1=v_1=p\)、\(u_0=v_0=1-p\)。取 \(S=\{i\}\) 得 \(\P(A_i)=p\)，於是上式等於 \(\prod_{i\in S}\P(A_i)\)。</div>
+<div class="box thm" id="x3-21"><span class="hd">命題 3.21<span class="ttl">（二項機率）</span></span>在建模假設 3.19 的模型中，恰好 \(k\) 次成功（\(0\le k\le n\)）的機率為 \(\displaystyle\P\big(\{\omega:k(\omega)=k\}\big)=\binom nkp^k(1-p)^{n-k}.\)</div>
+<div class="proof"><span class="hd">證明.</span> 這個事件是 \(\bigdcup_{|S|=k}\{\omega:\omega_i=1\iff i\in S\}\)，其中 \(S\) 跑遍 \([n]\) 的 \(k\) 元子集。每一項是單點集，機率 \(p^k(1-p)^{n-k}\)；由單元 2 的定義，共有 \(\binom nk\) 項。用有限可加性。</div>
+<p>由二項式定理（<a class="refx" data-u="u2" data-r="x2-15">單元 2 定理 2.15</a>），這些機率對 \(k\) 加總為 \((p+1-p)^n=1\)。</p>
+<div class="box ex" id="x3-22"><span class="hd">例 3.22<span class="ttl">（串聯與並聯）</span></span>一個系統由 \(n\) 個元件組成，元件 \(i\) 正常運作的機率為 \(p_i\)，並假設各元件是否故障互不影響（建模假設：事件 \(W_i\)＝元件 \(i\) 正常，相互獨立）。
+<ul><li>串聯：所有元件都正常，系統才正常。\(\P\big(\bigcap_iW_i\big)=\prod_ip_i\)。</li>
+<li>並聯：至少一個元件正常，系統就正常。由命題 3.17，\(W_i^c\) 也獨立，故 \(\P\big(\bigcup_iW_i\big)=1-\P\big(\bigcap_iW_i^c\big)=1-\prod_i(1-p_i)\)。</li></ul>
+例如十個 \(p_i=0.9\) 的元件，串聯時系統正常的機率只有 \(0.9^{10}\approx0.349\)，並聯時是 \(1-0.1^{10}\)。「至少一個」用補集化為「全部都不」，再用獨立性拆成乘積，是最常用的計算模式。</div>
+<p>單元 2 留下一個承諾：「兩顆球各自獨立、均勻地丟進盒子」對應 Maxwell–Boltzmann 模型。下面的命題把它說精確。</p>
+<div class="box thm" id="x3-23"><span class="hd">命題 3.23<span class="ttl">（等可能的乘積空間＝各座標獨立且均勻）</span></span>設 \(\Omega=[m]^r\)。
+(a) 若 \(\P\) 是 \(\Omega\) 上的等可能機率，則對任意 \(E_1,\dots,E_r\subseteq[m]\)，事件 \(B_j=\{a\in\Omega:a_j\in E_j\}\)（\(j=1,\dots,r\)）相互獨立，且 \(\P(B_j)=|E_j|/m\)。
+(b) 反之，若 \(\P\) 是 \((\Omega,2^\Omega)\) 上的機率，使得對每個 \((x_1,\dots,x_r)\in\Omega\)，事件 \(\{a_1=x_1\},\dots,\{a_r=x_r\}\) 相互獨立，且每個 \(\P(a_j=x_j)=1/m\)，則 \(\P\) 是等可能機率。</div>
+<div class="proof"><span class="hd">證明.</span><ul><li>(a) 對 \(S\subseteq[r]\)，\(\bigcap_{j\in S}B_j\) 是乘積集合：第 \(j\in S\) 個座標在 \(E_j\) 中，其餘座標任意。由乘法原則（單元 2 命題 2.5），它有 \(\prod_{j\in S}|E_j|\cdot m^{r-|S|}\) 個元素，機率為 \(\prod_{j\in S}|E_j|/m\)。取 \(S=\{j\}\) 得 \(\P(B_j)=|E_j|/m\)，於是乘積式成立。</li>
+<li>(b) 單點集 \(\{(x_1,\dots,x_r)\}=\bigcap_{j=1}^r\{a_j=x_j\}\)，由獨立性其機率為 \(m^{-r}=1/|\Omega|\)。</li></ul></div>
+<p>所以單元 2 的 Maxwell–Boltzmann 模型（<a class="refx" data-u="u2" data-r="x2-27">建模假設 2.27</a>）與「\(r\) 個粒子各自獨立、均勻地選格子」是同一個機率模型；生日問題的模型也是如此。Bose–Einstein 模型則不是任何「各自獨立地選」的結果。</p>
+<p>研究長期行為時，我們需要無窮多次獨立試驗。此時 \(\Omega=\{0,1\}^{\N}\) 不可數，需要下面的存在性結果。</p>
+<div class="box cite" id="x3-24"><span class="src">〔測度論：乘積測度；見 [Bil12, Dur19]〕</span><span class="hd">引用結果 3.24<span class="ttl">（無窮多個獨立事件的存在）</span></span>對任意數列 \(p_1,p_2,\dots\in[0,1]\)，存在機率空間與其上一列獨立事件 \(A_1,A_2,\dots\)，使得 \(\P(A_n)=p_n\)。</div>
+<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb"><p>獨立性有兩張臉。作為定義，它是給定模型中可以逐一檢查的乘積式；作為建模假設，它是我們用來選擇模型的依據（建模假設 3.19、命題 3.23）。前者可以證明或否證，後者只能由實驗判斷是否合理。單元 4 以後，幾乎所有「i.i.d.」的模型都是後一種用法。</p></div></div>
+
+<h2 id="s3-5"><span class="num">3.5</span>一列事件會發生無窮多次嗎？Borel–Cantelli 引理</h2>
+<p>下面兩個引理是單元 1 的上極限 \(\limsup_nA_n=\{A_n\io\}\)、可數次可加性與機率的連續性第一次一起發揮作用的地方。</p>
+<div class="box thm" id="x3-25"><span class="hd">定理 3.25<span class="ttl">（Borel–Cantelli 第一引理）</span></span>若 \(\sum_{n=1}^\infty\P(A_n)\lt \infty\)，則 \(\P(A_n\io)=0\)。</div>
+<div class="proof"><span class="hd">證明.</span> 對每個 \(k\)，\(\limsup A_n\subseteq\bigcup_{n\ge k}A_n\)。由單調性與可數次可加性，
+\[\P(\limsup A_n)\le\P\Big(\bigcup_{n\ge k}A_n\Big)\le\sum_{n\ge k}\P(A_n)\xrightarrow[k\to\infty]{}0,\]
+因為收斂級數的尾和趨於零。</div>
+<p>第一引理不需要任何獨立性。第二引理是它在獨立情形下的逆命題。</p>
+<div class="box thm" id="x3-26"><span class="hd">定理 3.26<span class="ttl">（Borel–Cantelli 第二引理）</span></span>若 \(A_1,A_2,\dots\) 獨立且 \(\sum_{n=1}^\infty\P(A_n)=\infty\)，則 \(\P(A_n\io)=1\)。</div>
+<div class="proof"><span class="hd">證明.</span> 由<a class="refx" data-u="u1" data-r="x1-5">單元 1 命題 1.5(b)</a>，\((\limsup A_n)^c=\bigcup_k\bigcap_{n\ge k}A_n^c\)。由可數次可加性，只需證明對每個 \(k\)，\(\P\big(\bigcap_{n\ge k}A_n^c\big)=0\)。
+<p>固定 \(k\)。由命題 3.17，\(A_n^c\) 也獨立。對 \(m\ge k\)，利用 \(1-x\le e^{-x}\)（單元 2 命題 2.35 的證明），
+\[\P\Big(\bigcap_{n=k}^mA_n^c\Big)=\prod_{n=k}^m\big(1-\P(A_n)\big)\le\exp\Big(-\sum_{n=k}^m\P(A_n)\Big)\xrightarrow[m\to\infty]{}0,\]
+因為級數 \(\sum_n\P(A_n)\) 各項非負且發散，去掉前 \(k-1\) 項仍然發散，所以對固定的 \(k\)，\(\sum_{n=k}^m\P(A_n)\) 在 \(m\to\infty\) 時趨於無窮。集合 \(\bigcap_{n=k}^mA_n^c\) 隨 \(m\) 遞減到 \(\bigcap_{n\ge k}A_n^c\)，由機率的連續性得其機率為 0。</p></div>
+<div class="box ex" id="x3-27"><span class="hd">例 3.27</span>
+(i) 獨立地擲一枚硬幣無窮多次，正面機率 \(p\in(0,1)\)（引用結果 3.24）。令 \(A_n\)＝第 \(n\) 次正面。\(\sum_n\P(A_n)=\sum_np=\infty\)，由第二引理，以機率 1 出現無窮多次正面。
+<br>(ii) 同樣的設定下，令 \(E_k\)＝第 \(3k-2,3k-1,3k\) 次全是正面。\(E_k\) 涉及互不重疊的試驗，故獨立，且 \(\P(E_k)=p^3\)。由第二引理，「連續三次正面」以機率 1 出現無窮多次。（「涉及互不重疊試驗的事件獨立」在有限多次試驗的模型中可由定理 3.20 的同樣計算驗證；一般的版本要到單元 4 談隨機變數的獨立性時才完整。）
+<br>(iii) 若 \(\P(A_n)=1/n^2\)（不論是否獨立），由第一引理，以機率 1 只有有限多個 \(A_n\) 發生。</div>
+<div data-sim="borel"></div>
+<div class="box note" id="x3-28"><span class="hd">注意 3.28</span>第二引理的獨立性不能拿掉。取 \(\P(A)=1/2\)，令 \(A_n=A\) 對所有 \(n\)。則 \(\sum\P(A_n)=\infty\)，但 \(\P(A_n\io)=\P(A)=1/2\)。</div>
+<div class="tbox ext"><div class="tt">延伸閱讀｜對機率為零的事件取條件：Borel 悖論（可略讀）</div><div class="tb">
+<p>在單位球面上均勻地取一點（球面上的「面積比例」，其存在性類似單元 1 引用結果 1.30），以經度 \(\lambda\) 與緯度 \(\varphi\) 表示。問：已知這一點落在某個大圓上，它在大圓上的分布是什麼？大圓的機率是 0，定義 3.1 不能用，只能用越來越窄的帶狀區域去逼近。</p>
+<ul><li>若大圓是赤道，用帶狀區域 \(\{|\varphi|\lt \varepsilon\}\) 逼近，條件分布在赤道上是均勻的。</li>
+<li>若大圓是一條經線圈（經度 \(\lambda_0\) 與 \(\lambda_0+\pi\)），用楔形區域 \(\{|\lambda-\lambda_0|\lt \varepsilon\}\cup\{|\lambda-\lambda_0-\pi|\lt \varepsilon\}\) 逼近，楔形在兩極附近比在赤道附近窄，極限的條件分布在大圓上的密度與 \(\cos\varphi\) 成正比，不是均勻的。</li></ul>
+<p>可是由球面的對稱性，赤道與經線圈只是兩個一樣的大圓。答案取決於用什麼方式逼近這個機率為零的事件，也就是「資訊是怎麼來的」。Kolmogorov 在 [Kol33] 第 V 章 §2 討論了這個悖論，結論是：對機率為零的事件，條件機率只有相對於一整族逼近事件（一個 \(\sigma\)-代數）才有意義。單元 5、6 的條件密度會再遇到這個問題。</p></div></div>
+
+<h2 id="s3-6"><span class="num">3.6</span>本單元小結：哪些是定義，哪些是建模假設？</h2>
+<div class="tbl-wrap"><table>
+<tr><th>層次</th><th>本單元的內容</th></tr>
+<tr><td><span class="tag def">定義</span></td><td>條件機率（定義 3.1）；分割；兩個事件與一族事件的獨立、兩兩獨立（定義 3.11、3.14）；條件獨立（定義 3.18）</td></tr>
+<tr><td><span class="tag thm">由定義與公理推出</span></td><td>條件機率是機率測度（定理 3.3）；乘法規則、全機率定理、Bayes 公式（定理 3.4–3.8）；二項機率（命題 3.21）；獨立的條件機率刻畫與補集（命題 3.12、3.17）；獨立試驗模型與等可能乘積空間中的獨立性（定理 3.20、命題 3.23）；Borel–Cantelli 引理（定理 3.25、3.26）</td></tr>
+<tr><td><span class="tag model">建模假設</span></td><td>\(n\) 次獨立試驗（建模假設 3.19）；各例的模型輸入：盛行率與檢驗準確率、主持人的行為、汽車位置等可能</td></tr>
+<tr><td><span class="tag cite">引用結果</span></td><td>無窮多個獨立事件的存在（引用結果 3.24）</td></tr></table></div>
+<p>回到貫穿問題：兩種答案都可能對，取決於主持人怎麼選門。主持人知道汽車在哪裡、一定打開有羊的門時，「打開 3 號門」這個觀察帶有資訊，換門贏的機率是 \(2/3\)；主持人隨手開門、碰巧是羊時，換不換都是 \(1/2\)。看到的畫面一樣，觀察到的事件卻不同。條件機率的定義只有一條，選對被條件化的事件是建模的工作。</p>
+<p><b>下一步</b>　到目前為止，我們只討論事件。單元 4 引入隨機變數：一個把結果對應到數字的函數，例如 \(n\) 次獨立試驗中的成功次數。命題 3.21 算出的就是成功次數這個隨機變數的分布，稱為二項分布；第一次成功出現的時間則給出幾何分布。隨機變數的獨立性將由本單元的事件獨立性來定義；而本單元的 Borel–Cantelli 引理，會在單元 7 證明強大數法則時用到。</p>
+
+<h2 id="s3-7"><span class="num">3.7</span>習題</h2>
+<p>本單元的習題都是 A 類，練習條件機率與獨立性的定義，以及「被條件化的事件是什麼」的判斷。建議先遮住詳解，自己寫出理由再對照。標有〔選作〕的題目可以先跳過。</p>
+
+<div class="exercise" id="e3-1"><div class="hd">習題 A1：是非判斷：條件機率與獨立</div>
+判斷下列敘述是否正確，並各用一兩句話說明理由（錯誤的請舉反例）。凡出現條件機率處，都假設條件事件的機率為正。
+<p>(a) \(\P(A\mid B)+\P(A^c\mid B)=1\)。<br>(b) \(\P(A\mid B)+\P(A\mid B^c)=1\)。<br>(c) 若 \(A,B\) 互斥且 \(\P(A),\P(B)\gt 0\)，則 \(A,B\) 不獨立。<br>(d) 事件 \(A\) 與自己獨立，當且僅當 \(\P(A)\in\{0,1\}\)。<br>(e) 若 \(A,B\) 獨立且 \(B,C\) 獨立，則 \(A,C\) 獨立。<br>(f) 若 \(\P(A),\P(B)\gt 0\)，則 \(\P(A\mid B)\gt \P(A)\) 當且僅當 \(\P(B\mid A)\gt \P(B)\)。</p></div>
+<details class="sol"><summary>詳解｜條件機率是對第一個位置的機率測度，不是對第二個位置</summary>
+<p>(a) 對。\(\P(\cdot\mid B)\) 是機率測度（定理 3.3），補集公式成立。</p>
+<p>(b) 錯。取 \(A=\Omega\)，左邊是 2。條件機率對「條件」那一個位置沒有可加性。</p>
+<p>(c) 對。\(\P(A\cap B)=0\lt \P(A)\P(B)\)（易錯框「獨立不是互斥」）。</p>
+<p>(d) 對。\(\P(A\cap A)=\P(A)\)，所以條件是 \(\P(A)=\P(A)^2\)，即 \(\P(A)\in\{0,1\}\)。</p>
+<p>(e) 錯。取 \(B=\Omega\)，\(A=C\) 且 \(\P(A)=1/2\)。\(\Omega\) 與任何事件獨立，但 \(\P(A\cap C)=1/2\ne1/4\)。獨立性沒有遞移性。</p>
+<p>(f) 對。兩邊都等價於 \(\P(A\cap B)\gt \P(A)\P(B)\)：分別除以 \(\P(B)\) 或 \(\P(A)\)。「正相關」是對稱的關係。</p></details>
+
+<div class="exercise" id="e3-2"><div class="hd">習題 A2：兩個小孩：你觀察到的是哪個事件？</div>
+某家庭有兩個小孩。假設（兄姊、弟妹）的性別組合 BB, BG, GB, GG 等可能（B 為男孩、G 為女孩）。
+<p>(a) 你問家長「你們至少有一個男孩嗎？」，答案是「有」。兩個都是男孩的機率是多少？<br>(b) 你在路上遇到這家的一個小孩，是男孩。假設你遇到哪一個小孩是等可能的，且與性別無關。兩個都是男孩的機率是多少？<br>(c) 兩個答案為什麼不同？</p></div>
+<details class="sol"><summary>詳解｜「至少一個男孩」與「遇到的是男孩」是兩個不同的事件</summary>
+<p>(a) 觀察到的事件是 \(A=\{BB,BG,GB\}\)，\(\P(BB\mid A)=\frac{1/4}{3/4}=\frac13\)。</p>
+<p>(b) 樣本空間要記錄「遇到哪一個」：\(\Omega=\{BB,BG,GB,GG\}\times\{\text{兄姊},\text{弟妹}\}\)。由假設（性別組合等可能；遇到哪一個等可能，且與性別獨立），每個結果的機率是 \(\frac14\cdot\frac12=\frac18\)，8 個結果等可能（與命題 3.23(b) 同樣的論證）。觀察到的事件 \(M\)＝遇到的小孩是男孩，包含 \((BB,\cdot)\) 兩個結果、\((BG,\text{兄姊})\)、\((GB,\text{弟妹})\)，共 4 個。\(\P(BB\mid M)=\frac{2/8}{4/8}=\frac12\)。</p>
+<p>(c) 兩種觀察都告訴我們「這家有男孩」，但產生資訊的方式不同。(a) 的問法下，BB 與一男一女的家庭都一定回答「有」；(b) 的觀察方式下，BB 家庭一定讓你遇到男孩，一男一女的家庭只有一半的機會。所以 (b) 的觀察更偏向 BB。和例 3.10 一樣，答案取決於資訊是怎麼產生的；只寫「已知有一個男孩」是不夠精確的敘述。</p></details>
+
+<div class="exercise" id="e3-3"><div class="hd">習題 A3：兩次檢驗：條件獨立不蘊含獨立</div>
+沿用例 3.9 的數字。同一個人做兩次檢驗，並假設：給定患病（\(D\)）時兩次結果條件獨立，給定未患病（\(D^c\)）時也條件獨立，每次的陽性機率分別是 0.95 與 0.05。令 \(+_1,+_2\) 為第一、二次陽性。
+<p>(a) 求 \(\P(D\mid+_1\cap+_2)\)。<br>(b) 求 \(\P(+_1)\) 與 \(\P(+_1\cap+_2)\)，判斷 \(+_1,+_2\) 是否獨立。<br>(c) 用一句話解釋 (b) 的結果。</p></div>
+<details class="sol"><summary>詳解｜兩次結果都依賴同一個未知的狀態，所以彼此相關</summary>
+<p>(a) 由條件獨立，\(\P(+_1\cap+_2\mid D)=0.95^2\)，\(\P(+_1\cap+_2\mid D^c)=0.05^2\)。由 Bayes 公式，
+\[\P(D\mid+_1\cap+_2)=\frac{0.95^2\times0.001}{0.95^2\times0.001+0.05^2\times0.999}=\frac{0.0009025}{0.0034}\approx0.265.\]
+兩次陽性把患病機率從約 2% 提高到約 27%。</p>
+<p>(b) 由全機率定理，\(\P(+_1)=0.95\times0.001+0.05\times0.999=0.0509\)，\(\P(+_1\cap+_2)=0.0034\)。而 \(\P(+_1)^2\approx0.00259\ne0.0034\)，所以不獨立；\(\P(+_2\mid+_1)\approx0.0668\gt \P(+_2)=0.0509\)。</p>
+<p>(c) 第一次陽性提高了患病的機率，而患者第二次也較可能陽性；給定患病與否之後，這條管道被切斷，兩次結果才變成獨立。</p></details>
+
+<div class="exercise" id="e3-4"><div class="hd">習題 A4：Borel–Cantelli 的兩個方向</div>
+<p>(a) 設 \(A_1,A_2,\dots\) 獨立。分別在 \(\P(A_n)=1/n\) 與 \(\P(A_n)=1/n^2\) 時，求 \(\P(A_n\io)\)。<br>
+(b) 設 \(U\) 在 \([0,1]\) 上均勻分布，\(A_n=\{U\le1/n\}\)。驗證 \(\sum_n\P(A_n)=\infty\)，但 \(\P(A_n\io)=0\)。這和第二引理矛盾嗎？<br>
+(c) 獨立地擲公正硬幣無窮多次。令 \(E_k\)＝第 \(2^k+1\) 到第 \(2^k+k\) 次全是正面（\(k\ge1\)）。證明以機率 1 只有有限多個 \(E_k\) 發生。</p></div>
+<details class="sol"><summary>詳解｜第一引理不需要獨立，第二引理少了獨立就不成立</summary>
+<p>(a) \(\sum1/n=\infty\) 且獨立，由第二引理 \(\P(A_n\io)=1\)。\(\sum1/n^2\lt \infty\)，由第一引理 \(\P(A_n\io)=0\)（這一半不需要獨立）。</p>
+<p>(b) \(\P(A_n)=1/n\)，級數發散。\(A_n\) 遞減，\(\limsup A_n=\bigcap_nA_n=\{U=0\}\)，機率為 0（單元 1 例 1.31 的論證）。不矛盾：這些事件不獨立，例如 \(\P(A_m\cap A_n)=1/\max(m,n)\ne1/(mn)\)。和注意 3.28 一樣，第二引理的獨立性不能拿掉。</p>
+<p>(c) \(\P(E_k)=2^{-k}\)，\(\sum_k2^{-k}=1\lt \infty\)，由第一引理 \(\P(E_k\io)=0\)。（第 \(k\) 段結束於 \(2^k+k\lt 2^{k+1}+1\)，各段不重疊，但這裡不需要用到。）</p></details>
+
+<div class="exercise" id="e3-5"><div class="hd">習題 A5：定義、定理、建模假設，還是引用結果？</div>
+把下列各項歸入「定義」「由定義與公理推出的定理」「建模假設」「引用結果」之一，並各用一句話說明。
+<p>(i) \(\P(A\mid B)=\P(A\cap B)/\P(B)\)。<br>(ii) \(\P(A)=\sum_i\P(A\mid B_i)\P(B_i)\)。<br>(iii) 兩次擲硬幣的結果互不影響。<br>(iv) 某疾病的盛行率是 0.1%。<br>(v) 在 \(\{0,1\}^n\) 上取 \(p(\omega)=p^{k(\omega)}(1-p)^{n-k(\omega)}\) 時，\(A_i=\{\omega_i=1\}\) 相互獨立。<br>(vi) 存在一列獨立事件 \(A_1,A_2,\dots\)，每個機率都是 \(1/2\)。<br>(vii) 主持人一定打開一扇有羊的門。<br>(viii) \(A,B\) 獨立是指 \(\P(A\cap B)=\P(A)\P(B)\)。</p></div>
+<details class="sol"><summary>詳解｜定義可以檢查，假設只能選擇</summary>
+<p>(i) 定義（定義 3.1）。(ii) 定理（全機率定理 3.7）。(iii) 建模假設；在模型中以建模假設 3.19 的乘積形式落實。(iv) 模型輸入（建模假設的一部分），來自流行病學資料，不是數學。(v) 定理（定理 3.20）：給定這個 \(\P\)，獨立性可以證明。(vi) 引用結果（引用結果 3.24），需要測度論的乘積測度。(vii) 建模假設；換成不知情的主持人，答案就改變（例 3.10）。(viii) 定義（定義 3.11）。</p></details>
+
+<div class="exercise optional" id="e3-6"><div class="hd">習題 A6：〔選作〕和兩個事件各自獨立，不代表和它們的聯集獨立</div>
+<p>(a) 在例 3.15 中，驗證 \(A\) 與 \(B\) 獨立、\(A\) 與 \(C\) 獨立，但 \(A\) 與 \(B\cup C\) 不獨立。<br>(b) 證明：若 \(A\) 與 \(B\) 獨立、\(A\) 與 \(C\) 獨立，且 \(B,C\) 互斥，則 \(A\) 與 \(B\cup C\) 獨立。<br>(c) 證明：若 \(A\) 與每個 \(B_n\) 獨立，且 \(B_n\uparrow B\)，則 \(A\) 與 \(B\) 獨立。</p></div>
+<details class="sol"><summary>詳解｜互斥聯集與遞增極限保持獨立，一般的聯集不保持</summary>
+<p>(a) 兩兩獨立已在例 3.15 驗證。\(B\cup C=\{HH,TH,TT\}\)，機率 \(3/4\)；\(A\cap(B\cup C)=\{HH\}\)，機率 \(1/4\ne\frac12\cdot\frac34\)。</p>
+<p>(b) \(A\cap(B\cup C)=(A\cap B)\dcup(A\cap C)\)，由有限可加性，\(\P(A\cap(B\cup C))=\P(A)\P(B)+\P(A)\P(C)=\P(A)\P(B\cup C)\)。(a) 失敗的原因正是 \(B\cap C=\{HH\}\ne\varnothing\)。</p>
+<p>(c) \(A\cap B_n\uparrow A\cap B\)。由機率的連續性（單元 1 定理 1.24），\(\P(A\cap B)=\lim_n\P(A\cap B_n)=\lim_n\P(A)\P(B_n)=\P(A)\P(B)\)。</p></details>
+
+<h2 id="s3-src">符號與閱讀來源</h2>
+<p><b>符號</b>　\(\P(A\mid B)\) 為條件機率；\(\{A_n\io\}=\limsup_nA_n\)；「\(A,B\) 獨立」一律指乘積式（定義 3.11）。B&amp;T 把相互獨立直接稱為「獨立」，與本講義相同。</p>
+<p><b>與主教科書的對照</b>　[BT08] §1.3 定義條件機率並說明它滿足公理；§1.4 是全機率定理與 Bayes 公式（三扇門問題是該書 §1.3 的例子）；§1.5 定義獨立、條件獨立與獨立試驗，並導出二項機率。本單元的差別：獨立試驗明確寫成建模假設與它所產生的乘積測度（建模假設 3.19、定理 3.20）；無窮多次試驗的存在列為引用結果；Borel–Cantelli 引理是新增的。</p>
+<p><b>延伸閱讀</b>　[BH19] 第 2 章有大量條件機率的陷阱與悖論（包括三扇門與兩個小孩問題的各種版本），寫得生動。[Gha18] 第 3 章的例題很多。Borel–Cantelli 引理與無窮乘積空間的嚴格處理見 [Dur19] 第 2 章與 [Bil12]。Borel 悖論的原始討論見 [Kol33] 第 V 章 §2。</p>

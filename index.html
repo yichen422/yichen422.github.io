@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>數學筆記與講義</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&family=Spectral:ital@1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, personal, a student sharing their notes shelf.
+   IDEA: the index page of a bound notebook, each course a tabbed section.
+   PICTURE: two curves drawn in one stroke across the top, a logistic growth curve (modeling) flowing into a bell curve (probability).
+   COLOUR and TYPE: near-black #0e0f13 in both themes, soft white ink, one cool accent #8fb4ff, warm second #f2b880; Inter + Noto Sans TC, Spectral italic for math letters.
+   LAYOUT: single column up to 960px, hero figure full width, course sections stacked, cards in a two-column grid that stacks below 640px. */
+:root{color-scheme:dark;--bg:#0e0f13;--ink:#ecebf0;--mute:#9a99a6;--line:#24252d;--card:#15161c;--blue:#8fb4ff;--warm:#f2b880}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Inter","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(5vw,18px)}
+header{padding:clamp(40px,7vw,88px) 0 8px}
+h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
+.lede{color:var(--mute);max-width:36em;margin:0}
+.hero{position:relative;height:clamp(170px,26vw,250px);margin:28px 0 8px}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hero .lbl{font:italic 15px "Spectral",serif;fill:var(--mute)}
+.path{fill:none;stroke-width:2;stroke-linecap:round}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}}
+section{padding:44px 0 8px;border-top:1px solid var(--line);margin-top:36px}
+section:first-of-type{margin-top:12px}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:18px}
+h2{font-size:26px;font-weight:500;margin:0;line-height:1.2}
+.sh .en{color:var(--mute);font-size:15px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:10px;vertical-align:middle;position:relative;top:-2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
+a.card{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+a.card:hover{border-color:var(--c);transform:translateY(-2px)}
+a.card:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){a.card,a.card:hover{transition:none;transform:none}}
+.card h3{margin:0;font-size:19px;font-weight:500;line-height:1.35}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tags span{font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.go{margin-top:auto;padding-top:6px;font-size:14px;font-weight:500;color:var(--c)}
+.wide{grid-column:1/-1}
+footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid var(--line);margin-top:48px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>數學筆記與講義</h1>
+  <p class="lede">這學期整理的課程講義，做成可以直接在瀏覽器裡讀的網頁，有互動圖和可展開的解答。點進去就能看，手機也可以。</p>
+  <div class="hero" aria-hidden="true"><svg id="hero"></svg></div>
+</header>
+
+<main>
+  <section id="modeling" style="--c:var(--blue)">
+    <div class="sh"><h2><span class="dot" style="background:var(--blue)"></span>數學建模</h2><span class="en">Mathematical Modeling</span></div>
+    <div class="grid">
+      <a class="card wide" href="modeling/">
+        <h3>數學建模講義</h3>
+        <p>從建模流程出發，一路講到一階、二階常微分方程的解法、平衡點穩定性，以及用 ODE 建立族群、氣候、彈簧與電路模型，最後進入變分法。</p>
+        <div class="tags"><span>一階 ODE</span><span>穩定性分析</span><span>二階線性 ODE</span><span>RLC 電路</span><span>Euler–Lagrange</span></div>
+        <span class="go">閱讀講義 →</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="probability" style="--c:var(--warm)">
+    <div class="sh"><h2><span class="dot" style="background:var(--warm)"></span>機率論</h2><span class="en">Probability Theory</span></div>
+    <div class="grid">
+      <a class="card wide" href="probability/">
+        <h3>機率論講義（互動網頁版）</h3>
+        <p>從 Kolmogorov 公理到極限定理，共七個單元。內含可以自己跑的模擬實驗、可收合的延伸閱讀，以及「主線路線」模式，讓你只看核心內容。</p>
+        <div class="tags"><span>1 機率空間</span><span>2 計數與等可能模型</span><span>3 條件化與獨立</span><span>4 離散隨機變數</span><span>5 一般隨機變數</span><span>6 進階主題</span><span>7 極限定理</span></div>
+        <span class="go">閱讀講義 →</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>內容整理自課堂筆記，如有錯誤歡迎告訴我。</footer>
+</div>
+
+<script>
+{
+  const s = document.getElementById('hero');
+  const draw = () => {
+    const W = s.clientWidth, H = s.clientHeight;
+    if (!W || !H) return;
+    const mid = W * 0.5, top = 18, base = H - 26;
+    // logistic on [0, mid]
+    let a = '';
+    for (let i = 0; i <= 80; i++) {
+      const x = i / 80, t = (x - 0.5) * 10, y = 1 / (1 + Math.exp(-t));
+      const X = x * (mid - 20), Y = base - y * (base - top) * 0.82;
+      a += (i ? 'L' : 'M') + X.toFixed(1) + ' ' + Y.toFixed(1);
+    }
+    // normal density on [mid, W]
+    let b = '';
+    for (let i = 0; i <= 80; i++) {
+      const x = i / 80, z = (x - 0.5) * 6, y = Math.exp(-z * z / 2);
+      const X = mid + 20 + x * (W - mid - 20), Y = base - y * (base - top) * 0.82;
+      b += (i ? 'L' : 'M') + X.toFixed(1) + ' ' + Y.toFixed(1);
+    }
+    const small = W < 520;
+    s.innerHTML =
+      `<line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="#24252d"/>` +
+      `<path class="path draw" pathLength="1" d="${a}" stroke="#8fb4ff"/>` +
+      `<path class="path draw" pathLength="1" d="${b}" stroke="#f2b880" style="animation-delay:.9s"/>` +
+      (small ? '' :
+        `<text class="lbl" x="4" y="${base + 20}">y′ = r y (1 − y/K)</text>` +
+        `<text class="lbl" x="${W - 4}" y="${base + 20}" text-anchor="end">φ(x) = e^(−x²/2) / √(2π)</text>`);
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(s);
+}
+</script>
+</body>
+</html>

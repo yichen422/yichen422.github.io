@@ -1,0 +1,275 @@
+<div class="unit-kicker">UNIT 01　從直覺到公理</div>
+<h1 class="unit">單元 1　機率空間</h1>
+<div class="unit-tag">從「有利情形數除以全部情形數」到 Kolmogorov 公理</div>
+
+<p class="lead">高中學過的機率是一個比值：有利的情形數除以全部的情形數。擲一顆公正骰子得到偶數的機率是 \(3/6\)。這個公式背後藏著兩個條件：可能的結果只有有限多個，而且每個結果的機會相同。</p>
+<p>一旦結果有無窮多個，這個比值就失去意義。在區間 \([0,1]\) 中隨機取一點，結果有不可數多個，每一點被取到的「比例」都是零。我們卻仍然相信取到 \([0,\tfrac12]\) 的機率是 \(\tfrac12\)。要讓這個直覺有精確的意義，就必須重新回答：什麼是事件？機率必須滿足哪些規則？這些規則和「骰子是公正的」「點是均勻選取的」這類判斷，各自扮演什麼角色？</p>
+
+<div class="tbox q"><div class="tt">貫穿本單元的問題</div><div class="tb">
+<p>在 \([0,1]\) 中均勻地取一點。取到 \(\tfrac12\) 的機率是多少？取到有理數的機率呢？如果每一點被取到的機率都是 0，為什麼「取到某一點」這件事仍然一定會發生？我們能不能替 \([0,1]\) 的每一個子集都指定機率？</p>
+</div></div>
+<div data-sim="u1-point"></div>
+
+<p>本單元會逐一回答這些問題：§1.2 說明為什麼不能替每個子集都指定機率，§1.4 給出單點機率為零的工具，§1.5 的<a class="refx" data-r="x1-31">例 1.31</a> 把答案收齊。</p>
+<p><b>閱讀起點</b>　熟悉集合的運算、數列與級數的極限，以及實數線上開集與閉集的概念（高微的程度）。不需要測度論：凡是需要測度論的結果，都放在「引用結果」框中，陳述但不證明，並註明可以在哪裡找到證明。</p>
+<p><b>本單元與下一單元</b>　本單元建立機率空間 \((\Omega,\F,\P)\)，對應 B&amp;T §1.1–1.2。單元 2 在「有限且等可能」的模型中發展計數方法；單元 3 在機率空間上定義條件機率與獨立性。文末的 A 類習題練習本單元新引入的定義與觀念，以說理為主、計算很少；每題的詳解緊接在題目下方。</p>
+
+<h2 id="s1-1"><span class="num">1.1</span>集合語言：怎麼描述「某件事發生了」？</h2>
+<p>固定一個非空集合 \(\Omega\)，稱為<b>樣本空間</b>（sample space）；它的元素 \(\omega\) 代表實驗的一個可能結果。以下的集合都是 \(\Omega\) 的子集。</p>
+
+<div class="box def" id="x1-1"><span class="hd">定義 1.1<span class="ttl">（集合運算）</span></span>對 \(A,B\subseteq\Omega\)，定義
+\[A^c=\{\omega:\omega\notin A\},\quad A\cup B,\quad A\cap B,\quad A\setminus B=A\cap B^c,\quad A\triangle B=(A\setminus B)\cup(B\setminus A).\]
+若 \(A\cap B=\varnothing\)，稱 \(A,B\) <b>互斥</b>（disjoint）。一列集合 \(A_1,A_2,\dots\) 若兩兩互斥，其聯集記為 \(\bigdcup_n A_n\)（兩個時記為 \(A\dcup B\)），以提醒讀者「互斥」這個條件。</div>
+
+<div class="box note" id="x1-2"><span class="hd">注意 1.2</span>本講義一律寫 \(A\cap B\)，不採用 \(AB\) 的簡寫（Ghahramani 與部分教科書使用 \(AB\)）。理由是單元 4 起 \(XY\) 表示隨機變數的乘積，兩種用法並存容易混淆。</div>
+
+<div class="box thm" id="x1-3"><span class="hd">命題 1.3<span class="ttl">（De Morgan 律）</span></span>對任意集合列 \((A_n)_{n\ge1}\)，
+\[\Big(\bigcup_{n=1}^\infty A_n\Big)^c=\bigcap_{n=1}^\infty A_n^c,\qquad \Big(\bigcap_{n=1}^\infty A_n\Big)^c=\bigcup_{n=1}^\infty A_n^c.\]</div>
+<div class="proof"><span class="hd">證明.</span> \(\omega\notin\bigcup_n A_n\) 當且僅當對每個 \(n\) 都有 \(\omega\notin A_n\)，即 \(\omega\in\bigcap_n A_n^c\)。第二式由第一式套用於 \((A_n^c)\) 再取補集得到。</div>
+
+<h3 id="s1-1-1"><span class="num">1.1.1</span>集合列的上極限與下極限</h3>
+<div class="box def" id="x1-4"><span class="hd">定義 1.4<span class="ttl">（\(\limsup\) 與 \(\liminf\)）</span></span>對集合列 \((A_n)\)，定義
+\[\limsup_{n\to\infty}A_n=\bigcap_{k=1}^\infty\bigcup_{n=k}^\infty A_n,\qquad \liminf_{n\to\infty}A_n=\bigcup_{k=1}^\infty\bigcap_{n=k}^\infty A_n.\]</div>
+<p>這兩個集合有清楚的文字意義：</p>
+<ul>
+<li>\(\omega\in\limsup A_n\) 當且僅當 \(\omega\) 屬於<b>無窮多個</b> \(A_n\)。因此 \(\limsup A_n\) 也記為 \(\{A_n\io\}\)（infinitely often）。</li>
+<li>\(\omega\in\liminf A_n\) 當且僅當 \(\omega\) <b>從某項起永遠</b>屬於 \(A_n\)，也就是只有有限多個 \(n\) 使 \(\omega\notin A_n\)。它也記為 \(\{A_n\ult\}\)（ultimately）。</li>
+</ul>
+<p>例如：若 \(A_n\) 是「第 \(n\) 次擲硬幣得正面」，則 \(\limsup A_n\) 是「出現無窮多次正面」，\(\liminf A_n\) 是「從某次起全部正面」。</p>
+<p>這兩句話可以直接從定義讀出來，訣竅是：\(\bigcap\) 讀作「對每個」，\(\bigcup\) 讀作「存在」。\(\omega\in\bigcap_k\bigcup_{n\ge k}A_n\) 的意思是：對每個 \(k\)，存在 \(n\ge k\) 使 \(\omega\in A_n\)；也就是不論 \(k\) 取多大，後面總還有某個 \(A_n\) 包含 \(\omega\)，這正是「\(\omega\) 屬於無窮多個 \(A_n\)」。（反過來，若 \(\omega\) 只屬於有限多個 \(A_n\)，取 \(k\) 大於其中最大的指標，就有 \(\omega\notin\bigcup_{n\ge k}A_n\)。）同樣地，\(\omega\in\bigcup_k\bigcap_{n\ge k}A_n\) 的意思是：存在 \(k\)，使得對所有 \(n\ge k\) 都有 \(\omega\in A_n\)。</p>
+<div data-sim="u1-limsup"></div>
+
+<div class="box thm" id="x1-5"><span class="hd">命題 1.5</span>(a) \(\liminf A_n\subseteq\limsup A_n\)。　(b) \(\big(\limsup A_n\big)^c=\liminf A_n^c\)。</div>
+<div class="proof"><span class="hd">證明.</span> (a) 若 \(\omega\) 從某項起永遠屬於 \(A_n\)，它當然屬於無窮多個 \(A_n\)。(b) 對定義式連續使用兩次 De Morgan 律：\(\big(\bigcap_k\bigcup_{n\ge k}A_n\big)^c=\bigcup_k\big(\bigcup_{n\ge k}A_n\big)^c=\bigcup_k\bigcap_{n\ge k}A_n^c\)。文字上：「並非無窮多次發生」等於「從某項起永遠不發生」。</div>
+
+<div class="box def" id="x1-6"><span class="hd">定義 1.6<span class="ttl">（單調集合列）</span></span>若 \(A_1\subseteq A_2\subseteq\cdots\)，稱 \((A_n)\) <b>遞增</b>，記 \(A_n\uparrow A\)，其中 \(A=\bigcup_n A_n\)。若 \(A_1\supseteq A_2\supseteq\cdots\)，稱 \((A_n)\) <b>遞減</b>，記 \(A_n\downarrow A\)，其中 \(A=\bigcap_n A_n\)。</div>
+<p>對遞增列，\(\limsup A_n=\liminf A_n=\bigcup_n A_n\)；對遞減列，兩者都等於 \(\bigcap_n A_n\)。理由：遞增時，前面的項都包含在後面的項裡，所以 \(\bigcup_{n\ge k}A_n=\bigcup_n A_n\)、\(\bigcap_{n\ge k}A_n=A_k\)，代入定義即得；遞減情形對稱。一般而言，若 \(\limsup A_n=\liminf A_n\)，就稱集合列<b>收斂</b>，並以此共同值為極限。</p>
+
+<h3 id="s1-1-2"><span class="num">1.1.2</span>指示函數</h3>
+<div class="box def" id="x1-7"><span class="hd">定義 1.7<span class="ttl">（指示函數）</span></span>對 \(A\subseteq\Omega\)，其<b>指示函數</b>（indicator function）\(\one_A:\Omega\to\{0,1\}\) 定義為 \(\one_A(\omega)=1\)（若 \(\omega\in A\)）、\(\one_A(\omega)=0\)（若 \(\omega\notin A\)）。</div>
+<p>指示函數把集合運算翻譯成數的運算。這個翻譯在單元 4 會變得非常有用：機率是指示函數的期望值。</p>
+
+<div class="box thm" id="x1-8"><span class="hd">命題 1.8</span>對 \(A,B\subseteq\Omega\) 與集合列 \((A_n)\)：
+<ol type="a">
+<li>\(A\subseteq B\iff \one_A\le\one_B\)；特別地 \(A=B\iff\one_A=\one_B\)。</li>
+<li>\(\one_{A^c}=1-\one_A\)，\(\one_{A\cap B}=\one_A\one_B=\min(\one_A,\one_B)\)，\(\one_{A\cup B}=\one_A+\one_B-\one_A\one_B=\max(\one_A,\one_B)\)。</li>
+<li>\(\one_{A\triangle B}=|\one_A-\one_B|\)。</li>
+<li>若 \((A_n)\) 兩兩互斥，則 \(\one_{\bigdcup_n A_n}=\sum_n\one_{A_n}\)；一般情形下 \(\one_{\bigcup_n A_n}\le\sum_n\one_{A_n}\)。</li>
+<li>\(\one_{\limsup A_n}=\limsup_n\one_{A_n}\)，\(\one_{\liminf A_n}=\liminf_n\one_{A_n}\)（右邊是實數列的上、下極限，逐點取）。</li>
+</ol></div>
+<div class="proof"><span class="hd">證明.</span> (a)(b) 逐點檢查 \(\omega\in A\)、\(\omega\notin A\) 等情形即可。(c) \(|\one_A(\omega)-\one_B(\omega)|=1\) 恰好發生在 \(\omega\) 只屬於 \(A,B\) 其中之一時，也就是 \(\omega\in A\triangle B\)。(d) 互斥時，每個 \(\omega\) 至多屬於一個 \(A_n\)，故右邊的和等於 0 或 1，且等於 1 恰當 \(\omega\) 屬於聯集。一般情形下右邊計算 \(\omega\) 屬於幾個 \(A_n\)，至少是左邊。(e) 先回顧實數列的上、下極限：\(\limsup_n a_n=\lim_{k\to\infty}\sup_{n\ge k}a_n\)，\(\liminf_n a_n=\lim_{k\to\infty}\inf_{n\ge k}a_n\)。（\(\sup_{n\ge k}a_n\) 對 \(k\) 遞減、\(\inf_{n\ge k}a_n\) 對 \(k\) 遞增，所以有界數列的這兩個極限必定存在，而且 \(\liminf_n a_n\le\limsup_n a_n\)。）數列 \(\one_{A_n}(\omega)\) 只取 0, 1，所以 \(\sup_{n\ge k}\one_{A_n}(\omega)=1\) 當且僅當存在 \(n\ge k\) 使 \(\omega\in A_n\)；上極限等於 1 當且僅當這件事對每個 \(k\) 都成立，也就是 \(\omega\in\limsup A_n\)。下極限同理。</div>
+
+<h2 id="s1-2"><span class="num">1.2</span>哪些集合可以談機率？事件與 \(\sigma\)-代數</h2>
+<p>我們想對「事件」指定機率。最天真的想法是：\(\Omega\) 的每個子集都是事件。當 \(\Omega\) 可數時這沒有問題（§1.5）；但當 \(\Omega=[0,1]\) 時，這是辦不到的（<a class="refx" data-r="x1-16">注意 1.16</a>）。因此我們只要求事件構成一個對「可數次」集合運算封閉的集合族。</p>
+
+<div class="box def" id="x1-9"><span class="hd">定義 1.9<span class="ttl">（\(\sigma\)-代數）</span></span>\(\Omega\) 的子集族 \(\F\) 稱為 <b>\(\sigma\)-代數</b>（\(\sigma\)-algebra），若
+<p>(S1) \(\Omega\in\F\)；<br>(S2) 若 \(A\in\F\)，則 \(A^c\in\F\)；<br>(S3) 若 \(A_1,A_2,\dots\in\F\)，則 \(\bigcup_{n=1}^\infty A_n\in\F\)。</p>
+\(\F\) 中的集合稱為<b>事件</b>（event），\((\Omega,\F)\) 稱為<b>可測空間</b>。若 (S3) 只要求有限聯集，則稱 \(\F\) 為<b>代數</b>（algebra）。</div>
+
+<div class="box thm" id="x1-10"><span class="hd">命題 1.10<span class="ttl">（\(\sigma\)-代數的封閉性）</span></span>設 \(\F\) 是 \(\sigma\)-代數，\(A,B,A_1,A_2,\dots\in\F\)。則 \(\varnothing\in\F\)；\(A\cup B,\ A\cap B,\ A\setminus B,\ A\triangle B\in\F\)；\(\bigcap_n A_n\in\F\)；\(\limsup A_n,\ \liminf A_n\in\F\)。</div>
+<div class="proof"><span class="hd">證明.</span> \(\varnothing=\Omega^c\)。有限聯集：取 \(A_1=A,\ A_2=B,\ A_n=\varnothing\ (n\ge3)\) 套用 (S3)。可數交集：由 De Morgan 律 \(\bigcap_n A_n=\big(\bigcup_n A_n^c\big)^c\)。差與對稱差由聯集、交集、補集組成。最後，\(\bigcup_{n\ge k}A_n\in\F\) 對每個 \(k\) 成立，再取可數交集得 \(\limsup A_n\in\F\)；\(\liminf A_n\) 同理。</div>
+<p>最後一句不是瑣事：「無窮多次發生」這類描述長期行為的集合，確實是事件，可以談它的機率。Borel–Cantelli 引理（單元 3）與強大數法則（單元 7）都依賴這一點。</p>
+
+<div class="box ex" id="x1-11"><span class="hd">例 1.11</span>\(\{\varnothing,\Omega\}\) 是最小的 \(\sigma\)-代數；冪集 \(2^\Omega\) 是最大的；對任意 \(A\subseteq\Omega\)，\(\{\varnothing,A,A^c,\Omega\}\) 是包含 \(A\) 的最小 \(\sigma\)-代數。</div>
+
+<div class="box thm" id="x1-12"><span class="hd">命題 1.12</span>任意一族（不必可數）\(\sigma\)-代數 \(\{\F_i\}_{i\in I}\) 的交集 \(\bigcap_{i\in I}\F_i\) 仍是 \(\sigma\)-代數。</div>
+<div class="proof"><span class="hd">證明.</span> 三個條件對每個 \(\F_i\) 都成立，所以對交集也成立。例如：若 \(A_n\in\bigcap_i\F_i\)，則對每個 \(i\) 有 \(\bigcup_n A_n\in\F_i\)，故 \(\bigcup_n A_n\in\bigcap_i\F_i\)。</div>
+
+<div class="box def" id="x1-13"><span class="hd">定義 1.13<span class="ttl">（生成的 \(\sigma\)-代數）</span></span>對任意子集族 \(\mathcal C\)，所有包含 \(\mathcal C\) 的 \(\sigma\)-代數的交集記為 \(\sigma(\mathcal C)\)，稱為 \(\mathcal C\) <b>生成的 \(\sigma\)-代數</b>。由<a class="refx" data-r="x1-12">命題 1.12</a>，它是包含 \(\mathcal C\) 的最小 \(\sigma\)-代數（這族非空，因為 \(2^\Omega\) 在其中）。</div>
+
+<div class="box def" id="x1-14"><span class="hd">定義 1.14<span class="ttl">（Borel \(\sigma\)-代數）</span></span>\(\R\) 上的 <b>Borel \(\sigma\)-代數</b> \(\B(\R)\) 是由所有開集生成的 \(\sigma\)-代數。其元素稱為 <b>Borel 集</b>。</div>
+<p>所有開集、閉集、區間、單點集、可數集，以及它們經可數次運算得到的集合，都是 Borel 集。本講義會遇到的實數子集全部是 Borel 集。下面的命題說明：要檢查一個 \(\sigma\)-代數是否包含 \(\B(\R)\)，只要檢查半無窮區間。它是單元 4 定義隨機變數的基礎。</p>
+
+<div class="box thm" id="x1-15"><span class="hd">命題 1.15</span>\(\B(\R)=\sigma\big(\{(-\infty,x]:x\in\R\}\big)\)。</div>
+<div class="proof"><span class="hd">證明.</span> 記右邊為 \(\mathcal G\)。
+<p><b>\(\mathcal G\subseteq\B(\R)\)。</b>\((-\infty,x]\) 是閉集，其補集為開集，故 \((-\infty,x]\in\B(\R)\)。\(\B(\R)\) 是包含這些集合的 \(\sigma\)-代數，而 \(\mathcal G\) 是其中最小者。</p>
+<p><b>\(\B(\R)\subseteq\mathcal G\)。</b>只需證明每個開集屬於 \(\mathcal G\)。首先 \((a,b]=(-\infty,b]\setminus(-\infty,a]\in\mathcal G\)，於是 \((a,b)=\bigcup_{n\ge1}(a,b-\tfrac1n]\in\mathcal G\)。其次，\(\R\) 的每個開集 \(U\) 都是可數多個「端點為有理數的開區間」的聯集：對每個 \(x\in U\)，由開集的定義，存在 \(\varepsilon\gt 0\) 使 \((x-\varepsilon,x+\varepsilon)\subseteq U\)；再由有理數的稠密性，取有理數 \(p\in(x-\varepsilon,x)\) 與 \(q\in(x,x+\varepsilon)\)，則 \(x\in(p,q)\subseteq U\)。所以 \(U\) 等於所有這種區間的聯集。而端點為有理數的區間由一對有理數 \((p,q)\) 決定，只有可數多個。由 (S3) 得 \(U\in\mathcal G\)。</p></div>
+
+<div class="box note" id="x1-16"><span class="hd">注意 1.16<span class="ttl">（為什麼不把所有子集都當事件）</span></span>下面的結果說明，若要在 \([0,1]\) 上有「均勻」的機率，就不能要求每個子集都有機率。</div>
+
+<div class="box cite" id="x1-17"><span class="src">〔測度論；見 [Ros06]〕</span><span class="hd">引用結果 1.17<span class="ttl">（Vitali）</span></span>不存在定義在 \([0,1]\) 的所有子集上的函數 \(\lambda\)，同時滿足：\(\lambda([a,b])=b-a\)、可數可加，以及模 1 平移不變（把集合 \(A\subseteq[0,1)\) 的每一點加上 \(t\)、超過 1 的部分減去 1 繞回來，所得的集合與 \(A\) 有相同的 \(\lambda\) 值）。</div>
+
+<div class="tbox ext"><div class="tt">延伸閱讀｜Vitali 結果的證明概要（可略讀）</div><div class="tb">
+<p>在 \([0,1)\) 上，定義 \(x\sim y\) 若 \(x-y\in\Q\)。這是等價關係。從每個等價類中選一個代表元，組成集合 \(V\)（這一步用到選擇公理）。對每個有理數 \(q\in[0,1)\)，令 \(V_q=\{v+q \bmod 1: v\in V\}\)。可以驗證：這些 \(V_q\) 兩兩互斥，且它們的聯集是 \([0,1)\)，而有理數 \(q\) 只有可數多個。若 \(\lambda\) 對所有子集都有定義、可數可加且平移不變，則每個 \(\lambda(V_q)\) 都等於同一個數 \(c=\lambda(V)\)，於是 \(1=\lambda([0,1))=\sum_q\lambda(V_q)=\sum_q c\)。右邊不是 0（若 \(c=0\)）就是 \(\infty\)（若 \(c\gt 0\)），矛盾。所以 \(V\) 不可能被指定「長度」。這說明問題出在「每個子集都要有機率」，而不是公理本身。</p>
+</div></div>
+<p>因此 \([0,1]\) 上的均勻機率只能定義在一個較小的 \(\sigma\)-代數上，例如 Borel \(\sigma\)-代數（<a class="refx" data-r="x1-30">引用結果 1.30</a>）。這正是 B&amp;T §1.2 註腳所說「某些不尋常的子集」的來源。</p>
+
+<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb">
+<p>「某件事發生了」被翻譯成「結果 \(\omega\) 屬於某個集合」。能談機率的集合（事件）必須構成 \(\sigma\)-代數：對補集與可數聯集封閉，因此「無窮多次發生」這類集合也是事件。實數線上的標準選擇是 Borel \(\sigma\)-代數，它由半無窮區間 \((-\infty,x]\) 生成。至於為什麼不乾脆用所有子集：在 \([0,1]\) 上那是辦不到的。到這裡還沒有出現任何「機率」；下一節才規定機率必須滿足的規則。</p>
+</div></div>
+
+<h2 id="s1-3"><span class="num">1.3</span>機率模型必須滿足什麼？Kolmogorov 公理</h2>
+<div class="box axiom" id="x1-18"><span class="hd">公理 1.18<span class="ttl">（Kolmogorov 公理）</span></span>設 \((\Omega,\F)\) 是可測空間。函數 \(\P:\F\to\R\) 稱為<b>機率測度</b>（probability measure），若
+<p>(P1) 非負性：對每個 \(A\in\F\)，\(\P(A)\ge0\)；<br>
+(P2) 正規化：\(\P(\Omega)=1\)；<br>
+(P3) 可數可加性：若 \(A_1,A_2,\dots\in\F\) 兩兩互斥，則 \(\P\big(\bigdcup_{n=1}^\infty A_n\big)=\sum_{n=1}^\infty\P(A_n)\)。</p>
+三元組 \((\Omega,\F,\P)\) 稱為<b>機率空間</b>（probability space）。</div>
+
+<div class="box note" id="x1-19"><span class="hd">附註 1.19<span class="ttl">（「公理」在這裡是什麼意思）</span></span>這三條公理定義了「機率模型」這種數學物件。它們不是關於自然界的陳述，也不告訴我們某個實驗該用哪個 \((\Omega,\F,\P)\)。選擇樣本空間、事件與機率的指定，是建模的工作（§1.5）；一旦選定，本單元其餘的定理都是公理的邏輯後果，對每個模型都成立。</div>
+
+<div class="tbox"><div class="tt">面對一個機率問題，先問三件事</div><div class="tb">
+<p>(1) 樣本空間 \(\Omega\) 是什麼？一個結果 \(\omega\) 長什麼樣子？(2) 哪些集合是事件？題目問的那件事，在 \(\Omega\) 中是哪個集合？(3) \(\P\) 是怎麼指定的？哪些是題目給的建模假設（例如「公正」「隨機」「互不影響」），哪些是由公理推出的？三個問題都答清楚之後，計算才有確定的意義。多數「機率悖論」都出在第 (3) 個問題沒有說清楚（<a class="refx" data-r="x1-32">例 1.32</a>）。</p>
+</div></div>
+
+<div class="box note" id="x1-20"><span class="hd">附註 1.20</span>B&amp;T 把可加性寫成「兩個互斥事件」的版本，再以「更一般地」補上可數版本。本講義把可數可加性直接列為公理本身，因為機率的連續性（<a class="refx" data-r="x1-24">定理 1.24</a>）、Borel–Cantelli 引理（單元 3）與單元 7 的極限定理都需要它，而有限可加性推不出這些結果（<a class="refx" data-r="x1-25">定理 1.25</a>）。</div>
+
+<div class="box thm" id="x1-21"><span class="hd">定理 1.21<span class="ttl">（公理的基本後果）</span></span>設 \((\Omega,\F,\P)\) 是機率空間，\(A,B,A_1,A_2,\dots\in\F\)。
+<ol type="a">
+<li>\(\P(\varnothing)=0\)。</li>
+<li>有限可加性：若 \(A_1,\dots,A_n\) 兩兩互斥，則 \(\P\big(\bigcup_{i=1}^n A_i\big)=\sum_{i=1}^n\P(A_i)\)。</li>
+<li>\(\P(A^c)=1-\P(A)\)；因此 \(0\le\P(A)\le1\)。</li>
+<li>單調性：若 \(A\subseteq B\)，則 \(\P(B\setminus A)=\P(B)-\P(A)\)，因此 \(\P(A)\le\P(B)\)。</li>
+<li>\(\P(A\cup B)=\P(A)+\P(B)-\P(A\cap B)\)。</li>
+<li>可數次可加性（union bound）：\(\P\big(\bigcup_{n=1}^\infty A_n\big)\le\sum_{n=1}^\infty\P(A_n)\)。</li>
+</ol></div>
+<div class="proof"><span class="hd">證明.</span> (a) 取 \(A_1=\Omega\)、\(A_n=\varnothing\ (n\ge2)\)，它們兩兩互斥，聯集為 \(\Omega\)。由 (P3)，\(\P(\Omega)=\P(\Omega)+\sum_{n\ge2}\P(\varnothing)\)。因 \(\P(\Omega)=1\) 是有限數，可兩邊相減得 \(\sum_{n\ge2}\P(\varnothing)=0\)；各項非負，故 \(\P(\varnothing)=0\)。
+<br>(b) 令 \(A_i=\varnothing\ (i\gt n)\)，套用 (P3) 與 (a)。
+<br>(c) \(A\) 與 \(A^c\) 互斥且聯集為 \(\Omega\)，由 (b) 與 (P2) 得 \(1=\P(A)+\P(A^c)\)。再由 (P1)，\(\P(A)=1-\P(A^c)\le1\)。
+<br>(d) \(B=A\dcup(B\setminus A)\) 為互斥聯集，由 (b) 得 \(\P(B)=\P(A)+\P(B\setminus A)\)；再用 (P1)。
+<br>(e) \(A\cup B=A\dcup\big(B\setminus(A\cap B)\big)\) 為互斥聯集，且 \(A\cap B\subseteq B\)。由 (b) 與 (d)，\(\P(A\cup B)=\P(A)+\P(B)-\P(A\cap B)\)。
+<br>(f) 令 \(B_1=A_1\)，\(B_n=A_n\setminus\bigcup_{k\lt n}A_k\ (n\ge2)\)。則 \(B_n\in\F\)、兩兩互斥、\(B_n\subseteq A_n\)，且 \(\bigcup_n B_n=\bigcup_n A_n\)（每個 \(\omega\in\bigcup_n A_n\) 屬於第一個包含它的 \(A_n\) 所對應的 \(B_n\)）。由 (P3) 與 (d)，\(\P\big(\bigcup_n A_n\big)=\sum_n\P(B_n)\le\sum_n\P(A_n)\)。</div>
+
+<div class="box ex" id="x1-22"><span class="hd">例 1.22</span>設 \(\P(A)=0.5\)、\(\P(B)=0.4\)、\(\P(A\cap B)=0.2\)。由 (e)，\(\P(A\cup B)=0.7\)。由 De Morgan 律與 (c)，兩者都不發生的機率是 \(\P(A^c\cap B^c)=1-\P(A\cup B)=0.3\)。由 (d)，只有 \(A\) 發生的機率是 \(\P\big(A\setminus(A\cap B)\big)=0.5-0.2=0.3\)。這些計算沒有用到 \(\Omega\) 是什麼，也沒有用到等可能，對任何機率空間都成立。若只知道 \(\P(A)\) 與 \(\P(B)\)、不知道 \(\P(A\cap B)\)，則由單調性與 (f) 只能得到 \(0.5\le\P(A\cup B)\le0.9\)。</div>
+
+<div class="box thm" id="x1-23"><span class="hd">定理 1.23<span class="ttl">（排容原理）</span></span>對 \(A_1,\dots,A_n\in\F\)，
+\[\P\Big(\bigcup_{i=1}^n A_i\Big)=\sum_{k=1}^n(-1)^{k+1}\sum_{1\le i_1\lt \cdots\lt i_k\le n}\P(A_{i_1}\cap\cdots\cap A_{i_k}).\]</div>
+<div class="proof"><span class="hd">證明.</span> 對 \(n\) 歸納。\(n=1\) 顯然，\(n=2\) 是<a class="refx" data-r="x1-21">定理 1.21(e)</a>。設對 \(n\) 個事件成立，令 \(B=\bigcup_{i=1}^nA_i\)。由 \(n=2\) 的情形，
+\[\P\Big(\bigcup_{i=1}^{n+1}A_i\Big)=\P(B)+\P(A_{n+1})-\P(B\cap A_{n+1}),\qquad B\cap A_{n+1}=\bigcup_{i=1}^n(A_i\cap A_{n+1}).\]
+對 \(\P(B)\) 與 \(\P\big(\bigcup_{i\le n}(A_i\cap A_{n+1})\big)\) 分別套用歸納假設。前者給出所有不含 \(n+1\) 的交集項；後者給出所有含 \(n+1\) 且至少含另一個指標的交集項，並因前面的負號而多一個 \((-1)\)，正好是 \((-1)^{k+1}\) 中 \(k\) 增加 1 的效果。合併後即為 \(n+1\) 個事件的公式。</div>
+<p>例如 \(n=3\) 時，公式寫開是
+\[\P(A\cup B\cup C)=\P(A)+\P(B)+\P(C)-\P(A\cap B)-\P(A\cap C)-\P(B\cap C)+\P(A\cap B\cap C).\]
+歸納步驟在這裡的樣子是：\(\P\big((A\cup B)\cup C\big)=\P(A\cup B)+\P(C)-\P\big((A\cap C)\cup(B\cap C)\big)\)；對第一項與最後一項各用一次 \(n=2\) 的公式，並注意 \((A\cap C)\cap(B\cap C)=A\cap B\cap C\)，整理後就是上式。</p>
+<p>單元 4 會用指示函數給出另一個更短的證明，並說明正負號為什麼交錯出現。單元 2 則會把它用在計數上。</p>
+
+<h2 id="s1-4"><span class="num">1.4</span>為什麼要可數可加？機率的連續性</h2>
+<div class="box thm" id="x1-24"><span class="hd">定理 1.24<span class="ttl">（機率的連續性）</span></span>設 \(A_n,A\in\F\)。
+(a) 若 \(A_n\uparrow A\)，則 \(\P(A_n)\uparrow\P(A)\)。　(b) 若 \(A_n\downarrow A\)，則 \(\P(A_n)\downarrow\P(A)\)。</div>
+<div class="proof"><span class="hd">證明.</span> (a) 令 \(B_1=A_1\)、\(B_n=A_n\setminus A_{n-1}\ (n\ge2)\)。這些集合兩兩互斥，且 \(\bigcup_{i=1}^nB_i=A_n\)、\(\bigcup_{i=1}^\infty B_i=A\)。由 (P3) 與有限可加性，
+\[\P(A)=\sum_{i=1}^\infty\P(B_i)=\lim_{n\to\infty}\sum_{i=1}^n\P(B_i)=\lim_{n\to\infty}\P(A_n).\]
+單調性由<a class="refx" data-r="x1-21">定理 1.21(d)</a> 得到。
+<br>(b) \(A_n^c\uparrow A^c\)。由 (a)，\(1-\P(A_n)=\P(A_n^c)\to\P(A^c)=1-\P(A)\)。</div>
+<p>連續性是「可數可加」換一種方式說出來。下面的定理說明兩者在有限可加的前提下等價，所以把可數可加性列為公理，等於要求機率對單調極限連續。</p>
+
+<div class="box thm" id="x1-25"><span class="hd">定理 1.25</span>設 \(\P:\F\to[0,1]\) 滿足 \(\P(\Omega)=1\) 與有限可加性。則下列敘述等價：
+(i) \(\P\) 可數可加；(ii) 對每個遞增列 \(A_n\uparrow A\)（\(A_n\in\F\)），\(\P(A_n)\to\P(A)\)。</div>
+<div class="proof"><span class="hd">證明.</span> (i)⇒(ii) 就是<a class="refx" data-r="x1-24">定理 1.24(a)</a>。(ii)⇒(i)：設 \(B_1,B_2,\dots\) 兩兩互斥，令 \(A_n=\bigcup_{i=1}^nB_i\uparrow\bigcup_iB_i\)。由有限可加性 \(\P(A_n)=\sum_{i=1}^n\P(B_i)\)；由 (ii)，左邊趨於 \(\P\big(\bigcup_iB_i\big)\)。</div>
+
+<div class="box thm" id="x1-26"><span class="hd">系 1.26</span>對任意 \(A_n\in\F\)，
+\[\P\big(\liminf_n A_n\big)\le\liminf_n\P(A_n)\le\limsup_n\P(A_n)\le\P\big(\limsup_n A_n\big).\]</div>
+<div class="proof"><span class="hd">證明.</span> 令 \(C_k=\bigcap_{n\ge k}A_n\)。\(k\) 越大，取交集的集合越少，所以 \(C_k\) 對 \(k\) 遞增，而它們的聯集依定義就是 \(\liminf A_n\)：\(C_k\uparrow\liminf A_n\)。又對每個 \(n\ge k\) 有 \(C_k\subseteq A_n\)，由單調性 \(\P(C_k)\le\P(A_n)\)，故 \(\P(C_k)\le\inf_{n\ge k}\P(A_n)\)。由連續性，
+\[\P(\liminf A_n)=\lim_k\P(C_k)\le\lim_k\inf_{n\ge k}\P(A_n)=\liminf_n\P(A_n),\]
+最後一個等號是實數列下極限的定義（見<a class="refx" data-r="x1-8">命題 1.8(e)</a> 的證明）。中間的不等式 \(\liminf\le\limsup\) 對任何實數列都成立。右邊的不等式對 \(D_k=\bigcup_{n\ge k}A_n\downarrow\limsup A_n\) 作同樣的論證（這時 \(\P(D_k)\ge\sup_{n\ge k}\P(A_n)\)）。</div>
+
+<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb">
+<p>三條公理（非負、正規化、可數可加）推出了所有熟悉的規則：\(\P(\varnothing)=0\)、補集、單調性、加法公式、union bound 與排容原理。可數可加性比有限可加性多給了一件事：機率對單調極限連續（<a class="refx" data-r="x1-24">定理 1.24</a>），而且兩者等價（<a class="refx" data-r="x1-25">定理 1.25</a>）。往後凡是涉及「無窮多個事件」或「極限」的論證，用的都是這一點。</p>
+</div></div>
+
+<h2 id="s1-5"><span class="num">1.5</span>誰來決定 \(\P\)？公理不替我們選模型</h2>
+<p>公理說的是「機率測度必須滿足什麼」，沒有說「這個實驗的機率是多少」。給定實驗，選擇 \((\Omega,\F,\P)\) 需要額外的輸入。本節區分三種輸入：可以證明的構造定理、必須明說的建模假設，以及從測度論引用的存在性結果。</p>
+
+<h3 id="s1-5-1"><span class="num">1.5.1</span>離散機率空間</h3>
+<div class="box thm" id="x1-27"><span class="hd">定理 1.27<span class="ttl">（離散機率空間）</span></span>設 \(\Omega\) 為有限或可數無窮集合，\(p:\Omega\to[0,1]\) 滿足 \(\sum_{\omega\in\Omega}p(\omega)=1\)。定義
+\[\P(A)=\sum_{\omega\in A}p(\omega),\qquad A\subseteq\Omega.\]
+則 \((\Omega,2^\Omega,\P)\) 是機率空間，且 \(\P(\{\omega\})=p(\omega)\)。反之，\((\Omega,2^\Omega)\) 上的每個機率測度都是這種形式，其中 \(p(\omega)=\P(\{\omega\})\)。</div>
+<div class="proof"><span class="hd">證明.</span> (P1)(P2) 顯然。對 (P3)，設 \(A_1,A_2,\dots\) 兩兩互斥。非負項級數可以任意重排與分組而不改變和（高微），故 \(\P\big(\bigdcup_nA_n\big)=\sum_{\omega\in\cup A_n}p(\omega)=\sum_n\sum_{\omega\in A_n}p(\omega)=\sum_n\P(A_n)\)。反之，任意 \(A\subseteq\Omega\) 都是至多可數個單點集的互斥聯集，由 (P3) 得 \(\P(A)=\sum_{\omega\in A}\P(\{\omega\})\)。</div>
+<p>這個定理說明：在可數樣本空間上，機率模型完全由各個結果的機率 \(p(\omega)\) 決定。但 \(p\) 本身要怎麼選，定理沒有回答。</p>
+
+<div class="box model" id="x1-28"><span class="hd">建模假設 1.28<span class="ttl">（等可能）</span></span>樣本空間 \(\Omega\) 有限，且各個結果的機率相等：\(p(\omega)=1/|\Omega|\)。</div>
+<div class="box thm" id="x1-29"><span class="hd">系 1.29<span class="ttl">（古典機率）</span></span>在<a class="refx" data-r="x1-28">建模假設 1.28</a> 之下，\(\P(A)=|A|/|\Omega|\)。</div>
+<p>公式 \(\P(A)=|A|/|\Omega|\) 是假設之下的推論，不是機率的定義。擲一顆灌鉛骰子時，這個公式就是錯的，但公理仍然成立。</p>
+
+<h3 id="s1-5-2"><span class="num">1.5.2</span>不可數樣本空間</h3>
+<div class="box cite" id="x1-30"><span class="src">〔測度論；見 [Bil12]〕</span><span class="hd">引用結果 1.30<span class="ttl">（區間上的均勻機率）</span></span>存在唯一的機率測度 \(\lambda\) 定義在 \(\B([0,1])\) 上，使得對所有 \(0\le a\le b\le1\)，\(\lambda([a,b])=b-a\)。（\(\lambda\) 稱為 Lebesgue 測度；\(\B([0,1])\) 是 \([0,1]\) 中 Borel 集構成的 \(\sigma\)-代數。）</div>
+<p>「在 \([0,1]\) 中均勻地隨機選一點」的數學意思，就是採用機率空間 \(([0,1],\B([0,1]),\lambda)\)。注意這裡有兩層：\(\lambda\) 的存在是數學定理（本講義不證）；用它描述某個實驗，是建模假設。</p>
+
+<div class="box ex" id="x1-31"><span class="hd">例 1.31<span class="ttl">（回到貫穿問題：均勻取點）</span></span>在 \(([0,1],\B([0,1]),\lambda)\) 中：
+<p>(i) 單點的機率為 0：\(\{1/2\}=[\tfrac12,\tfrac12]\)，所以 \(\lambda(\{1/2\})=\tfrac12-\tfrac12=0\)。也可以用連續性：\([\tfrac12-\tfrac1n,\tfrac12+\tfrac1n]\downarrow\{1/2\}\)，其機率 \(2/n\to0\)。</p>
+<p>(ii) 取到有理數的機率為 0：\(\Q\cap[0,1]\) 是可數多個單點的互斥聯集，由可數可加性，其機率是可數多個 0 的和，等於 0。因此取到無理數的機率為 1。</p>
+<p>(iii) 但 \([0,1]=\bigcup_{x\in[0,1]}\{x\}\) 是不可數多個機率為 0 的集合的聯集，機率卻是 1。這不違反公理：可數可加性只對可數多個事件成立。</p></div>
+
+<div class="tbox warn"><div class="tt">機率為 0 不等於不可能；可數可加不等於任意可加</div><div class="tb">
+<p><a class="refx" data-r="x1-31">例 1.31</a> 中，每一個點被取到的機率都是 0，但實驗做完，總有某一個點被取到。所以「\(\P(A)=0\)」不能讀成「\(A\) 不會發生」，只能讀成「\(A\) 的機率是零」。同理，\(\P(A)=1\) 也不等於 \(A=\Omega\)。另外，公理只允許把可數多個機率相加；對不可數多個事件「逐點相加」不是合法的運算。</p>
+</div></div>
+
+<div class="box ex" id="x1-32"><span class="hd">例 1.32<span class="ttl">（Bertrand 悖論：同一句話，三個模型）</span></span>在單位圓內「隨機取一條弦」，弦長大於內接正三角形邊長 \(\sqrt3\) 的機率是多少？若弦到圓心的距離為 \(d\)，由畢氏定理，弦長是 \(2\sqrt{1-d^2}\)；所以弦長大於 \(\sqrt3\) 當且僅當 \(d\lt 1/2\)。
+<p>(i) <b>隨機端點</b>：固定一端點，另一端點的圓心角 \(\theta\) 在 \([0,2\pi)\) 均勻。圓心角為 \(\theta\) 的弦長是 \(2\sin(\theta/2)\)，它大於 \(\sqrt3\) 當且僅當 \(\theta\in(2\pi/3,4\pi/3)\)，機率 \(1/3\)。</p>
+<p>(ii) <b>隨機半徑</b>：沿一條隨機半徑，弦到圓心的距離 \(d\) 在 \([0,1]\) 均勻。條件 \(d\lt 1/2\) 的機率為 \(1/2\)。</p>
+<p>(iii) <b>隨機中點</b>：弦的中點在圓盤內均勻分布。中點落在半徑 \(1/2\) 的同心圓內，機率為面積比 \(1/4\)。</p>
+三個答案都正確，因為它們回答的是三個不同的機率模型。「隨機取一條弦」這句話沒有指定模型；公理也不會替我們指定。</div>
+<div data-sim="bertrand"></div>
+
+<h2 id="s1-6"><span class="num">1.6</span>本單元小結：哪些是假設，哪些是推論？</h2>
+<div class="tbl-wrap"><table>
+<tr><th>層次</th><th>本單元的內容</th></tr>
+<tr><td>數學結構</td><td>集合與集合列（\(\limsup\)、\(\liminf\)）、指示函數、\(\sigma\)-代數、生成的 \(\sigma\)-代數、Borel 集</td></tr>
+<tr><td><span class="tag axiom">公理</span></td><td>Kolmogorov 公理：非負、正規化、可數可加（公理 1.18）</td></tr>
+<tr><td><span class="tag thm">由公理推出</span></td><td>\(\P(\varnothing)=0\)、補集、單調性、加法公式、union bound（定理 1.21）；排容原理（定理 1.23）；機率的連續性及其與可數可加性的等價（定理 1.24、1.25）；離散機率空間的構造（定理 1.27）</td></tr>
+<tr><td><span class="tag model">建模假設</span></td><td>等可能（建模假設 1.28）；「均勻地選一點」；Bertrand 問題中三種「隨機」的解讀</td></tr>
+<tr><td><span class="tag cite">引用結果</span></td><td>所有子集上沒有均勻機率（引用結果 1.17）；\([0,1]\) 上均勻機率的存在（引用結果 1.30）</td></tr>
+</table></div>
+<p>回到貫穿問題：取到 \(\tfrac12\) 的機率是 0，取到有理數的機率也是 0，因為有理數只有可數多個；但「某一點被取到」不受影響，因為可數可加性不適用於不可數多個點；而替 \([0,1]\) 的每個子集都指定均勻機率是不可能的，所以事件只能構成一個較小的 \(\sigma\)-代數。</p>
+<p><b>下一步</b>　本單元的公理對所有機率模型都成立，卻沒有替任何實驗指定機率。最簡單、也最常用的指定方式是「有限且等可能」：此時計算機率就是計算集合的大小。單元 2 系統地發展計數方法，並說明「等可能」應該放在哪一個樣本空間上，這本身就是一個建模假設。</p>
+
+<h2 id="s1-7"><span class="num">1.7</span>習題</h2>
+<p>本單元的習題都是 A 類：練習新引入的定義與觀念，以說理為主。B 類（選自 B&amp;T）與 C 類（選自 Ghahramani 第 4 版）收在另冊的習題集。建議先遮住詳解，自己寫出理由再對照。標有〔選作〕的題目可以先跳過。</p>
+
+<div class="exercise" id="e1-1"><div class="hd">習題 A1：是非判斷：機率為零、互斥與 \(\sigma\)-代數</div>
+判斷下列敘述是否正確，並各用一兩句話說明理由（錯誤的請舉反例）。所有集合都是某個機率空間中的事件。
+<p>(a) 若 \(\P(A)=0\)，則 \(A=\varnothing\)。<br>(b) \(\sigma\)-代數對可數交集封閉。<br>(c) 兩個 \(\sigma\)-代數的聯集仍是 \(\sigma\)-代數。<br>(d) 若 \(A\subseteq B\) 且 \(\P(B)=0\)，則 \(\P(A)=0\)。<br>(e) 若 \(A_n\downarrow A\)，則 \(\P(A_n)\downarrow\P(A)\)。<br>(f) \(\P(A\cup B)=\P(A)+\P(B)\) 當且僅當 \(A,B\) 互斥。</p></div>
+<details class="sol"><summary>詳解｜「機率為零」不等於空集合，也不等於互斥</summary>
+<p>(a) 錯。均勻取點的模型中 \(\P(\{1/2\})=0\)，但 \(\{1/2\}\ne\varnothing\)（<a class="refx" data-r="x1-31">例 1.31</a>）。</p>
+<p>(b) 對。由 De Morgan 律，\(\bigcap_nA_n=\big(\bigcup_nA_n^c\big)^c\)（<a class="refx" data-r="x1-10">命題 1.10</a>）。</p>
+<p>(c) 錯。取 \(\Omega=\{1,2,3\}\)、\(\F_1=\{\varnothing,\{1\},\{2,3\},\Omega\}\)、\(\F_2=\{\varnothing,\{2\},\{1,3\},\Omega\}\)。\(\{1\},\{2\}\in\F_1\cup\F_2\)，但 \(\{1,2\}\) 不在聯集中。（交集才保持 \(\sigma\)-代數，<a class="refx" data-r="x1-12">命題 1.12</a>。）</p>
+<p>(d) 對。單調性：\(0\le\P(A)\le\P(B)=0\)。</p>
+<p>(e) 對。機率的連續性（<a class="refx" data-r="x1-24">定理 1.24(b)</a>）。</p>
+<p>(f) 錯。由加法公式，等號成立當且僅當 \(\P(A\cap B)=0\)，不必互斥。例如均勻取點時，\(A=[0,\tfrac12]\)、\(B=[\tfrac12,1]\) 不互斥，交集 \(\{\tfrac12\}\) 的機率卻是 0。</p>
+</details>
+
+<div class="exercise" id="e1-2"><div class="hd">習題 A2：哪些集合族是 \(\sigma\)-代數？</div>
+判斷下列集合族是不是 \(\sigma\)-代數，並說明理由。
+<p>(a) \(\Omega=\N=\{1,2,\dots\}\)，\(\mathcal A_1=\{\N\text{ 的所有有限子集}\}\)。<br>(b) \(\Omega=\N\)，\(\mathcal A_2=\{A\subseteq\N: A\text{ 有限或 }A^c\text{ 有限}\}\)。<br>(c) \(\Omega=\N\)，\(\mathcal A_3=\{\varnothing,\{1\},\N\setminus\{1\},\N\}\)。<br>(d) \(\Omega=\R\)，\(\mathcal A_4=\{A\subseteq\R: A\text{ 可數或 }A^c\text{ 可數}\}\)。</p></div>
+<details class="sol"><summary>詳解｜關鍵在於對「可數次」運算封閉</summary>
+<p>(a) 不是。\(\N\notin\mathcal A_1\)，條件 (S1) 就不成立；補集也不封閉。</p>
+<p>(b) 不是，但它是代數。補集顯然封閉；兩個有限集的聯集有限，而只要其中一個補集有限，聯集的補集也有限，所以有限聯集封閉。但偶數集 \(\{2,4,6,\dots\}=\bigcup_k\{2k\}\) 是可數多個有限集的聯集，它和它的補集都是無限集，不在 \(\mathcal A_2\) 中。（習題 A6 會用到這個集合族。）</p>
+<p>(c) 是。直接檢查三個條件；它是 \(\{1\}\) 生成的 \(\sigma\)-代數。</p>
+<p>(d) 是。\(\R\) 的補集 \(\varnothing\) 可數；條件對補集對稱。對可數聯集 \(\bigcup_nA_n\)：若每個 \(A_n\) 都可數，聯集可數；若某個 \(A_k\) 的補集可數，則 \(\big(\bigcup_nA_n\big)^c\subseteq A_k^c\) 也可數。</p>
+</details>
+
+<div class="exercise" id="e1-3"><div class="hd">習題 A3：上極限與下極限</div>
+令 \(A_n=[0,1+\tfrac1n)\)（\(n\) 為偶數），\(A_n=[0,1-\tfrac1n]\)（\(n\) 為奇數）。
+<p>(a) 求 \(\limsup_nA_n\) 與 \(\liminf_nA_n\)。這個集合列收斂嗎？<br>(b) 設 \(U\) 在 \([0,2]\) 上均勻分布，即 \(\P(U\in[a,b])=(b-a)/2\)（存在性由引用結果 1.30 經伸縮得到）。求 \(\P(U\in A_n)\) 的極限，以及 \(\P(U\in\limsup A_n)\) 與 \(\P(U\in\liminf A_n)\)，並和<a class="refx" data-r="x1-26">系 1.26</a> 對照。</p></div>
+<details class="sol"><summary>詳解｜\(\limsup\) 收集「無窮多次」，\(\liminf\) 收集「從某項起永遠」</summary>
+<p>(a) 逐點判斷。\(x\in[0,1)\)：屬於每個偶數項，也從某項起屬於每個奇數項，所以屬於 \(\liminf\)。\(x=1\)：屬於每個偶數項，但不屬於任何奇數項，所以屬於 \(\limsup\)、不屬於 \(\liminf\)。\(x\gt 1\)：只屬於有限多個偶數項。因此 \(\limsup A_n=[0,1]\)，\(\liminf A_n=[0,1)\)。兩者不相等，集合列不收斂；差別只在一個點。</p>
+<p>(b) \(\P(U\in A_n)=(1\pm\tfrac1n)/2\to\tfrac12\)；\(\P(U\in[0,1])=\P(U\in[0,1))=\tfrac12\)。所以系 1.26 的四個量全部相等。集合列不收斂，機率卻收斂：兩個極限集合只差一個機率為零的點。</p>
+</details>
+
+<div class="exercise" id="e1-4"><div class="hd">習題 A4：貫穿問題的各個環節</div>
+設 \(U\) 在 \([0,1]\) 上均勻分布，即採用模型 \(([0,1],\B([0,1]),\lambda)\)。
+<p>(a) 只用 \(\lambda([a,b])=b-a\) 與機率的連續性，證明 \(\P(U=\tfrac12)=0\)。<br>(b) 證明 \(\P(U\in\Q)=0\)，從而 \(\P(U\notin\Q)=1\)。哪一條公理是關鍵？<br>(c) 有人說：「\([0,1]=\bigcup_{x\in[0,1]}\{x\}\)，每一項的機率都是 0，加起來應該是 0，和 \(\P([0,1])=1\) 矛盾。」錯在哪裡？<br>(d)「\(U\) 取到某一個指定的值」是不可能事件嗎？</p></div>
+<details class="sol"><summary>詳解｜可數可加，不是任意可加</summary>
+<p>(a) \(E_n=[\tfrac12-\tfrac1n,\tfrac12+\tfrac1n]\)（\(n\ge2\)）遞減到 \(\{\tfrac12\}\)，\(\P(E_n)=\tfrac2n\)。由<a class="refx" data-r="x1-24">定理 1.24(b)</a>，\(\P(U=\tfrac12)=\lim_n\tfrac2n=0\)。</p>
+<p>(b) \(\Q\cap[0,1]=\{q_1,q_2,\dots\}\) 是可數多個單點的互斥聯集；由 (a) 的同樣論證，每個單點機率為 0。由可數可加性（公理 (P3)），\(\P(U\in\Q)=\sum_k0=0\)。再由補集公式得 \(\P(U\notin\Q)=1\)。</p>
+<p>(c) 公理只保證可數多個互斥事件的機率可以相加；\([0,1]\) 有不可數多個點，「把每一點的機率加起來」不是公理允許的運算，所以沒有矛盾。這也正是<a class="refx" data-r="x1-31">例 1.31(iii)</a> 的重點。</p>
+<p>(d) 不是。它的機率是 0，但不是空集合：每次實驗都恰好取到某一個值，而那個值事先被指定的機率是 0。「機率為零」與「不可能」是兩回事。</p>
+</details>
+
+<div class="exercise" id="e1-5"><div class="hd">習題 A5：定義、公理、建模假設、定理，還是引用結果？</div>
+把下列各項歸入「定義」「公理」「建模假設」「由公理推出的定理」「引用結果」之一，並各用一句話說明。
+<p>(i) \(\B(\R)\) 是由所有開集生成的 \(\sigma\)-代數。<br>(ii) \(\P(\varnothing)=0\)。<br>(iii) 一顆骰子的六個面各以機率 \(1/6\) 出現。<br>(iv) \([0,1]\) 上存在唯一的機率測度 \(\lambda\)，使 \(\lambda([a,b])=b-a\)。<br>(v) 對兩兩互斥的事件 \(A_1,A_2,\dots\)，\(\P\big(\bigcup A_n\big)=\sum\P(A_n)\)。<br>(vi) 在 Bertrand 問題中，弦的中點在圓盤內均勻分布。<br>(vii) \(\P(\liminf A_n)\le\liminf\P(A_n)\)。<br>(viii) 在等可能的有限模型中，\(\P(A)=|A|/|\Omega|\)。</p></div>
+<details class="sol"><summary>詳解｜先分清身分，再談對錯</summary>
+<p>(i) 定義（定義 1.14）。(ii) 由公理推出的定理（定理 1.21(a)）。(iii) 建模假設：對灌鉛骰子就不成立，但公理不受影響。(iv) 引用結果（引用結果 1.30）：是測度論的定理，不是新的公理。(v) 公理 (P3)。(vi) 建模假設：它只是例 1.32 三種解讀之一。(vii) 由公理推出（系 1.26）。(viii) 由建模假設 1.28 推出的系（系 1.29）；它不是機率的定義。</p>
+</details>
+
+<div class="exercise optional" id="e1-6"><div class="hd">習題 A6：〔選作〕只有有限可加夠不夠？</div>
+沿用習題 A2(b) 的代數 \(\mathcal A_2\)。對 \(A\in\mathcal A_2\)，令 \(\P(A)=0\)（若 \(A\) 有限）、\(\P(A)=1\)（若 \(A^c\) 有限）。
+<p>(a) 證明 \(\P(\N)=1\)，且 \(\P\) 在 \(\mathcal A_2\) 上有限可加。<br>(b) 令 \(A_n=\{1,\dots,n\}\)。證明 \(A_n\uparrow\N\)，但 \(\P(A_n)\not\to\P(\N)\)。<br>(c) 說明這和<a class="refx" data-r="x1-25">定理 1.25</a> 的關係。為什麼這個 \(\P\) 不可能延伸成 \((\N,2^\N)\) 上的機率測度？</p></div>
+<details class="sol"><summary>詳解｜機率的連續性，就是可數可加性</summary>
+<p>(a) \(\N^c=\varnothing\) 有限，所以 \(\P(\N)=1\)。設 \(A,B\in\mathcal A_2\) 互斥。兩個補集有限的集合一定相交（它們都只缺有限多個自然數），所以 \(A,B\) 至多一個補集有限。若兩者都有限，\(A\cup B\) 有限，\(0=0+0\)；若恰有一個補集有限，\(A\cup B\) 的補集有限，\(1=1+0\)。</p>
+<p>(b) \(A_n\) 遞增，聯集是 \(\N\)。但每個 \(A_n\) 都有限，\(\P(A_n)=0\)，不會趨於 \(\P(\N)=1\)。</p>
+<p>(c) 由定理 1.25，在有限可加的前提下，「對遞增列連續」等價於可數可加。(b) 說明連續性不成立，所以 \(\P\) 不是可數可加的。直接看也一樣：\(\N=\bigdcup_n\{n\}\) 為互斥聯集，左邊機率為 1，右邊各項之和為 0。任何延伸到 \(2^\N\) 上的機率測度都必須可數可加，並且在單點上取值 0，於是 \(\P(\N)=0\)，矛盾。這個例子說明：把可數可加性列為公理，排除的正是這類「有限可加、卻在極限下失效」的指定方式。</p>
+</details>
+
+<h2 id="s1-src">符號與閱讀來源</h2>
+<p><b>符號</b>　\((\Omega,\F,\P)\) 為機率空間；\(\B(\R)\) 為 Borel \(\sigma\)-代數；\(\one_A\) 為指示函數；\(\{A_n\io\}=\limsup_nA_n\)；\(\bigdcup\) 表示互斥聯集。本講義寫 \(A\cap B\)，不採用 Ghahramani 等書的 \(AB\) 簡寫。</p>
+<p><b>與主教科書的對照</b>　[BT08] §1.1–1.2 把可加性先寫成兩個互斥事件的版本，再以「更一般地」補上可數版本；並在註腳中說明不可數樣本空間中有些子集無法指定機率，可以忽略。本單元把可數可加性直接列為公理，並正面處理事件的 \(\sigma\)-代數。機率的連續性在該書是 Problem 1.13*，本單元升為定理 1.24。</p>
+<p><b>延伸閱讀</b>　[Gha18] 第 1 章從「在區間上隨機取一點」出發討論連續性，並以選讀的方式構造一個不是事件的集合，可與本單元的貫穿問題對照。[Ros06] 第 1 章以「為什麼需要測度論」為起點，篇幅精簡，適合讀完本單元後閱讀。[Bil12] 的前幾節給出 Lebesgue 測度的構造與唯一性，即引用結果 1.30 的完整證明。公理的原始出處是 [Kol33]。</p>

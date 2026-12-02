@@ -1,0 +1,269 @@
+<div class="unit-kicker">UNIT 04　把結果變成數字</div>
+<h1 class="unit">單元 4　離散隨機變數</h1>
+<div class="unit-tag">從事件到隨機變數、分布、期望值與獨立性</div>
+
+<p class="lead">前三個單元的主角是事件：某件事發生或不發生。但我們關心的往往是數量：擲十次硬幣出現幾次正面、裝對了幾封信、要等多久才第一次成功。隨機變數就是把每個結果 \(\omega\) 對應到一個實數的函數。有了它，我們可以對機率做加法與乘法，問「平均是多少」「離平均有多遠」。</p>
+<p>B&amp;T 把隨機變數定義為「實驗結果的實值函數」。在單元 1 引入 \(\sigma\)-代數之後，這個定義需要多一個條件，否則像 \(\P(X\le x)\) 這樣的量可能沒有意義（§4.1）。這個條件一旦加上，獨立性就能對離散與連續隨機變數用同一個定義（§4.7），而不必像 B&amp;T 那樣分別用 PMF 與 PDF 定義。</p>
+
+<div class="tbox q"><div class="tt">貫穿本單元的問題</div><div class="tb">
+<p>\(n\) 封信隨機裝進 \(n\) 個信封。平均有幾封裝對？</p>
+<p>單元 2 已經算出「恰好 \(k\) 封裝對」的機率，可以拿它直接計算平均，但那要處理錯排數的交錯和。有沒有不必先算出分布就能得到答案的方法？各封信是否裝對並不獨立，這會造成問題嗎？裝對的封數離平均通常有多遠？</p>
+</div></div>
+<div data-sim="letters"></div>
+
+<p>§4.4 的期望值線性回答第一個問題（<a class="refx" data-r="x4-25">例 4.25</a>），§4.5 回答最後一個問題（<a class="refx" data-r="x4-30">例 4.30</a>）。</p>
+<p><b>閱讀起點</b>　單元 1 的 \(\sigma\)-代數、Borel 集與指示函數；單元 3 的條件機率、事件的獨立與獨立試驗。高微的級數知識：絕對收斂級數可以任意重排與分組，非負項級數也可以。</p>
+<p><b>如何讀本單元</b>　本單元請特別留意：哪些結論不需要獨立性（期望值的線性），哪些需要（乘積的期望值、變異數的可加性）；以及每個常見分布來自哪一個建模假設。</p>
+<p><b>本單元與下一單元</b>　本單元對應 B&amp;T 第 2 章。單元 5 處理一般的（不必離散的）隨機變數：累積分布函數、密度與一般的期望值；本單元對離散情形證明的定理，屆時大多仍然成立，其中需要測度論的部分會列為引用結果。</p>
+
+<h2 id="s4-1"><span class="num">4.1</span>什麼樣的函數可以叫隨機變數？</h2>
+<p>以下固定機率空間 \((\Omega,\F,\P)\)。對函數 \(X:\Omega\to\R\) 與 \(B\subseteq\R\)，記
+\[\{X\in B\}=X^{-1}(B)=\{\omega\in\Omega:X(\omega)\in B\},\qquad \{X\le x\}=\{X\in(-\infty,x]\}.\]</p>
+<div class="box def" id="x4-1"><span class="hd">定義 4.1<span class="ttl">（隨機變數）</span></span>函數 \(X:\Omega\to\R\) 稱為<b>隨機變數</b>（random variable），若對每個 \(x\in\R\)，\(\{X\le x\}\in\F\)。</div>
+<p>條件「\(\{X\le x\}\) 是事件」保證 \(\P(X\le x)\) 有定義。下面的定理說明它其實保證了更多：所有 Borel 集的原像都是事件。</p>
+<div class="box ex" id="x4-2"><span class="hd">例 4.2<span class="ttl">（一個是，一個不是）</span></span>(i) 擲兩枚硬幣，\(\Omega=\{HH,HT,TH,TT\}\)、\(\F=2^\Omega\)，\(X(\omega)\) 為正面的個數。因為 \(\F\) 包含所有子集，任何函數 \(X:\Omega\to\R\) 都是隨機變數。可數樣本空間配上 \(\F=2^\Omega\) 時永遠如此，這是離散模型中不必擔心可測性的原因。
+<p>(ii) \(\Omega=\{1,2,3\}\)、\(\F=\{\varnothing,\{1\},\{2,3\},\Omega\}\)，\(X(\omega)=\omega\)。則 \(\{X\le2\}=\{1,2\}\notin\F\)，所以 \(X\) 不是隨機變數。這個 \(\F\) 只能分辨「結果是不是 1」，不夠細，無法回答「\(X\le2\) 嗎」。可測性條件要求的就是：\(\F\) 所能分辨的資訊，足以回答所有關於 \(X\) 大小的問題。</p></div>
+<div class="box thm" id="x4-3"><span class="hd">引理 4.3</span>原像與集合運算交換：\(X^{-1}(B^c)=X^{-1}(B)^c\)，\(X^{-1}\big(\bigcup_nB_n\big)=\bigcup_nX^{-1}(B_n)\)，\(X^{-1}(\R)=\Omega\)。</div>
+<div class="proof"><span class="hd">證明.</span> \(\omega\in X^{-1}(B^c)\iff X(\omega)\notin B\iff\omega\notin X^{-1}(B)\)；聯集同理。</div>
+<div class="box thm" id="x4-4"><span class="hd">定理 4.4</span>若 \(X\) 是隨機變數，則對每個 Borel 集 \(B\in\B(\R)\)，\(\{X\in B\}\in\F\)。</div>
+<div class="proof"><span class="hd">證明.</span> 令 \(\mathcal G=\{B\subseteq\R:X^{-1}(B)\in\F\}\)。由引理 4.3 與 \(\F\) 是 \(\sigma\)-代數，\(\mathcal G\) 是 \(\R\) 上的 \(\sigma\)-代數：\(\R\in\mathcal G\)；若 \(B\in\mathcal G\)，則 \(X^{-1}(B^c)=X^{-1}(B)^c\in\F\)；若 \(B_n\in\mathcal G\)，則 \(X^{-1}\big(\bigcup B_n\big)=\bigcup X^{-1}(B_n)\in\F\)。由定義，\(\mathcal G\) 包含所有 \((-\infty,x]\)，因此包含它們生成的 \(\sigma\)-代數。由<a class="refx" data-u="u1" data-r="x1-15">單元 1 命題 1.15</a>，那就是 \(\B(\R)\)。</div>
+<p>這個證明的模式——「收集所有好的集合，證明它們構成 \(\sigma\)-代數，再檢查生成元」——稱為<b>好集合原理</b>，在測度論中反覆出現。</p>
+<div class="box note" id="x4-5"><span class="hd">附註 4.5</span>若 \(\F=2^\Omega\)（例如單元 1 定理 1.27 的離散機率空間），每個函數 \(X:\Omega\to\R\) 自動是隨機變數。B&amp;T 的定義在這種情形下是正確的；本講義的定義是它在一般機率空間上的版本。</div>
+<div class="box def" id="x4-6"><span class="hd">定義 4.6<span class="ttl">（分布）</span></span>隨機變數 \(X\) 的<b>分布</b>（distribution 或 law）是函數 \(\P_X(B)=\P(X\in B)\)，\(B\in\B(\R)\)。</div>
+<div class="box thm" id="x4-7"><span class="hd">定理 4.7</span>\(\P_X\) 是 \((\R,\B(\R))\) 上的機率測度。</div>
+<div class="proof"><span class="hd">證明.</span> 由定理 4.4，\(\P_X\) 在 \(\B(\R)\) 上有定義且非負；\(\P_X(\R)=\P(\Omega)=1\)。若 \(B_n\) 兩兩互斥，則 \(X^{-1}(B_n)\) 兩兩互斥，由引理 4.3 與可數可加性（單元 1 公理 (P3)），\(\P_X\big(\bigdcup B_n\big)=\sum\P_X(B_n)\)。</div>
+<p>隨機變數把機率空間 \((\Omega,\F,\P)\) 搬到實數線上的機率空間 \((\R,\B(\R),\P_X)\)。本講義大部分計算只用到分布：定義在不同機率空間上的兩個隨機變數，只要分布相同，關於它們各自的機率敘述就相同。</p>
+<div class="tbox warn"><div class="tt">分布相同，不代表隨機變數相同</div><div class="tb"><p>擲一枚公正硬幣，令 \(X=\one_{\{\text{正面}\}}\)、\(Y=1-X\)。\(X\) 與 \(Y\) 的分布都是「各以機率 \(1/2\) 取 0 與 1」，但對每個 \(\omega\)，\(X(\omega)\ne Y(\omega)\)。分布只記錄「取各個值的機率」，不記錄「在哪些 \(\omega\) 上取」。所以「\(X\) 與 \(Y\) 同分布」與「\(X=Y\)」是兩回事；前者甚至可以發生在不同機率空間上的兩個隨機變數之間。當我們要談 \(X+Y\)、\(XY\) 這種組合時，只知道各自的分布並不夠，還需要聯合分布（§4.4）。</p></div></div>
+
+<h3 id="s4-1-1"><span class="num">4.1.1</span>隨機變數的函數</h3>
+<div class="box def" id="x4-8"><span class="hd">定義 4.8<span class="ttl">（Borel 函數）</span></span>函數 \(g:\R\to\R\) 稱為 <b>Borel 函數</b>，若對每個 \(B\in\B(\R)\)，\(g^{-1}(B)\in\B(\R)\)。</div>
+<p>由與定理 4.4 相同的論證，只需檢查 \(g^{-1}((-\infty,c])\in\B(\R)\) 對所有 \(c\) 成立。因此：</p>
+<ul><li>連續函數是 Borel 函數：\(g^{-1}((-\infty,c])\) 是閉集。</li>
+<li>單調函數是 Borel 函數：\(g^{-1}((-\infty,c])\) 是區間（可能是空集或無界）。</li>
+<li>指示函數 \(\one_B\)（\(B\) 為 Borel 集）、分段連續函數，以及上述函數的和、積、合成，都是 Borel 函數。本講義遇到的函數全部屬於此類。</li></ul>
+<div class="box thm" id="x4-9"><span class="hd">命題 4.9</span>(a) 若 \(X\) 是隨機變數、\(g\) 是 Borel 函數，則 \(g(X)\) 是隨機變數。
+(b) 若 \(X,Y\) 是同一機率空間上的隨機變數，則 \(X+Y\)、\(XY\)、\(\max(X,Y)\)、\(\min(X,Y)\) 都是隨機變數。
+(c) \(A\subseteq\Omega\)。指示函數 \(\one_A\) 是隨機變數當且僅當 \(A\in\F\)。</div>
+<div class="proof"><span class="hd">證明.</span> (a) \(\{g(X)\le c\}=X^{-1}\big(g^{-1}((-\infty,c])\big)\in\F\)，由定理 4.4。
+<br>(b) 對和：\(X+Y\gt c\) 當且僅當存在有理數 \(q\) 使 \(X\gt q\) 且 \(Y\gt c-q\)。（若 \(X+Y\gt c\)，則 \(X\gt c-Y\)，在兩者之間取一個有理數 \(q\)，就有 \(X\gt q\gt c-Y\)；反方向把兩個不等式相加即可。用有理數是為了讓下面的聯集可數。）故 \(\{X+Y\gt c\}=\bigcup_{q\in\Q}\big(\{X\gt q\}\cap\{Y\gt c-q\}\big)\in\F\)，取補集即得 \(\{X+Y\le c\}\in\F\)。對積：由 (a)，\(-Y\)、\((X+Y)^2\)、\((X-Y)^2\) 都是隨機變數，而 \(XY=\frac14\big((X+Y)^2-(X-Y)^2\big)\)。對最大值：\(\{\max(X,Y)\le c\}=\{X\le c\}\cap\{Y\le c\}\)；最小值取 \(\min(X,Y)=-\max(-X,-Y)\)。
+<br>(c) \(\{\one_A\le x\}\) 等於 \(\varnothing\)（\(x\lt 0\)）、\(A^c\)（\(0\le x\lt 1\)）或 \(\Omega\)（\(x\ge1\)）。</div>
+
+<h2 id="s4-2"><span class="num">4.2</span>離散隨機變數的分布怎麼描述？</h2>
+<div class="box def" id="x4-10"><span class="hd">定義 4.10<span class="ttl">（離散隨機變數與 PMF）</span></span>隨機變數 \(X\) 稱為<b>離散</b>的，若存在有限或可數集合 \(S\subseteq\R\) 使 \(\P(X\in S)=1\)。其<b>機率質量函數</b>（PMF）為 \(p_X(x)=\P(X=x)\)，\(x\in\R\)。</div>
+<div class="box thm" id="x4-11"><span class="hd">定理 4.11<span class="ttl">（PMF 的性質）</span></span>設 \(X\) 離散，\(S\) 如定義。則 \(p_X\ge0\)，\(\sum_{x\in S}p_X(x)=1\)，且對每個 Borel 集 \(B\)，\(\displaystyle\P(X\in B)=\sum_{x\in B\cap S}p_X(x).\)</div>
+<div class="proof"><span class="hd">證明.</span> \(\{X\in B\}\) 是 \(\{X\in B\cap S\}\) 與 \(\{X\in B\setminus S\}\) 的互斥聯集，而後者包含於 \(\{X\notin S\}\)，機率為 0。前者是可數多個互斥事件 \(\{X=x\}\)（\(x\in B\cap S\)）的聯集，由可數可加性即得。取 \(B=\R\) 得總和為 1。</div>
+<div class="box note" id="x4-12"><span class="hd">附註 4.12</span>集合 \(\{x:p_X(x)\gt 0\}\) 必為可數：對每個 \(n\)，滿足 \(p_X(x)\gt 1/n\) 的 \(x\) 至多 \(n-1\) 個（否則機率總和超過 1）。因此總可以取 \(S=\{x:p_X(x)\gt 0\}\)。</div>
+<div class="box thm" id="x4-13"><span class="hd">命題 4.13<span class="ttl">（函數的 PMF）</span></span>若 \(X\) 離散、\(g\) 為 Borel 函數，則 \(Y=g(X)\) 離散，且 \(p_Y(y)=\sum_{x\in S:\,g(x)=y}p_X(x)\)。</div>
+<div class="proof"><span class="hd">證明.</span> \(\P(Y\in g(S))\ge\P(X\in S)=1\)，而 \(g(S)\) 可數。由定理 4.11，\(p_Y(y)=\P\big(X\in g^{-1}(\{y\})\big)=\sum_{x\in S\cap g^{-1}(\{y\})}p_X(x)\)。</div>
+<div class="box ex" id="x4-14"><span class="hd">例 4.14</span>擲兩枚公正硬幣（四個結果等可能），\(X\) 為正面的個數。則 \(p_X(0)=\frac14\)、\(p_X(1)=\frac12\)、\(p_X(2)=\frac14\)，其餘的 \(p_X(x)\) 都是 0，可取 \(S=\{0,1,2\}\)。由定理 4.11，\(\P(X\ge1)=p_X(1)+p_X(2)=\frac34\)。再令 \(Y=(X-1)^2\)，即 \(g(x)=(x-1)^2\)：因為 \(g(0)=g(2)=1\)、\(g(1)=0\)，由命題 4.13，\(p_Y(1)=p_X(0)+p_X(2)=\frac12\)，\(p_Y(0)=p_X(1)=\frac12\)。</div>
+<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb"><p>隨機變數是一個滿足可測性條件的函數 \(X:\Omega\to\R\)；這個條件保證 \(\P(X\in B)\) 對所有 Borel 集都有意義（定理 4.4），於是 \(X\) 把 \((\Omega,\F,\P)\) 搬成實數線上的機率空間 \((\R,\B(\R),\P_X)\)。離散的情形，分布完全由 PMF 決定（定理 4.11）。從這裡開始，大多數計算只需要 PMF，不再需要回頭看 \(\Omega\)。</p></div></div>
+
+<h2 id="s4-3"><span class="num">4.3</span>期望值是什麼？什麼時候存在？</h2>
+<p>期望值是「以機率為權重的平均」。擲一顆公正骰子很多次，各點數出現的比例都接近 \(\frac16\)，所以點數的長期平均接近 \(1\cdot\frac16+2\cdot\frac16+\cdots+6\cdot\frac16=3.5\)。注意 3.5 不是任何一次會擲出的值：期望值描述的是分布的重心，不是「最可能出現的值」。（「長期平均接近期望值」在這裡只是動機；到單元 7 它會成為一個定理。）</p>
+<div class="box def" id="x4-15"><span class="hd">定義 4.15<span class="ttl">（期望值）</span></span>設 \(X\) 離散。若 \(\sum_x|x|\,p_X(x)\lt \infty\)，稱 \(X\) <b>可積</b>，並定義其<b>期望值</b> \(\E[X]=\sum_xx\,p_X(x)\)。若 \(X\ge0\)，即使級數發散，也記 \(\E[X]=\sum_xx\,p_X(x)\in[0,\infty]\)。</div>
+<p>這裡與以下，\(\sum_x\) 都表示對 \(x\in S\) 求和；\(S\) 以外的 \(x\) 滿足 \(p_X(x)=0\)，沒有貢獻。</p>
+<div class="box note" id="x4-16"><span class="hd">注意 4.16<span class="ttl">（為什麼要求絕對收斂）</span></span>集合 \(S\) 沒有自然的順序。若 \(\sum_xx\,p_X(x)\) 只是條件收斂，由 Riemann 重排定理（高微），它可以依加總順序收斂到任何數，所謂「期望值」就沒有意義。例如取 \(c=6/\pi^2\)、\(\P\big(X=(-1)^{k+1}k\big)=c/k^2\)（\(k\ge1\)）。則 \(\sum_kx_kp_k=c\sum_k(-1)^{k+1}/k\) 條件收斂而非絕對收斂，\(X\) 沒有期望值。若改取 \(\P(X=k)=c/k^2\)，則 \(X\ge0\) 且 \(\E[X]=c\sum_k1/k=\infty\)。</div>
+<div class="box thm" id="x4-17"><span class="hd">定理 4.17<span class="ttl">（期望值規則）</span></span>設 \(X\) 離散、\(g\) 為 Borel 函數。則 \(g(X)\) 可積，當且僅當 \(\sum_x|g(x)|\,p_X(x)\lt \infty\)；此時 \(\displaystyle\E[g(X)]=\sum_xg(x)\,p_X(x).\)</div>
+<div class="proof"><span class="hd">證明.</span> 令 \(Y=g(X)\)。由命題 4.13，
+\[\sum_y|y|\,p_Y(y)=\sum_y|y|\sum_{x:\,g(x)=y}p_X(x)=\sum_y\sum_{x:\,g(x)=y}|g(x)|\,p_X(x)=\sum_x|g(x)|\,p_X(x),\]
+最後一步只是把非負項按 \(y\) 分組，可任意重排。這證明了可積性的等價。在可積的情形下，對 \(\sum_yy\,p_Y(y)\) 作同樣的分組；絕對收斂的級數可以任意重排與分組（高微），故兩邊相等。</div>
+<div class="box ex" id="x4-18"><span class="hd">例 4.18</span>沿用例 4.14。\(\E[X]=0\cdot\frac14+1\cdot\frac12+2\cdot\frac14=1\)。求 \(\E[(X-1)^2]\) 有兩條路：先求 \(Y=(X-1)^2\) 的 PMF 再用定義，\(\E[Y]=0\cdot\frac12+1\cdot\frac12=\frac12\)；或直接用期望值規則，\(\sum_x(x-1)^2p_X(x)=1\cdot\frac14+0\cdot\frac12+1\cdot\frac14=\frac12\)。期望值規則保證兩條路永遠一致，而第二條不必先求 \(p_Y\)。另外注意 \(\E[g(X)]\) 一般不等於 \(g(\E[X])\)：這裡 \(g(\E[X])=(1-1)^2=0\ne\frac12\)。</div>
+<div class="box thm" id="x4-19"><span class="hd">命題 4.19<span class="ttl">（機率是指示函數的期望值）</span></span>對 \(A\in\F\)，\(\E[\one_A]=\P(A)\)。</div>
+<div class="proof"><span class="hd">證明.</span> \(\one_A\) 只取 0, 1，且 \(\P(\one_A=1)=\P(A)\)，故 \(\E[\one_A]=0\cdot\P(A^c)+1\cdot\P(A)\)。</div>
+<div class="tbox ext"><div class="tt">延伸閱讀｜期望值為無窮大：St. Petersburg 悖論（可略讀）</div><div class="tb">
+<p>擲公正硬幣直到第一次出現正面，設在第 \(T\) 次出現，莊家付給你 \(2^T\) 元。\(T\sim\mathrm{Geom}(1/2)\)（§4.8），所以 \(\E[2^T]=\sum_{k\ge1}2^k\cdot2^{-k}=\sum_{k\ge1}1=\infty\)。按照「期望值就是公平價格」，你應該願意付任何金額來玩一次，但幾乎沒有人願意付超過幾十元。</p>
+<p>這個問題由 Nicolaus Bernoulli 在 1713 年寫給 Montmort 的信中提出，因他的堂弟 Daniel Bernoulli 1738 年在聖彼得堡科學院的期刊發表的討論而得名。對本講義而言，重點有二。第一，\(\E[X]=\infty\) 對非負隨機變數是合法的值（定義 4.15），數學上沒有矛盾。第二，「願意付多少錢」是決策與建模的問題（效用、莊家的財力上限），不是期望值定義能回答的。即使把獎金上限設在 \(2^{30}\) 元（約十億），期望值也只有 31 元。</p></div></div>
+
+<h2 id="s4-4"><span class="num">4.4</span>多個隨機變數：聯合 PMF 與期望值的線性</h2>
+<div class="box def" id="x4-20"><span class="hd">定義 4.20<span class="ttl">（聯合 PMF）</span></span>設 \(X,Y\) 是同一機率空間上的離散隨機變數。其<b>聯合 PMF</b> 為 \(p_{X,Y}(x,y)=\P(X=x,Y=y)\)。多個隨機變數的聯合 PMF 同理定義。</div>
+<p>\(X\) 本身的 PMF \(p_X\) 在此稱為<b>邊際 PMF</b>。它不是另一個定義，而是可以從聯合 PMF 算出來：</p>
+<div class="box thm" id="x4-21"><span class="hd">定理 4.21<span class="ttl">（邊際 PMF）</span></span>\(p_X(x)=\sum_yp_{X,Y}(x,y)\)，\(p_Y(y)=\sum_xp_{X,Y}(x,y)\)。</div>
+<div class="proof"><span class="hd">證明.</span> 設 \(\P(Y\in S_Y)=1\)，\(S_Y\) 可數。\(\{X=x\}\) 與 \(\bigdcup_{y\in S_Y}\{X=x,Y=y\}\) 只差一個包含於 \(\{Y\notin S_Y\}\) 的零機率集合；由可數可加性即得。</div>
+<div class="box ex" id="x4-22"><span class="hd">例 4.22</span>擲兩枚公正硬幣，\(X\) 表示第一枚是否為正面（1 或 0），\(Y\) 為正面的總數。聯合 PMF 可以排成一張表，邊際 PMF 就是列和與行和（「邊際」一詞正是來自表格的邊緣）：
+<div class="tbl-wrap"><table style="max-width:460px;margin:.8em auto;text-align:center">
+<tr><th>\(p_{X,Y}(x,y)\)</th><th>\(y=0\)</th><th>\(y=1\)</th><th>\(y=2\)</th><th>\(p_X(x)\)</th></tr>
+<tr><th>\(x=0\)</th><td>\(\frac14\)</td><td>\(\frac14\)</td><td>0</td><td>\(\frac12\)</td></tr>
+<tr><th>\(x=1\)</th><td>0</td><td>\(\frac14\)</td><td>\(\frac14\)</td><td>\(\frac12\)</td></tr>
+<tr><th>\(p_Y(y)\)</th><td>\(\frac14\)</td><td>\(\frac12\)</td><td>\(\frac14\)</td><td>1</td></tr></table></div></div>
+<div class="box thm" id="x4-23"><span class="hd">定理 4.23<span class="ttl">（二元期望值規則）</span></span>若 \(g:\R^2\to\R\) 使 \(g(X,Y)\) 為隨機變數（例如 \(g\) 連續），且 \(\sum_{x,y}|g(x,y)|\,p_{X,Y}(x,y)\lt \infty\)，則 \(\E[g(X,Y)]=\sum_{x,y}g(x,y)\,p_{X,Y}(x,y)\)。</div>
+<div class="proof"><span class="hd">證明.</span> 與定理 4.17 相同：把 \((x,y)\) 按 \(g(x,y)\) 的值分組。</div>
+<div class="box thm" id="x4-24"><span class="hd">定理 4.24<span class="ttl">（期望值的線性與單調性）</span></span>設 \(X,Y\) 為可積的離散隨機變數，\(a,b\in\R\)。
+(a) \(aX+bY\) 可積，且 \(\E[aX+bY]=a\E[X]+b\E[Y]\)。(b) 若 \(X\le Y\)（對每個 \(\omega\)），則 \(\E[X]\le\E[Y]\)。</div>
+<div class="proof"><span class="hd">證明.</span> (a) 由 \(|ax+by|\le|a||x|+|b||y|\) 與定理 4.21，\(\sum_{x,y}|ax+by|\,p_{X,Y}(x,y)\le|a|\sum_x|x|p_X(x)+|b|\sum_y|y|p_Y(y)\lt \infty\)。於是由定理 4.23，再把絕對收斂的二重級數拆開並用邊際 PMF：
+\[\E[aX+bY]=\sum_{x,y}(ax+by)\,p_{X,Y}(x,y)=a\sum_xx\,p_X(x)+b\sum_yy\,p_Y(y).\]
+拆開的細節是 \(\sum_{x,y}ax\,p_{X,Y}(x,y)=a\sum_xx\sum_yp_{X,Y}(x,y)=a\sum_xx\,p_X(x)\)，第二項同理。由歸納法，線性對任意有限多個可積的隨機變數成立：\(\E\big[\sum_ia_iX_i\big]=\sum_ia_i\E[X_i]\)。
+<br>(b) 若 \(X\le Y\)，則 \(p_{X,Y}(x,y)\gt 0\) 只在 \(x\le y\) 時發生，故 \(\E[Y-X]=\sum(y-x)p_{X,Y}(x,y)\ge0\)；再用 (a)。</div>
+<p>線性不需要任何獨立性。下面兩個例子顯示，配合指示函數，這是計算期望值最有力的工具。</p>
+<div class="box ex" id="x4-25"><span class="hd">例 4.25<span class="ttl">（回到貫穿問題：平均裝對幾封？）</span></span>把 \(1,\dots,n\) 隨機排列（單元 1 建模假設 1.28，\(n!\) 種排列等可能）。令 \(N\) 為固定點個數，\(A_i\)＝「\(i\) 留在原位」。則 \(N=\sum_{i=1}^n\one_{A_i}\)，且 \(\P(A_i)=(n-1)!/n!=1/n\)。由線性與命題 4.19，\(\E[N]=\sum_i\P(A_i)=1\)，與 \(n\) 無關。注意各 \(A_i\) 並不獨立（例如 \(\P(A_1\cap A_2)=\frac1{n(n-1)}\ne\frac1{n^2}\)），但線性不需要獨立。若改從單元 2 算出的分布 \(\P(N=k)=\binom nkD_{n-k}/n!\) 直接求 \(\sum_kk\,\P(N=k)\)，就得處理錯排數的交錯和；線性讓我們完全繞過分布。</div>
+<div class="box ex" id="x4-26"><span class="hd">例 4.26<span class="ttl">（排容原理的指示函數證明）</span></span>由單元 1 命題 1.8，\(1-\one_{\cup_iA_i}=\one_{\cap_iA_i^c}=\prod_{i=1}^n(1-\one_{A_i})\)。展開右邊的乘積：
+\[\prod_{i=1}^n(1-\one_{A_i})=1-\sum_i\one_{A_i}+\sum_{i\lt j}\one_{A_i\cap A_j}-\cdots+(-1)^n\one_{A_1\cap\cdots\cap A_n}.\]
+兩邊取期望值，由線性與命題 4.19 即得單元 1 定理 1.23。交錯的正負號來自展開 \(\prod(1-\one_{A_i})\)。例如 \(n=2\)：\((1-\one_A)(1-\one_B)=1-\one_A-\one_B+\one_{A\cap B}\)，取期望值得 \(1-\P(A\cup B)=1-\P(A)-\P(B)+\P(A\cap B)\)。</div>
+
+<h2 id="s4-5"><span class="num">4.5</span>離平均有多遠？變異數與動差</h2>
+<div class="box def" id="x4-27"><span class="hd">定義 4.27<span class="ttl">（動差與變異數）</span></span>若 \(\E[|X|^n]\lt \infty\)，稱 \(\E[X^n]\) 為 \(X\) 的第 \(n\) <b>動差</b>。若 \(\E[X^2]\lt \infty\)，定義<b>變異數</b>與<b>標準差</b>
+\[\var(X)=\E\big[(X-\E[X])^2\big],\qquad \sigma_X=\sqrt{\var(X)}.\]</div>
+<p>變異數是「與平均的距離平方」的平均，量的是分布有多分散。標準差 \(\sigma_X\) 與 \(X\) 有相同的單位，所以更適合拿來與 \(X\) 的值比較。例 4.18 算過 \(\E[(X-1)^2]=\frac12\)，所以兩枚硬幣的正面數有 \(\var(X)=\frac12\)、\(\sigma_X\approx0.71\)。</p>
+<p>定義中需要 \(\E[X]\) 存在。下一個命題說明，\(\E[X^2]\lt \infty\) 已經保證了這一點。</p>
+<div class="box thm" id="x4-28"><span class="hd">命題 4.28</span>若 \(\E[X^2]\lt \infty\)，則 \(X\) 可積。</div>
+<div class="proof"><span class="hd">證明.</span> 對所有實數 \(x\)，\(|x|\le1+x^2\)。故 \(\sum|x|p_X(x)\le1+\sum x^2p_X(x)\lt \infty\)。</div>
+<div class="box thm" id="x4-29"><span class="hd">定理 4.29<span class="ttl">（變異數的計算）</span></span>設 \(\E[X^2]\lt \infty\)，\(a,b\in\R\)。
+(a) \(\var(X)=\E[X^2]-(\E[X])^2\)。(b) \(\var(aX+b)=a^2\var(X)\)。(c) \(\var(X)=0\) 當且僅當 \(\P(X=\E[X])=1\)。</div>
+<div class="proof"><span class="hd">證明.</span> 令 \(\mu=\E[X]\)。(a) 由線性，\(\E[(X-\mu)^2]=\E[X^2]-2\mu\E[X]+\mu^2=\E[X^2]-\mu^2\)。(b) \(aX+b-\E[aX+b]=a(X-\mu)\)，平方後取期望值。(c) \(\var(X)=\sum_x(x-\mu)^2p_X(x)\) 是非負項的和；它為零當且僅當每個 \(p_X(x)\gt 0\) 的 \(x\) 都等於 \(\mu\)。</div>
+<div class="box ex" id="x4-30"><span class="hd">例 4.30<span class="ttl">（回到貫穿問題：裝對封數的變異數）</span></span>沿用例 4.25，\(n\ge2\)。把平方展開並用 \(\one_{A_i}^2=\one_{A_i}\)：
+\[\Big(\sum_i\one_{A_i}\Big)^2=\sum_i\one_{A_i}^2+\sum_{i\ne j}\one_{A_i}\one_{A_j}=\sum_i\one_{A_i}+\sum_{i\ne j}\one_{A_i\cap A_j},\]
+其中 \(i\ne j\) 的有序對共 \(n(n-1)\) 個，而 \(\P(A_i\cap A_j)=(n-2)!/n!\)（固定 \(i,j\) 兩點，其餘 \(n-2\) 點任意排列）。由線性，
+\[\E[N^2]=\E\Big[\Big(\sum_i\one_{A_i}\Big)^2\Big]=\sum_i\P(A_i)+\sum_{i\ne j}\P(A_i\cap A_j)=n\cdot\frac1n+n(n-1)\cdot\frac{(n-2)!}{n!}=2.\]
+故 \(\var(N)=2-1^2=1\)，同樣與 \(n\) 無關。計算只用到兩兩交集的機率，仍然不需要知道 \(N\) 的分布。單元 2 習題 A4 說明 \(N\) 的分布趨於參數 1 的 Poisson 分布；§4.8 會看到 Poisson(1) 的期望值與變異數也都是 1。</div>
+
+<h2 id="s4-6"><span class="num">4.6</span>條件 PMF 與條件期望值</h2>
+<div class="box def" id="x4-31"><span class="hd">定義 4.31<span class="ttl">（給定事件的條件 PMF）</span></span>設 \(\P(A)\gt 0\)。\(X\) 給定 \(A\) 的條件 PMF 為 \(p_{X\mid A}(x)=\P(X=x\mid A)\)。</div>
+<p>由<a class="refx" data-u="u3" data-r="x3-3">單元 3 定理 3.3</a>，\(\P(\cdot\mid A)\) 是機率測度，所以 \(p_{X\mid A}\) 是一個 PMF：非負且總和為 1。</p>
+<div class="box thm" id="x4-32"><span class="hd">定理 4.32<span class="ttl">（PMF 的全機率定理）</span></span>若 \(\{A_i\}\) 是分割且 \(\P(A_i)\gt 0\)，則 \(p_X(x)=\sum_i\P(A_i)\,p_{X\mid A_i}(x)\)。</div>
+<div class="proof"><span class="hd">證明.</span> 對事件 \(\{X=x\}\) 套用單元 3 定理 3.7。</div>
+<div class="box def" id="x4-33"><span class="hd">定義 4.33<span class="ttl">（給定隨機變數的條件 PMF）</span></span>對 \(p_Y(y)\gt 0\)，定義 \(p_{X\mid Y}(x\mid y)=\P(X=x\mid Y=y)=\dfrac{p_{X,Y}(x,y)}{p_Y(y)}\)。</div>
+<div class="box thm" id="x4-34"><span class="hd">定理 4.34</span>(a)（乘法規則）\(p_{X,Y}(x,y)=p_Y(y)\,p_{X\mid Y}(x\mid y)\)（\(p_Y(y)\gt 0\)）。
+(b)（全機率）\(p_X(x)=\sum_{y:\,p_Y(y)\gt 0}p_Y(y)\,p_{X\mid Y}(x\mid y)\)。</div>
+<div class="proof"><span class="hd">證明.</span> (a) 即定義。(b) 由 (a) 與定理 4.21；\(p_Y(y)=0\) 的項對邊際和沒有貢獻，因為此時 \(p_{X,Y}(x,y)\le p_Y(y)=0\)。</div>
+<div class="box def" id="x4-35"><span class="hd">定義 4.35<span class="ttl">（條件期望值）</span></span>設 \(X\) 可積。定義 \(\E[X\mid A]=\sum_xx\,p_{X\mid A}(x)\)（\(\P(A)\gt 0\)），以及 \(\E[X\mid Y=y]=\sum_xx\,p_{X\mid Y}(x\mid y)\)（\(p_Y(y)\gt 0\)）。</div>
+<p>這些級數絕對收斂：因為 \(p_{X\mid A}(x)=\P(\{X=x\}\cap A)/\P(A)\le p_X(x)/\P(A)\)，所以 \(\sum_x|x|p_{X\mid A}(x)\le\E[|X|]/\P(A)\)。</p>
+<div class="box thm" id="x4-36"><span class="hd">定理 4.36<span class="ttl">（全期望值定理）</span></span>設 \(X\) 可積。
+(a) 若 \(\{A_i\}\) 是分割且 \(\P(A_i)\gt 0\)，則 \(\E[X]=\sum_i\P(A_i)\,\E[X\mid A_i]\)。
+(b) \(\E[X]=\sum_{y:\,p_Y(y)\gt 0}p_Y(y)\,\E[X\mid Y=y]\)。</div>
+<div class="proof"><span class="hd">證明.</span> (a) 由定理 4.32，\(\E[X]=\sum_xx\sum_i\P(A_i)p_{X\mid A_i}(x)\)。此二重級數絕對收斂（取絕對值後依同樣步驟得到 \(\E|X|\)），可交換求和次序。(b) 對分割 \(\{Y=y\}\) 套用 (a)。</div>
+<div class="box ex" id="x4-37"><span class="hd">例 4.37</span>在例 4.22 的表中，條件 PMF 就是把 \(y\) 那一行除以行和：\(p_{X\mid Y}(1\mid1)=\frac{1/4}{1/2}=\frac12\)，所以 \(\E[X\mid Y=1]=\frac12\)；同理 \(\E[X\mid Y=0]=0\)、\(\E[X\mid Y=2]=1\)。全期望值定理給出 \(\E[X]=\frac14\cdot0+\frac12\cdot\frac12+\frac14\cdot1=\frac12\)，與直接由 \(p_X\) 計算的結果相同。</div>
+
+<h2 id="s4-7"><span class="num">4.7</span>什麼叫隨機變數獨立？</h2>
+<p>B&amp;T 用「條件 PMF 等於 PMF」或「聯合 PMF 分解」定義離散隨機變數的獨立，第 3 章再用 PDF 另外定義一次。有了定理 4.4，我們可以給一個對所有隨機變數都適用的定義，並由它推出 PMF 與 PDF 的刻畫。</p>
+<div class="box def" id="x4-38"><span class="hd">定義 4.38<span class="ttl">（隨機變數的獨立）</span></span>
+(a) 隨機變數 \(X_1,\dots,X_n\) 稱為<b>獨立</b>，若對所有 Borel 集 \(B_1,\dots,B_n\)，\(\displaystyle\P(X_1\in B_1,\dots,X_n\in B_n)=\prod_{i=1}^n\P(X_i\in B_i).\)
+<br>(b) 一族隨機變數 \(\{X_i\}_{i\in I}\)（例如一個序列 \(X_1,X_2,\dots\)）稱為獨立，若其中每個有限子族都獨立。
+<br>(c) \(X\) 與事件 \(A\) 獨立，若對所有 Borel 集 \(B\)，\(\P(\{X\in B\}\cap A)=\P(X\in B)\P(A)\)。
+<br>(d) 序列 \(X_1,X_2,\dots\) 稱為 <b>i.i.d.</b>（independent and identically distributed），若它們獨立且有相同的分布：\(\P_{X_i}=\P_{X_1}\) 對所有 \(i\)。</div>
+<div class="box note" id="x4-39"><span class="hd">附註 4.39</span>(a) 的條件只寫了「全部 \(n\) 個」的乘積，但它已蘊含每個子族的乘積式：對不在子族中的 \(j\) 取 \(B_j=\R\) 即可。換言之，\(X_1,\dots,X_n\) 獨立當且僅當對每一組 Borel 集 \(B_i\)，事件 \(\{X_1\in B_1\},\dots,\{X_n\in B_n\}\) 依單元 3 定義 3.14 獨立。</div>
+<div class="box thm" id="x4-40"><span class="hd">定理 4.40<span class="ttl">（離散情形：PMF 分解）</span></span>離散隨機變數 \(X_1,\dots,X_n\) 獨立，當且僅當對所有 \(x_1,\dots,x_n\)，\(\displaystyle p_{X_1,\dots,X_n}(x_1,\dots,x_n)=\prod_{i=1}^np_{X_i}(x_i).\)</div>
+<div class="proof"><span class="hd">證明.</span> (⇒) 取 \(B_i=\{x_i\}\)。(⇐) 設 \(\P(X_i\in S_i)=1\)，\(S_i\) 可數。對 Borel 集 \(B_i\)，由可數可加性（與定理 4.11 相同的論證），
+\[\P(X_1\in B_1,\dots,X_n\in B_n)=\sum_{x_1\in B_1\cap S_1}\cdots\sum_{x_n\in B_n\cap S_n}\prod_ip_{X_i}(x_i)=\prod_i\sum_{x_i\in B_i\cap S_i}p_{X_i}(x_i),\]
+其中非負項的多重級數可以寫成各單一級數的乘積。右邊即 \(\prod_i\P(X_i\in B_i)\)。</div>
+<p>\(n=2\) 時，條件就是 \(p_{X,Y}(x,y)=p_X(x)\,p_Y(y)\) 對所有 \(x,y\) 成立：聯合 PMF 表的每一格，都等於對應的列和乘以行和。例 4.22 中 \(p_{X,Y}(0,2)=0\ne\frac12\cdot\frac14\)，所以那裡的 \(X,Y\) 不獨立（知道正面總數是 2，就知道第一枚是正面）。</p>
+<div class="box thm" id="x4-41"><span class="hd">定理 4.41<span class="ttl">（獨立隨機變數的函數仍然獨立）</span></span>若 \(X_1,\dots,X_n\) 獨立，\(g_1,\dots,g_n\) 是 Borel 函數，則 \(g_1(X_1),\dots,g_n(X_n)\) 獨立。對獨立序列亦同。</div>
+<div class="proof"><span class="hd">證明.</span> \(\{g_i(X_i)\in B_i\}=\{X_i\in g_i^{-1}(B_i)\}\)，而 \(g_i^{-1}(B_i)\) 是 Borel 集。把它們代入定義 4.38 即可。</div>
+<p>用一般定義，這個定理只需一行；用 PMF 或 PDF 的定義則需分別處理。</p>
+<div class="box thm" id="x4-42"><span class="hd">命題 4.42</span>事件 \(A_1,\dots,A_n\) 獨立，當且僅當隨機變數 \(\one_{A_1},\dots,\one_{A_n}\) 獨立。</div>
+<div class="proof"><span class="hd">證明.</span> \(\{\one_{A_i}\in B\}\) 只可能是 \(\varnothing,A_i,A_i^c,\Omega\)。由單元 3 命題 3.17，把 \(A_i\) 換成 \(A_i^c\)、或換成 \(\Omega\)（相當於從子族中刪去）、或換成 \(\varnothing\)（兩邊皆為零）都保持乘積式。反向取 \(B=\{1\}\)。</div>
+<div class="box thm" id="x4-43"><span class="hd">定理 4.43<span class="ttl">（獨立乘積的期望值）</span></span>若 \(X_1,\dots,X_n\) 為獨立、可積的離散隨機變數，則 \(X_1\cdots X_n\) 可積，且 \(\E[X_1\cdots X_n]=\E[X_1]\cdots\E[X_n]\)。</div>
+<div class="proof"><span class="hd">證明.</span> 由定理 4.40 與多元期望值規則，\(\sum|x_1\cdots x_n|\,p_{X_1,\dots,X_n}=\prod_i\sum_{x_i}|x_i|p_{X_i}(x_i)\lt \infty\)；去掉絕對值後，同一個乘積分解給出所求等式。</div>
+<div class="box thm" id="x4-44"><span class="hd">系 4.44</span>若 \(X,Y\) 獨立且 \(\E[X^2],\E[Y^2]\lt \infty\)，則 \(\var(X+Y)=\var(X)+\var(Y)\)。更一般地，若 \(X_1,\dots,X_n\) 兩兩獨立，則 \(\var\big(\sum X_i\big)=\sum\var(X_i)\)。</div>
+<div class="proof"><span class="hd">證明.</span> 令 \(\tilde X=X-\E X\)、\(\tilde Y=Y-\E Y\)；由定理 4.41 它們獨立，由定理 4.43，\(\E[\tilde X\tilde Y]=0\)。於是 \(\var(X+Y)=\E[(\tilde X+\tilde Y)^2]=\var X+\var Y+2\E[\tilde X\tilde Y]=\var X+\var Y\)。（\(\E[\tilde X\tilde Y]\) 存在，因為 \(|\tilde x\tilde y|\le(\tilde x^2+\tilde y^2)/2\)。）\(n\) 個時展開平方，交叉項只涉及兩兩配對。</div>
+<p>定理 4.41、4.43 與系 4.44 對一般（非離散）隨機變數同樣成立；單元 5 會說明哪些部分可以證明、哪些需要引用。</p>
+<div class="tbox warn"><div class="tt">哪些等式需要獨立？</div><div class="tb">
+<div class="tbl-wrap"><table>
+<tr><th>等式</th><th>需要的條件</th><th>依據</th></tr>
+<tr><td>\(\E[X+Y]=\E[X]+\E[Y]\)</td><td>只要可積，不需要獨立</td><td>定理 4.24</td></tr>
+<tr><td>\(\E[XY]=\E[X]\E[Y]\)</td><td>獨立即可（反之不然，見習題 A1）</td><td>定理 4.43</td></tr>
+<tr><td>\(\var(X+Y)=\var(X)+\var(Y)\)</td><td>兩兩獨立即可</td><td>系 4.44</td></tr>
+<tr><td>\(\E[g(X)]=g(\E[X])\)</td><td>一般不成立（\(g\) 為仿射函數時才保證；例如 \(\E[X^2]\ge(\E X)^2\)）</td><td>定理 4.29(a)</td></tr></table></div>
+<p>最常見的兩個錯誤方向相反：以為線性需要獨立（於是不敢用，例 4.25），以及以為變異數不需要獨立就能相加（取 \(Y=X\)，\(\var(2X)=4\var(X)\ne2\var(X)\)）。</p></div></div>
+<div class="box model" id="x4-45"><span class="hd">建模假設 4.45<span class="ttl">（i.i.d. 抽樣）</span></span>重複進行同一個實驗、各次互不影響時，以 i.i.d. 序列 \(X_1,X_2,\dots\) 描述各次的數值結果。</div>
+<div class="box cite" id="x4-46"><span class="src">〔測度論：乘積測度；見 [Bil12, Dur19]〕</span><span class="hd">引用結果 4.46<span class="ttl">（i.i.d. 序列的存在）</span></span>對 \((\R,\B(\R))\) 上任意機率測度 \(\mu\)，存在機率空間與其上的 i.i.d. 序列 \(X_1,X_2,\dots\)，使每個 \(X_i\) 的分布為 \(\mu\)。</div>
+<p>建模假設 4.45 是關於實驗的判斷；引用結果 4.46 保證這個判斷在數學上不會自相矛盾。單元 7 的極限定理都建立在這兩者之上。</p>
+<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb"><p>隨機變數的獨立性只有一個定義（定義 4.38），對離散與連續一體適用；PMF 分解是離散情形的等價刻畫（定理 4.40）。在獨立之下，乘積的期望值等於期望值的乘積，變異數可以相加。i.i.d. 模型則是建模假設與引用結果的組合：前者是對實驗的判斷，後者保證這個判斷在數學上有對應的模型。</p></div></div>
+
+<h2 id="s4-8"><span class="num">4.8</span>常見的離散分布從哪裡來？</h2>
+<p>下列分布各自來自一個建模假設。我們推導 PMF，再計算期望值與變異數；推導本身展示了前面幾節的工具。</p>
+<div class="box def" id="x4-47"><span class="hd">定義 4.47<span class="ttl">（Bernoulli 分布）</span></span>\(X\sim\mathrm{Bernoulli}(p)\)：\(\P(X=1)=p\)，\(\P(X=0)=1-p\)。則 \(\E[X]=p\)，\(\var(X)=\E[X^2]-p^2=p(1-p)\)。</div>
+<div class="box thm" id="x4-48"><span class="hd">定理 4.48<span class="ttl">（二項分布）</span></span>在單元 3 建模假設 3.19 下，成功次數 \(S_n=\sum_{i=1}^n\one_{A_i}\) 滿足
+\[p_{S_n}(k)=\binom nkp^k(1-p)^{n-k},\qquad k=0,1,\dots,n,\]
+記為 \(S_n\sim\mathrm{Bin}(n,p)\)。且 \(\E[S_n]=np\)，\(\var(S_n)=np(1-p)\)。</div>
+<div class="proof"><span class="hd">證明.</span> PMF 即單元 3 命題 3.21。由線性，\(\E[S_n]=\sum\P(A_i)=np\)。由單元 3 定理 3.20 與命題 4.42，\(\one_{A_i}\) 獨立，故由系 4.44，\(\var(S_n)=\sum_ip(1-p)\)。</div>
+<div class="box thm" id="x4-49"><span class="hd">定理 4.49<span class="ttl">（幾何分布）</span></span>在一列獨立試驗中（單元 3 引用結果 3.24），每次成功機率 \(p\in(0,1]\)。令 \(T\) 為第一次成功的試驗編號。則 \(\P(T\lt \infty)=1\)，
+\[p_T(k)=(1-p)^{k-1}p,\qquad k=1,2,\dots,\]
+記為 \(T\sim\mathrm{Geom}(p)\)。且 \(\E[T]=1/p\)，\(\var(T)=(1-p)/p^2\)。</div>
+<div class="proof"><span class="hd">證明.</span> \(\{T=k\}=A_1^c\cap\cdots\cap A_{k-1}^c\cap A_k\)，由獨立性（單元 3 命題 3.17）得 \(p_T(k)\)。\(\{T\gt k\}=\bigcap_{i\le k}A_i^c\) 遞減到 \(\{T=\infty\}\)，而 \(\P(T\gt k)=(1-p)^k\to0\)，由連續性 \(\P(T=\infty)=0\)。
+<p>期望值：若 \(p=1\)，則 \(T=1\) 的機率為 1，結論顯然；以下設 \(0\lt p\lt 1\)。\(\E[T]=\sum_kk(1-p)^{k-1}p\lt \infty\)（比值審斂）。以 \(A_1\) 分割。給定 \(A_1\)，\(T=1\)。給定 \(A_1^c\)，對 \(k\ge2\)，\(\P(T=k\mid A_1^c)=(1-p)^{k-2}p\)，即 \(T-1\) 給定 \(A_1^c\) 仍是 Geom(\(p\))（「重新開始」）。所以，令 \(j=k-1\)，
+\[\E[T\mid A_1^c]=\sum_{k\ge2}k(1-p)^{k-2}p=\sum_{j\ge1}(j+1)(1-p)^{j-1}p=\E[T]+1.\]
+由全期望值定理，\(\E[T]=p\cdot1+(1-p)\big(1+\E[T]\big)\ \Longrightarrow\ \E[T]=1/p\)。</p>
+<p>同理（\(\E[T^2]\lt \infty\) 仍由比值審斂），\(\E[T^2\mid A_1^c]=\E[(1+T)^2]\)，所以 \(\E[T^2]=p+(1-p)\E[(1+T)^2]=1+(1-p)\big(2\E T+\E T^2\big)\)。代入 \(\E T=1/p\) 解得 \(\E[T^2]=(2-p)/p^2\)，故 \(\var(T)=\frac{2-p}{p^2}-\frac1{p^2}=\frac{1-p}{p^2}\)。</p></div>
+<p>期望值也可以直接計算，作為驗算：對 \(|x|\lt 1\)，把 \(\sum_{k\ge0}x^k=\frac1{1-x}\) 逐項微分（高微：冪級數在收斂區間內可以逐項微分）得 \(\sum_{k\ge1}kx^{k-1}=\frac1{(1-x)^2}\)；取 \(x=1-p\)，\(\E[T]=p\cdot\frac1{p^2}=\frac1p\)。「重新開始」的論證不必算級數，而且同樣的想法在後面會反覆出現。</p>
+<div class="box thm" id="x4-50"><span class="hd">定理 4.50<span class="ttl">（Poisson 近似）</span></span>固定 \(\lambda\gt 0\) 與 \(k\ge0\)。若 \(S_n\sim\mathrm{Bin}(n,\lambda/n)\)，則 \(\displaystyle\lim_{n\to\infty}p_{S_n}(k)=e^{-\lambda}\frac{\lambda^k}{k!}.\)</div>
+<div class="proof"><span class="hd">證明.</span>
+\[\binom nk\Big(\frac\lambda n\Big)^k\Big(1-\frac\lambda n\Big)^{n-k}=\frac{\lambda^k}{k!}\cdot\frac{n(n-1)\cdots(n-k+1)}{n^k}\cdot\Big(1-\frac\lambda n\Big)^n\cdot\Big(1-\frac\lambda n\Big)^{-k}.\]
+當 \(n\to\infty\)，第二個因子 \(\to1\)，第三個 \(\to e^{-\lambda}\)，第四個 \(\to1\)。</div>
+<p>讀法：試驗次數 \(n\) 很大、每次成功的機率 \(p\) 很小、而平均成功次數 \(np=\lambda\) 大小適中時，Bin(\(n,p\)) 可以用下面定義的 Poisson(\(\lambda\)) 近似。例如 \(n=100\)、\(p=0.02\)（\(\lambda=2\)）：恰好 3 次成功的二項機率是 0.1823，近似值是 \(e^{-2}2^3/3!\approx0.1804\)。</p>
+<div data-sim="poisson"></div>
+<div class="box def" id="x4-51"><span class="hd">定義 4.51<span class="ttl">（Poisson 分布）</span></span>\(X\sim\mathrm{Poisson}(\lambda)\)：\(p_X(k)=e^{-\lambda}\lambda^k/k!\)，\(k=0,1,\dots\)。由 \(\sum_k\lambda^k/k!=e^\lambda\)，總和為 1。</div>
+<div class="box thm" id="x4-52"><span class="hd">命題 4.52</span>若 \(X\sim\mathrm{Poisson}(\lambda)\)，則 \(\E[X]=\var(X)=\lambda\)。</div>
+<div class="proof"><span class="hd">證明.</span> \(\E[X]=\sum_{k\ge1}ke^{-\lambda}\lambda^k/k!=\lambda\sum_{k\ge1}e^{-\lambda}\lambda^{k-1}/(k-1)!=\lambda\)。同理 \(\E[X(X-1)]=\lambda^2\)，故 \(\var(X)=\E[X(X-1)]+\E[X]-\lambda^2=\lambda\)。</div>
+<div class="box def" id="x4-53"><span class="hd">定義 4.53<span class="ttl">（離散均勻分布）</span></span>\(X\) 在整數 \(a,a+1,\dots,b\) 上均勻：\(p_X(k)=1/(b-a+1)\)。則 \(\E[X]=(a+b)/2\)，\(\var(X)=(b-a)(b-a+2)/12\)。</div>
+<div class="tbl-wrap"><table>
+<tr><th>分布</th><th>PMF</th><th>期望值</th><th>變異數</th><th>來自</th></tr>
+<tr><td>Bernoulli(\(p\))</td><td>\(p^k(1-p)^{1-k}\), \(k\in\{0,1\}\)</td><td>\(p\)</td><td>\(p(1-p)\)</td><td>單次試驗</td></tr>
+<tr><td>Bin(\(n,p\))</td><td>\(\binom nkp^k(1-p)^{n-k}\)</td><td>\(np\)</td><td>\(np(1-p)\)</td><td>獨立試驗</td></tr>
+<tr><td>Geom(\(p\))</td><td>\((1-p)^{k-1}p\), \(k\ge1\)</td><td>\(1/p\)</td><td>\((1-p)/p^2\)</td><td>無窮次獨立試驗</td></tr>
+<tr><td>Poisson(\(\lambda\))</td><td>\(e^{-\lambda}\lambda^k/k!\)</td><td>\(\lambda\)</td><td>\(\lambda\)</td><td>定理 4.50</td></tr>
+<tr><td>均勻 \(\{a,\dots,b\}\)</td><td>\(1/(b-a+1)\)</td><td>\((a+b)/2\)</td><td>\((b-a)(b-a+2)/12\)</td><td>等可能</td></tr></table></div>
+
+<h2 id="s4-9"><span class="num">4.9</span>本單元小結：哪些是定義，哪些是建模假設？</h2>
+<div class="tbl-wrap"><table>
+<tr><th>層次</th><th>本單元的內容</th></tr>
+<tr><td><span class="tag def">定義</span></td><td>隨機變數（可測性，定義 4.1）；分布；Borel 函數；離散隨機變數與 PMF；期望值（要求絕對收斂）；聯合 PMF；變異數與動差；條件 PMF 與條件期望值；隨機變數的獨立與 i.i.d.（定義 4.38）</td></tr>
+<tr><td><span class="tag thm">由定義與公理推出</span></td><td>Borel 集的原像是事件（定理 4.4，好集合原理）；分布是機率測度；PMF 的性質；期望值規則；線性與單調性；變異數的計算；PMF 的全機率定理與全期望值定理；獨立的 PMF 分解；獨立變數的函數仍獨立；乘積的期望值與變異數的可加性；二項、幾何分布的推導與 Poisson 近似</td></tr>
+<tr><td><span class="tag model">建模假設</span></td><td>i.i.d. 抽樣（建模假設 4.45）；獨立試驗（單元 3）；隨機排列等可能；各分布所描述的實驗情境</td></tr>
+<tr><td><span class="tag cite">引用結果</span></td><td>i.i.d. 序列的存在（引用結果 4.46）</td></tr></table></div>
+<p>回到貫穿問題：平均裝對 1 封，變異數也是 1，兩者都與信的數目無關。答案來自把 \(N\) 寫成指示函數的和，再用期望值的線性；線性不需要獨立，所以各封信之間的相依性完全不造成困難。變異數需要兩兩交集的機率，但仍然不需要 \(N\) 的分布。這個「寫成指示函數之和」的技巧，是本單元最值得帶走的計算方法。</p>
+<p><b>下一步</b>　本單元的隨機變數都只取可數多個值。單元 5 處理一般的隨機變數：以累積分布函數 \(F_X(x)=\P(X\le x)\) 統一描述所有分布，以密度描述連續的情形，並把期望值推廣到一般隨機變數。本單元的線性、乘積公式與變異數可加性在那裡仍然成立；其中需要測度論才能完整證明的部分會列為引用結果。</p>
+
+<h2 id="s4-10"><span class="num">4.10</span>習題</h2>
+<p>本單元的習題都是 A 類，練習隨機變數、期望值與獨立性的定義，以及「寫成指示函數之和」的技巧。建議先遮住詳解，自己寫出理由再對照。標有〔選作〕的題目可以先跳過。</p>
+
+<div class="exercise" id="e4-1"><div class="hd">習題 A1：是非判斷：期望值與獨立</div>
+判斷下列敘述是否正確，並各用一兩句話說明理由（錯誤的請舉反例）。所有隨機變數都是離散的，且在需要時有有限的二階動差。
+<p>(a) 若 \(X\) 與 \(Y\) 同分布，則 \(X=Y\)。<br>(b) \(\E[X+Y]=\E[X]+\E[Y]\) 需要 \(X,Y\) 獨立。<br>(c) 若 \(\E[XY]=\E[X]\E[Y]\)，則 \(X,Y\) 獨立。<br>(d) 對任意 \(X,Y\)，\(\var(X+Y)=\var(X)+\var(Y)\)。<br>(e) \(\var(-X)=\var(X)\)。<br>(f) 若 \(X\) 離散，則 \(\{x:p_X(x)\gt 0\}\) 是可數集。</p></div>
+<details class="sol"><summary>詳解｜線性不需要獨立；乘積與變異數需要</summary>
+<p>(a) 錯。公正硬幣的 \(X=\one_{\{\text{正面}\}}\) 與 \(1-X\) 同分布，卻處處不相等（易錯框「分布相同，不代表隨機變數相同」）。</p>
+<p>(b) 錯。只需可積（定理 4.24）；例 4.25 就是相依的例子。</p>
+<p>(c) 錯。令 \(X\) 在 \(\{-1,0,1\}\) 上均勻、\(Y=X^2\)。\(\E[XY]=\E[X^3]=0=\E[X]\E[Y]\)，但 \(\P(X=0,Y=1)=0\ne\P(X=0)\P(Y=1)=\frac13\cdot\frac23\)。</p>
+<p>(d) 錯。取 \(Y=X\) 且 \(\var(X)\gt 0\)：\(\var(2X)=4\var(X)\)。</p>
+<p>(e) 對。定理 4.29(b) 取 \(a=-1\)、\(b=0\)。</p>
+<p>(f) 對。定義 4.10 之後的附註：\(p_X(x)\gt 1/n\) 的 \(x\) 至多 \(n-1\) 個。</p></details>
+
+<div class="exercise" id="e4-2"><div class="hd">習題 A2：寫成指示函數之和</div>
+<p>(a) 沿用單元 2 生日問題的模型（\(k\) 人的生日在 \([365]^k\) 上等可能）。求「生日相同的人對」個數的期望值；\(k=23\) 時是多少？<br>
+(b) 沿用單元 2 的 Maxwell–Boltzmann 模型，把 \(r\) 個粒子放進 \(n\) 個格子。求空格子個數的期望值；\(r=n=10\) 時是多少？<br>
+(c) 這兩題中，被加總的指示函數是否獨立？為什麼答案仍然正確？</p></div>
+<details class="sol"><summary>詳解｜先把要數的東西寫成指示函數之和，再用線性</summary>
+<p>(a) 對每一對 \(\{i,j\}\)，令 \(A_{ij}\)＝兩人同一天生日。由單元 3 命題 3.23，\(\P(A_{ij})=\frac{365}{365^2}=\frac1{365}\)。相同的人對個數是 \(\sum_{i\lt j}\one_{A_{ij}}\)，期望值為 \(\binom k2/365\)。\(k=23\) 時為 \(253/365\approx0.693\)。</p>
+<p>(b) 令 \(E_i\)＝格子 \(i\) 是空的，\(\P(E_i)=(1-\frac1n)^r\)（單元 3 命題 3.23(a)，取 \(E_j=[n]\setminus\{i\}\)）。空格數 \(\sum_i\one_{E_i}\) 的期望值為 \(n(1-\frac1n)^r\)；\(r=n=10\) 時為 \(10\times0.9^{10}\approx3.49\)。</p>
+<p>(c) 都不獨立。例如 (b) 中 \(\P(E_1\cap E_2)=(1-\frac2n)^r\ne(1-\frac1n)^{2r}\)。線性（定理 4.24）不需要獨立，所以答案正確。若要算變異數，就必須處理這些交集。</p></details>
+
+<div class="exercise" id="e4-3"><div class="hd">習題 A3：先擲骰子，再擲硬幣</div>
+擲一顆公正骰子，得到點數 \(N\)；再獨立地擲 \(N\) 枚公正硬幣，令 \(X\) 為正面數。也就是說，給定 \(N=n\) 時，\(X\sim\mathrm{Bin}(n,\frac12)\)。
+<p>(a) 求 \(\E[X]\)。(b) 求 \(\P(X=0)\)。(c) 已知 \(X=0\)，求 \(N=1\) 的條件機率。</p></div>
+<details class="sol"><summary>詳解｜條件分布已知時，用全期望值定理與 Bayes 公式</summary>
+<p>(a) 由全期望值定理 4.36(b)，\(\E[X]=\sum_{n=1}^6\frac16\E[X\mid N=n]=\sum_{n=1}^6\frac16\cdot\frac n2=\frac{21}{12}=\frac74\)。</p>
+<p>(b) 由定理 4.34(b)，\(\P(X=0)=\sum_{n=1}^6\frac16\cdot2^{-n}=\frac16\big(1-\frac1{64}\big)=\frac{21}{128}\approx0.164\)。</p>
+<p>(c) 由 Bayes 公式（單元 3 定理 3.8），\(\P(N=1\mid X=0)=\dfrac{\frac16\cdot\frac12}{21/128}=\dfrac{32}{63}\approx0.508\)。看到零個正面，最可能的解釋是只擲了一枚硬幣。</p></details>
+
+<div class="exercise" id="e4-4"><div class="hd">習題 A4：尾和公式與幾何分布的無記憶性</div>
+<p>(a) 設 \(X\) 只取非負整數值。證明 \(\E[X]=\sum_{k=1}^\infty\P(X\ge k)\)（兩邊可以同為 \(\infty\)）。<br>(b) 用 (a) 重新計算 \(T\sim\mathrm{Geom}(p)\) 的期望值。<br>(c) 證明對所有正整數 \(m,n\)，\(\P(T\gt m+n\mid T\gt m)=\P(T\gt n)\)，並解釋它的意義。</p></div>
+<details class="sol"><summary>詳解｜非負項可以任意交換求和次序</summary>
+<p>(a) \(\sum_{k\ge1}\P(X\ge k)=\sum_{k\ge1}\sum_{j\ge k}p_X(j)=\sum_{j\ge1}\sum_{k=1}^jp_X(j)=\sum_{j\ge1}j\,p_X(j)=\E[X]\)。交換求和次序是因為所有項非負（高微）。</p>
+<p>(b) \(\P(T\ge k)=\P(T\gt k-1)=(1-p)^{k-1}\)（前 \(k-1\) 次都失敗），故 \(\E[T]=\sum_{k\ge1}(1-p)^{k-1}=1/p\)，與定理 4.49 一致，而且不需要「重新開始」的論證。</p>
+<p>(c) \(\P(T\gt m+n\mid T\gt m)=\dfrac{(1-p)^{m+n}}{(1-p)^m}=(1-p)^n=\P(T\gt n)\)。意義：已經失敗了 \(m\) 次，還要再等多久的分布和從頭開始一樣；獨立試驗沒有記憶，「這麼久都沒中，下次應該要中了」的想法在這個模型中是錯的。</p></details>
+
+<div class="exercise" id="e4-5"><div class="hd">習題 A5：定義、定理、建模假設，還是引用結果？</div>
+把下列各項歸入「定義」「由定義與公理推出的定理」「建模假設」「引用結果」之一，並各用一句話說明。
+<p>(i) \(X\) 是隨機變數，指對每個 \(x\)，\(\{X\le x\}\in\F\)。<br>(ii) 若 \(X\) 是隨機變數，則對每個 Borel 集 \(B\)，\(\{X\in B\}\in\F\)。<br>(iii) 連續擲一顆骰子，各次點數構成 i.i.d. 序列。<br>(iv) 對任意分布 \(\mu\)，存在分布為 \(\mu\) 的 i.i.d. 序列。<br>(v) \(\E[X+Y]=\E[X]+\E[Y]\)。<br>(vi) 某路口每小時的事故數服從 Poisson(2)。<br>(vii) Bin(\(n,\lambda/n\)) 的 PMF 逐點收斂到 Poisson(\(\lambda\)) 的 PMF。<br>(viii) \(X_1,\dots,X_n\) 獨立，指對所有 Borel 集 \(B_i\)，\(\P(X_1\in B_1,\dots,X_n\in B_n)=\prod_i\P(X_i\in B_i)\)。</p></div>
+<details class="sol"><summary>詳解｜分布是推出來的，選哪個分布是假設</summary>
+<p>(i) 定義（定義 4.1）。(ii) 定理（定理 4.4，好集合原理）。(iii) 建模假設（建模假設 4.45）。(iv) 引用結果（引用結果 4.46），需要乘積測度。(v) 定理（定理 4.24），不需要獨立。(vi) 建模假設；定理 4.50 提供它的動機（許多機會、每次機率很小），但不能證明它。(vii) 定理（定理 4.50）。(viii) 定義（定義 4.38）。</p></details>
+
+<div class="exercise optional" id="e4-6"><div class="hd">習題 A6：〔選作〕兩兩獨立就足以讓變異數相加</div>
+令 \(X,Y\) 獨立，各以機率 \(1/2\) 取 \(\pm1\)，並令 \(Z=XY\)。
+<p>(a) 證明 \(X,Y,Z\) 兩兩獨立，但不相互獨立。<br>(b) 直接計算 \(\var(X+Y+Z)\)，並與系 4.44 對照。</p></div>
+<details class="sol"><summary>詳解｜變異數只看兩兩交叉項，所以兩兩獨立就夠了</summary>
+<p>(a) \((X,Y)\) 的四個值等可能（定理 4.40）。\(Z\) 也各以 \(1/2\) 取 \(\pm1\)。對 \(X,Z\)：\(\P(X=a,Z=c)=\P(X=a,Y=ac)=\frac14=\P(X=a)\P(Z=c)\)；\(Y,Z\) 同理；由定理 4.40 兩兩獨立。但 \(\P(X=Y=Z=-1)=0\)（\(X=Y=-1\) 時 \(Z=1\)），不等於 \(\frac18\)，所以不相互獨立。這是單元 3 例 3.15 的隨機變數版本。</p>
+<p>(b) 四種情形 \((X,Y)=(1,1),(1,-1),(-1,1),(-1,-1)\) 給出 \(X+Y+Z=3,-1,-1,-1\)，平均為 0，平方的平均為 \((9+1+1+1)/4=3\)，所以 \(\var(X+Y+Z)=3=\var X+\var Y+\var Z\)。這與系 4.44 一致：變異數的展開只有兩兩的交叉項 \(\E[\tilde X\tilde Y]\) 等，兩兩獨立就讓它們全為零。</p></details>
+
+<h2 id="s4-src">符號與閱讀來源</h2>
+<p><b>符號</b>　\(\{X\in B\}=X^{-1}(B)\)；\(\P_X\) 為 \(X\) 的分布；\(p_X\) 為 PMF，\(p_{X,Y}\) 為聯合 PMF，\(p_{X\mid Y}\) 為條件 PMF；\(\E\)、\(\var\) 為期望值與變異數；Bin(\(n,p\))、Geom(\(p\))、Poisson(\(\lambda\)) 為常見分布。PMF 的記號與 B&amp;T 相同。</p>
+<p><b>與主教科書的對照</b>　[BT08] 第 2 章把隨機變數定義為實值函數，不提可測性；獨立以 PMF 定義，第 3 章再對 PDF 另外定義。本單元以可測性定義隨機變數（定理 4.4 說明它保證所有 Borel 集的原像都是事件），以 Borel 集定義獨立，PMF 分解則是定理；期望值明確要求絕對收斂；i.i.d. 序列的存在列為引用結果。</p>
+<p><b>延伸閱讀</b>　[Gha18] 第 4 章（分布函數與離散隨機變數）與第 5 章（特殊離散分布）例題豐富。[BH19] 第 3、4 章對「寫成指示函數之和」的技巧有很多精彩的例子。隨機變數與獨立性的測度論處理見 [Dur19] 第 1、2 章與 [Bil12]。</p>

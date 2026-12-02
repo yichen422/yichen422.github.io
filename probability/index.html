@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>機率論講義（互動網頁版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']],
+    tags: 'none',
+    macros: {
+      P: '\\mathbb{P}', E: '\\mathbb{E}', R: '\\mathbb{R}', N: '\\mathbb{N}', Z: '\\mathbb{Z}', Q: '\\mathbb{Q}',
+      F: '\\mathcal{F}', B: '\\mathcal{B}',
+      one: '\\mathbf{1}',
+      var: '\\operatorname{var}', cov: '\\operatorname{cov}',
+      io: '\\ \\text{i.o.}', ult: '\\ \\text{ult.}',
+      dcup: '\\mathbin{\\dot{\\cup}}', bigdcup: '\\mathop{\\dot{\\bigcup}}',
+      toP: '\\xrightarrow{\\;p\\;}', toD: '\\xrightarrow{\\;d\\;}', toAS: '\\xrightarrow{\\text{a.s.}}',
+      iid: '\\text{i.i.d.}'
+    }
+  },
+  svg: { fontCache: 'global' },
+  startup: { typeset: false }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+:root{
+  --bg:#fbfaf7; --panel:#ffffff; --ink:#1d1f23; --muted:#5f646d; --line:#e4e1da; --accent:#1f4e8c; --accent2:#2f7fd0;
+  --def:#2e8b57; --axiom:#7a7a7a; --model:#d9822b; --thm:#1f4e8c; --cite:#3a86c8; --method:#7b4fb3; --warn:#c0392b;
+  --boxbg:#f5f3ee; --code:#f0eee8; --side:260px;
+  --serif:'Noto Serif TC', 'Songti TC', serif; --sans:'Noto Sans TC', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#16181c; --panel:#1d2025; --ink:#e7e5df; --muted:#a3a7ae; --line:#30343b; --accent:#7fb0f0; --accent2:#9cc4f5;
+    --def:#5cc28a; --axiom:#b0b0b0; --model:#f0a45a; --thm:#7fb0f0; --cite:#6fb2ea; --method:#b994e6; --warn:#ef7a6c;
+    --boxbg:#22252b; --code:#262a31; }
+  mjx-container svg{ color: var(--ink); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.85}
+a{color:var(--accent)}
+/* layout */
+#side{position:fixed;top:0;left:0;bottom:0;width:var(--side);overflow:auto;background:var(--panel);border-right:1px solid var(--line);padding:18px 14px 40px;font-family:var(--sans);font-size:14px;line-height:1.5;z-index:20;transition:transform .2s}
+#side h1{font-size:18px;margin:0 0 2px;letter-spacing:.04em}
+#side .sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+#side .nav-unit{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:7px 8px;border-radius:6px;cursor:pointer}
+#side .nav-unit:hover{background:var(--boxbg)}
+#side .nav-unit.on{background:var(--accent);color:#fff}
+#side .nav-unit .n{display:inline-block;width:2.2em;color:var(--muted);font-variant-numeric:tabular-nums}
+#side .nav-unit.on .n{color:#dbe7ff}
+#side .secs{margin:4px 0 8px 14px;border-left:2px solid var(--line);padding-left:8px}
+#side .secs button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:3px 4px;cursor:pointer;border-radius:4px}
+#side .secs button:hover{color:var(--ink);background:var(--boxbg)}
+#side .secs .num{margin-right:.45em;color:var(--accent)}
+#side .secs mjx-container{font-size:105%}
+#side .secs button.cur{color:var(--accent);font-weight:600}
+#side .tools{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+#side .tools label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin:6px 0;cursor:pointer}
+#menuBtn{display:none;position:fixed;top:10px;left:10px;z-index:30;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;font-family:var(--sans)}
+#main{margin-left:var(--side);padding:32px 40px 120px}
+#content{max-width:820px;margin:0 auto}
+@media (max-width: 900px){
+  #side{transform:translateX(-100%)} body.menu #side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.25)}
+  #menuBtn{display:block} #main{margin-left:0;padding:56px 16px 100px}
+  body{font-size:16px}
+}
+#progress{position:fixed;top:0;left:var(--side);right:0;height:3px;z-index:25}
+#progress div{height:100%;width:0;background:var(--accent2)}
+@media (max-width:900px){#progress{left:0}}
+/* typography */
+h1.unit{font-family:var(--sans);font-size:30px;margin:0 0 4px;letter-spacing:.03em}
+.unit-kicker{font-family:var(--sans);font-size:13px;letter-spacing:.18em;color:var(--accent);font-weight:700;margin-top:8px}
+.unit-tag{font-family:var(--sans);color:var(--muted);margin-bottom:24px}
+h2{font-family:var(--sans);font-size:23px;margin:48px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+h2 .num{color:var(--accent);margin-right:.5em}
+h3{font-family:var(--sans);font-size:18px;margin:30px 0 8px}
+h3 .num{color:var(--accent);margin-right:.5em}
+p{margin:.7em 0}
+.lead{font-size:1.04em}
+ul,ol{padding-left:1.6em} li{margin:.25em 0}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;margin:.8em 0 !important;padding:2px 0}
+table{border-collapse:collapse;margin:1em 0;width:100%;font-size:.94em}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-family:var(--sans);font-weight:600;background:var(--boxbg)}
+.tbl-wrap{overflow-x:auto}
+/* claim boxes */
+.box{margin:1.2em 0;padding:10px 16px 10px 16px;border-left:4px solid var(--line);background:var(--panel);border-radius:0 6px 6px 0}
+.box>.hd{font-family:var(--sans);font-weight:700;margin-right:.4em}
+.box>.hd .ttl{font-weight:500}
+.box.def{border-color:var(--def)} .box.def>.hd{color:var(--def)}
+.box.axiom{border:1.5px solid var(--axiom);border-radius:6px;background:var(--boxbg)} .box.axiom>.hd{color:var(--axiom)}
+.box.model{border-color:var(--model)} .box.model>.hd{color:var(--model)}
+.box.thm{border-color:var(--thm);background:var(--boxbg)} .box.thm>.hd{color:var(--thm)}
+.box.method{border-color:var(--method)} .box.method>.hd{color:var(--method)}
+.box.cite{border-color:var(--cite)} .box.cite>.hd{color:var(--cite)}
+.box.cite .src{float:right;font-family:var(--sans);font-size:12.5px;color:var(--muted);margin-left:1em}
+.box.ex{border-color:transparent;background:none;padding-left:0}
+.box.ex>.hd{color:var(--ink)}
+.box.note{border-color:transparent;background:none;padding-left:0}
+.box.note>.hd{color:var(--muted)}
+.proof{margin:.4em 0 1.2em;padding-left:2px}
+.proof>.hd{font-family:var(--sans);font-weight:700;color:var(--muted)}
+.proof::after{content:"■";display:block;text-align:right;color:var(--muted);font-size:.9em}
+/* teaching layer */
+.tbox{margin:1.6em 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.tbox>.tt{font-family:var(--sans);font-weight:700;padding:6px 14px;background:#555b66;color:#fff;font-size:15px}
+.tbox>.tb{padding:8px 16px}
+.tbox.q>.tt{background:#3a4a63}
+.tbox.ms>.tt{background:#4a5a4a}
+.tbox.warn>.tt{background:var(--warn)}
+.tbox.ext>.tt{background:#7d7d7d}
+.tbox.ext.collapsed>.tb{display:none}
+.tbox.ext>.tt{cursor:pointer}
+.tbox.ext>.tt::after{content:"▾ 收合";float:right;font-weight:400;font-size:13px;opacity:.85}
+.tbox.ext.collapsed>.tt::after{content:"▸ 展開"}
+body.mainline .tbox.ext, body.mainline .exercise.optional{display:none}
+/* exercises */
+.exercise{margin:1.6em 0;border-left:4px solid var(--cite);padding:8px 16px;background:var(--panel);border-radius:0 6px 6px 0}
+.exercise>.hd{font-family:var(--sans);font-weight:700;color:var(--cite)}
+details.sol{margin:.4em 0 1.8em;border:1px dashed var(--line);border-radius:6px;padding:0 14px}
+details.sol>summary{cursor:pointer;font-family:var(--sans);font-weight:600;padding:9px 0;color:var(--ink);list-style:none}
+details.sol>summary::-webkit-details-marker{display:none}
+details.sol>summary::before{content:"▸ 看詳解　";color:var(--accent);font-weight:500}
+details.sol[open]>summary::before{content:"▾ 詳解　"}
+details.sol .done{margin:6px 0 12px;font-family:var(--sans);font-size:13px;color:var(--muted)}
+/* simulator */
+.sim{margin:1.6em 0;border:1.5px solid var(--accent2);border-radius:10px;background:var(--panel);font-family:var(--sans);overflow:hidden}
+.sim>.st{background:var(--accent2);color:#fff;padding:7px 14px;font-weight:700;font-size:15px}
+.sim>.sb{padding:12px 16px;font-size:15px;line-height:1.6}
+.sim .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.sim button{font-family:var(--sans);font-size:14px;border:1px solid var(--accent2);background:var(--panel);color:var(--accent);border-radius:6px;padding:5px 12px;cursor:pointer}
+.sim button.pri{background:var(--accent2);color:#fff}
+.sim button:hover{filter:brightness(1.07)}
+.sim input[type=range]{width:180px}
+.sim select{font:inherit;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.sim canvas{width:100%;display:block;border-radius:6px;background:var(--boxbg)}
+.sim .stat{font-variant-numeric:tabular-nums}
+.sim .big{font-size:22px;font-weight:700;color:var(--accent)}
+.sim .muted{color:var(--muted);font-size:13px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 14px}
+/* summary table identities */
+.tag{display:inline-block;font-family:var(--sans);font-size:12px;padding:0 7px;border-radius:10px;color:#fff;white-space:nowrap}
+.tag.def{background:var(--def)} .tag.axiom{background:var(--axiom)} .tag.model{background:var(--model)} .tag.thm{background:var(--thm)} .tag.cite{background:var(--cite)} .tag.method{background:var(--method)}
+.refx{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent);cursor:pointer}
+.flash{animation:flash 1.6s ease}
+@keyframes flash{0%{background:rgba(47,127,208,.28)}100%{background:transparent}}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:60px;font-family:var(--sans)}
+.pager button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:12px;cursor:pointer;font:inherit;text-align:left}
+.pager button.nx{text-align:right}
+.pager button small{display:block;color:var(--muted)}
+.cover{text-align:center;padding:30px 0 10px}
+.cover .en{font-family:var(--sans);letter-spacing:.3em;color:var(--muted);font-size:13px}
+.cover h1{font-size:40px;margin:10px 0 0;letter-spacing:.1em}
+.cover .tagline{font-size:19px;color:var(--muted)}
+.unit-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:18px 0}
+.unit-cards button{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:14px;cursor:pointer;color:var(--ink);font-family:var(--sans);line-height:1.5}
+.unit-cards button:hover{border-color:var(--accent2)}
+.unit-cards b{display:block;font-size:16px;margin:2px 0 6px}
+.unit-cards .k{color:var(--accent);font-size:12px;letter-spacing:.15em;font-weight:700}
+.unit-cards .qq{color:var(--muted);font-size:13.5px}
+.loading{color:var(--muted);font-family:var(--sans);padding:40px 0}
+.fig{text-align:center;margin:1em 0} .fig figcaption{font-family:var(--sans);font-size:13px;color:var(--muted)}
+.small{font-size:.9em;color:var(--muted)}
+</style>
+</head>
+<body>
+<button id="menuBtn" onclick="document.body.classList.toggle('menu')">☰ 目錄</button>
+<div id="progress"><div></div></div>
+<nav id="side">
+  <h1>機率論講義</h1>
+  <div class="sub">從 Kolmogorov 公理到極限定理<br>Y.-C. Lee・互動網頁版</div>
+  <div id="navlist"></div>
+  <div class="tools">
+    <label><input type="checkbox" id="optMain"> 主線路線（隱藏延伸閱讀與選作題）</label>
+    <label><input type="checkbox" id="optOpenSol"> 預設展開所有詳解</label>
+  </div>
+</nav>
+<main id="main"><article id="content"><div class="loading">載入中…</div></article></main>
+
+<script>
+const UNITS = [
+  {id:'front', n:'',  title:'前言與使用指南', file:'units/front.html'},
+  {id:'u1', n:'1', title:'機率空間', file:'units/u1.html'},
+  {id:'u2', n:'2', title:'計數與等可能模型', file:'units/u2.html'},
+  {id:'u3', n:'3', title:'條件化與獨立', file:'units/u3.html'},
+  {id:'u4', n:'4', title:'離散隨機變數', file:'units/u4.html'},
+  {id:'u5', n:'5', title:'一般隨機變數', file:'units/u5.html'},
+  {id:'u6', n:'6', title:'隨機變數的進階主題', file:'units/u6.html'},
+  {id:'u7', n:'7', title:'極限定理', file:'units/u7.html'},
+  {id:'refs', n:'',  title:'參考資料', file:'units/refs.html'}
+];
+const cache = {};
+let current = null;
+const store = {
+  get(k,d){ try{ const v = localStorage.getItem('probbook:'+k); return v===null? d : JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem('probbook:'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+function buildNav(){
+  const nl = document.getElementById('navlist'); nl.innerHTML='';
+  UNITS.forEach(u=>{
+    const b = document.createElement('button');
+    b.className='nav-unit'+(u.id===current?' on':'');
+    b.innerHTML = `<span class="n">${u.n? '單元'+u.n : ''}</span>${u.n? '':''}${u.title}`;
+    if(!u.n) b.innerHTML = `<span class="n">·</span>${u.title}`;
+    else b.innerHTML = `<span class="n">${u.n}</span>${u.title}`;
+    b.onclick = ()=>{ go(u.id); document.body.classList.remove('menu'); };
+    nl.appendChild(b);
+    if(u.id===current){
+      const box = document.createElement('div'); box.className='secs'; box.id='secnav';
+      document.querySelectorAll('#content h2[id]').forEach(h=>{
+        const s = document.createElement('button'); s.innerHTML = h.innerHTML; s.dataset.t = h.id;
+        s.onclick = ()=>{ h.scrollIntoView({behavior:'smooth'}); document.body.classList.remove('menu'); };
+        box.appendChild(s);
+      });
+      nl.appendChild(box);
+    }
+  });
+}
+
+async function load(id){
+  const u = UNITS.find(x=>x.id===id) || UNITS[0];
+  if(cache[u.id]) return [u, cache[u.id]];
+  const r = await fetch(u.file);
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const t = await r.text(); cache[u.id]=t; return [u,t];
+}
+
+async function go(id, targetRef){
+  const c = document.getElementById('content');
+  if(id!==current){
+    c.innerHTML = '<div class="loading">載入中…</div>';
+    let u, html;
+    try{ [u, html] = await load(id); }
+    catch(e){ c.innerHTML = '<p class="loading">這一單元尚未完成或載入失敗。</p>'; return; }
+    current = u.id; store.set('last', u.id);
+    if(location.hash.slice(1)!==u.id) history.replaceState(null,'','#'+u.id);
+    c.innerHTML = html + pager(u);
+    enhance(c);
+    if(window.MathJax && MathJax.typesetPromise){ try{ await MathJax.typesetPromise([c]); }catch(e){console.warn(e);} }
+    buildNav();
+    if(!targetRef) window.scrollTo(0,0);
+  }
+  if(targetRef){
+    const el = document.getElementById(targetRef);
+    if(el){ el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  }
+}
+
+function pager(u){
+  const i = UNITS.indexOf(u); const p = UNITS[i-1], n = UNITS[i+1];
+  return `<div class="pager">${p?`<button onclick="go('${p.id}')"><small>← 上一章</small>${p.n?'單元 '+p.n+'　':''}${p.title}</button>`:'<span></span>'}${n?`<button class="nx" onclick="go('${n.id}')"><small>下一章 →</small>${n.n?'單元 '+n.n+'　':''}${n.title}</button>`:'<span></span>'}</div>`;
+}
+
+function enhance(root){
+  // collapsible extension boxes
+  root.querySelectorAll('.tbox.ext>.tt').forEach(t=> t.onclick = ()=> t.parentElement.classList.toggle('collapsed'));
+  // solutions: remember open state? default closed unless option
+  const openAll = store.get('openSol', false);
+  root.querySelectorAll('details.sol').forEach(d=>{ if(openAll) d.open = true; });
+  // cross references: <a class="refx" data-u="u1" data-r="x1-23">
+  root.querySelectorAll('a.refx').forEach(a=>{
+    a.onclick = (e)=>{ e.preventDefault(); go(a.dataset.u || current, a.dataset.r); };
+  });
+  // simulators
+  root.querySelectorAll('[data-sim]').forEach(el=>{ const f = SIMS[el.dataset.sim]; if(f){ try{ f(el); }catch(e){ console.error(e); el.innerHTML += '<p class="muted">模擬器載入失敗。</p>'; } } });
+}
+
+// scroll progress + current section highlight
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement; const p = h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+  document.querySelector('#progress div').style.width = (p*100)+'%';
+  const hs = [...document.querySelectorAll('#content h2[id]')]; let cur=null;
+  for(const x of hs){ if(x.getBoundingClientRect().top < 120) cur = x.id; }
+  document.querySelectorAll('#secnav button').forEach(b=> b.classList.toggle('cur', b.dataset.t===cur));
+}, {passive:true});
+
+window.addEventListener('hashchange', ()=>{ const id = location.hash.slice(1); if(id && id!==current && UNITS.some(u=>u.id===id)) go(id); });
+
+document.getElementById('optMain').checked = store.get('mainline', false);
+document.body.classList.toggle('mainline', store.get('mainline', false));
+document.getElementById('optMain').onchange = e=>{ store.set('mainline', e.target.checked); document.body.classList.toggle('mainline', e.target.checked); };
+document.getElementById('optOpenSol').checked = store.get('openSol', false);
+document.getElementById('optOpenSol').onchange = e=>{ store.set('openSol', e.target.checked); document.querySelectorAll('details.sol').forEach(d=> d.open = e.target.checked); };
+
+/* ===================== Simulators ===================== */
+const SIMS = {};
+function H(tag, attrs={}, html=''){ const e=document.createElement(tag); for(const k in attrs){ if(k==='on') for(const ev in attrs.on) e.addEventListener(ev, attrs.on[ev]); else e.setAttribute(k, attrs[k]); } e.innerHTML=html; return e; }
+function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function setupCanvas(cv, h){ const dpr = window.devicePixelRatio||1; const w = cv.clientWidth||600; cv.width = w*dpr; cv.height = h*dpr; cv.style.height = h+'px'; const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); return {g, w, h}; }
+function simShell(el, title){ el.classList.add('sim'); el.innerHTML = `<div class="st">▶ 互動實驗：${title}</div><div class="sb"></div>`; return el.querySelector('.sb'); }
+function fmt(x, d=4){ return Number.isFinite(x)? x.toFixed(d) : '—'; }
+function randn(){ let u=0,v=0; while(!u) u=Math.random(); v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function drawHist(g, w, h, counts, opts={}){
+  const n = counts.length; const max = opts.max || Math.max(1e-12, ...counts); const pad = 26;
+  g.clearRect(0,0,w,h); g.fillStyle = cssv('--accent2');
+  const bw = (w-2*pad)/n;
+  for(let i=0;i<n;i++){ const bh = (h-2*pad)*counts[i]/max; g.fillRect(pad+i*bw+1, h-pad-bh, Math.max(1,bw-2), bh); }
+  g.strokeStyle = cssv('--muted'); g.beginPath(); g.moveTo(pad, h-pad); g.lineTo(w-pad, h-pad); g.stroke();
+  if(opts.curve){ g.strokeStyle = cssv('--warn'); g.lineWidth=2; g.beginPath(); for(let i=0;i<=200;i++){ const x = i/200; const y = opts.curve(x)/max; const X = pad + x*(w-2*pad), Y = h-pad - y*(h-2*pad); i?g.lineTo(X,Y):g.moveTo(X,Y);} g.stroke(); g.lineWidth=1; }
+  if(opts.labels){ g.fillStyle = cssv('--muted'); g.font='12px sans-serif'; g.textAlign='center'; opts.labels.forEach((L,i)=>{ if(L!==null) g.fillText(L, pad+(i+0.5)*bw, h-pad+15); }); }
+}
+</script>
+<script src="sims.js"></script>
+<script>
+const start = location.hash.slice(1);
+go(UNITS.some(u=>u.id===start)? start : store.get('last','front'));
+</script>
+</body>
+</html>

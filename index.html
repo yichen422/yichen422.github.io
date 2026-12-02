@@ -27,13 +27,22 @@ h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14
 .social{margin:16px 0 0}
 .social a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:15px}
 .social a:hover,.social a:focus-visible{border-color:var(--blue);color:var(--blue)}
-.hero{position:relative;height:clamp(170px,26vw,250px);margin:28px 0 8px}
-.hero svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.hero .lbl{font:italic 15px "Spectral",serif;fill:var(--mute)}
-.path{fill:none;stroke-width:2;stroke-linecap:round}
-.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s ease forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}}
+.galton{margin:32px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px}
+.galton h2{font-size:18px;font-weight:500;margin:0 0 4px}
+.galton .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.board{position:relative;height:clamp(260px,38vw,360px)}
+.board canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:12px}
+.ctrl button{font:14px "Inter","Noto Sans TC",sans-serif;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.ctrl button.pri{border-color:var(--blue);color:var(--blue)}
+.ctrl button:hover,.ctrl button:focus-visible{border-color:var(--blue);color:var(--blue)}
+.ctrl label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:auto}
+.ctrl input[type=range]{width:140px;accent-color:var(--warm)}
+.ctrl output{font-variant-numeric:tabular-nums;color:var(--ink);min-width:2.6em}
+.stat{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--mute);margin-top:10px;font-variant-numeric:tabular-nums}
+.stat b{color:var(--ink);font-weight:500}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(max-width:600px){.ctrl label{margin-left:0;width:100%}.ctrl input[type=range]{flex:1}}
 section{padding:44px 0 8px;border-top:1px solid var(--line);margin-top:36px}
 section:first-of-type{margin-top:12px}
 .sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:18px}
@@ -77,7 +86,19 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     <p>最近在準備期末考。這裡放的是我修課時整理的講義，有寫錯的地方歡迎告訴我。</p>
   </div>
   <p class="social"><a href="https://www.instagram.com/123abc_0422/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg>Instagram　@123abc_0422</a></p>
-  <div class="hero" aria-hidden="true"><svg id="hero"></svg></div>
+  <div class="galton">
+    <h2>丟保齡球，看常態分布長出來</h2>
+    <p class="sub">每撞到一根球瓶，球會往左或往右彈。點一下板子或按按鈕丟球，看看最後球會堆成什麼形狀。</p>
+    <div class="board"><canvas id="board" aria-label="高爾頓板模擬：保齡球落下後在底部堆出接近常態分布的直方圖"></canvas></div>
+    <div class="ctrl">
+      <button type="button" class="pri" id="one">丟 1 顆</button>
+      <button type="button" id="many">丟 100 顆</button>
+      <button type="button" id="reset">清空</button>
+      <label for="p">往右彈的機率 p <input type="range" id="p" min="0.1" max="0.9" step="0.05" value="0.5"><output id="pv">0.50</output></label>
+    </div>
+    <div class="stat"><span>已丟 <b id="n">0</b> 顆</span><span>平均落點 <b id="mean">—</b></span><span>理論平均 np = <b id="np">6.00</b></span></div>
+    <p class="note">每顆球要經過 12 排球瓶，落點就是往右彈的次數，服從二項分布 B(12, p)。丟越多顆，直方圖就越貼近橘色的常態曲線，這是中央極限定理（central limit theorem）在發揮作用。</p>
+  </div>
 </header>
 
 <main>
@@ -116,36 +137,119 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 
 <script>
 {
-  const s = document.getElementById('hero');
-  const draw = () => {
-    const W = s.clientWidth, H = s.clientHeight;
-    if (!W || !H) return;
-    const mid = W * 0.5, top = 18, base = H - 26;
-    // logistic on [0, mid]
-    let a = '';
-    for (let i = 0; i <= 80; i++) {
-      const x = i / 80, t = (x - 0.5) * 10, y = 1 / (1 + Math.exp(-t));
-      const X = x * (mid - 20), Y = base - y * (base - top) * 0.82;
-      a += (i ? 'L' : 'M') + X.toFixed(1) + ' ' + Y.toFixed(1);
-    }
-    // normal density on [mid, W]
-    let b = '';
-    for (let i = 0; i <= 80; i++) {
-      const x = i / 80, z = (x - 0.5) * 6, y = Math.exp(-z * z / 2);
-      const X = mid + 20 + x * (W - mid - 20), Y = base - y * (base - top) * 0.82;
-      b += (i ? 'L' : 'M') + X.toFixed(1) + ' ' + Y.toFixed(1);
-    }
-    const small = W < 520;
-    s.innerHTML =
-      `<line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="#24252d"/>` +
-      `<path class="path draw" pathLength="1" d="${a}" stroke="#8fb4ff"/>` +
-      `<path class="path draw" pathLength="1" d="${b}" stroke="#f2b880" style="animation-delay:.9s"/>` +
-      (small ? '' :
-        `<text class="lbl" x="4" y="${base + 20}">y′ = r y (1 − y/K)</text>` +
-        `<text class="lbl" x="${W - 4}" y="${base + 20}" text-anchor="end">φ(x) = e^(−x²/2) / √(2π)</text>`);
+  const N = 12;
+  const cv = document.getElementById('board'), g = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, p = 0.5, bins = new Array(N + 1).fill(0), balls = [], queue = 0, total = 0, sum = 0, last = 0, running = false;
+  const C = { peg: '#3a3c48', ball: '#8fb4ff', hole: '#0e0f13', bar: 'rgba(143,180,255,.28)', barTop: '#8fb4ff', curve: '#f2b880', mute: '#9a99a6', line: '#24252d' };
+  const geo = () => {
+    const dx = Math.min(W / (N + 2), 46);
+    const top = 18, pegH = H * 0.5, dy = pegH / N;
+    return { dx, top, dy, base: H - 22, binTop: top + pegH + 8 };
   };
-  const ro = new ResizeObserver(draw);
-  ro.observe(s);
+  const xAt = (r, k, dx) => W / 2 + (k - r / 2) * dx;
+  const resize = () => {
+    const dpr = window.devicePixelRatio || 1;
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    paint();
+  };
+  const choose = (n, k) => { let c = 1; for (let i = 1; i <= k; i++) c = c * (n - k + i) / i; return c; };
+  const paint = () => {
+    if (!W) return;
+    const { dx, top, dy, base, binTop } = geo();
+    g.clearRect(0, 0, W, H);
+    // pegs
+    g.fillStyle = C.peg;
+    for (let r = 0; r < N; r++) for (let k = 0; k <= r; k++) {
+      g.beginPath(); g.arc(xAt(r, k, dx), top + (r + 0.5) * dy, 2.6, 0, 7); g.fill();
+    }
+    // bins
+    const ex = bins.map((_, k) => total * choose(N, k) * p ** k * (1 - p) ** (N - k));
+    const mx = Math.max(1, ...bins, ...ex), hMax = base - binTop;
+    g.strokeStyle = C.line; g.beginPath(); g.moveTo(xAt(N, 0, dx) - dx / 2, base); g.lineTo(xAt(N, N, dx) + dx / 2, base); g.stroke();
+    for (let k = 0; k <= N; k++) {
+      const x = xAt(N, k, dx), h = hMax * bins[k] / mx, w = dx * 0.78;
+      g.fillStyle = C.bar; g.fillRect(x - w / 2, base - h, w, h);
+      if (bins[k]) { g.fillStyle = C.barTop; g.fillRect(x - w / 2, base - h, w, 2); }
+      if (W >= 420 || k % 2 === 0) { g.fillStyle = C.mute; g.font = '11px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(k, x, base + 15); }
+    }
+    // normal curve
+    if (total) {
+      const mu = N * p, sd = Math.sqrt(N * p * (1 - p));
+      g.strokeStyle = C.curve; g.lineWidth = 2; g.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const k = -0.5 + i * (N + 1) / 120;
+        const y = total / (sd * Math.sqrt(2 * Math.PI)) * Math.exp(-((k - mu) ** 2) / (2 * sd * sd));
+        const X = W / 2 + (k - N / 2) * dx, Y = base - hMax * y / mx;
+        i ? g.lineTo(X, Y) : g.moveTo(X, Y);
+      }
+      g.stroke(); g.lineWidth = 1;
+    }
+    // balls
+    for (const b of balls) {
+      const f = b.t;
+      const x = b.x0 + (b.x1 - b.x0) * f;
+      const y = b.y0 + (b.y1 - b.y0) * f - Math.sin(Math.PI * f) * dy * 0.35;
+      const rad = Math.max(4.5, Math.min(8, dx * 0.2));
+      g.fillStyle = C.ball; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+      g.fillStyle = C.hole;
+      [[-0.3, -0.35], [0.15, -0.45], [-0.05, -0.05]].forEach(([a, c]) => { g.beginPath(); g.arc(x + a * rad, y + c * rad, rad * 0.16, 0, 7); g.fill(); });
+    }
+  };
+  const stats = () => {
+    document.getElementById('n').textContent = total;
+    document.getElementById('mean').textContent = total ? (sum / total).toFixed(2) : '—';
+    document.getElementById('np').textContent = (N * p).toFixed(2);
+  };
+  const land = k => { bins[k]++; total++; sum += k; };
+  const spawn = () => {
+    const { top, dy } = geo();
+    balls.push({ r: 0, k: 0, k0: 0, t: 0, x0: W / 2, y0: top - dy * 0.6, x1: W / 2, y1: top + 0.5 * dy - 9 });
+  };
+  const step = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const { dx, top, dy, base } = geo();
+    if (queue > 0 && (!balls.length || balls[balls.length - 1].r >= 1 || balls[balls.length - 1].t > 0.5)) { spawn(); queue--; }
+    for (const b of balls) {
+      b.t += dt * 9;
+      while (b.t >= 1 && !b.done) {
+        b.t -= 1;
+        if (b.r === N) { b.done = true; land(b.k); break; }
+        const right = Math.random() < p;
+        if (right) b.k++;
+        b.r++;
+        b.x0 = b.x1; b.y0 = b.y1;
+        if (b.r === N) { b.x1 = xAt(N, b.k, dx); b.y1 = base - 8; }
+        else { b.x1 = xAt(b.r, b.k, dx); b.y1 = top + (b.r + 0.5) * dy - 9; }
+      }
+    }
+    const before = balls.length;
+    balls = balls.filter(b => !b.done);
+    if (before !== balls.length) stats();
+    paint();
+    if (balls.length || queue) requestAnimationFrame(step); else running = false;
+  };
+  const go = n => {
+    if (reduce) {
+      for (let i = 0; i < n; i++) { let k = 0; for (let r = 0; r < N; r++) if (Math.random() < p) k++; land(k); }
+      stats(); paint(); return;
+    }
+    queue += n;
+    if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); }
+  };
+  document.getElementById('one').addEventListener('click', () => go(1));
+  document.getElementById('many').addEventListener('click', () => go(100));
+  cv.addEventListener('click', () => go(1));
+  document.getElementById('reset').addEventListener('click', () => { bins.fill(0); balls = []; queue = 0; total = 0; sum = 0; stats(); paint(); });
+  const ps = document.getElementById('p');
+  ps.addEventListener('input', () => {
+    p = +ps.value; document.getElementById('pv').textContent = p.toFixed(2);
+    bins.fill(0); total = 0; sum = 0; stats(); paint();
+  });
+  const ro = new ResizeObserver(resize);
+  ro.observe(cv);
+  go(0);
   const btn = document.getElementById('copy');
   btn.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText('1020167yahoo@gmail.com'); btn.textContent = '已複製'; }

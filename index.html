@@ -62,7 +62,12 @@ h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14
 .small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--mute);margin:12px 0 0}
 .model{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--mute)}
-.model h3{font-size:17px;font-weight:500;color:var(--ink);margin:0 0 6px}
+.model summary{cursor:pointer;font-size:16px;font-weight:500;color:var(--ink);min-height:44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style:none}
+.model summary::-webkit-details-marker{display:none}
+.model summary::before{content:"▸";color:var(--blue);transition:transform .2s}
+.model[open] summary::before{transform:rotate(90deg)}
+.model summary .hint{font-size:13px;font-weight:400;color:var(--mute)}
+.model summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
 .model h4{font-size:15px;font-weight:500;color:var(--ink);margin:18px 0 4px}
 .model ol{padding-left:1.4em;margin:6px 0}
 .model ol li{margin-bottom:6px}
@@ -162,8 +167,8 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
       <div class="row small"><span id="b-real">　</span></div>
       <div class="row turn"><span id="b-turn"></span><span class="small" id="b-best"></span></div>
       <div class="scroll" id="b-board-tbl"></div>
-      <section class="model" aria-labelledby="ode-h">
-        <h3 id="ode-h">球的路徑是怎麼算出來的？</h3>
+      <details class="model">
+        <summary>球的路徑是怎麼算出來的？<span class="hint">點開看微分方程與演算法</span></summary>
         <p>畫面上那條藍色軌跡不是預先畫好的動畫，而是每次出手時，電腦解一組微分方程（differential equation）即時算出來的。</p>
 
         <h4>1. 模型</h4>
@@ -219,7 +224,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <h4>5. 驗證</h4>
         <p>還沒撞到球瓶之前，可以拿數值解跟第 2 節的解析解比對。用推薦參數（第 10 板、往右 0.5°、29 km/h、旋轉 7）、關掉隨機誤差，解析解算出球在 <i>x</i>* ≈ 10.70 m 離開油區；球走到 18.13 m 時，數值解和解析解的橫向位置只差 0.1 mm，表示演算法本身沒有算錯。</p>
         <p class="small">這是簡化的 2D 模型，沒有考慮球瓶倒下的過程、球從打滑轉成滾動、球道油的分布形狀等等，跟真的球道一定有差距。</p>
-      </section>
+      </details>
     </div>
 
     <div class="panel" id="p-stock" role="tabpanel" aria-labelledby="t-stock" hidden>

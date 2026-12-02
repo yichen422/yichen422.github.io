@@ -48,68 +48,86 @@
     const sync = () => { for (const k in ctl) outs[k].textContent = fmt[k](ctl[k].value); if (!anim) draw(null, 0); };
     let shot = null, anim = 0, frame = 0, hist = [], strikes = 0;
 
-    const geo = (W, H) => {
-      const pad = 10, laneH = H - 24;
-      let sy = laneH / (2 * B.WALL);
-      sy = Math.min(sy, (W - 2 * pad) * 0.42 / 2.1);
-      const split = 17.5, b = (B.PIT_X + 0.25 - split) * sy, a = W - 2 * pad - b;
-      const cy = H / 2;
-      const X = x => x <= split ? pad + a * x / split : pad + a + (x - split) * sy;
-      const Y = y => cy + y * sy;
-      return { X, Y, sy, cy, pad, split };
+    // 兩個視角：左邊是整條球道（比例固定，橫向放大），右邊是球瓶區放大圖（等比例）
+    const DX0 = 17.85, DX1 = B.PIT_X + 0.2;
+    const views = (W, H) => {
+      const pad = 8, gap = 14, laneH = H - 28, cy = H / 2 + 6;
+      let s2 = laneH / (2 * B.WALL);
+      let bw = (DX1 - DX0) * s2;
+      if (bw > W * 0.34) { s2 = W * 0.34 / (DX1 - DX0); bw = W * 0.34; }
+      const aw = W - 2 * pad - gap - bw, sx = aw / DX1, sy = Math.min(laneH / (2 * B.WALL), sx * 3.5);
+      const L = { X: x => pad + x * sx, Y: y => cy + y * sy, sx, sy, x0: pad, w: aw };
+      const left2 = pad + aw + gap;
+      const Z = { X: x => left2 + (x - DX0) * s2, Y: y => cy + y * s2, sx: s2, sy: s2, x0: left2, w: bw };
+      return { L, Z, cy, laneH };
     };
-    const draw = (f, upto) => {
-      const { g, W, H } = setupCanvas(cv);
-      if (!W) return;
-      const { X, Y, sy } = geo(W, H);
-      g.clearRect(0, 0, W, H);
-      // 溝與球道
-      g.fillStyle = C.gutter; g.fillRect(X(0), Y(-B.LANE_HALF - 0.12), X(B.DECK_START) - X(0), (2 * B.LANE_HALF + 0.24) * sy);
+    const paintLane = (g, V, full) => {
+      const { X, Y, sy } = V;
+      const x0 = full ? 0 : DX0;
+      g.fillStyle = C.gutter; g.fillRect(X(x0), Y(-B.LANE_HALF - 0.11), X(Math.max(x0, B.DECK_START)) - X(x0), (2 * B.LANE_HALF + 0.22) * sy);
       g.fillStyle = C.deck; g.fillRect(X(B.DECK_START), Y(-B.WALL), X(B.PIT_X) - X(B.DECK_START), 2 * B.WALL * sy);
-      g.fillStyle = C.wood; g.fillRect(X(0), Y(-B.LANE_HALF), X(B.DECK_START) - X(0), 2 * B.LANE_HALF * sy);
+      g.fillStyle = C.wood; g.fillRect(X(x0), Y(-B.LANE_HALF), X(B.DECK_START) - X(x0), 2 * B.LANE_HALF * sy);
       g.fillStyle = C.wood2;
-      for (let k = 0; k < 39; k += 2) g.fillRect(X(0), Y(-B.LANE_HALF + k * B.BOARD), X(B.DECK_START) - X(0), B.BOARD * sy);
-      g.fillStyle = C.oil; g.fillRect(X(0), Y(-B.LANE_HALF), X(B.OIL_END) - X(0), 2 * B.LANE_HALF * sy);
-      g.fillStyle = '#000'; g.fillRect(X(B.PIT_X), Y(-B.WALL), X(B.PIT_X + 0.25) - X(B.PIT_X), 2 * B.WALL * sy);
-      // 犯規線、箭頭、油區邊界
-      g.strokeStyle = C.red; g.lineWidth = 2; g.beginPath(); g.moveTo(X(0), Y(-B.LANE_HALF)); g.lineTo(X(0), Y(B.LANE_HALF)); g.stroke();
-      g.fillStyle = 'rgba(236,235,240,.55)';
-      for (let k = 5; k <= 35; k += 5) {
-        const yy = Y(B.LANE_HALF - k * B.BOARD), xx = X(4.57);
-        g.beginPath(); g.moveTo(xx + 6, yy); g.lineTo(xx - 3, yy - 3); g.lineTo(xx - 3, yy + 3); g.fill();
-      }
-      g.setLineDash([3, 4]); g.strokeStyle = 'rgba(143,180,255,.35)'; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(X(B.OIL_END), Y(-B.LANE_HALF)); g.lineTo(X(B.OIL_END), Y(B.LANE_HALF)); g.stroke(); g.setLineDash([]);
-      g.fillStyle = C.mute; g.font = '11px Inter, "Noto Sans TC", sans-serif'; g.textAlign = 'left';
-      if (W > 460) { g.fillText('上油區（球不太轉）', X(0.4), Y(-B.LANE_HALF) - 4); g.fillText('乾區（開始轉彎）', X(B.OIL_END) + 4, Y(-B.LANE_HALF) - 4); }
-      // 瞄準預覽 / 軌跡
-      const v = val();
-      if (!f) {
-        const y0 = B.LANE_HALF - v.board * B.BOARD, th = v.angle * Math.PI / 180;
-        g.setLineDash([2, 5]); g.strokeStyle = 'rgba(143,180,255,.5)';
-        g.beginPath(); g.moveTo(X(0), Y(y0)); g.lineTo(X(6), Y(y0 + 6 * Math.tan(th))); g.stroke(); g.setLineDash([]);
-      }
-      if (f) {
-        g.strokeStyle = 'rgba(143,180,255,.45)'; g.lineWidth = 2; g.beginPath();
-        for (let k = 0; k <= upto; k++) { const [bx, by] = f[k].b; k ? g.lineTo(X(bx), Y(by)) : g.moveTo(X(bx), Y(by)); }
-        g.stroke(); g.lineWidth = 1;
-      }
-      // 球瓶
-      const pr = Math.max(3, B.PR * sy), cur = f ? f[upto] : null;
+      for (let k = 0; k < 39; k += 2) g.fillRect(X(x0), Y(-B.LANE_HALF + k * B.BOARD), X(B.DECK_START) - X(x0), B.BOARD * sy);
+      if (full) { g.fillStyle = C.oil; g.fillRect(X(0), Y(-B.LANE_HALF), X(B.OIL_END) - X(0), 2 * B.LANE_HALF * sy); }
+      g.fillStyle = '#000'; g.fillRect(X(B.PIT_X), Y(-B.WALL), X(DX1) - X(B.PIT_X), 2 * B.WALL * sy);
+    };
+    const paintPins = (g, V, cur, minR) => {
+      const pr = Math.max(minR, B.PR * V.sx);
       B.PIN0.forEach((p0, k) => {
         const p = cur ? cur.p[k] : [p0.x, p0.y];
         if (!p) return;
         const moved = cur && Math.hypot(p[0] - p0.x, p[1] - p0.y) > 0.04;
         g.globalAlpha = moved ? 0.45 : 1;
-        g.fillStyle = '#f4f1ea'; g.beginPath(); g.arc(X(p[0]), Y(p[1]), pr, 0, 7); g.fill();
-        g.strokeStyle = '#d0453a'; g.lineWidth = Math.max(1, pr * 0.28); g.beginPath(); g.arc(X(p[0]), Y(p[1]), pr * 0.55, 0, 7); g.stroke();
+        g.fillStyle = '#f4f1ea'; g.beginPath(); g.ellipse(V.X(p[0]), V.Y(p[1]), pr, Math.max(minR, B.PR * V.sy), 0, 0, 7); g.fill();
+        if (pr > 4) { g.strokeStyle = '#d0453a'; g.lineWidth = Math.max(1, pr * 0.28); g.beginPath(); g.arc(V.X(p[0]), V.Y(p[1]), pr * 0.55, 0, 7); g.stroke(); }
         g.globalAlpha = 1; g.lineWidth = 1;
       });
-      // 球
-      const b = cur ? cur.b : [0, B.LANE_HALF - v.board * B.BOARD];
-      const br = Math.max(4, B.BR * sy * (b[0] < 17.5 ? 0.8 : 1));
-      g.fillStyle = C.blue; g.beginPath(); g.arc(X(b[0]), Y(b[1]), br, 0, 7); g.fill();
-      g.fillStyle = C.bg; [[-0.3, -0.3], [0.15, -0.42], [-0.02, 0.05]].forEach(([a, c]) => { g.beginPath(); g.arc(X(b[0]) + a * br, Y(b[1]) + c * br, br * 0.15, 0, 7); g.fill(); });
+    };
+    const paintBall = (g, V, b, minR) => {
+      const rx = Math.max(minR, B.BR * V.sx), ry = Math.max(minR, B.BR * V.sy), x = V.X(b[0]), y = V.Y(b[1]);
+      g.fillStyle = C.blue; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill();
+      if (rx > 6) { g.fillStyle = C.bg; [[-0.3, -0.3], [0.15, -0.42], [-0.02, 0.05]].forEach(([a, c]) => { g.beginPath(); g.arc(x + a * rx, y + c * ry, rx * 0.15, 0, 7); g.fill(); }); }
+    };
+    const paintPath = (g, V, f, upto, from) => {
+      g.strokeStyle = 'rgba(143,180,255,.55)'; g.lineWidth = 2; g.beginPath(); let on = false;
+      for (let k = 0; k <= upto; k++) { const [bx, by] = f[k].b; if (bx < from) continue; on ? g.lineTo(V.X(bx), V.Y(by)) : g.moveTo(V.X(bx), V.Y(by)); on = true; }
+      g.stroke(); g.lineWidth = 1;
+    };
+    const draw = (f, upto) => {
+      const { g, W, H } = setupCanvas(cv);
+      if (!W) return;
+      const { L, Z } = views(W, H);
+      g.clearRect(0, 0, W, H);
+      const v = val(), cur = f ? f[upto] : null, b = cur ? cur.b : [0, B.LANE_HALF - v.board * B.BOARD];
+      // 整條球道
+      paintLane(g, L, true);
+      g.strokeStyle = C.red; g.lineWidth = 2; g.beginPath(); g.moveTo(L.X(0), L.Y(-B.LANE_HALF)); g.lineTo(L.X(0), L.Y(B.LANE_HALF)); g.stroke(); g.lineWidth = 1;
+      g.fillStyle = 'rgba(236,235,240,.55)';
+      for (let k = 5; k <= 35; k += 5) { const yy = L.Y(B.LANE_HALF - k * B.BOARD), xx = L.X(4.57); g.beginPath(); g.moveTo(xx + 5, yy); g.lineTo(xx - 3, yy - 3); g.lineTo(xx - 3, yy + 3); g.fill(); }
+      g.setLineDash([3, 4]); g.strokeStyle = 'rgba(143,180,255,.4)';
+      g.beginPath(); g.moveTo(L.X(B.OIL_END), L.Y(-B.LANE_HALF)); g.lineTo(L.X(B.OIL_END), L.Y(B.LANE_HALF)); g.stroke(); g.setLineDash([]);
+      g.fillStyle = C.mute; g.font = '11px Inter, "Noto Sans TC", sans-serif'; g.textAlign = 'left';
+      const ty = L.Y(-B.WALL) - 6;
+      if (L.w > 300) { g.fillText('上油區：球直直走', L.X(0.3), ty); g.fillText('乾區：開始轉彎', L.X(B.OIL_END) + 4, ty); }
+      g.textAlign = 'center'; g.fillText('球瓶區放大', Z.X((DX0 + DX1) / 2), Z.Y(-B.WALL) - 5); g.textAlign = 'left';
+      // 放大框位置提示
+      g.strokeStyle = 'rgba(236,235,240,.25)'; g.strokeRect(L.X(DX0), L.Y(-B.WALL), L.X(DX1) - L.X(DX0), 2 * B.WALL * L.sy);
+      if (!f) {
+        const y0 = b[1], th = v.angle * Math.PI / 180;
+        g.setLineDash([2, 5]); g.strokeStyle = 'rgba(143,180,255,.55)';
+        g.beginPath(); g.moveTo(L.X(0), L.Y(y0)); g.lineTo(L.X(7), L.Y(y0 + 7 * Math.tan(th))); g.stroke(); g.setLineDash([]);
+      } else paintPath(g, L, f, upto, 0);
+      paintPins(g, L, cur, 1.6);
+      if (b[0] <= DX1) paintBall(g, L, b, 3.5);
+      // 放大圖
+      g.save(); g.beginPath(); g.rect(Z.x0, 0, Z.w, H); g.clip();
+      paintLane(g, Z, false);
+      if (f) paintPath(g, Z, f, upto, DX0 - 0.5);
+      paintPins(g, Z, cur, 3);
+      if (b[0] > DX0 - 0.3) paintBall(g, Z, b, 4);
+      g.restore();
+      g.strokeStyle = 'rgba(236,235,240,.25)'; g.strokeRect(Z.x0, Z.Y(-B.WALL), Z.w, 2 * B.WALL * Z.sy);
     };
     const result = r => {
       const el = $('b-result');
@@ -139,7 +157,7 @@
     for (const k in ctl) ctl[k].addEventListener('input', () => { shot = null; sync(); });
     $('b-roll').addEventListener('click', roll);
     $('b-preset').addEventListener('click', () => {
-      ctl.board.value = 10; ctl.angle.value = 1; ctl.speed.value = 29; ctl.spin.value = 8; shot = null; sync();
+      ctl.board.value = 15; ctl.angle.value = 0.5; ctl.speed.value = 29; ctl.spin.value = 6; shot = null; sync();
     });
     new ResizeObserver(() => { if (!anim) shot ? draw(shot.frames, shot.frames.length - 1) : draw(null, 0); }).observe(cv);
     sync();

@@ -15,7 +15,7 @@
     const y0 = LANE_HALF - o.board * BOARD;
     const v = o.speed / 3.6, th = o.angle * Math.PI / 180;
     const ball = { x: 0, y: y0, vx: v * Math.cos(th), vy: v * Math.sin(th), gutter: false };
-    const hook = 0.2 * o.spin;
+    const hook = 0.12 * o.spin;
     const pins = PIN0.map(p => ({ x: p.x, y: p.y, vx: 0, vy: 0, gone: false }));
     const dt = 0.0004, every = Math.round(1 / 60 / dt);
     const frames = [];

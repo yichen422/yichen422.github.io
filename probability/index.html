@@ -73,6 +73,16 @@ a{color:var(--accent)}
 #progress{position:fixed;top:0;left:var(--side);right:0;height:3px;z-index:25}
 #progress div{height:100%;width:0;background:var(--accent2)}
 @media (max-width:900px){#progress{left:0}}
+/* 寬螢幕：目錄收在左側，滑鼠移到左邊緣才滑出 */
+#edge{display:none}
+@media (min-width:901px){
+  #main{margin-left:0}
+  #progress{left:0}
+  #side{transform:translateX(-100%);transition:transform .25s ease,box-shadow .25s ease}
+  #edge{display:flex;position:fixed;top:0;left:0;bottom:0;width:22px;z-index:19;align-items:center;justify-content:center;writing-mode:vertical-rl;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.3em;color:var(--muted);cursor:pointer;user-select:none}
+  #edge:hover+#side,#side:hover,#side:focus-within{transform:none;box-shadow:0 0 40px rgba(0,0,0,.25)}
+}
+@media (min-width:901px) and (prefers-reduced-motion:reduce){#side{transition:none}}
 /* typography */
 h1.unit{font-family:var(--sans);font-size:30px;margin:0 0 4px;letter-spacing:.03em}
 .unit-kicker{font-family:var(--sans);font-size:13px;letter-spacing:.18em;color:var(--accent);font-weight:700;margin-top:8px}
@@ -172,6 +182,7 @@ details.sol .done{margin:6px 0 12px;font-family:var(--sans);font-size:13px;color
 <body>
 <button id="menuBtn" onclick="document.body.classList.toggle('menu')">☰ 目錄</button>
 <div id="progress"><div></div></div>
+<div id="edge" aria-hidden="true">目錄</div>
 <nav id="side">
   <h1>機率論講義</h1>
   <div class="sub">從 Kolmogorov 公理到極限定理<br>Y.-C. Lee・互動網頁版</div>

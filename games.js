@@ -46,7 +46,7 @@
     };
     const val = () => ({ board: +ctl.board.value, angle: +ctl.angle.value, speed: +ctl.speed.value, spin: +ctl.spin.value });
     const sync = () => { for (const k in ctl) outs[k].textContent = fmt[k](ctl[k].value); if (!anim) draw(null, 0); };
-    let shot = null, anim = 0, frame = 0, hist = [], strikes = 0;
+    let shot = null, anim = 0, frame = 0, standing = Array(10).fill(true), rolls = [], fi = 0, ri = 0, over = false;
 
     // 兩個視角：左邊是整條球道（比例固定，橫向放大），右邊是球瓶區放大圖（等比例）
     const DX0 = 17.85, DX1 = B.PIT_X + 0.2;
@@ -75,6 +75,7 @@
     const paintPins = (g, V, cur, minR) => {
       const pr = Math.max(minR, B.PR * V.sx);
       B.PIN0.forEach((p0, k) => {
+        if (!cur && !standing[k]) return;
         const p = cur ? cur.p[k] : [p0.x, p0.y];
         if (!p) return;
         const moved = cur && Math.hypot(p[0] - p0.x, p[1] - p0.y) > 0.04;
@@ -129,25 +130,109 @@
       g.restore();
       g.strokeStyle = 'rgba(236,235,240,.25)'; g.strokeRect(Z.x0, Z.Y(-B.WALL), Z.w, 2 * B.WALL * Z.sy);
     };
+    // ---- 計分：一局 10 格 ----
+    const frameRolls = () => {          // 把 rolls 切成每一格
+      const out = []; let i = 0;
+      for (let f = 0; f < 10; f++) {
+        if (f < 9) {
+          if (rolls[i] === 10) { out.push([10]); i += 1; }
+          else { out.push(rolls.slice(i, i + 2)); i += 2; }
+        } else out.push(rolls.slice(i, i + 3));
+      }
+      return out;
+    };
+    const scores = () => {              // 每格的累計分數（還不能算的回傳 null）
+      const res = []; let i = 0, tot = 0;
+      for (let f = 0; f < 10; f++) {
+        const r0 = rolls[i], r1 = rolls[i + 1], r2 = rolls[i + 2];
+        if (r0 === undefined) { res.push(null); continue; }
+        if (f === 9) {
+          const need = (r0 === 10 || r0 + (r1 ?? 0) === 10) ? 3 : 2;
+          if (rolls.length - i < need) { res.push(null); continue; }
+          tot += r0 + r1 + (need === 3 ? r2 : 0); res.push(tot); continue;
+        }
+        if (r0 === 10) { if (r2 === undefined) { res.push(null); i += 1; continue; } tot += 10 + r1 + r2; i += 1; }
+        else { if (r1 === undefined) { res.push(null); i += 2; continue; }
+          if (r0 + r1 === 10) { if (r2 === undefined) { res.push(null); i += 2; continue; } tot += 10 + r2; }
+          else tot += r0 + r1; i += 2; }
+        res.push(tot);
+      }
+      return res;
+    };
+    const marks = (fr, f) => {          // 計分板上每一球的符號
+      const m = [];
+      for (let k = 0; k < fr.length; k++) {
+        const v = fr[k];
+        if (f < 9) {
+          if (k === 0 && v === 10) { m.push('', 'X'); break; }
+          if (k === 1 && fr[0] + v === 10) { m.push('/'); continue; }
+        } else {
+          const prev = fr[k - 1], pprev = fr[k - 2];
+          const fresh = k === 0 || prev === 10 || (k === 2 && pprev !== 10 && pprev + prev === 10) || (k === 2 && pprev === 10 && prev === 10);
+          if (v === 10 && fresh) { m.push('X'); continue; }
+          if (k > 0 && !fresh && prev + v === 10) { m.push('/'); continue; }
+        }
+        m.push(v === 0 ? '–' : String(v));
+      }
+      return m;
+    };
+    const board = () => {
+      const fr = frameRolls(), sc = scores();
+      let html = '<table class="score"><thead><tr>';
+      for (let f = 0; f < 10; f++) html += `<th class="${f === fi && !over ? 'cur' : ''}">${f + 1}</th>`;
+      html += '<th>總分</th></tr></thead><tbody><tr>';
+      for (let f = 0; f < 10; f++) {
+        const m = marks(fr[f], f), n = f === 9 ? 3 : 2;
+        html += `<td class="${f === fi && !over ? 'cur' : ''}"><div class="balls b${n}">` + Array.from({ length: n }, (_, k) => `<span>${m[k] ?? ''}</span>`).join('') + `</div><div class="tot">${sc[f] ?? ''}</div></td>`;
+      }
+      const last = sc.filter(v => v !== null).pop();
+      html += `<td class="grand">${last ?? 0}</td></tr></tbody></table>`;
+      $('b-board-tbl').innerHTML = html;
+      $('b-turn').textContent = over ? `一局結束，總分 ${last}` : `第 ${fi + 1} 格・第 ${ri + 1} 球` + (standing.every(Boolean) ? '' : `（補中：剩 ${standing.map((s, k) => s ? k + 1 : null).filter(Boolean).join('、')} 號瓶）`);
+    };
+    const advance = r => {
+      const n = r.knocked; rolls.push(n);
+      standing = standing.map((s, k) => s && !r.down[k]);
+      const reset = () => { standing = Array(10).fill(true); };
+      if (fi < 9) {
+        if (ri === 0 && n === 10) { fi++; ri = 0; reset(); }
+        else if (ri === 0) ri = 1;
+        else { fi++; ri = 0; reset(); }
+      } else {
+        const fr = rolls.slice(rolls.length - ri - 1);
+        if (ri === 0) { ri = 1; if (n === 10) reset(); }
+        else if (ri === 1) {
+          if (fr[0] === 10 || fr[0] + fr[1] === 10) { ri = 2; if (standing.every(s => !s)) reset(); }
+          else over = true;
+        } else over = true;
+      }
+      if (over) {
+        const tot = scores()[9];
+        let best = 0; try { best = +localStorage.getItem('bowl-best') || 0; if (tot > best) localStorage.setItem('bowl-best', tot); } catch (e) {}
+        $('b-best').textContent = `最高分 ${Math.max(best, tot)}`;
+        $('b-roll').disabled = true;
+      }
+    };
     const result = r => {
       const el = $('b-result');
       const left = r.down.map((d, k) => d ? null : k + 1).filter(Boolean);
-      if (r.gutter && r.count === 0) el.textContent = '洗溝了⋯⋯再調一下站位或角度';
-      else if (r.count === 10) el.textContent = '全倒！STRIKE 🎳';
-      else if (left.length === 2 && left.includes(7) && left.includes(10)) el.textContent = '7–10 大開花，最難補的那種';
-      else el.textContent = `打倒 ${r.count} 支，剩 ${left.join('、')} 號瓶`;
+      const first = ri === 0 || (fi === 9 && standing.every(Boolean));
+      if (r.gutter && r.knocked === 0) el.textContent = '洗溝了⋯⋯';
+      else if (left.length === 0) el.textContent = first ? '全倒！STRIKE 🎳' : '補中！SPARE';
+      else if (first && left.length === 2 && left.includes(7) && left.includes(10)) el.textContent = '7–10 大開花，最難補的那種';
+      else el.textContent = `打倒 ${r.knocked} 支，剩 ${left.join('、')} 號瓶`;
       const R = r.real, a = Math.round(R.angle * 100) / 100;
       $('b-real').textContent = `這一球實際出手：第 ${R.board.toFixed(1)} 板、${a > 0 ? '往右 ' + a : a < 0 ? '往左 ' + (-a) : '正前方 0'}°、${R.speed.toFixed(1)} km/h、旋轉 ${R.spin.toFixed(1)}`;
-      hist.push(r.count === 10 ? 'X' : r.count === 0 ? '–' : r.count);
-      if (r.count === 10) strikes++;
-      $('b-hist').textContent = hist.slice(-12).join('  ');
-      $('b-stat').textContent = `已投 ${hist.length} 球，全倒 ${strikes} 次（${Math.round(100 * strikes / hist.length)}%）`;
+      advance(r);
+      board();
+      setTimeout(() => { if (!anim) { shot = null; draw(null, 0); } if (!over) $('b-roll').disabled = false; }, reduce ? 0 : 1100);
     };
     const roll = () => {
-      if (anim) cancelAnimationFrame(anim);
-      shot = B.simulate(val());
+      if (anim || over) return;
+      $('b-roll').disabled = true;
+      shot = B.simulate(val(), standing);
       $('b-result').textContent = '　'; $('b-real').textContent = '　';
-      if (reduce) { draw(shot.frames, shot.frames.length - 1); result(shot); anim = 0; return; }
+      if (reduce) { draw(shot.frames, shot.frames.length - 1); result(shot); return; }
       frame = 0;
       const tick = () => {
         frame = Math.min(frame + 1, shot.frames.length - 1);
@@ -157,13 +242,21 @@
       };
       anim = requestAnimationFrame(tick);
     };
+    const newGame = () => {
+      if (anim) { cancelAnimationFrame(anim); anim = 0; }
+      rolls = []; fi = 0; ri = 0; over = false; standing = Array(10).fill(true); shot = null;
+      $('b-roll').disabled = false; $('b-result').textContent = '　'; $('b-real').textContent = '　';
+      board(); draw(null, 0);
+    };
+    $('b-new').addEventListener('click', newGame);
+    try { const best = +localStorage.getItem('bowl-best'); if (best) $('b-best').textContent = `最高分 ${best}`; } catch (e) {}
     for (const k in ctl) ctl[k].addEventListener('input', () => { shot = null; sync(); });
     $('b-roll').addEventListener('click', roll);
     $('b-preset').addEventListener('click', () => {
       ctl.board.value = 15; ctl.angle.value = 0.5; ctl.speed.value = 29; ctl.spin.value = 6; shot = null; sync();
     });
     new ResizeObserver(() => { if (!anim) shot ? draw(shot.frames, shot.frames.length - 1) : draw(null, 0); }).observe(cv);
-    sync();
+    sync(); board();
   }
 
   /* ---------- 2. 哪條是真股價 ---------- */

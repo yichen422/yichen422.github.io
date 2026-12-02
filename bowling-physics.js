@@ -12,7 +12,8 @@
 
   const randn = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
 
-  function simulate(o) {
+  function simulate(o, standing) {
+    standing = standing || PIN0.map(() => true);
     // o: { board (1–39, 由右數), angle (度，正 = 往右), speed (km/h), spin (0–10), noise (預設 true) }
     // noise：出手手感誤差、球道油況、球瓶擺放位置的隨機差異
     const n = o.noise === false ? 0 : 1;
@@ -27,7 +28,7 @@
     const v = real.speed / 3.6, th = real.angle * Math.PI / 180;
     const ball = { x: 0, y: y0, vx: v * Math.cos(th), vy: v * Math.sin(th), gutter: false };
     const hook = 0.12 * real.spin;
-    const pins = PIN0.map(p => ({ x: p.x + n * 0.004 * randn(), y: p.y + n * 0.004 * randn(), vx: 0, vy: 0, gone: false }));
+    const pins = PIN0.map((p, k) => ({ x: p.x + n * 0.004 * randn(), y: p.y + n * 0.004 * randn(), vx: 0, vy: 0, gone: !standing[k] }));
     const eBP = 0.75 + n * 0.03 * randn(), ePP = 0.8 + n * 0.03 * randn();
     const dt = 0.0004, every = Math.round(1 / 60 / dt);
     const frames = [];
@@ -60,9 +61,10 @@
       if (ball.x > PIT_X + 0.3) { quiet = moving ? 0 : quiet + dt; if (quiet > 0.25) break; }
     }
     push();
-    const down = pins.map((p, k) => p.gone || Math.hypot(p.x - PIN0[k].x, p.y - PIN0[k].y) > 0.04);
+    const down = pins.map((p, k) => !standing[k] || p.gone || Math.hypot(p.x - PIN0[k].x, p.y - PIN0[k].y) > 0.04);
+    const knocked = pins.filter((p, k) => standing[k] && down[k]).length;
     const yAtHead = interpY(frames, HEAD_X);
-    return { frames, down, count: down.filter(Boolean).length, gutter: ball.gutter, yAtHead, real, oilEnd };
+    return { frames, down, knocked, count: down.filter(Boolean).length, gutter: ball.gutter, yAtHead, real, oilEnd };
   }
 
   function interpY(frames, X) {

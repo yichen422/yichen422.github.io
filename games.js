@@ -1,0 +1,260 @@
+// 首頁小遊戲：保齡球曲球模擬、哪條是真股價、三扇門
+{
+  const C = {
+    ink: '#ecebf0', mute: '#9a99a6', line: '#24252d', card: '#15161c', bg: '#0e0f13',
+    blue: '#8fb4ff', warm: '#f2b880', red: '#ff8a80', green: '#7fd6a4',
+    wood: '#3a2a19', wood2: '#46331e', oil: 'rgba(143,180,255,.07)', gutter: '#111217', deck: '#4d3921'
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const setupCanvas = cv => {
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { g, W, H };
+  };
+
+  /* ---------- 分頁 ---------- */
+  const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
+  const show = id => {
+    tabs.forEach(t => {
+      const on = t.getAttribute('aria-controls') === id;
+      t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    window.dispatchEvent(new Event('resize'));
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t.getAttribute('aria-controls')));
+    t.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      n.focus(); n.click();
+    });
+  });
+
+  /* ---------- 1. 保齡球 ---------- */
+  {
+    const B = window.Bowling, cv = $('lane');
+    const ctl = { board: $('b-board'), angle: $('b-angle'), speed: $('b-speed'), spin: $('b-spin') };
+    const outs = { board: $('b-board-v'), angle: $('b-angle-v'), speed: $('b-speed-v'), spin: $('b-spin-v') };
+    const fmt = {
+      board: v => `第 ${v} 板`,
+      angle: v => (v > 0 ? `往右 ${v}°` : v < 0 ? `往左 ${-v}°` : '正前方'),
+      speed: v => `${v} km/h`,
+      spin: v => (v == 0 ? '直球' : `${v}`)
+    };
+    const val = () => ({ board: +ctl.board.value, angle: +ctl.angle.value, speed: +ctl.speed.value, spin: +ctl.spin.value });
+    const sync = () => { for (const k in ctl) outs[k].textContent = fmt[k](ctl[k].value); if (!anim) draw(null, 0); };
+    let shot = null, anim = 0, frame = 0, hist = [], strikes = 0;
+
+    const geo = (W, H) => {
+      const pad = 10, laneH = H - 24;
+      let sy = laneH / (2 * B.WALL);
+      sy = Math.min(sy, (W - 2 * pad) * 0.42 / 2.1);
+      const split = 17.5, b = (B.PIT_X + 0.25 - split) * sy, a = W - 2 * pad - b;
+      const cy = H / 2;
+      const X = x => x <= split ? pad + a * x / split : pad + a + (x - split) * sy;
+      const Y = y => cy + y * sy;
+      return { X, Y, sy, cy, pad, split };
+    };
+    const draw = (f, upto) => {
+      const { g, W, H } = setupCanvas(cv);
+      if (!W) return;
+      const { X, Y, sy } = geo(W, H);
+      g.clearRect(0, 0, W, H);
+      // 溝與球道
+      g.fillStyle = C.gutter; g.fillRect(X(0), Y(-B.LANE_HALF - 0.12), X(B.DECK_START) - X(0), (2 * B.LANE_HALF + 0.24) * sy);
+      g.fillStyle = C.deck; g.fillRect(X(B.DECK_START), Y(-B.WALL), X(B.PIT_X) - X(B.DECK_START), 2 * B.WALL * sy);
+      g.fillStyle = C.wood; g.fillRect(X(0), Y(-B.LANE_HALF), X(B.DECK_START) - X(0), 2 * B.LANE_HALF * sy);
+      g.fillStyle = C.wood2;
+      for (let k = 0; k < 39; k += 2) g.fillRect(X(0), Y(-B.LANE_HALF + k * B.BOARD), X(B.DECK_START) - X(0), B.BOARD * sy);
+      g.fillStyle = C.oil; g.fillRect(X(0), Y(-B.LANE_HALF), X(B.OIL_END) - X(0), 2 * B.LANE_HALF * sy);
+      g.fillStyle = '#000'; g.fillRect(X(B.PIT_X), Y(-B.WALL), X(B.PIT_X + 0.25) - X(B.PIT_X), 2 * B.WALL * sy);
+      // 犯規線、箭頭、油區邊界
+      g.strokeStyle = C.red; g.lineWidth = 2; g.beginPath(); g.moveTo(X(0), Y(-B.LANE_HALF)); g.lineTo(X(0), Y(B.LANE_HALF)); g.stroke();
+      g.fillStyle = 'rgba(236,235,240,.55)';
+      for (let k = 5; k <= 35; k += 5) {
+        const yy = Y(B.LANE_HALF - k * B.BOARD), xx = X(4.57);
+        g.beginPath(); g.moveTo(xx + 6, yy); g.lineTo(xx - 3, yy - 3); g.lineTo(xx - 3, yy + 3); g.fill();
+      }
+      g.setLineDash([3, 4]); g.strokeStyle = 'rgba(143,180,255,.35)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(X(B.OIL_END), Y(-B.LANE_HALF)); g.lineTo(X(B.OIL_END), Y(B.LANE_HALF)); g.stroke(); g.setLineDash([]);
+      g.fillStyle = C.mute; g.font = '11px Inter, "Noto Sans TC", sans-serif'; g.textAlign = 'left';
+      if (W > 460) { g.fillText('上油區（球不太轉）', X(0.4), Y(-B.LANE_HALF) - 4); g.fillText('乾區（開始轉彎）', X(B.OIL_END) + 4, Y(-B.LANE_HALF) - 4); }
+      // 瞄準預覽 / 軌跡
+      const v = val();
+      if (!f) {
+        const y0 = B.LANE_HALF - v.board * B.BOARD, th = v.angle * Math.PI / 180;
+        g.setLineDash([2, 5]); g.strokeStyle = 'rgba(143,180,255,.5)';
+        g.beginPath(); g.moveTo(X(0), Y(y0)); g.lineTo(X(6), Y(y0 + 6 * Math.tan(th))); g.stroke(); g.setLineDash([]);
+      }
+      if (f) {
+        g.strokeStyle = 'rgba(143,180,255,.45)'; g.lineWidth = 2; g.beginPath();
+        for (let k = 0; k <= upto; k++) { const [bx, by] = f[k].b; k ? g.lineTo(X(bx), Y(by)) : g.moveTo(X(bx), Y(by)); }
+        g.stroke(); g.lineWidth = 1;
+      }
+      // 球瓶
+      const pr = Math.max(3, B.PR * sy), cur = f ? f[upto] : null;
+      B.PIN0.forEach((p0, k) => {
+        const p = cur ? cur.p[k] : [p0.x, p0.y];
+        if (!p) return;
+        const moved = cur && Math.hypot(p[0] - p0.x, p[1] - p0.y) > 0.04;
+        g.globalAlpha = moved ? 0.45 : 1;
+        g.fillStyle = '#f4f1ea'; g.beginPath(); g.arc(X(p[0]), Y(p[1]), pr, 0, 7); g.fill();
+        g.strokeStyle = '#d0453a'; g.lineWidth = Math.max(1, pr * 0.28); g.beginPath(); g.arc(X(p[0]), Y(p[1]), pr * 0.55, 0, 7); g.stroke();
+        g.globalAlpha = 1; g.lineWidth = 1;
+      });
+      // 球
+      const b = cur ? cur.b : [0, B.LANE_HALF - v.board * B.BOARD];
+      const br = Math.max(4, B.BR * sy * (b[0] < 17.5 ? 0.8 : 1));
+      g.fillStyle = C.blue; g.beginPath(); g.arc(X(b[0]), Y(b[1]), br, 0, 7); g.fill();
+      g.fillStyle = C.bg; [[-0.3, -0.3], [0.15, -0.42], [-0.02, 0.05]].forEach(([a, c]) => { g.beginPath(); g.arc(X(b[0]) + a * br, Y(b[1]) + c * br, br * 0.15, 0, 7); g.fill(); });
+    };
+    const result = r => {
+      const el = $('b-result');
+      if (r.gutter && r.count === 0) el.textContent = '洗溝了⋯⋯再調一下站位或角度';
+      else if (r.count === 10) el.textContent = '全倒！STRIKE 🎳';
+      else if (r.count === 9) el.textContent = '打倒 9 支，差一點點';
+      else el.textContent = `打倒 ${r.count} 支`;
+      hist.push(r.count === 10 ? 'X' : r.count === 0 ? '–' : r.count);
+      if (r.count === 10) strikes++;
+      $('b-hist').textContent = hist.slice(-12).join('  ');
+      $('b-stat').textContent = `已投 ${hist.length} 球，全倒 ${strikes} 次`;
+    };
+    const roll = () => {
+      if (anim) cancelAnimationFrame(anim);
+      shot = B.simulate(val());
+      $('b-result').textContent = '　';
+      if (reduce) { draw(shot.frames, shot.frames.length - 1); result(shot); anim = 0; return; }
+      frame = 0;
+      const tick = () => {
+        frame = Math.min(frame + 1, shot.frames.length - 1);
+        draw(shot.frames, frame);
+        if (frame < shot.frames.length - 1) anim = requestAnimationFrame(tick);
+        else { anim = 0; result(shot); }
+      };
+      anim = requestAnimationFrame(tick);
+    };
+    for (const k in ctl) ctl[k].addEventListener('input', () => { shot = null; sync(); });
+    $('b-roll').addEventListener('click', roll);
+    $('b-preset').addEventListener('click', () => {
+      ctl.board.value = 10; ctl.angle.value = 1; ctl.speed.value = 29; ctl.spin.value = 8; shot = null; sync();
+    });
+    new ResizeObserver(() => { if (!anim) shot ? draw(shot.frames, shot.frames.length - 1) : draw(null, 0); }).observe(cv);
+    sync();
+  }
+
+  /* ---------- 2. 哪條是真股價 ---------- */
+  {
+    const W8 = window.SP500_WINDOWS;
+    let round = null, right = 0, total = 0, order = [];
+    const randn = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
+    const fake = p => {
+      const r = []; for (let i = 1; i < p.length; i++) r.push(Math.log(p[i] / p[i - 1]));
+      const mu = r.reduce((a, b) => a + b, 0) / r.length;
+      const sd = Math.sqrt(r.reduce((a, b) => a + (b - mu) ** 2, 0) / (r.length - 1));
+      const out = [100]; for (let i = 1; i < p.length; i++) out.push(out[i - 1] * Math.exp(mu + sd * randn()));
+      return out.map(v => Math.round(v * 10) / 10);
+    };
+    const plot = (cv, p, color) => {
+      const { g, W, H } = setupCanvas(cv);
+      if (!W) return;
+      g.clearRect(0, 0, W, H);
+      const lo = Math.min(...p), hi = Math.max(...p), pad = 10, span = hi - lo || 1;
+      const X = i => pad + (W - 2 * pad) * i / (p.length - 1), Y = v => H - pad - (H - 2 * pad) * (v - lo) / span;
+      g.strokeStyle = C.line; g.setLineDash([3, 4]);
+      g.beginPath(); g.moveTo(pad, Y(100)); g.lineTo(W - pad, Y(100)); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = color; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
+      p.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke(); g.lineWidth = 1;
+      g.fillStyle = C.mute; g.font = '11px Inter, sans-serif'; g.textAlign = 'right';
+      g.fillText(hi.toFixed(1), W - pad, pad + 10); g.fillText(lo.toFixed(1), W - pad, H - pad - 2);
+    };
+    const next = () => {
+      if (!order.length) order = W8.map((_, i) => i).sort(() => Math.random() - 0.5);
+      const w = W8[order.pop()];
+      const realIsA = Math.random() < 0.5;
+      round = { w, realIsA, a: realIsA ? w.p : fake(w.p), b: realIsA ? fake(w.p) : w.p, done: false };
+      $('s-a-tag').textContent = 'A'; $('s-b-tag').textContent = 'B';
+      $('s-msg').textContent = '哪一條是 S&P 500 的真實走勢？'; $('s-next').hidden = true;
+      $('s-pick-a').disabled = $('s-pick-b').disabled = false;
+      draw();
+    };
+    const draw = () => {
+      if (!round) return;
+      const rc = round.done ? C.warm : C.blue, fc = round.done ? C.mute : C.blue;
+      plot($('s-a'), round.a, round.realIsA ? rc : fc);
+      plot($('s-b'), round.b, round.realIsA ? fc : rc);
+    };
+    const pick = a => {
+      if (!round || round.done) return;
+      round.done = true; total++;
+      const ok = a === round.realIsA; if (ok) right++;
+      const real = `真實：S&P 500，${round.w.from} 到 ${round.w.to}`, rnd = '假的：電腦用隨機漫步產生';
+      $('s-a-tag').textContent = 'A ' + (round.realIsA ? real : rnd);
+      $('s-b-tag').textContent = 'B ' + (round.realIsA ? rnd : real);
+      $('s-msg').textContent = ok ? '答對了！' : '猜錯了，真的那條是橘色的。';
+      $('s-score').textContent = `答對 ${right} / ${total}（${Math.round(100 * right / total)}%）` + (total >= 5 ? (Math.abs(right / total - 0.5) < 0.2 ? '，跟丟銅板差不多' : right / total >= 0.7 ? '，眼力不錯' : '') : '');
+      $('s-pick-a').disabled = $('s-pick-b').disabled = true; $('s-next').hidden = false;
+      draw();
+    };
+    $('s-pick-a').addEventListener('click', () => pick(true));
+    $('s-pick-b').addEventListener('click', () => pick(false));
+    $('s-next').addEventListener('click', next);
+    new ResizeObserver(draw).observe($('s-a'));
+    next();
+  }
+
+  /* ---------- 3. 三扇門 ---------- */
+  {
+    const doors = [...document.querySelectorAll('.door')];
+    const st = { sw: [0, 0], st: [0, 0] };   // [贏, 玩]
+    let car = 0, first = -1, opened = -1, phase = 'pick';
+    const msg = t => { $('m-msg').textContent = t; };
+    const reset = () => {
+      car = Math.floor(Math.random() * 3); first = opened = -1; phase = 'pick';
+      doors.forEach(d => { d.className = 'door'; d.disabled = false; d.querySelector('.face').textContent = d.dataset.n; });
+      $('m-keep').hidden = $('m-switch').hidden = $('m-again').hidden = true;
+      msg('有一扇門後面是跑車，另外兩扇是山羊。先選一扇門吧。');
+    };
+    const finish = k => {
+      const win = k === car, sw = k !== first;
+      const s = sw ? st.sw : st.st; s[1]++; if (win) s[0]++;
+      doors.forEach((d, i) => { d.disabled = true; d.querySelector('.face').textContent = i === car ? '🚗' : '🐐'; d.classList.toggle('final', i === k); });
+      msg((win ? '恭喜，開到跑車！' : '是山羊⋯⋯') + (sw ? '（你換了門）' : '（你沒換門）'));
+      $('m-keep').hidden = $('m-switch').hidden = true; $('m-again').hidden = false;
+      bars();
+    };
+    doors.forEach((d, i) => d.addEventListener('click', () => {
+      if (phase !== 'pick') return;
+      first = i; phase = 'decide';
+      const goats = [0, 1, 2].filter(k => k !== first && k !== car);
+      opened = goats[Math.floor(Math.random() * goats.length)];
+      doors.forEach((x, k) => { x.classList.toggle('chosen', k === first); x.disabled = true; });
+      doors[opened].classList.add('open'); doors[opened].querySelector('.face').textContent = '🐐';
+      msg(`你選了 ${first + 1} 號門。主持人打開了 ${opened + 1} 號門，是山羊。要換到另一扇門嗎？`);
+      $('m-keep').hidden = $('m-switch').hidden = false;
+    }));
+    $('m-keep').addEventListener('click', () => finish(first));
+    $('m-switch').addEventListener('click', () => finish([0, 1, 2].find(k => k !== first && k !== opened)));
+    $('m-again').addEventListener('click', reset);
+    const auto = sw => {
+      for (let n = 0; n < 1000; n++) {
+        const c = Math.floor(Math.random() * 3), f = Math.floor(Math.random() * 3);
+        const win = sw ? c !== f : c === f;
+        const s = sw ? st.sw : st.st; s[1]++; if (win) s[0]++;
+      }
+      bars();
+    };
+    $('m-auto-sw').addEventListener('click', () => auto(true));
+    $('m-auto-st').addEventListener('click', () => auto(false));
+    const bars = () => {
+      [['sw', st.sw], ['st', st.st]].forEach(([k, s]) => {
+        const r = s[1] ? s[0] / s[1] : 0;
+        $(`m-bar-${k}`).style.width = (r * 100).toFixed(1) + '%';
+        $(`m-txt-${k}`).textContent = s[1] ? `${s[0]} / ${s[1]} = ${(r * 100).toFixed(1)}%` : '還沒玩';
+      });
+    };
+    reset(); bars();
+  }
+}

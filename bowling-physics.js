@@ -1,0 +1,75 @@
+// 保齡球 2D 物理模擬（俯視）。單位：公尺、秒。
+// x：沿球道方向，0 = 犯規線，18.29 = 1 號瓶；y：橫向，正 = 投球者右手邊。
+(function (root) {
+  const LANE_HALF = 0.527, BOARD = 1.054 / 39;
+  const HEAD_X = 18.29, DECK_START = 18.0, PIT_X = 19.45, WALL = 0.62;
+  const OIL_END = 12.2;              // 前 40 呎上油，之後才開始轉彎
+  const BR = 0.109, BM = 7.0;        // 球半徑、質量
+  const PR = 0.06, PM = 1.55;        // 瓶半徑、質量
+  const ROW = 0.264, COL = 0.1525;
+  const PIN0 = [[0, 0], [1, -1], [1, 1], [2, -2], [2, 0], [2, 2], [3, -3], [3, -1], [3, 1], [3, 3]]
+    .map(([r, c]) => ({ x: HEAD_X + r * ROW, y: c * COL }));
+
+  function simulate(o) {
+    // o: { board (1–39, 由右數), angle (度，正 = 往右), speed (km/h), spin (0–10) }
+    const y0 = LANE_HALF - o.board * BOARD;
+    const v = o.speed / 3.6, th = o.angle * Math.PI / 180;
+    const ball = { x: 0, y: y0, vx: v * Math.cos(th), vy: v * Math.sin(th), gutter: false };
+    const hook = 0.2 * o.spin;
+    const pins = PIN0.map(p => ({ x: p.x, y: p.y, vx: 0, vy: 0, gone: false }));
+    const dt = 0.0004, every = Math.round(1 / 60 / dt);
+    const frames = [];
+    let t = 0, i = 0, quiet = 0;
+    const push = () => frames.push({ b: [ball.x, ball.y], p: pins.map(p => p.gone ? null : [p.x, p.y]) });
+    push();
+    while (t < 6) {
+      // ball
+      if (!ball.gutter && ball.x > OIL_END && ball.x < HEAD_X + 0.9) ball.vy -= hook * dt;
+      ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+      if (!ball.gutter && ball.x < DECK_START && Math.abs(ball.y) > LANE_HALF) {
+        ball.gutter = true; ball.vy = 0; ball.y = Math.sign(ball.y) * (LANE_HALF + 0.09);
+      }
+      // pins
+      for (const p of pins) {
+        if (p.gone) continue;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const damp = Math.exp(-1.6 * dt); p.vx *= damp; p.vy *= damp;
+        if (Math.abs(p.y) > WALL - PR && p.x > DECK_START) { p.y = Math.sign(p.y) * (WALL - PR); p.vy = -0.55 * p.vy; }
+        if (p.x > PIT_X || p.x < DECK_START - 0.3 || (p.x < DECK_START && Math.abs(p.y) > LANE_HALF)) p.gone = true;
+      }
+      // collisions
+      if (!ball.gutter) for (const p of pins) if (!p.gone) hit(ball, BR, BM, p, PR, PM, 0.75);
+      for (let a = 0; a < 10; a++) for (let b = a + 1; b < 10; b++)
+        if (!pins[a].gone && !pins[b].gone) hit(pins[a], PR, PM, pins[b], PR, PM, 0.8);
+      t += dt; i++;
+      if (i % every === 0) push();
+      const moving = pins.some(p => !p.gone && Math.hypot(p.vx, p.vy) > 0.03);
+      if (ball.x > PIT_X + 0.3) { quiet = moving ? 0 : quiet + dt; if (quiet > 0.25) break; }
+    }
+    push();
+    const down = pins.map((p, k) => p.gone || Math.hypot(p.x - PIN0[k].x, p.y - PIN0[k].y) > 0.04);
+    const yAtHead = interpY(frames, HEAD_X);
+    return { frames, down, count: down.filter(Boolean).length, gutter: ball.gutter, yAtHead };
+  }
+
+  function interpY(frames, X) {
+    for (let k = 1; k < frames.length; k++) if (frames[k].b[0] >= X) return frames[k].b[1];
+    return null;
+  }
+
+  function hit(a, ra, ma, b, rb, mb, e) {
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = ra + rb;
+    if (d >= min || d === 0) return;
+    const nx = dx / d, ny = dy / d;
+    const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    const over = min - d, tot = ma + mb;
+    a.x -= nx * over * mb / tot; a.y -= ny * over * mb / tot;
+    b.x += nx * over * ma / tot; b.y += ny * over * ma / tot;
+    if (rel >= 0) return;
+    const j = -(1 + e) * rel / (1 / ma + 1 / mb);
+    a.vx -= j * nx / ma; a.vy -= j * ny / ma;
+    b.vx += j * nx / mb; b.vy += j * ny / mb;
+  }
+
+  root.Bowling = { simulate, PIN0, LANE_HALF, BOARD, HEAD_X, DECK_START, PIT_X, OIL_END, BR, PR, WALL };
+})(typeof window !== 'undefined' ? window : globalThis);

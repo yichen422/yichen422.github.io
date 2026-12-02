@@ -27,22 +27,46 @@ h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14
 .social{margin:16px 0 0}
 .social a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:15px}
 .social a:hover,.social a:focus-visible{border-color:var(--blue);color:var(--blue)}
-.galton{margin:32px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px}
-.galton h2{font-size:18px;font-weight:500;margin:0 0 4px}
-.galton .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
-.board{position:relative;height:clamp(260px,38vw,360px)}
-.board canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
-.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:12px}
-.ctrl button{font:14px "Inter","Noto Sans TC",sans-serif;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
-.ctrl button.pri{border-color:var(--blue);color:var(--blue)}
-.ctrl button:hover,.ctrl button:focus-visible{border-color:var(--blue);color:var(--blue)}
-.ctrl label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:auto}
-.ctrl input[type=range]{width:140px;accent-color:var(--warm)}
-.ctrl output{font-variant-numeric:tabular-nums;color:var(--ink);min-width:2.6em}
-.stat{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--mute);margin-top:10px;font-variant-numeric:tabular-nums}
-.stat b{color:var(--ink);font-weight:500}
-.note{font-size:13px;color:var(--mute);margin:10px 0 0}
-@media(max-width:600px){.ctrl label{margin-left:0;width:100%}.ctrl input[type=range]{flex:1}}
+.play{margin:32px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 18px}
+.play>h2{font-size:18px;font-weight:500;margin:0 0 12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.tabs button{font:14px "Inter","Noto Sans TC",sans-serif;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mute);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.panel .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.btn{font:14px "Inter","Noto Sans TC",sans-serif;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{border-color:var(--blue);color:var(--blue)}
+.btn:hover:not(:disabled),.btn:focus-visible{border-color:var(--blue);color:var(--blue)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:12px}
+.lane{position:relative;height:clamp(150px,22vw,210px)}
+.lane canvas,.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 22px;margin-top:12px}
+.sliders label{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px;color:var(--mute)}
+.sliders output{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.sliders input{grid-column:1/-1;width:100%;accent-color:var(--blue);min-height:28px}
+.result{font-size:17px;color:var(--ink);font-weight:500}
+.small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.charts{grid-template-columns:minmax(0,1fr)}}
+.chart{border:1px solid var(--line);border-radius:12px;padding:8px}
+.chart .tag{font-size:13px;color:var(--ink);margin:0 0 4px 4px;min-height:1.5em}
+.chart>div{position:relative;height:150px}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:520px}
+.door{aspect-ratio:3/4;max-height:200px;border-radius:12px 12px 4px 4px;border:1px solid var(--line);background:linear-gradient(180deg,#232532,#1a1b24);color:var(--ink);font:600 28px "Inter",sans-serif;cursor:pointer;position:relative}
+.door .face{position:absolute;inset:0;display:grid;place-items:center}
+.door:hover:not(:disabled),.door:focus-visible{border-color:var(--blue)}
+.door.chosen{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.door.open{background:#14151b;color:var(--mute)}
+.door.final{border-color:var(--warm);box-shadow:0 0 0 2px var(--warm) inset}
+.door:disabled{cursor:default}
+.bars{display:grid;gap:10px;margin-top:14px;max-width:560px}
+.bar{display:grid;grid-template-columns:5em 1fr;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.track{position:relative;height:22px;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.fill{height:100%;transition:width .4s}
+.mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.5}
+.bar .small{grid-column:2}
 section{padding:44px 0 8px;border-top:1px solid var(--line);margin-top:36px}
 section:first-of-type{margin-top:12px}
 .sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:18px}
@@ -86,19 +110,71 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     <p>最近在準備期末考。這裡放的是我修課時整理的講義，有寫錯的地方歡迎告訴我。</p>
   </div>
   <p class="social"><a href="https://www.instagram.com/123abc_0422/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg>Instagram　@123abc_0422</a></p>
-  <div class="galton">
-    <h2>丟保齡球，看常態分布長出來</h2>
-    <p class="sub">每撞到一根球瓶，球會往左或往右彈。點一下板子或按按鈕丟球，看看最後球會堆成什麼形狀。</p>
-    <div class="board"><canvas id="board" aria-label="高爾頓板模擬：保齡球落下後在底部堆出接近常態分布的直方圖"></canvas></div>
-    <div class="ctrl">
-      <button type="button" class="pri" id="one">丟 1 顆</button>
-      <button type="button" id="many">丟 100 顆</button>
-      <button type="button" id="reset">清空</button>
-      <label for="p">往右彈的機率 p <input type="range" id="p" min="0.1" max="0.9" step="0.05" value="0.5"><output id="pv">0.50</output></label>
+  <section class="play" aria-labelledby="play-h">
+    <h2 id="play-h">來玩一下</h2>
+    <div class="tabs" role="tablist" aria-label="小遊戲">
+      <button role="tab" id="t-bowl" aria-controls="p-bowl" aria-selected="true">保齡球曲球</button>
+      <button role="tab" id="t-stock" aria-controls="p-stock" aria-selected="false" tabindex="-1">哪條是真股價？</button>
+      <button role="tab" id="t-monty" aria-controls="p-monty" aria-selected="false" tabindex="-1">三扇門</button>
     </div>
-    <div class="stat"><span>已丟 <b id="n">0</b> 顆</span><span>平均落點 <b id="mean">—</b></span><span>理論平均 np = <b id="np">6.00</b></span></div>
-    <p class="note">每顆球要經過 12 排球瓶，落點就是往右彈的次數，服從二項分布 B(12, p)。丟越多顆，直方圖就越貼近橘色的常態曲線，這是中央極限定理（central limit theorem）在發揮作用。</p>
-  </div>
+
+    <div class="panel" id="p-bowl" role="tabpanel" aria-labelledby="t-bowl">
+      <p class="sub">調整站位、出手角度、球速和旋轉，按「出手」看球怎麼轉進球瓶。前段球道有上油，球要到後段乾區才會開始轉彎。</p>
+      <div class="lane"><canvas id="lane" aria-label="保齡球道俯視圖"></canvas></div>
+      <div class="sliders">
+        <label for="b-board">站位（由右數）<output id="b-board-v"></output><input type="range" id="b-board" min="3" max="36" step="1" value="15"></label>
+        <label for="b-angle">出手角度<output id="b-angle-v"></output><input type="range" id="b-angle" min="-3" max="3" step="0.25" value="0.5"></label>
+        <label for="b-speed">球速<output id="b-speed-v"></output><input type="range" id="b-speed" min="22" max="34" step="1" value="28"></label>
+        <label for="b-spin">旋轉強度<output id="b-spin-v"></output><input type="range" id="b-spin" min="0" max="10" step="1" value="4"></label>
+      </div>
+      <div class="row">
+        <button type="button" class="btn pri" id="b-roll">出手</button>
+        <button type="button" class="btn" id="b-preset">套用全倒參數</button>
+        <span class="result" id="b-result" aria-live="polite">　</span>
+      </div>
+      <div class="row small"><span id="b-stat">還沒投球</span><span id="b-hist"></span></div>
+      <p class="note">球的軌跡由簡單的微分方程（differential equation）決定：進入乾區後，旋轉產生側向加速度，球就會走出一條曲線。撞到球瓶後，以碰撞模型計算球瓶怎麼飛。這是簡化的 2D 模型，跟真的球道一定有差距。</p>
+    </div>
+
+    <div class="panel" id="p-stock" role="tabpanel" aria-labelledby="t-stock" hidden>
+      <p class="sub">下面兩條線，一條是 S&amp;P 500 某 60 個交易日的真實走勢，另一條是電腦用隨機漫步（random walk）產生的假資料，波動大小跟真的一樣。你分得出來嗎？</p>
+      <div class="charts">
+        <div class="chart"><p class="tag" id="s-a-tag">A</p><div><canvas id="s-a" aria-label="走勢 A"></canvas></div></div>
+        <div class="chart"><p class="tag" id="s-b-tag">B</p><div><canvas id="s-b" aria-label="走勢 B"></canvas></div></div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn pri" id="s-pick-a">A 是真的</button>
+        <button type="button" class="btn pri" id="s-pick-b">B 是真的</button>
+        <button type="button" class="btn" id="s-next" hidden>下一題</button>
+        <span class="result" id="s-msg" aria-live="polite"></span>
+      </div>
+      <div class="row small"><span id="s-score">還沒作答</span></div>
+      <p class="note">大部分人的答對率都在 50% 附近，跟丟銅板差不多。如果光看圖分不出真假，靠圖形「預測」股價也就很難。這正是量化交易要用統計方法找規律的原因。資料來源：FRED（St. Louis Fed）S&amp;P 500 每日收盤價，起點標準化為 100。</p>
+    </div>
+
+    <div class="panel" id="p-monty" role="tabpanel" aria-labelledby="t-monty" hidden>
+      <p class="sub" id="m-msg" aria-live="polite"></p>
+      <div class="doors">
+        <button type="button" class="door" data-n="1" aria-label="1 號門"><span class="face">1</span></button>
+        <button type="button" class="door" data-n="2" aria-label="2 號門"><span class="face">2</span></button>
+        <button type="button" class="door" data-n="3" aria-label="3 號門"><span class="face">3</span></button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="m-keep" hidden>不換，堅持原本的門</button>
+        <button type="button" class="btn pri" id="m-switch" hidden>換門</button>
+        <button type="button" class="btn pri" id="m-again" hidden>再玩一次</button>
+      </div>
+      <div class="bars">
+        <div class="bar"><span>換門</span><div class="track"><div class="fill" id="m-bar-sw" style="background:var(--warm)"></div><span class="mark" style="left:66.67%"></span></div><span class="small" id="m-txt-sw"></span></div>
+        <div class="bar"><span>不換</span><div class="track"><div class="fill" id="m-bar-st" style="background:var(--blue)"></div><span class="mark" style="left:33.33%"></span></div><span class="small" id="m-txt-st"></span></div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="m-auto-sw">自動換門玩 1000 次</button>
+        <button type="button" class="btn" id="m-auto-st">自動不換玩 1000 次</button>
+      </div>
+      <p class="note">直覺上剩兩扇門，好像各一半。但你第一次選中跑車的機率只有 1/3，主持人又一定會打開山羊門，所以換門贏的機率是 2/3。白線是理論值，玩越多次越接近。這就是蒙提霍爾問題（Monty Hall problem）。</p>
+    </div>
+  </section>
 </header>
 
 <main>
@@ -137,119 +213,6 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 
 <script>
 {
-  const N = 12;
-  const cv = document.getElementById('board'), g = cv.getContext('2d');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, H = 0, p = 0.5, bins = new Array(N + 1).fill(0), balls = [], queue = 0, total = 0, sum = 0, last = 0, running = false;
-  const C = { peg: '#3a3c48', ball: '#8fb4ff', hole: '#0e0f13', bar: 'rgba(143,180,255,.28)', barTop: '#8fb4ff', curve: '#f2b880', mute: '#9a99a6', line: '#24252d' };
-  const geo = () => {
-    const dx = Math.min(W / (N + 2), 46);
-    const top = 18, pegH = H * 0.5, dy = pegH / N;
-    return { dx, top, dy, base: H - 22, binTop: top + pegH + 8 };
-  };
-  const xAt = (r, k, dx) => W / 2 + (k - r / 2) * dx;
-  const resize = () => {
-    const dpr = window.devicePixelRatio || 1;
-    W = cv.clientWidth; H = cv.clientHeight;
-    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    paint();
-  };
-  const choose = (n, k) => { let c = 1; for (let i = 1; i <= k; i++) c = c * (n - k + i) / i; return c; };
-  const paint = () => {
-    if (!W) return;
-    const { dx, top, dy, base, binTop } = geo();
-    g.clearRect(0, 0, W, H);
-    // pegs
-    g.fillStyle = C.peg;
-    for (let r = 0; r < N; r++) for (let k = 0; k <= r; k++) {
-      g.beginPath(); g.arc(xAt(r, k, dx), top + (r + 0.5) * dy, 2.6, 0, 7); g.fill();
-    }
-    // bins
-    const ex = bins.map((_, k) => total * choose(N, k) * p ** k * (1 - p) ** (N - k));
-    const mx = Math.max(1, ...bins, ...ex), hMax = base - binTop;
-    g.strokeStyle = C.line; g.beginPath(); g.moveTo(xAt(N, 0, dx) - dx / 2, base); g.lineTo(xAt(N, N, dx) + dx / 2, base); g.stroke();
-    for (let k = 0; k <= N; k++) {
-      const x = xAt(N, k, dx), h = hMax * bins[k] / mx, w = dx * 0.78;
-      g.fillStyle = C.bar; g.fillRect(x - w / 2, base - h, w, h);
-      if (bins[k]) { g.fillStyle = C.barTop; g.fillRect(x - w / 2, base - h, w, 2); }
-      if (W >= 420 || k % 2 === 0) { g.fillStyle = C.mute; g.font = '11px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(k, x, base + 15); }
-    }
-    // normal curve
-    if (total) {
-      const mu = N * p, sd = Math.sqrt(N * p * (1 - p));
-      g.strokeStyle = C.curve; g.lineWidth = 2; g.beginPath();
-      for (let i = 0; i <= 120; i++) {
-        const k = -0.5 + i * (N + 1) / 120;
-        const y = total / (sd * Math.sqrt(2 * Math.PI)) * Math.exp(-((k - mu) ** 2) / (2 * sd * sd));
-        const X = W / 2 + (k - N / 2) * dx, Y = base - hMax * y / mx;
-        i ? g.lineTo(X, Y) : g.moveTo(X, Y);
-      }
-      g.stroke(); g.lineWidth = 1;
-    }
-    // balls
-    for (const b of balls) {
-      const f = b.t;
-      const x = b.x0 + (b.x1 - b.x0) * f;
-      const y = b.y0 + (b.y1 - b.y0) * f - Math.sin(Math.PI * f) * dy * 0.35;
-      const rad = Math.max(4.5, Math.min(8, dx * 0.2));
-      g.fillStyle = C.ball; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
-      g.fillStyle = C.hole;
-      [[-0.3, -0.35], [0.15, -0.45], [-0.05, -0.05]].forEach(([a, c]) => { g.beginPath(); g.arc(x + a * rad, y + c * rad, rad * 0.16, 0, 7); g.fill(); });
-    }
-  };
-  const stats = () => {
-    document.getElementById('n').textContent = total;
-    document.getElementById('mean').textContent = total ? (sum / total).toFixed(2) : '—';
-    document.getElementById('np').textContent = (N * p).toFixed(2);
-  };
-  const land = k => { bins[k]++; total++; sum += k; };
-  const spawn = () => {
-    const { top, dy } = geo();
-    balls.push({ r: 0, k: 0, k0: 0, t: 0, x0: W / 2, y0: top - dy * 0.6, x1: W / 2, y1: top + 0.5 * dy - 9 });
-  };
-  const step = now => {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    const { dx, top, dy, base } = geo();
-    if (queue > 0 && (!balls.length || balls[balls.length - 1].r >= 1 || balls[balls.length - 1].t > 0.5)) { spawn(); queue--; }
-    for (const b of balls) {
-      b.t += dt * 9;
-      while (b.t >= 1 && !b.done) {
-        b.t -= 1;
-        if (b.r === N) { b.done = true; land(b.k); break; }
-        const right = Math.random() < p;
-        if (right) b.k++;
-        b.r++;
-        b.x0 = b.x1; b.y0 = b.y1;
-        if (b.r === N) { b.x1 = xAt(N, b.k, dx); b.y1 = base - 8; }
-        else { b.x1 = xAt(b.r, b.k, dx); b.y1 = top + (b.r + 0.5) * dy - 9; }
-      }
-    }
-    const before = balls.length;
-    balls = balls.filter(b => !b.done);
-    if (before !== balls.length) stats();
-    paint();
-    if (balls.length || queue) requestAnimationFrame(step); else running = false;
-  };
-  const go = n => {
-    if (reduce) {
-      for (let i = 0; i < n; i++) { let k = 0; for (let r = 0; r < N; r++) if (Math.random() < p) k++; land(k); }
-      stats(); paint(); return;
-    }
-    queue += n;
-    if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); }
-  };
-  document.getElementById('one').addEventListener('click', () => go(1));
-  document.getElementById('many').addEventListener('click', () => go(100));
-  cv.addEventListener('click', () => go(1));
-  document.getElementById('reset').addEventListener('click', () => { bins.fill(0); balls = []; queue = 0; total = 0; sum = 0; stats(); paint(); });
-  const ps = document.getElementById('p');
-  ps.addEventListener('input', () => {
-    p = +ps.value; document.getElementById('pv').textContent = p.toFixed(2);
-    bins.fill(0); total = 0; sum = 0; stats(); paint();
-  });
-  const ro = new ResizeObserver(resize);
-  ro.observe(cv);
-  go(0);
   const btn = document.getElementById('copy');
   btn.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText('1020167yahoo@gmail.com'); btn.textContent = '已複製'; }
@@ -258,5 +221,8 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
   });
 }
 </script>
+<script src="games-data.js"></script>
+<script src="bowling-physics.js"></script>
+<script src="games.js"></script>
 </body>
 </html>

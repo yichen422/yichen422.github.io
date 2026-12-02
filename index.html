@@ -22,6 +22,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Inter","Noto
 header{padding:clamp(40px,7vw,88px) 0 8px}
 h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
 .lede{color:var(--mute);max-width:36em;margin:0}
+.lede p{margin:0 0 10px}
+.lede p:last-child{margin-bottom:0}
 .social{margin:16px 0 0}
 .social a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:15px}
 .social a:hover,.social a:focus-visible{border-color:var(--blue);color:var(--blue)}
@@ -68,7 +70,12 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 <div class="wrap">
 <header>
   <h1>數學筆記與講義</h1>
-  <p class="lede">嗨，我是葉奕辰，中央大學數學系二年級，同時雙主修財務金融，目前擔任系代兼系學會會長。課餘喜歡打保齡球（雙手打法）。這裡放的是我修課時整理的講義，做成可以直接在瀏覽器上讀的網頁，有互動圖和可展開的解答，希望對一起修課的同學有幫助。</p>
+  <div class="lede">
+    <p>嗨，我是葉奕辰，中央數學系二年級，雙主修財金。</p>
+    <p>走進數學系是因為特殊選材，加修財金是因為我很喜歡錢（誠實）。大一很幸運有機會修書報討論，還跟著教授出國參加研討會見見世面，雖然我的學測英文只有 6 級分，全程靠勇氣撐住。</p>
+    <p>2026 年才開始學雙手打保齡球，還在努力讓每一球都丟進球道，運氣好的時候打過一次 279。朋友說我是大 E 人，上課會忍不住跟老師聊天，但做決定時意外地理性。</p>
+    <p>最近一邊準備期末考，一邊摸索量化交易，兩邊都還在學怎麼算機率。這裡放的是我修課時整理的講義，有寫錯的地方歡迎告訴我。</p>
+  </div>
   <p class="social"><a href="https://www.instagram.com/123abc_0422/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg>Instagram　@123abc_0422</a></p>
   <div class="hero" aria-hidden="true"><svg id="hero"></svg></div>
 </header>

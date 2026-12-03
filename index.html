@@ -112,6 +112,7 @@ a.card:focus-visible{outline:2px solid var(--c);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){a.card,a.card:hover{transition:none;transform:none}}
 .card h3{margin:0;font-size:19px;font-weight:500;line-height:1.35}
 .card p{margin:0;color:var(--mute);font-size:15px}
+.card p.credit{font-size:13px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .tags span{font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
 .go{margin-top:auto;padding-top:6px;font-size:14px;font-weight:500;color:var(--c)}
@@ -298,6 +299,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
       <div class="card wide">
         <h3>數學建模講義</h3>
         <p>從建模流程出發，一路講到一階、二階常微分方程的解法、平衡點穩定性，以及用 ODE 建立族群、氣候、彈簧與電路模型，最後進入變分法。</p>
+        <p class="credit">講義內容：中央大學數學系 洪盟凱老師（經老師同意整理成網頁）</p>
         <div class="tags"><span>一階 ODE</span><span>穩定性分析</span><span>二階線性 ODE</span><span>RLC 電路</span><span>Euler–Lagrange</span></div>
         <div class="links"><a class="go" href="modeling/">閱讀講義 →</a><a class="go" href="modeling/errata.pdf" target="_blank" rel="noopener">勘誤表（PDF）→</a></div>
       </div>

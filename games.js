@@ -7,10 +7,14 @@
   };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = id => document.getElementById(id);
+  // 只有尺寸改變時才重新配置畫布：iOS Safari 對畫布記憶體很敏感，每一格都重設尺寸可能讓畫布失效
   const setupCanvas = cv => {
-    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
+    const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    const g = cv._g || (cv._g = cv.getContext('2d'));
+    if (!g) return { g: null, W: 0, H: 0 };
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { g, W, H };
   };
 
@@ -46,7 +50,7 @@
     };
     const val = () => ({ board: +ctl.board.value, angle: +ctl.angle.value, speed: +ctl.speed.value, spin: +ctl.spin.value });
     const sync = () => { for (const k in ctl) outs[k].textContent = fmt[k](ctl[k].value); if (!anim) draw(null, 0); };
-    let shot = null, anim = 0, frame = 0, standing = Array(10).fill(true), rolls = [], fi = 0, ri = 0, over = false;
+    let shot = null, anim = 0, frame = 0, pending = null, standing = Array(10).fill(true), rolls = [], fi = 0, ri = 0, over = false;
 
     // 兩個視角：左邊是整條球道（比例固定，橫向放大），右邊是球瓶區放大圖（等比例）
     const DX0 = 17.85, DX1 = B.PIT_X + 0.2;
@@ -219,6 +223,11 @@
       }
     };
     const result = r => {
+      try { showResult(r); } catch (e) { console.error(e); }
+      try { advance(r); board(); } catch (e) { console.error(e); }
+      afterRoll();
+    };
+    const showResult = r => {
       const el = $('b-result');
       const left = r.down.map((d, k) => d ? null : k + 1).filter(Boolean);
       const first = ri === 0 || (fi === 9 && standing.every(Boolean));
@@ -228,9 +237,10 @@
       else el.textContent = `打倒 ${r.knocked} 支，剩 ${left.join('、')} 號瓶`;
       const R = r.real, a = Math.round(R.angle * 100) / 100;
       $('b-real').textContent = `這一球實際出手：第 ${R.board.toFixed(1)} 板、${a > 0 ? '往右 ' + a : a < 0 ? '往左 ' + (-a) : '正前方 0'}°、${R.speed.toFixed(1)} km/h、旋轉 ${R.spin.toFixed(1)}`;
-      advance(r);
-      board();
-      setTimeout(() => { if (!anim) { shot = null; draw(null, 0); } if (!over) $('b-roll').disabled = false; }, reduce ? 0 : 1100);
+    };
+    const afterRoll = () => {
+      pending = null;
+      setTimeout(() => { if (!anim) { shot = null; try { draw(null, 0); } catch (e) { console.error(e); } } if (!over) $('b-roll').disabled = false; }, reduce ? 0 : 1100);
     };
     const roll = () => {
       if (anim || over) return;
@@ -238,22 +248,35 @@
       shot = B.simulate(val(), standing);
       $('b-result').textContent = '　'; $('b-real').textContent = '　';
       if (reduce) { draw(shot.frames, shot.frames.length - 1); result(shot); return; }
-      frame = 0;
-      const tick = () => {
-        frame = Math.min(frame + 1, shot.frames.length - 1);
-        draw(shot.frames, frame);
-        if (frame < shot.frames.length - 1) anim = requestAnimationFrame(tick);
-        else { anim = 0; result(shot); }
+      // 依經過的時間決定畫哪一格；另外設一個保險計時器，萬一動畫被瀏覽器暫停也一定會結算
+      const F = shot.frames, t0 = performance.now(), cur = shot;
+      let done = false;
+      const finish = () => {
+        if (done || shot !== cur) return; done = true;
+        if (anim) cancelAnimationFrame(anim); anim = 0;
+        clearTimeout(guard);
+        try { draw(F, F.length - 1); } catch (e) { console.error(e); }
+        result(cur);
       };
+      const tick = now => {
+        if (done) return;
+        frame = Math.min(Math.floor((now - t0) / (1000 / 60)), F.length - 1);
+        try { draw(F, frame); } catch (e) { console.error(e); }
+        if (frame < F.length - 1) anim = requestAnimationFrame(tick); else finish();
+      };
+      const guard = setTimeout(finish, F.length * (1000 / 60) + 1500);
+      pending = finish;
       anim = requestAnimationFrame(tick);
     };
     const newGame = () => {
       if (anim) { cancelAnimationFrame(anim); anim = 0; }
+      pending = null;
       rolls = []; fi = 0; ri = 0; over = false; standing = Array(10).fill(true); shot = null;
       $('b-roll').disabled = false; $('b-result').textContent = '　'; $('b-real').textContent = '　';
       board(); draw(null, 0);
     };
     $('b-new').addEventListener('click', newGame);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && pending) pending(); });
     try { const best = +localStorage.getItem('bowl-best'); if (best) $('b-best').textContent = `最高分 ${best}`; } catch (e) {}
     for (const k in ctl) ctl[k].addEventListener('input', () => { shot = null; sync(); });
     $('b-roll').addEventListener('click', roll);

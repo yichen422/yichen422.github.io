@@ -50,7 +50,7 @@
     };
     const val = () => ({ board: +ctl.board.value, angle: +ctl.angle.value, speed: +ctl.speed.value, spin: +ctl.spin.value });
     const sync = () => { for (const k in ctl) outs[k].textContent = fmt[k](ctl[k].value); if (!anim) draw(null, 0); };
-    let shot = null, anim = 0, frame = 0, pending = null, standing = Array(10).fill(true), rolls = [], fi = 0, ri = 0, over = false;
+    let shot = null, anim = 0, frame = 0, pending = null, rollId = 0, standing = Array(10).fill(true), rolls = [], fi = 0, ri = 0, over = false;
 
     // 兩個視角：左邊是整條球道（比例固定，橫向放大），右邊是球瓶區放大圖（等比例）
     const DX0 = 17.85, DX1 = B.PIT_X + 0.2;
@@ -249,10 +249,10 @@
       $('b-result').textContent = '　'; $('b-real').textContent = '　';
       if (reduce) { draw(shot.frames, shot.frames.length - 1); result(shot); return; }
       // 依經過的時間決定畫哪一格；另外設一個保險計時器，萬一動畫被瀏覽器暫停也一定會結算
-      const F = shot.frames, t0 = performance.now(), cur = shot;
+      const F = shot.frames, t0 = performance.now(), cur = shot, id = ++rollId;
       let done = false;
       const finish = () => {
-        if (done || shot !== cur) return; done = true;
+        if (done || id !== rollId) return; done = true;
         if (anim) cancelAnimationFrame(anim); anim = 0;
         clearTimeout(guard);
         try { draw(F, F.length - 1); } catch (e) { console.error(e); }
@@ -271,17 +271,18 @@
     const newGame = () => {
       if (anim) { cancelAnimationFrame(anim); anim = 0; }
       pending = null;
-      rolls = []; fi = 0; ri = 0; over = false; standing = Array(10).fill(true); shot = null;
+      rollId++; rolls = []; fi = 0; ri = 0; over = false; standing = Array(10).fill(true); shot = null;
       $('b-roll').disabled = false; $('b-result').textContent = '　'; $('b-real').textContent = '　';
       board(); draw(null, 0);
     };
     $('b-new').addEventListener('click', newGame);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && pending) pending(); });
     try { const best = +localStorage.getItem('bowl-best'); if (best) $('b-best').textContent = `最高分 ${best}`; } catch (e) {}
-    for (const k in ctl) ctl[k].addEventListener('input', () => { shot = null; sync(); });
+    // 動畫進行中調整拉桿：只更新數值，不打斷這一球
+    for (const k in ctl) ctl[k].addEventListener('input', () => { if (!anim) shot = null; sync(); });
     $('b-roll').addEventListener('click', roll);
     $('b-preset').addEventListener('click', () => {
-      ctl.board.value = 10; ctl.angle.value = 0.5; ctl.speed.value = 29; ctl.spin.value = 7; shot = null; sync();
+      ctl.board.value = 10; ctl.angle.value = 0.5; ctl.speed.value = 29; ctl.spin.value = 7; if (!anim) shot = null; sync();
     });
     new ResizeObserver(() => { if (!anim) shot ? draw(shot.frames, shot.frames.length - 1) : draw(null, 0); }).observe(cv);
     sync(); board();

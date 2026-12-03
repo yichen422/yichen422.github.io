@@ -3,8 +3,12 @@
 (function (root) {
   const LANE_HALF = 0.527, BOARD = 1.054 / 39;
   const HEAD_X = 18.29, DECK_START = 18.0, PIT_X = 19.45, WALL = 0.62;
-  const OIL_C = 12.8, OIL_S = 6.0;   // 聖誕樹油圖：中間油最長（12.8 m），往兩側每離中線 1 m 就短 6 m
-  const OIL_END = OIL_C;
+  // 三層聖誕樹油圖：重油區（完全打滑）、薄油區（一點摩擦）、乾區（完整摩擦）
+  // 邊界都是 x = L − s|y|：中線最長，往兩側越短
+  const HEAVY_L = 11.0, HEAVY_S = 8.0, LIGHT_L = 13.4, LIGHT_S = 6.0, KAPPA = 0.35;
+  const OIL_C = LIGHT_L, OIL_S = LIGHT_S, OIL_END = LIGHT_L;
+  // 摩擦係數 μ(x, y)：0（重油）、KAPPA（薄油）、1（乾）
+  const mu = (x, y, d) => x < HEAVY_L + d - HEAVY_S * Math.abs(y) ? 0 : x < LIGHT_L + d - LIGHT_S * Math.abs(y) ? KAPPA : 1;
   const BR = 0.109, BM = 7.0;        // 球半徑、質量
   const PR = 0.06, PM = 1.55;        // 瓶半徑、質量
   const ROW = 0.264, COL = 0.1525;
@@ -24,7 +28,7 @@
       speed: o.speed + n * 0.5 * randn(),
       spin: Math.max(0, o.spin + n * 0.35 * randn())
     };
-    const oilC = OIL_C + n * 0.35 * randn();
+    const oilShift = n * 0.35 * randn();   // 整片油圖前後移動
     const y0 = LANE_HALF - real.board * BOARD;
     const v = real.speed / 3.6, th = real.angle * Math.PI / 180;
     const ball = { x: 0, y: y0, vx: v * Math.cos(th), vy: v * Math.sin(th), gutter: false };
@@ -38,7 +42,7 @@
     push();
     while (t < 6) {
       // ball
-      if (!ball.gutter && ball.x > oilC - OIL_S * Math.abs(ball.y) && ball.x < HEAD_X + 0.9) ball.vy -= hook * dt;
+      if (!ball.gutter && ball.x < HEAD_X + 0.9) ball.vy -= hook * mu(ball.x, ball.y, oilShift) * dt;
       ball.x += ball.vx * dt; ball.y += ball.vy * dt;
       if (!ball.gutter && ball.x > DECK_START && Math.abs(ball.y) > WALL - BR) { ball.y = Math.sign(ball.y) * (WALL - BR); ball.vy = -0.3 * ball.vy; }
       if (!ball.gutter && ball.x < DECK_START && Math.abs(ball.y) > LANE_HALF) {
@@ -65,7 +69,7 @@
     const down = pins.map((p, k) => !standing[k] || p.gone || Math.hypot(p.x - PIN0[k].x, p.y - PIN0[k].y) > 0.04);
     const knocked = pins.filter((p, k) => standing[k] && down[k]).length;
     const yAtHead = interpY(frames, HEAD_X);
-    return { frames, down, knocked, count: down.filter(Boolean).length, gutter: ball.gutter, yAtHead, real, oilC };
+    return { frames, down, knocked, count: down.filter(Boolean).length, gutter: ball.gutter, yAtHead, real, oilShift };
   }
 
   function interpY(frames, X) {
@@ -87,5 +91,5 @@
     b.vx += j * nx / mb; b.vy += j * ny / mb;
   }
 
-  root.Bowling = { simulate, PIN0, LANE_HALF, BOARD, HEAD_X, DECK_START, PIT_X, OIL_END, OIL_C, OIL_S, BR, PR, WALL };
+  root.Bowling = { simulate, mu, PIN0, LANE_HALF, BOARD, HEAD_X, DECK_START, PIT_X, OIL_END, OIL_C, OIL_S, HEAVY_L, HEAVY_S, LIGHT_L, LIGHT_S, KAPPA, BR, PR, WALL };
 })(typeof window !== 'undefined' ? window : globalThis);

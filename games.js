@@ -73,12 +73,17 @@
       g.fillStyle = C.wood; g.fillRect(X(x0), Y(-B.LANE_HALF), X(B.DECK_START) - X(x0), 2 * B.LANE_HALF * sy);
       g.fillStyle = C.wood2;
       for (let k = 0; k < 39; k += 2) g.fillRect(X(x0), Y(-B.LANE_HALF + k * B.BOARD), X(B.DECK_START) - X(x0), B.BOARD * sy);
-      if (full) {   // 聖誕樹油圖
-        const H = B.LANE_HALF, xe = B.OIL_C - B.OIL_S * H;
-        g.fillStyle = 'rgba(143,180,255,.13)';
-        g.beginPath(); g.moveTo(X(0), Y(-H)); g.lineTo(X(xe), Y(-H)); g.lineTo(X(B.OIL_C), Y(0)); g.lineTo(X(xe), Y(H)); g.lineTo(X(0), Y(H)); g.closePath(); g.fill();
-        g.setLineDash([3, 4]); g.strokeStyle = 'rgba(143,180,255,.5)';
-        g.beginPath(); g.moveTo(X(xe), Y(-H)); g.lineTo(X(B.OIL_C), Y(0)); g.lineTo(X(xe), Y(H)); g.stroke(); g.setLineDash([]);
+      if (full) {   // 三層聖誕樹油圖：薄油區在外、重油區在內
+        const H = B.LANE_HALF;
+        const tree = (L, S, fill, stroke) => {
+          const xe = L - S * H;
+          g.fillStyle = fill;
+          g.beginPath(); g.moveTo(X(0), Y(-H)); g.lineTo(X(xe), Y(-H)); g.lineTo(X(L), Y(0)); g.lineTo(X(xe), Y(H)); g.lineTo(X(0), Y(H)); g.closePath(); g.fill();
+          g.setLineDash([3, 4]); g.strokeStyle = stroke;
+          g.beginPath(); g.moveTo(X(xe), Y(-H)); g.lineTo(X(L), Y(0)); g.lineTo(X(xe), Y(H)); g.stroke(); g.setLineDash([]);
+        };
+        tree(B.LIGHT_L, B.LIGHT_S, 'rgba(143,180,255,.10)', 'rgba(143,180,255,.45)');
+        tree(B.HEAVY_L, B.HEAVY_S, 'rgba(143,180,255,.16)', 'rgba(143,180,255,.7)');
       }
       g.fillStyle = '#000'; g.fillRect(X(B.PIT_X), Y(-B.WALL), X(DX1) - X(B.PIT_X), 2 * B.WALL * sy);
     };
@@ -119,7 +124,11 @@
 
       g.fillStyle = C.mute; g.font = '11px Inter, "Noto Sans TC", sans-serif'; g.textAlign = 'left';
       const ty = L.Y(-B.WALL) - 6;
-      if (L.w > 300) { g.fillText('油圖（聖誕樹形）：球直直走', L.X(0.3), ty); g.fillText('乾區：開始轉彎', L.X(B.OIL_C - B.OIL_S * B.LANE_HALF) + 4, ty); }
+      if (L.w > 300) {
+        g.fillText('重油：打滑', L.X(0.3), ty);
+        g.fillText('薄油：微轉', L.X(B.HEAVY_L - B.HEAVY_S * B.LANE_HALF) + 4, ty);
+        g.fillText('乾區：大轉', L.X(B.LIGHT_L - B.LIGHT_S * B.LANE_HALF) + 4, ty);
+      }
       g.textAlign = 'center'; g.fillText('球瓶區放大', Z.X((DX0 + DX1) / 2), Z.Y(-B.WALL) - 5); g.textAlign = 'left';
       // 放大框位置提示
       g.strokeStyle = 'rgba(236,235,240,.25)'; g.strokeRect(L.X(DX0), L.Y(-B.WALL), L.X(DX1) - L.X(DX0), 2 * B.WALL * L.sy);
@@ -282,7 +291,7 @@
     for (const k in ctl) ctl[k].addEventListener('input', () => { if (!anim) shot = null; sync(); });
     $('b-roll').addEventListener('click', roll);
     $('b-preset').addEventListener('click', () => {
-      ctl.board.value = 10; ctl.angle.value = 0.5; ctl.speed.value = 29; ctl.spin.value = 7; if (!anim) shot = null; sync();
+      ctl.board.value = 17; ctl.angle.value = 1.75; ctl.speed.value = 29; ctl.spin.value = 9; if (!anim) shot = null; sync();
     });
     new ResizeObserver(() => { if (!anim) shot ? draw(shot.frames, shot.frames.length - 1) : draw(null, 0); }).observe(cv);
     sync(); board();

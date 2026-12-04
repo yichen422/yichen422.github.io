@@ -83,7 +83,7 @@ details.tbl summary{cursor:pointer;padding:12px 0;font-size:15px;min-height:44px
 .tbl small.sub{display:block;color:var(--mute);font-size:12px;margin-top:2px;white-space:normal}
 .tbl td{vertical-align:top}
 .tbl td:nth-child(3){white-space:normal}
-@media(max-width:640px){#rows~* .cat,details.tbl .cat{display:none}.tbl th,.tbl td{padding:7px 6px}}
+@media(max-width:640px){details.tbl .cat{display:none}.tbl th,.tbl td{padding:7px 5px}.tbl table{font-size:13px}}
 .tbl tfoot td{font-weight:600}
 footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(--line);margin-top:48px}
 </style>
@@ -172,20 +172,16 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
         </div>
       </div>
       <details class="tbl" style="margin-top:16px">
-        <summary>查看支出明細（同一件事的支出合併成一筆）</summary>
+        <summary>查看收支明細（同一件事的收入和支出寫在同一筆）</summary>
         <div class="tbl-wrap"><table>
-          <thead><tr><th>月份</th><th class="cat">分類</th><th>項目</th><th class="n">金額（元）</th></tr></thead>
+          <thead><tr><th>月份</th><th class="cat">分類</th><th>項目</th><th class="n">收入</th><th class="n">支出</th></tr></thead>
           <tbody id="rows"></tbody>
-          <tfoot><tr><td>合計</td><td class="cat"></td><td></td><td class="n">109,831</td></tr></tfoot>
+          <tfoot>
+            <tr><td>合計</td><td class="cat"></td><td></td><td class="n">141,200</td><td class="n">109,831</td></tr>
+            <tr><td>結餘</td><td class="cat"></td><td></td><td class="n" colspan="2">31,369</td></tr>
+          </tfoot>
         </table></div>
-      </details>
-      <details class="tbl" style="margin-top:12px">
-        <summary>收入來源</summary>
-        <div class="tbl-wrap"><table>
-          <thead><tr><th>來源</th><th class="n">金額（元）</th><th class="n">占比</th></tr></thead>
-          <tbody id="inc"></tbody>
-          <tfoot><tr><td>合計</td><td class="n">141,200</td><td class="n">100%</td></tr></tfoot>
-        </table></div>
+        <p class="note" style="padding-bottom:14px">單位：新台幣（元）。</p>
       </details>
     </section>
   </main>
@@ -194,9 +190,10 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
 </div>
 <script>
 (function(){
-  var EXP=[["2026/09","團康活動","合力建塔團康遊戲",[["遊戲材料",3193],["五金",338]]],["2026/09","茶會茶點","茶會",[["點心",728],["飲料",1650]]],["2026/09","新生週","新生週三天午餐",[["Day 1",8000],["Day 2",5120],["Day 2 素食",300],["Day 3",6500],["Day 3 追加",362]]],["2026/10","體育競賽","資電杯",3000],["2026/10","系服院服","理學院院服",6400],["2026/10","系服院服","數學系系服及加購商品",53180],["2026/11","體育競賽","運動會吉祥物",500],["2026/11","器材用品","桌遊、撲克牌",250],["2026/11","茶會茶點","系學會茶點",1550],["2026/11","耶誕晚會","耶誕晚會",[["活動支出",16310],["聖誕節裝飾",450]]],["2026/12","器材用品","冰箱",2000]];
-  EXP.forEach(function(r){if(typeof r[3]!=="number"){r[4]=r[3];r[3]=r[3].reduce(function(a,x){return a+x[1]},0)}});
-  var INC=[["系費",100800],["商品銷售",28200],["系辦餐費補助",9000],["教授贊助",2000],["耶誕晚會入場費",1200]];
+  // [月份, 分類, 項目, 收入細項, 支出細項]；細項為數字或 [名稱, 金額] 陣列
+  var ROWS=[["9 月","系費","系費",[["2,400 × 42 人",100800]],0],["9 月","團康活動","合力建塔團康遊戲",0,[["遊戲材料",3193],["五金",338]]],["9 月","茶會茶點","茶會",0,[["點心",728],["飲料",1650]]],["9 月","新生週","新生週三天午餐",0,[["Day 1",8000],["Day 2",5120],["Day 2 素食",300],["Day 3",6500],["Day 3 追加",362]]],["10 月","體育競賽","資電杯",0,3000],["10 月","系服院服","理學院院服",0,6400],["10–11 月","系服院服","數學系系服及加購商品",[["加購商品銷售",28200]],[["系服及加購商品",53180]]],["11 月","贊助補助","教授贊助",2000,0],["11 月","贊助補助","系辦補助餐費",9000,0],["11 月","體育競賽","運動會吉祥物",0,500],["11 月","器材用品","桌遊、撲克牌",0,250],["11 月","茶會茶點","系學會茶點",0,1550],["11 月","耶誕晚會","耶誕晚會",[["入場費",1200]],[["活動支出",16310],["聖誕節裝飾",450]]],["12 月","器材用品","冰箱",0,2000]];
+  var sum=function(v){return typeof v==="number"?v:v.reduce(function(a,x){return a+x[1]},0)};
+  var EXP=ROWS.filter(function(r){return sum(r[4])>0}).map(function(r){return [r[0],r[1],r[2],sum(r[4])]});
   var fmt=function(n){return n.toLocaleString("en-US")};
   var total=0,cat={};
   EXP.forEach(function(r){total+=r[3];cat[r[1]]=(cat[r[1]]||0)+r[3]});
@@ -223,9 +220,14 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
     [p,li].forEach(function(el){["pointerenter","focus"].forEach(function(e){el.addEventListener(e,function(){hl(k)})});["pointerleave","blur"].forEach(function(e){el.addEventListener(e,function(){hl(-1)})})});
   });
   var tb=document.getElementById("rows");
-  EXP.forEach(function(r){var tr=document.createElement("tr");[(+r[0].slice(5))+" 月",r[1],r[2],fmt(r[3])].forEach(function(t,k){var td=document.createElement("td");td.textContent=t;if(k===3)td.className="n";if(k===1)td.className="cat";if(k===2&&r[4]){var d=document.createElement("small");d.className="sub";d.textContent=r[4].map(function(x){return x[0]+" "+fmt(x[1])}).join("、");td.append(d)}tr.append(td)});tb.append(tr)});
-  var ti=document.getElementById("inc"),itot=0;INC.forEach(function(r){itot+=r[1]});
-  INC.forEach(function(r){var tr=document.createElement("tr");[r[0],fmt(r[1]),(r[1]/itot*100).toFixed(1)+"%"].forEach(function(t,k){var td=document.createElement("td");td.textContent=t;if(k)td.className="n";tr.append(td)});ti.append(tr)});
+  ROWS.forEach(function(r){var tr=document.createElement("tr"),inc=sum(r[3]),exp=sum(r[4]);
+    [r[0],r[1],r[2],inc?fmt(inc):"",exp?fmt(exp):""].forEach(function(t,k){var td=document.createElement("td");td.textContent=t;if(k>2)td.className="n";if(k===1)td.className="cat";tr.append(td)});
+    var list=function(v){return v.length>1?v.map(function(x){return x[0]+" "+fmt(x[1])}).join("、"):v[0][0]};
+    var subs=[];if(typeof r[3]!=="number")subs.push((exp?"收入：":"")+list(r[3]));
+    if(typeof r[4]!=="number"&&r[4].length>1)subs.push((inc?"支出：":"")+list(r[4]));
+    if(inc&&exp)subs.push("扣掉收入後實際支出 "+fmt(exp-inc));
+    subs.forEach(function(t){var d=document.createElement("small");d.className="sub";d.textContent=t;tr.children[2].append(d)});
+    tb.append(tr)});
 })();
 </script>
 </body>

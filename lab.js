@@ -58,7 +58,7 @@
   // 折線圖：o = { n, series:[{name,color,v,w,alpha}], yMin, yMax, xTicks:[{i,label}], shade(i), band:{lo,hi,color}, hover, endLabels }
   const lineChart = (cv, o) => {
     const { g, W, H } = setupCanvas(cv); if (!W) return null;
-    const pl = 46, pr = o.endLabels ? 74 : 12, pt = 10, pb = 22, iw = W - pl - pr, ih = H - pt - pb;
+    const pl = 46, pr = o.pr ?? (o.endLabels ? 74 : 12), pt = 10, pb = 22, iw = W - pl - pr, ih = H - pt - pb;
     const X = i => pl + (o.n > 1 ? i / (o.n - 1) : 0) * iw;
     const Y = v => pt + (1 - (v - o.yMin) / (o.yMax - o.yMin)) * ih;
     g.clearRect(0, 0, W, H); g.font = FONT; g.lineJoin = 'round'; g.lineCap = 'round';
@@ -390,7 +390,7 @@
         if (!R) return null; let lo = Infinity, hi = -Infinity; for (let k = 0; k < R.n; k++) { lo = Math.min(lo, R.P[k]); hi = Math.max(hi, R.P[k]); }
         const pad = (hi - lo) * 0.06;
         const series = R.isLev ? [{ color: '#b9b8c2', v: R.P, w: 1.5 }, { color: C.s4, v: R.m1, w: 1.5 }] : [{ color: '#b9b8c2', v: R.P, w: 1.5 }, { color: C.s3, v: R.m1, w: 1.5 }, { color: C.s4, v: R.m2, w: 1.5 }];
-        return lineChart(px, { n: R.n, yMin: lo - pad, yMax: hi + pad, xTicks: xt(), hover: h, shade: k => R.callK == null || k <= R.callK ? R.on[k] : 0, series,
+        return lineChart(px, { n: R.n, pr: 74, yMin: lo - pad, yMax: hi + pad, xTicks: xt(), hover: h, shade: k => R.callK == null || k <= R.callK ? R.on[k] : 0, series,
           marks: R.callK != null ? [{ i: R.callK, v: R.P[R.callK], text: `斷頭 ${TX.label(R.i0 + R.callK)}` }] : [] });
       }, k => [TX.label(R.i0 + k) + (R.isLev ? `・持有 ${(R.on[k] ? R.hi : R.lo).toFixed(1)} 倍` : R.on[k] ? '・持有中' : '・空手'),
         R.isLev ? [['#b9b8c2', '加權指數', nf(R.P[k])], [C.s4, `${R.N} 日線`, nf(R.m1[k])]]

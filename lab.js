@@ -274,7 +274,16 @@
     let t = Date.UTC(+d0.slice(0, 4), +d0.slice(4, 6) - 1, +d0.slice(6, 8)); const time = [t];
     for (const ch of gaps) { t += parseInt(ch, 36) * 864e5; time.push(t); }
     const label = i => { const d = new Date(time[i]); return `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
-    return { close, time, label, n: close.length };
+    const T = { close, time, label, n: close.length };
+    // 把網站內建資料之後的新交易日接上去：rows = [[yyyymmdd, 收盤], ...]
+    T.extend = rows => {
+      let added = 0;
+      rows.forEach(([d, c]) => { const t = Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100);
+        if (t > T.time[T.n - 1] && c > 0) { T.time.push(t); T.close.push(c); T.n++; added++; } });
+      return added;
+    };
+    T.ymd = () => { const d = new Date(T.time[T.n - 1]); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
+    return T;
   })();
   const yearTicks = (i0, i1) => {
     const out = [], span = (TX.time[i1] - TX.time[i0]) / 864e5 / 365.25, every = span > 8 ? 2 : 1;
@@ -289,7 +298,10 @@
     const eq = $('bt-eq'), px = $('bt-px');
     if (eq && TX) {
       const ctl = { strat: $('bt-strat'), ma: $('bt-ma'), hi: $('bt-hi'), lo: $('bt-lo'), s: $('bt-short'), l: $('bt-long'), per: $('bt-period'), cost: $('bt-cost') };
-      const pre = [0]; TX.close.forEach(v => pre.push(pre[pre.length - 1] + v));
+      let pre = [];
+      const rebuild = () => { pre = [0]; TX.close.forEach(v => pre.push(pre[pre.length - 1] + v)); };
+      rebuild();
+      addEventListener('taiex-updated', () => { rebuild(); run(); if (OF) runOF(); });
       const sma = (i, k) => i + 1 < k ? NaN : (pre[i + 1] - pre[i + 1 - k]) / k;
       const BUY = 0.001425, SELL = 0.001425 + 0.001;   // 手續費 0.1425%；賣出另收 ETF 證交稅 0.1%
       const RATE = 0.065;                               // 融資年利率 6.5%（券商常見 6.45%–6.5%）
@@ -489,14 +501,15 @@
       let R = null;
       // 用台股 2015–2026 的日報酬估計 μ 和 σ
       let est = null;
-      if (TX) {
+      const estimate = () => {
         let m = 0, m2 = 0; const n = TX.n - 1;
         for (let i = 1; i < TX.n; i++) { const r = Math.log(TX.close[i] / TX.close[i - 1]); m += r; m2 += r * r; }
         const mean = m / n, sd = Math.sqrt(m2 / n - mean * mean), years = (TX.time[TX.n - 1] - TX.time[0]) / 864e5 / 365.25, perYear = n / years;
         const sig = sd * Math.sqrt(perYear), mu = mean * perYear + sig * sig / 2;
         est = { mu, sig };
-        $('gbm-est').textContent = `台股加權指數 2015–2026 的日報酬估計：μ ≈ ${(mu * 100).toFixed(1)}%、σ ≈ ${(sig * 100).toFixed(1)}%（不含股息）`;
-      }
+        $('gbm-est').textContent = `台股加權指數 ${TX.label(0)}–${TX.label(TX.n - 1)} 的日報酬估計：μ ≈ ${(mu * 100).toFixed(1)}%、σ ≈ ${(sig * 100).toFixed(1)}%（不含股息）`;
+      };
+      if (TX) { estimate(); addEventListener('taiex-updated', estimate); }
       const sim = () => {
         const mu = +ctl.mu.value / 100, sig = +ctl.sig.value / 100, T = +ctl.T.value, N = +ctl.N.value;
         $('gbm-mu-v').textContent = (mu >= 0 ? '' : '−') + Math.abs(mu * 100).toFixed(0) + '% / 年';
@@ -564,5 +577,15 @@
       $('t-gbm').addEventListener('click', () => requestAnimationFrame(() => { H.redraw(); drawHist(); }));
       sim();
     }
+  }
+
+  /* ---------- 自動補上最新的台股資料 ---------- */
+  // 網站內建資料只到 2026/12/4；之後的交易日由後端向證交所抓（同一小時內只抓一次），這裡接上去
+  if (TX && window.SCORE_API) {
+    const asof = () => { const el = $('tx-asof'); if (el) el.textContent = `資料到 ${TX.label(TX.n - 1)}。`; };
+    asof();
+    fetch(window.SCORE_API + '?tx=' + TX.ymd()).then(r => r.json()).then(j => {
+      if (j && j.ok && Array.isArray(j.tx) && TX.extend(j.tx)) { asof(); dispatchEvent(new Event('taiex-updated')); }
+    }).catch(e => console.error(e));
   }
 }

@@ -419,11 +419,15 @@
         const G = grids[ctl.strat.value]();
         const ret = x => x[x.length - 1] / 100 - 1;
         const bTr = ret(engine(() => 1, A0, MID, true).E), bTe = ret(engine(() => 1, MID, END, true).E);
-        const tr = [], te = [];
-        G.rows.forEach((rv, r) => { tr[r] = []; te[r] = []; G.cols.forEach((cv, c) => {
+        const tr = [], te = [], trC = [], teC = [];   // trC/teC：被斷頭的日期（沒有就是 null）
+        G.rows.forEach((rv, r) => { tr[r] = []; te[r] = []; trC[r] = []; teC[r] = []; G.cols.forEach((cv, c) => {
+          trC[r][c] = teC[r][c] = null;
           if (!G.valid(rv, cv)) { tr[r][c] = te[r][c] = null; return; }
           const pos = G.pos(rv, cv), sg = G.sig ? G.sig(rv, cv) : pos;
-          tr[r][c] = engine(pos, A0, MID, true, sg).final / 100 - 1; te[r][c] = engine(pos, MID, END, true, sg).final / 100 - 1;
+          const x = engine(pos, A0, MID, true, sg), y = engine(pos, MID, END, true, sg);
+          tr[r][c] = x.final / 100 - 1; te[r][c] = y.final / 100 - 1;
+          if (x.callK != null) trC[r][c] = TX.label(A0 + x.callK);
+          if (y.callK != null) teC[r][c] = TX.label(MID + y.callK);
         }); });
         const ranks = data => { const v = []; data.forEach((row, r) => row.forEach((x, c) => { if (x != null) v.push([x, r, c]); })); v.sort((p, q) => q[0] - p[0]);
           const out = data.map(row => row.map(() => null)); v.forEach(([, r, c], k) => { out[r][c] = k + 1; }); return out; };
@@ -433,15 +437,17 @@
         const x = [], y = []; rTr.forEach((row, r) => row.forEach((v, c) => { if (v != null) { x.push(v); y.push(rTe[r][c]); } }));
         const m = (total + 1) / 2; let nu = 0, dx = 0, dy = 0; x.forEach((v, i) => { nu += (v - m) * (y[i] - m); dx += (v - m) ** 2; dy += (y[i] - m) ** 2; });
         const cur = [nearest(G.rows, G.cur[0]), nearest(G.cols, G.cur[1])];
-        OF = { G, tr, te, rTr, rTe, bTr, bTe, best, total, cur, rho: nu / Math.sqrt(dx * dy) };
+        OF = { G, tr, te, trC, teC, rTr, rTe, bTr, bTe, best, total, cur, rho: nu / Math.sqrt(dx * dy) };
+        const nTrC = trC.flat().filter(Boolean).length, nTeC = teC.flat().filter(Boolean).length;
         const [br, bc] = best, [cr, cc] = cur, L = G.label;
         const curOk = tr[cr][cc] != null;
         $('of-out').innerHTML = '';
         const p = document.createElement('p'); p.className = 'bt-sum';
         p.textContent = `在 2016–2020 年（訓練資料）試了 ${total} 組參數，最賺的是 ${L(G.rows[br], G.cols[bc])}，報酬 ${pct(tr[br][bc])}（大盤 ${pct(bTr)}）。` +
-          `同一組拿到 2021–2026 年（測試資料）：報酬 ${pct(te[br][bc])}（大盤 ${pct(bTe)}），在 ${total} 組裡排第 ${rTe[br][bc]} 名。` +
+          `同一組拿到 2021–2026 年（測試資料）：${teC[br][bc] ? `在 ${teC[br][bc]} 被斷頭，` : ''}報酬 ${pct(te[br][bc])}（大盤 ${pct(bTe)}），在 ${total} 組裡排第 ${rTe[br][bc]} 名。` +
+          (nTrC || nTeC ? `被斷頭的組合（圖上打叉）：訓練期間 ${nTrC} 組、測試期間 ${nTeC} 組，報酬算到斷頭當天為止。` : '這次沒有任何一組被斷頭。') +
           `兩段期間的排名相關係數（Spearman）是 ${OF.rho.toFixed(2).replace('-', '−')}。` +
-          (curOk ? `你現在上面選的 ${L(G.rows[cr], G.cols[cc])}：訓練期間 ${pct(tr[cr][cc])}、排第 ${rTr[cr][cc]} 名，測試期間 ${pct(te[cr][cc])}、排第 ${rTe[cr][cc]} 名。` : '');
+          (curOk ? `你現在上面選的 ${L(G.rows[cr], G.cols[cc])}：訓練期間 ${trC[cr][cc] ? `${trC[cr][cc]} 斷頭、` : ''}${pct(tr[cr][cc])}、排第 ${rTr[cr][cc]} 名，測試期間 ${teC[cr][cc] ? `${teC[cr][cc]} 斷頭、` : ''}${pct(te[cr][cc])}、排第 ${rTe[cr][cc]} 名。` : '');
         $('of-out').append(p);
         $('of-what').textContent = G.what;
         $('of-ylab').textContent = `縱軸：${G.rowName}`;
@@ -452,11 +458,14 @@
         return `rgb(${mid.map((x, i) => Math.round(x + (to[i] - x) * a)).join(',')})`;
       };
       const mapGeo = cv => { const { g, W, H } = setupCanvas(cv); const G = OF.G, pl = 40, pt = 6, pb = 30; return { g, W, H, pl, pt, pb, cw: (W - pl - 4) / G.cols.length, ch: (H - pt - pb) / G.rows.length }; };
-      const drawMap = (cv, data, rk) => {
+      const drawMap = (cv, data, rk, calls) => {
         const M = mapGeo(cv); if (!M.W) return; const { g, W, H, pl, pt, cw, ch } = M, G = OF.G;
         g.clearRect(0, 0, W, H); g.font = FONT;
         G.rows.forEach((_, r) => G.cols.forEach((_, c) => { if (data[r][c] == null) return;
           g.fillStyle = div(1 - 2 * (rk[r][c] - 1) / (OF.total - 1), 1); g.fillRect(pl + c * cw + 1, pt + r * ch + 1, cw - 2, ch - 2); }));
+        g.strokeStyle = 'rgba(236,235,240,.85)'; g.lineWidth = 1.5;   // 被斷頭的格子打叉
+        G.rows.forEach((_, r) => G.cols.forEach((_, c) => { if (!calls[r][c]) return; const x0 = pl + c * cw + 3, y0 = pt + r * ch + 3, x1 = pl + (c + 1) * cw - 3, y1 = pt + (r + 1) * ch - 3;
+          g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.moveTo(x1, y0); g.lineTo(x0, y1); g.stroke(); }));
         const [br, bc] = OF.best, [cr, cc] = OF.cur;
         g.strokeStyle = C.ink; g.lineWidth = 2; g.strokeRect(pl + bc * cw + 0.5, pt + br * ch + 0.5, cw - 1, ch - 1);
         if (data[cr][cc] != null) { g.fillStyle = C.ink; g.beginPath(); g.arc(pl + (cc + 0.5) * cw, pt + (cr + 0.5) * ch, Math.min(4, cw / 3, ch / 3), 0, 7); g.fill(); }
@@ -468,17 +477,17 @@
         G.cols.forEach((v, c) => { if (c % cs === 0) g.fillText(v, pl + (c + 0.5) * cw, pt + G.rows.length * ch + 4); });
         g.fillText(G.colName, pl + (W - pl) / 2, H - 13);
       };
-      const drawOF = () => { if (!OF) return; drawMap($('of-tr'), OF.tr, OF.rTr); drawMap($('of-te'), OF.te, OF.rTe); };
+      const drawOF = () => { if (!OF) return; drawMap($('of-tr'), OF.tr, OF.rTr, OF.trC); drawMap($('of-te'), OF.te, OF.rTe, OF.teC); };
       ['of-tr', 'of-te'].forEach(id => {
         const cv = $(id);
         cv.addEventListener('pointermove', e => {
           if (!OF) return; const M = mapGeo(cv), r0 = cv.getBoundingClientRect(), G = OF.G;
           const c = Math.floor((e.clientX - r0.left - M.pl) / M.cw), r = Math.floor((e.clientY - r0.top - M.pt) / M.ch);
-          const tr = id === 'of-tr', data = tr ? OF.tr : OF.te, base = tr ? OF.bTr : OF.bTe, rk = tr ? OF.rTr : OF.rTe;
+          const tr = id === 'of-tr', data = tr ? OF.tr : OF.te, base = tr ? OF.bTr : OF.bTe, rk = tr ? OF.rTr : OF.rTe, calls = tr ? OF.trC : OF.teC;
           if (r < 0 || c < 0 || r >= G.rows.length || c >= G.cols.length || data[r][c] == null) { ofHover = null; hideTip(); drawOF(); return; }
           ofHover = { cv, r, c }; drawOF();
           showTip(e.clientX, e.clientY, `${G.label(G.rows[r], G.cols[c])}・${tr ? '訓練 2016–2020' : '測試 2021–2026'}`,
-            [[div(1 - 2 * (rk[r][c] - 1) / (OF.total - 1), 1), '策略報酬', pct(data[r][c])], ['#9a99a6', '排名', `第 ${rk[r][c]} / ${OF.total} 名`], [C.s2, '同期間大盤', pct(base)]]);
+            [[div(1 - 2 * (rk[r][c] - 1) / (OF.total - 1), 1), '策略報酬', pct(data[r][c])], ['#9a99a6', '排名', `第 ${rk[r][c]} / ${OF.total} 名`], [C.s2, '同期間大盤', pct(base)], ...(calls[r][c] ? [['#eb6263', '斷頭', calls[r][c]]] : [])]);
         });
         cv.addEventListener('pointerleave', () => { ofHover = null; hideTip(); drawOF(); });
       });

@@ -251,7 +251,7 @@
       cv.addEventListener('contextmenu', e => { e.preventDefault(); add(e, 1 - cls); });
       new ResizeObserver(() => { if (model) draw(); }).observe(cv);
       // 第一次看到這個分頁才開始訓練
-      sync(); load('circle');
+      sync(); build(); evalAll(); draw(); stats();   // 一開始是空的，讓使用者自己點或選範例
       new IntersectionObserver(es => { if (!started && es.some(x => x.isIntersecting) && shown(cv)) { started = true; setRun(!reduce); } }).observe(cv);
       $('t-nn').addEventListener('click', () => { if (!started) { started = true; setRun(!reduce); } else draw(); });
     }

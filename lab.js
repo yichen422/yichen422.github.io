@@ -101,7 +101,7 @@
     }
     (o.marks || []).forEach(m => {   // 事件標記（例如斷頭）：直線＋圓點＋文字
       const x = X(m.i), y = Y(m.v);
-      const col = m.color || '#eb6263', icon = m.icon ?? '⚠ ', ty = m.line === false ? Math.max(pt, y - 26) : pt + 4 + (m.row || 0) * 20;
+      const col = m.color || '#eb6263', icon = m.icon ?? '⚠ ', ty = m.line === false ? (m.below ? Math.min(pt + ih - 16, y + 10) : Math.max(pt, y - 26)) : pt + 4 + (m.row || 0) * 20;
       if (m.line !== false) { g.strokeStyle = m.color ? 'rgba(236,235,240,.35)' : 'rgba(235,98,99,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(x) + 0.5, pt); g.lineTo(Math.round(x) + 0.5, pt + ih); g.stroke(); }
       g.fillStyle = C.card; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
       g.fillStyle = col; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
@@ -417,19 +417,23 @@
           (Math.abs(mu - need) < 0.003 ? `現在的 μ 剛好差不多，正 2 和指數的中位數幾乎一樣，但正 2 的波動大一倍。` : mu > need ? `現在的 μ 有超過，所以正 2 的中位數比較高。` : `現在的 μ 不夠，所以正 2 的中位數反而比較低。`) +
           `凱利公式算出最佳槓桿是 ${kelly.toFixed(2)} 倍${kelly === 0 ? '，也就是在這組假設下連股票都不該買' : kelly < 1 ? '，比 1 倍還低：一部分放現金比全部買指數好' : '；它的中位數最高，但 5% 分位數也最慘，代價是更大的波動'}。` +
           (cols[1].mean > cols[0].mean && cols[1].m < cols[0].m ? '注意：正 2 的平均數比較高、中位數卻比較低，平均是被少數大賺的情況拉高的。' : '');
-        const B = 81, bs = Array.from({ length: B }, (_, k) => k / 20), gv = bs.map(b => b * mu - Math.max(0, b - 1) * c - b * b * s2 / 2);
-        LV = { bs, gv, kelly, mu, c, s2 };
+        // 橫軸跟著最佳槓桿縮放：大約畫到 β* 的兩倍，看得到拋物線的頂點和右邊往下掉的部分
+        const xmax = Math.min(20, Math.max(3, Math.ceil(kelly * 2))), B = 161, step = xmax / (B - 1);
+        const bs = Array.from({ length: B }, (_, k) => k * step), gv = bs.map(b => b * mu - Math.max(0, b - 1) * c - b * b * s2 / 2);
+        LV = { bs, gv, kelly, mu, c, s2, xmax, step, B };
         gH.redraw();
       };
       const gAt = b => b * LV.mu - Math.max(0, b - 1) * LV.c - b * b * LV.s2 / 2;
       const gH = gG ? hoverable(gG, h => {
         if (!LV) return null; const lo = Math.min(...LV.gv), hi = Math.max(...LV.gv), pad = (hi - lo) * 0.15 || 0.01;
-        const marks = [{ i: 20, v: gAt(1), text: `1 倍 ${pct(gAt(1))}`, color: C.s1, icon: '', line: false }, { i: 40, v: gAt(2), text: `正 2 ${pct(gAt(2))}`, color: C.s2, icon: '', line: false, row: 1 }];
-        if (LV.kelly >= 0 && LV.kelly <= 4 && Math.abs(LV.kelly - 1) > 0.05 && Math.abs(LV.kelly - 2) > 0.05) marks.push({ i: Math.round(LV.kelly * 20), v: gAt(Math.round(LV.kelly * 20) / 20), text: `凱利 ${LV.kelly.toFixed(2)} 倍`, color: C.ink, icon: '', row: 2 });
-        return lineChart(gG, { n: B, yMin: Math.min(lo - pad, -0.02), yMax: hi + pad, ref: 0, hover: h, xTicks: [0, 1, 2, 3, 4].map(b => ({ i: b * 20, label: b + ' 倍' })),
+        const at = b => Math.round(b / LV.step), close = (a, b) => Math.abs(at(a) - at(b)) < 4;
+        const crowd = (at(2) - at(1)) / LV.B < 0.15;   // 1 倍和正 2 靠太近時，把 1 倍的標籤放到點的下方
+        const marks = [{ i: at(1), v: gAt(1), text: `1 倍 ${pct(gAt(1))}`, color: C.s1, icon: '', line: false, below: crowd }, { i: at(2), v: gAt(2), text: `正 2 ${pct(gAt(2))}`, color: C.s2, icon: '', line: false, row: 1 }];
+        if (!close(LV.kelly, 1) && !close(LV.kelly, 2)) marks.push({ i: at(LV.kelly), v: gAt(at(LV.kelly) * LV.step), text: `最佳槓桿 ${LV.kelly.toFixed(2)} 倍`, color: C.ink, icon: '', row: 2 });
+        const ticks = niceTicks(0, LV.xmax, 5).filter(b => b <= LV.xmax + 1e-9);
+        return lineChart(gG, { n: LV.B, yMin: Math.min(lo - pad, -0.02), yMax: hi + pad, ref: 0, hover: h, xTicks: ticks.map(b => ({ i: at(b), label: b + ' 倍' })),
           series: [{ name: 'g', color: C.s1, v: LV.gv.map(v => v * 100 / 100) }], marks, yPct: true });
       }, k => [`槓桿 ${LV.bs[k].toFixed(2)} 倍`, [[C.s1, '中位數年成長率', pct(LV.gv[k])]]]) : null;
-      const B = 81;
       if (gG) { $('lev-c').addEventListener('input', lev); new ResizeObserver(() => gH && gH.redraw()).observe(gG); $('lev2').addEventListener('toggle', () => gH.redraw()); }
       const sim = () => {
         const mu = +ctl.mu.value / 100, sig = +ctl.sig.value / 100, T = +ctl.T.value, N = +ctl.N.value;

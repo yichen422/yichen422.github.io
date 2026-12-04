@@ -54,7 +54,7 @@
     box.innerHTML = `<button type="button" class="btn pri lb-open">${esc(label)}</button>`;
     box.hidden = false;
     box.querySelector('.lb-open').addEventListener('click', () => {
-      box.innerHTML = `<form class="lb-form"><label>暱稱 <input maxlength="12" required autocomplete="nickname" placeholder="最多 12 個字"></label><button class="btn pri" type="submit">送出</button><button class="btn" type="button" data-x>取消</button><span class="small lb-msg">暱稱和成績會公開顯示在排行榜上</span></form>`;
+      box.innerHTML = `<form class="lb-form"><label>暱稱 <input maxlength="12" required autocomplete="nickname" placeholder="最多 12 個字"></label><button class="btn pri" type="submit">送出</button><button class="btn" type="button" data-x>取消</button><span class="small lb-msg">暱稱和成績會公開顯示在排行榜上；同一個暱稱只保留最好的成績</span></form>`;
       const f = box.querySelector('form'), inp = f.querySelector('input'), msg = f.querySelector('.lb-msg');
       inp.focus();
       f.querySelector('[data-x]').addEventListener('click', () => nameForm(box, label, onSubmit));
@@ -63,7 +63,12 @@
         const name = inp.value.trim(); if (!name) return;
         f.querySelectorAll('button,input').forEach(x => x.disabled = true); msg.textContent = '送出中⋯⋯';
         const j = await onSubmit(name);
-        if (j && j.ok) box.innerHTML = '<span class="small">已計入排行榜，謝謝！</span>';
+        if (j && j.ok) {
+          const t = j.result === 'kept' ? `「${name}」原本的成績（${j.old}）比較好，排行榜保留原本的成績。`
+            : j.result === 'better' ? `已更新「${name}」的成績，比原本的 ${j.old} 更好！`
+            : '已計入排行榜，謝謝！';
+          box.innerHTML = `<span class="small">${esc(t)}</span>`;
+        }
         else { msg.textContent = (j && j.error) || '送出失敗'; f.querySelectorAll('button,input').forEach(x => x.disabled = false); }
       });
     });
@@ -423,12 +428,14 @@
       plot($('s-b'), round.b, round.realIsA ? fc : rc);
     };
     let streak = 0, best = 0;
-    let player = ''; try { player = localStorage.getItem('stock-player') || ''; if (!player) { player = Math.random().toString(36).slice(2, 12); localStorage.setItem('stock-player', player); } } catch (e) { player = Math.random().toString(36).slice(2, 12); }
+    // 只記「這個瀏覽器是不是第一次回答」，用來累計回答過的人數，不留任何代號
+    let counted = false; try { counted = localStorage.getItem('stock-counted') === '1'; } catch (e) {}
     const pick = a => {
       if (!round || round.done) return;
       round.done = true; total++;
       const ok = a === round.realIsA; if (ok) right++;
-      LB.post({ action: 'guess', ok, player, range: `${round.w.from}~${round.w.to}` });
+      const first = !counted; counted = true; try { localStorage.setItem('stock-counted', '1'); } catch (e) {}
+      LB.post({ action: 'guess', ok, first });
       if (ok) { streak++; best = Math.max(best, streak); $('s-submit').hidden = true; }
       else {
         const ended = streak; streak = 0;
@@ -449,7 +456,7 @@
     $('s-next').addEventListener('click', next);
     LB.listeners.push(d => {
       const st = d.stock, p = st.total ? Math.round(100 * st.correct / st.total) : 0;
-      $('s-global').textContent = `全站累計：${st.players} 人猜過，共 ${st.total} 題，猜對 ${st.correct} 題（${p}%）`;
+      $('s-global').textContent = `全站累計：${st.players} 人回答過，共 ${st.total} 題，答對 ${st.correct} 題（${p}%）`;
       $('s-lb').innerHTML = lbTable(d.streak, '<th>名次</th><th>暱稱</th><th>連續猜中</th>',
         (r, i) => `<tr><td class="rk">${i + 1}</td><td class="nm">${esc(r.name)}</td><td class="tt">${esc(r.streak)} 次</td></tr>`,
         '還沒有人登記連勝紀錄。');

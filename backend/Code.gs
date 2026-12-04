@@ -10,24 +10,28 @@
  *
  * 試算表會有三個分頁：
  *   保齡球排行榜：每一筆登記的分數（時間、暱稱、總分、每一格的分數）
- *   股價作答紀錄：每一次猜股價的結果（不記名，只有隨機的瀏覽器代號）
+ *   股價作答統計：只有三個數字（多少人回答過、累計幾題、答對幾題），不留每一題的紀錄
  *   股價連勝排行榜：登記的連續猜中次數
+ *
+ * 同一個暱稱只會留一筆：新成績比較好才覆蓋，否則保留原本的成績。
  */
 
 // 資料存在這份試算表（奕辰的角落｜遊戲排行榜資料）
 const SS_ID = '1CknA0zNt6AZhLCbN4ymQt-JQWlfDQ3R6vhSR_rYaqZU';
 const ss_ = () => SpreadsheetApp.openById(SS_ID);
 
-const SHEET = { bowl: '保齡球排行榜', guess: '股價作答紀錄', streak: '股價連勝排行榜' };
+const SHEET = { bowl: '保齡球排行榜', stat: '股價作答統計', streak: '股價連勝排行榜' };
 const HEAD = {
   bowl: ['時間', '暱稱', '總分', '第1格', '第2格', '第3格', '第4格', '第5格', '第6格', '第7格', '第8格', '第9格', '第10格', 'rolls', 'splits'],
-  guess: ['時間', '玩家代號', '結果', '題目區間'],
+  stat: ['回答過的人數', '累計題數', '答對題數', '更新時間'],
   streak: ['時間', '暱稱', '連續猜中']
 };
 
 function setup() {
   const ss = ss_();
   Object.keys(SHEET).forEach(k => sheet_(ss, k));
+  const st = sheet_(ss, 'stat');
+  if (st.getLastRow() < 2) st.appendRow([0, 0, 0, new Date()]);
   const first = ss.getSheets()[0];
   if (first.getName() !== SHEET.bowl && first.getLastRow() === 0 && ss.getSheets().length > 3) ss.deleteSheet(first);
 }
@@ -53,23 +57,29 @@ function doGet() {
 
 function doPost(e) {
   try {
-    // 先在鎖外面把資料檢查好、整理成一列，鎖只包住「寫進試算表」這一小段
+    // 先在鎖外面把資料檢查好，鎖只包住「讀寫試算表」這一小段
     const d = JSON.parse(e.postData.contents || '{}');
     const now = new Date();
-    let key, row, extra = {};
+    let job, extra = {};
     if (d.action === 'bowl') {
       const g = score_(d.rolls, d.splits);
       const frames = g.marks.map((m, i) => `${m}｜${g.cum[i]}`);
-      key = 'bowl'; row = [now, name_(d.name), g.total].concat(frames, [JSON.stringify(d.rolls), JSON.stringify(g.splits)]);
-      extra.total = g.total;
+      const name = name_(d.name);
+      const row = [now, name, g.total].concat(frames, [JSON.stringify(d.rolls), JSON.stringify(g.splits)]);
+      job = ss => Object.assign(extra, upsert_(sheet_(ss, 'bowl'), name, 3, g.total, row));
     } else if (d.action === 'guess') {
-      const id = String(d.player || '').replace(/[^a-z0-9]/gi, '').slice(0, 16) || 'anon';
-      const range = String(d.range || '').replace(/[^0-9\-~ ]/g, '').slice(0, 30);
-      key = 'guess'; row = [now, id, d.ok === true ? '對' : '錯', range];
+      const ok = d.ok === true, first = d.first === true;
+      job = ss => {
+        const sh = sheet_(ss, 'stat');
+        if (sh.getLastRow() < 2) sh.appendRow([0, 0, 0, now]);
+        const v = sh.getRange(2, 1, 1, 3).getValues()[0].map(Number);
+        sh.getRange(2, 1, 1, 4).setValues([[v[0] + (first ? 1 : 0), v[1] + 1, v[2] + (ok ? 1 : 0), now]]);
+      };
     } else if (d.action === 'streak') {
       const n = Number(d.streak);
       if (!Number.isInteger(n) || n < 1 || n > 500) throw new Error('連勝次數不合理');
-      key = 'streak'; row = [now, name_(d.name), n];
+      const name = name_(d.name);
+      job = ss => Object.assign(extra, upsert_(sheet_(ss, 'streak'), name, 3, n, [now, name, n]));
     } else {
       throw new Error('未知的動作');
     }
@@ -77,7 +87,7 @@ function doPost(e) {
     if (!lock.tryLock(25000)) throw new Error('伺服器忙碌中，請再按一次送出');
     try {
       rateLimit_();
-      sheet_(ss_(), key).appendRow(row);
+      job(ss_());
       SpreadsheetApp.flush();
     } finally {
       lock.releaseLock();
@@ -86,6 +96,43 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message || err) });
   }
+}
+
+// 同一個暱稱只留一筆：新成績（第 col 欄）比較好才覆蓋，否則保留原本的
+function upsert_(sh, name, col, value, row) {
+  const n = sh.getLastRow();
+  const names = n < 2 ? [] : sh.getRange(2, 2, n - 1, 1).getValues().map(r => String(r[0]));
+  const i = names.indexOf(name);
+  if (i < 0) { sh.appendRow(row); return { result: 'new' }; }
+  const old = Number(sh.getRange(i + 2, col).getValue());
+  if (value > old) { sh.getRange(i + 2, 1, 1, row.length).setValues([row]); return { result: 'better', old }; }
+  return { result: 'kept', old };
+}
+
+// 一次性整理舊資料：把逐題紀錄換成統計數字、刪掉逐題紀錄；排行榜同暱稱只留最好的一筆
+function migrate() {
+  const ss = ss_();
+  const old = ss.getSheetByName('股價作答紀錄');
+  const st = sheet_(ss, 'stat');
+  if (old) {
+    const n = old.getLastRow();
+    const rows = n < 2 ? [] : old.getRange(2, 1, n - 1, 3).getValues();
+    const players = new Set(rows.map(r => r[1])).size;
+    const correct = rows.filter(r => r[2] === '對').length;
+    if (st.getLastRow() < 2) st.appendRow([players, rows.length, correct, new Date()]);
+    else st.getRange(2, 1, 1, 4).setValues([[players, rows.length, correct, new Date()]]);
+    ss.deleteSheet(old);
+  } else if (st.getLastRow() < 2) st.appendRow([0, 0, 0, new Date()]);
+  ['bowl', 'streak'].forEach(k => {
+    const sh = sheet_(ss, k), n = sh.getLastRow();
+    if (n < 3) return;
+    const rows = sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues();
+    const best = new Map();
+    rows.forEach(r => { const p = best.get(r[1]); if (!p || Number(r[2]) > Number(p[2])) best.set(r[1], r); });
+    const keep = [...best.values()];
+    sh.getRange(2, 1, n - 1, sh.getLastColumn()).clearContent();
+    if (keep.length) sh.getRange(2, 1, keep.length, keep[0].length).setValues(keep);
+  });
 }
 
 // 全站每分鐘最多 120 次寫入，避免被灌爆
@@ -150,14 +197,14 @@ function stats_() {
   const bowl = rows(sheet_(ss, 'bowl'))
     .map(r => ({ t: new Date(r[0]).getTime(), name: String(r[1]), total: Number(r[2]), frames: r.slice(3, 13).map(String) }))
     .sort((x, y) => y.total - x.total || x.t - y.t).slice(0, 10);
-  const g = rows(sheet_(ss, 'guess'));
-  const players = new Set(g.map(r => r[1]));
+  const st = sheet_(ss, 'stat');
+  const v = st.getLastRow() < 2 ? [0, 0, 0] : st.getRange(2, 1, 1, 3).getValues()[0].map(Number);
   const streak = rows(sheet_(ss, 'streak'))
     .map(r => ({ t: new Date(r[0]).getTime(), name: String(r[1]), streak: Number(r[2]) }))
     .sort((x, y) => y.streak - x.streak || x.t - y.t).slice(0, 10);
   return {
     bowl,
-    stock: { total: g.length, correct: g.filter(r => r[2] === '對').length, players: players.size },
+    stock: { players: v[0], total: v[1], correct: v[2] },
     streak
   };
 }

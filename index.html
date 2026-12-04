@@ -435,8 +435,9 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <p class="bt-sum" id="lev-sum"></p>
         <div class="scroll" id="lev-stats"></div>
         <h4>槓桿開幾倍最好？凱利公式（Kelly criterion）</h4>
-        <p>把槓桿 β 當成變數，β 倍的中位數年成長率是 <i>g</i>(β) = βμ − (β − 1)<i>c</i> − β²σ²/2。這是一條開口向下的拋物線，微分等於 0 得到成長最快的槓桿：</p>
+        <p>把槓桿 β 當成變數，β 倍（β ≥ 1）的中位數年成長率是 <i>g</i>(β) = βμ − (β − 1)<i>c</i> − β²σ²/2。這是一條開口向下的拋物線，微分等於 0 得到成長最快的槓桿：</p>
         <div class="eq">β* = (μ − <i>c</i>) / σ²</div>
+        <p class="small" style="margin:0">如果算出來小於 1，代表不該借錢；這時多的錢放現金、不付成本，最佳比例改成 μ / σ²（低於 1 倍）。</p>
         <div class="plot">
           <p class="plot-t">槓桿倍數 β 和中位數年成長率<span class="legend"><span><i class="ln" style="background:#338ced"></i>g(β)</span></span></p>
           <div class="plot-c"><canvas id="lev-g" tabindex="0" aria-label="不同槓桿倍數下的中位數年成長率"></canvas></div>
@@ -511,10 +512,10 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261205q"></script>
-<script src="bowling-physics.js?v=20261205q"></script>
-<script src="games.js?v=20261205q"></script>
-<script src="taiex-daily.js?v=20261205q"></script>
-<script src="lab.js?v=20261205q"></script>
+<script src="games-data.js?v=20261205s"></script>
+<script src="bowling-physics.js?v=20261205s"></script>
+<script src="games.js?v=20261205s"></script>
+<script src="taiex-daily.js?v=20261205s"></script>
+<script src="lab.js?v=20261205s"></script>
 </body>
 </html>

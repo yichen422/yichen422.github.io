@@ -398,30 +398,34 @@
         const mu = +ctl.mu.value / 100, sig = +ctl.sig.value / 100, T = +ctl.T.value, c = +$('lev-c').value / 100;
         $('lev-c-v').textContent = (c * 100).toFixed(1) + '% / 年';
         const z = 1.6448536, s2 = sig * sig;
-        const one = { m: (mu - s2 / 2) * T, s: sig * Math.sqrt(T), mean: Math.exp(mu * T) };
-        const two = { m: (2 * mu - c - 2 * s2) * T, s: 2 * sig * Math.sqrt(T), mean: Math.exp((2 * mu - c) * T) };
-        const f = v => nf(100 * v, 1), row = (name, a, b) => `<tr><td>${name}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`;
-        $('lev-stats').innerHTML = `<table class="mini"><thead><tr><th>投入 100 元，${T} 年後</th><th class="n"><i style="background:${C.s1}"></i>指數（1 倍）</th><th class="n"><i style="background:${C.s2}"></i>正 2</th></tr></thead><tbody>` +
-          row('平均數', f(one.mean), f(two.mean)) +
-          row('中位數', f(Math.exp(one.m)), f(Math.exp(two.m))) +
-          row('5% 分位數（運氣差的時候）', f(Math.exp(one.m - z * one.s)), f(Math.exp(two.m - z * two.s))) +
-          row('95% 分位數（運氣好的時候）', f(Math.exp(one.m + z * one.s)), f(Math.exp(two.m + z * two.s))) +
-          row('賠錢的機率', (Phi(-one.m / one.s) * 100).toFixed(1) + '%', (Phi(-two.m / two.s) * 100).toFixed(1) + '%') +
-          row('中位數年成長率', pct(mu - s2 / 2), pct(2 * mu - c - 2 * s2)) + '</tbody></table>';
-        const need = c + 1.5 * s2, kelly = (mu - c) / s2;
+        // 只有超過 1 倍的部分要付成本 c；低於 1 倍時多的錢放現金（假設沒有利息）
+        const k1 = mu / s2, kelly = k1 <= 1 ? Math.max(0, k1) : Math.max(1, (mu - c) / s2), kb = kelly;
+        // β 倍（每天再平衡）：log 報酬 ~ N((βμ − (β−1)c − β²σ²/2)T, β²σ²T)
+        const G = bt => { const cc = Math.max(0, bt - 1) * c; return { m: (bt * mu - cc - bt * bt * s2 / 2) * T, s: bt * sig * Math.sqrt(T), mean: Math.exp((bt * mu - cc) * T), g: bt * mu - cc - bt * bt * s2 / 2 }; };
+        const cols = [G(1), G(2), G(kb)];
+        const f = v => nf(100 * v, 1), q = (o, zz) => o.s ? f(Math.exp(o.m + zz * o.s)) : f(Math.exp(o.m));
+        const row = (name, fn) => `<tr><td>${name}</td>${cols.map(o => `<td class="n">${fn(o)}</td>`).join('')}</tr>`;
+        $('lev-stats').innerHTML = `<table class="mini"><thead><tr><th>投入 100 元，${T} 年後</th><th class="n"><i style="background:${C.s1}"></i>指數（1 倍）</th><th class="n"><i style="background:${C.s2}"></i>正 2</th><th class="n"><i style="background:${C.ink}"></i>最佳槓桿（${kb.toFixed(2)} 倍${kb === 0 ? '，全放現金' : ''}）</th></tr></thead><tbody>` +
+          row('平均數', o => f(o.mean)) +
+          row('中位數', o => f(Math.exp(o.m))) +
+          row('5% 分位數（運氣差的時候）', o => q(o, -z)) +
+          row('95% 分位數（運氣好的時候）', o => q(o, z)) +
+          row('賠錢的機率', o => o.s ? (Phi(-o.m / o.s) * 100).toFixed(1) + '%' : (o.m < 0 ? '100%' : '0%')) +
+          row('中位數年成長率', o => pct(o.g)) + '</tbody></table>';
+        const need = c + 1.5 * s2;
         $('lev-sum').textContent = `目前的設定 μ = ${(mu * 100).toFixed(0)}%、σ = ${(sig * 100).toFixed(0)}%、c = ${(c * 100).toFixed(1)}%：正 2 要划算，μ 至少要 ${(need * 100).toFixed(1)}%，` +
           (Math.abs(mu - need) < 0.003 ? `現在的 μ 剛好差不多，正 2 和指數的中位數幾乎一樣，但正 2 的波動大一倍。` : mu > need ? `現在的 μ 有超過，所以正 2 的中位數比較高。` : `現在的 μ 不夠，所以正 2 的中位數反而比較低。`) +
-          `凱利公式算出最佳槓桿是 ${kelly.toFixed(2)} 倍${kelly <= 0 ? '，也就是根本不該用槓桿（連 1 倍都嫌多）' : ''}。` +
-          (two.mean > one.mean && Math.exp(two.m) < Math.exp(one.m) ? '注意：正 2 的平均數比較高、中位數卻比較低，平均是被少數大賺的情況拉高的。' : '');
-        const B = 81, bs = Array.from({ length: B }, (_, k) => k / 20), gv = bs.map(b => b * mu - (b - 1) * c - b * b * s2 / 2);
+          `凱利公式算出最佳槓桿是 ${kelly.toFixed(2)} 倍${kelly === 0 ? '，也就是在這組假設下連股票都不該買' : kelly < 1 ? '，比 1 倍還低：一部分放現金比全部買指數好' : '；它的中位數最高，但 5% 分位數也最慘，代價是更大的波動'}。` +
+          (cols[1].mean > cols[0].mean && cols[1].m < cols[0].m ? '注意：正 2 的平均數比較高、中位數卻比較低，平均是被少數大賺的情況拉高的。' : '');
+        const B = 81, bs = Array.from({ length: B }, (_, k) => k / 20), gv = bs.map(b => b * mu - Math.max(0, b - 1) * c - b * b * s2 / 2);
         LV = { bs, gv, kelly, mu, c, s2 };
         gH.redraw();
       };
-      const gAt = b => b * LV.mu - (b - 1) * LV.c - b * b * LV.s2 / 2;
+      const gAt = b => b * LV.mu - Math.max(0, b - 1) * LV.c - b * b * LV.s2 / 2;
       const gH = gG ? hoverable(gG, h => {
         if (!LV) return null; const lo = Math.min(...LV.gv), hi = Math.max(...LV.gv), pad = (hi - lo) * 0.15 || 0.01;
         const marks = [{ i: 20, v: gAt(1), text: `1 倍 ${pct(gAt(1))}`, color: C.s1, icon: '', line: false }, { i: 40, v: gAt(2), text: `正 2 ${pct(gAt(2))}`, color: C.s2, icon: '', line: false, row: 1 }];
-        if (LV.kelly > 0 && LV.kelly <= 4) marks.push({ i: Math.round(LV.kelly * 20), v: gAt(Math.round(LV.kelly * 20) / 20), text: `凱利 ${LV.kelly.toFixed(2)} 倍`, color: C.ink, icon: '', row: 2 });
+        if (LV.kelly >= 0 && LV.kelly <= 4 && Math.abs(LV.kelly - 1) > 0.05 && Math.abs(LV.kelly - 2) > 0.05) marks.push({ i: Math.round(LV.kelly * 20), v: gAt(Math.round(LV.kelly * 20) / 20), text: `凱利 ${LV.kelly.toFixed(2)} 倍`, color: C.ink, icon: '', row: 2 });
         return lineChart(gG, { n: B, yMin: Math.min(lo - pad, -0.02), yMax: hi + pad, ref: 0, hover: h, xTicks: [0, 1, 2, 3, 4].map(b => ({ i: b * 20, label: b + ' 倍' })),
           series: [{ name: 'g', color: C.s1, v: LV.gv.map(v => v * 100 / 100) }], marks, yPct: true });
       }, k => [`槓桿 ${LV.bs[k].toFixed(2)} 倍`, [[C.s1, '中位數年成長率', pct(LV.gv[k])]]]) : null;

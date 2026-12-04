@@ -122,7 +122,7 @@
         real: { ...s.real, angle: -s.real.angle } };
     };
     const sync = () => { for (const k in ctl) outs[k].textContent = fmt[k](ctl[k].value); if (!anim) draw(null, 0); };
-    let shot = null, anim = 0, frame = 0, pending = null, rollId = 0, standing = Array(10).fill(true), rolls = [], splits = [], fi = 0, ri = 0, over = false;
+    let shot = null, anim = 0, frame = 0, pending = null, rollId = 0, standing = Array(10).fill(true), rolls = [], splits = [], fi = 0, ri = 0, over = false, rackNew = true;   // rackNew：這一球是不是打在剛排好的整組瓶上
 
     // 兩個視角：左邊是整條球道（比例固定，橫向放大），右邊是球瓶區放大圖（等比例）
     const DX0 = 17.85, DX1 = B.PIT_X + 0.2;
@@ -296,10 +296,11 @@
     };
     const advance = r => {
       const n = r.knocked; rolls.push(n);
-      const fresh = standing.every(Boolean), left = r.down.map((d, k) => d ? null : k + 1).filter(Boolean);
+      const fresh = rackNew, left = r.down.map((d, k) => d ? null : k + 1).filter(Boolean);
       splits.push(fresh && isSplit(left));
+      rackNew = false;
       standing = standing.map((s, k) => s && !r.down[k]);
-      const reset = () => { standing = Array(10).fill(true); };
+      const reset = () => { standing = Array(10).fill(true); rackNew = true; };
       if (fi < 9) {
         if (ri === 0 && n === 10) { fi++; ri = 0; reset(); }
         else if (ri === 0) ri = 1;
@@ -331,7 +332,7 @@
     const showResult = r => {
       const el = $('b-result');
       const left = r.down.map((d, k) => d ? null : k + 1).filter(Boolean);
-      const first = ri === 0 || (fi === 9 && standing.every(Boolean));
+      const first = rackNew;
       if (r.gutter && r.knocked === 0) el.textContent = '洗溝了⋯⋯';
       else if (left.length === 0) el.textContent = first ? '全倒！STRIKE 🎳' : '補中！SPARE';
       else if (first && left.length === 2 && left.includes(7) && left.includes(10)) el.textContent = '7–10 技術瓶（大開花），最難補的那種';
@@ -373,7 +374,7 @@
     const newGame = () => {
       if (anim) { cancelAnimationFrame(anim); anim = 0; }
       pending = null;
-      rollId++; rolls = []; splits = []; fi = 0; ri = 0; over = false; standing = Array(10).fill(true); shot = null;
+      rollId++; rolls = []; splits = []; fi = 0; ri = 0; over = false; rackNew = true; standing = Array(10).fill(true); shot = null;
       $('b-roll').disabled = false; $('b-result').textContent = '　'; $('b-real').textContent = '　';
       $('b-submit').hidden = true; $('b-submit').innerHTML = '';
       board(); draw(null, 0);

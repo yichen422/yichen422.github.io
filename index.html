@@ -388,7 +388,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     </div>
 
     <div class="panel" id="p-bt" role="tabpanel" aria-labelledby="t-bt" hidden>
-      <p class="sub">用台股加權指數 2015 年到現在的每日收盤資料回測交易策略，跟「買了就一直抱著」比比看。預設的「均線＋槓桿」是：指數站上 200 日均線（趨勢向上）時借錢買到 1.5 倍，跌破時降到 0.5 倍。它在這段期間贏過大盤，但要先說清楚：多賺的主要來源是槓桿，不是神準的進出場時機。</p>
+      <p class="sub">用台股加權指數 2015 年到現在的每日收盤資料回測交易策略，跟「買了就一直抱著」比比看。預設的「均線＋槓桿」是：指數站上 200 日均線（趨勢向上）時用融資買到 2.5 倍（上市股票融資最多借 6 成、自備 4 成，剛好是 2.5 倍），跌破時降到 0.5 倍。它在這段期間贏過大盤很多，但要先說清楚：多賺的主要來源是槓桿，不是神準的進出場時機，虧的時候也會虧得更兇。</p>
       <div class="row" style="margin-top:0">
         <label class="sel">策略
           <select id="bt-strat"><option value="lev" selected>均線＋槓桿調整</option><option value="cross">均線交叉（不加槓桿）</option></select>
@@ -401,7 +401,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
       </div>
       <div class="sliders" data-strat="lev">
         <label for="bt-ma">均線天數<output id="bt-ma-v"></output><input type="range" id="bt-ma" min="20" max="250" step="10" value="200"></label>
-        <label for="bt-hi">站上均線時持有<output id="bt-hi-v"></output><input type="range" id="bt-hi" min="0.5" max="2" step="0.1" value="1.5"></label>
+        <label for="bt-hi">站上均線時持有<output id="bt-hi-v"></output><input type="range" id="bt-hi" min="0.5" max="2.5" step="0.1" value="2.5"></label>
         <label for="bt-lo">跌破均線時持有<output id="bt-lo-v"></output><input type="range" id="bt-lo" min="0" max="1" step="0.1" value="0.5"></label>
       </div>
       <div class="sliders" data-strat="cross" hidden>
@@ -418,7 +418,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <div class="plot-c"><canvas id="bt-px" tabindex="0" aria-label="加權指數與均線，藍色底代表站上均線、持有較多股票的期間"></canvas></div>
       </div>
       <div class="scroll" id="bt-stats"></div>
-      <p class="note">規則：每天收盤時看訊號、用當天收盤價調整部位，所以不會偷看到未來的價格。持有超過 1 倍的部分是借錢買的，借款年利率以 3% 計；交易成本以 0050 這類 ETF 計算：買進手續費 0.1425%，賣出手續費 0.1425% 加證交稅 0.1%。沒算的東西：股息（加權指數是價格指數）、空手或低於 1 倍時現金的利息、融資追繳的風險。槓桿會同時放大漲跌，這段期間台股大致向上，槓桿才佔便宜；過去的回測結果不代表未來的報酬，也不是投資建議。資料來源：臺灣證券交易所 Fact Book 每日加權指數（2015–2025）與「發行量加權股價指數歷史資料」（2026），收盤指數取到整數。</p>
+      <p class="note">規則：每天收盤時看訊號、用當天收盤價調整部位，所以不會偷看到未來的價格。持有超過 1 倍的部分用融資買進，融資年利率以 6.5% 計（按日計息）；只在訊號改變時調整部位，所以槓桿會隨漲跌自然變動。融資維持率（股票市值 ÷ 融資金額）跌破 130%（2026/11/24 起為 120%）就視為被追繳斷頭，全部賣出，等下一次訊號改變才重新進場。交易成本以 0050 這類 ETF 計算：買進手續費 0.1425%，賣出手續費 0.1425% 加證交稅 0.1%。沒算的東西：股息（加權指數是價格指數）、空手或低於 1 倍時現金的利息、補繳保證金的選項、融資期限和券商調降成數。槓桿會同時放大漲跌，這段期間台股大致向上，槓桿才佔便宜；過去的回測結果不代表未來的報酬，也不是投資建議。資料來源：臺灣證券交易所 Fact Book 每日加權指數（2015–2025）與「發行量加權股價指數歷史資料」（2026），收盤指數取到整數。</p>
 
       <div class="of">
         <h3 class="lb-h">過度擬合（overfitting）示範：回測漂亮，不代表會賺錢</h3>
@@ -533,10 +533,10 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261205c"></script>
-<script src="bowling-physics.js?v=20261205c"></script>
-<script src="games.js?v=20261205c"></script>
-<script src="taiex-daily.js?v=20261205c"></script>
-<script src="lab.js?v=20261205c"></script>
+<script src="games-data.js?v=20261205d"></script>
+<script src="bowling-physics.js?v=20261205d"></script>
+<script src="games.js?v=20261205d"></script>
+<script src="taiex-daily.js?v=20261205d"></script>
+<script src="lab.js?v=20261205d"></script>
 </body>
 </html>

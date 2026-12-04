@@ -283,21 +283,29 @@
       const pre = [0]; TX.close.forEach(v => pre.push(pre[pre.length - 1] + v));
       const sma = (i, k) => i + 1 < k ? NaN : (pre[i + 1] - pre[i + 1 - k]) / k;
       const BUY = 0.001425, SELL = 0.001425 + 0.001;   // 手續費 0.1425%；賣出另收 ETF 證交稅 0.1%
-      const BORROW = 0.03;                              // 超過 1 倍的部分要借錢，年利率 3%
-      // 回測引擎：pos(i) 是第 i 天收盤後決定的持股倍數，賺的是第 i+1 天的漲跌（不偷看未來）
+      const RATE = 0.065;                               // 融資年利率 6.5%（券商常見 6.45%–6.5%）
+      const CUT = Date.UTC(2026, 10, 24);               // 2026/11/24 起追繳門檻由 130% 降為 120%
+      // 回測引擎（用股數記帳）：pos(i) 是第 i 天收盤後想要的持股倍數，只在訊號改變時調整部位，
+      // 所以槓桿會隨漲跌自然變動，跟真的融資一樣。超過 1 倍的部分向券商借錢，每天計息；
+      // 融資維持率（股票市值 ÷ 融資金額）跌破門檻就視為斷頭：全部賣出，等下一次訊號改變才重新進場。
       const engine = (pos, a, b, cost) => {
-        const n = b - a + 1, E = new Float64Array(n); let e = 100, prev = 0, trades = 0, expo = 0;
+        const n = b - a + 1, E = new Float64Array(n);
+        let cash = 100, sh = 0, loan = 0, trades = 0, expo = 0, calls = 0, minM = Infinity, prevT = null, blocked = false;
+        const eqv = i => cash + sh * TX.close[i] - loan;
+        const setT = (i, lev) => {
+          const p = TX.close[i], dv = lev * eqv(i) - sh * p;
+          if (Math.abs(dv) < 1e-9) return; trades++;
+          if (dv > 0) { sh += dv / p; cash -= dv * (1 + (cost ? BUY : 0)); if (cash < 0) { loan -= cash; cash = 0; } }
+          else { sh += dv / p; const pr = -dv * (1 - (cost ? SELL : 0)), pay = Math.min(loan, pr); loan -= pay; cash += pr - pay; }
+        };
         for (let k = 0; k < n; k++) {
-          const i = a + k;
-          if (k > 0) {
-            const r = TX.close[i] / TX.close[i - 1] - 1, dt = (TX.time[i] - TX.time[i - 1]) / 864e5 / 365;
-            e *= 1 + prev * r - Math.max(0, prev - 1) * BORROW * dt;
-          }
-          const p = k < n - 1 ? pos(i) : prev;
-          if (Math.abs(p - prev) > 1e-9) { trades++; if (cost) e *= 1 - (p > prev ? BUY : SELL) * Math.abs(p - prev); prev = p; }
-          E[k] = e; if (k < n - 1) expo += p;
+          const i = a + k, p = TX.close[i];
+          if (k > 0 && loan > 0) loan *= 1 + RATE * (TX.time[i] - TX.time[i - 1]) / 864e5 / 365;
+          if (loan > 0) { const m = sh * p / loan; minM = Math.min(minM, m); if (m < (TX.time[i] >= CUT ? 1.2 : 1.3)) { calls++; setT(i, 0); blocked = true; } }
+          if (k < n - 1) { const t = pos(i); if (t !== prevT) { if (prevT !== null) blocked = false; if (!blocked) setT(i, t); prevT = t; } }
+          E[k] = eqv(i); if (E[k] > 0) expo += sh * p / E[k];
         }
-        return { E, trades, expo: expo / Math.max(1, n - 1) };
+        return { E, trades, expo: expo / n, calls, minM };
       };
       const stat = (v, years) => {
         const n = v.length; let peak = v[0], dd = 0, m = 0, m2 = 0;
@@ -325,7 +333,7 @@
         const P = new Float64Array(n), m1 = new Float64Array(n), m2 = new Float64Array(n), on = new Uint8Array(n);
         for (let k = 0; k < n; k++) { const i = i0 + k; P[k] = TX.close[i]; m1[k] = isLev ? sma(i, N) : sma(i, S); m2[k] = isLev ? NaN : sma(i, L); on[k] = up(i) ? 1 : 0; }
         const years = (TX.time[end] - TX.time[i0]) / 864e5 / 365.25;
-        R = { i0, n, E: A.E, B: Bh.E, P, m1, m2, on, isLev, S, L, N, hi, lo, a: stat(A.E, years), b: stat(Bh.E, years), trades: A.trades, expo: A.expo };
+        R = { i0, n, E: A.E, B: Bh.E, P, m1, m2, on, isLev, S, L, N, hi, lo, a: stat(A.E, years), b: stat(Bh.E, years), trades: A.trades, expo: A.expo, calls: A.calls, minM: A.minM };
         const a = R.a, b = R.b, name = isLev ? '均線＋槓桿' : '均線交叉';
         const cell = (v, f) => `<td class="n">${f(v)}</td>`, f1 = v => (v * 100).toFixed(1) + '%';
         $('bt-stats').innerHTML = `<table class="mini"><thead><tr><th></th><th class="n"><i style="background:${C.s1}"></i>${name}</th><th class="n"><i style="background:${C.s2}"></i>買進持有</th></tr></thead><tbody>
@@ -335,9 +343,10 @@
           <tr><td>年化波動度（volatility）</td>${cell(a.vol, f1)}${cell(b.vol, f1)}</tr>
           <tr><td>夏普值（Sharpe，無風險利率 0）</td>${cell(a.sharpe, v => v.toFixed(2))}${cell(b.sharpe, v => v.toFixed(2))}</tr>
           <tr><td>調整部位的次數</td><td class="n">${nf(R.trades)}</td><td class="n">1</td></tr>
-          <tr><td>平均持股倍數</td><td class="n">${R.expo.toFixed(2)} 倍</td><td class="n">1.00 倍</td></tr></tbody></table>`;
+          <tr><td>平均持股倍數</td><td class="n">${R.expo.toFixed(2)} 倍</td><td class="n">1.00 倍</td></tr>` +
+          (isFinite(R.minM) ? `<tr><td>最低融資維持率</td><td class="n">${(R.minM * 100).toFixed(0)}%</td><td class="n">—</td></tr><tr><td>被追繳斷頭的次數</td><td class="n">${R.calls}</td><td class="n">—</td></tr>` : '') + `</tbody></table>`;
         $('bt-sum').textContent = `回測期間 ${TX.label(i0)}–${TX.label(end)}（約 ${years.toFixed(1)} 年）。` +
-          (isLev ? `指數在 ${N} 日線上面時持有 ${hi.toFixed(1)} 倍、跌破時降到 ${lo.toFixed(1)} 倍：` : `${S} 日線在 ${L} 日線上面時持有、下面時空手：`) +
+          (isLev ? `指數站上 ${N} 日線時${hi > 1 ? '用融資' : ''}買到 ${hi.toFixed(1)} 倍、跌破時降到 ${lo.toFixed(1)} 倍：` : `${S} 日線在 ${L} 日線上面時持有、下面時空手：`) +
           `${a.tot >= b.tot ? '這段期間贏過' : '這段期間輸給'}一直抱著，報酬 ${pct(a.tot)} 對 ${pct(b.tot)}，最大回檔 ${pct(a.dd)} 對 ${pct(b.dd)}。`;
         $('bt-px-t').textContent = isLev ? `加權指數與 ${N} 日線` : '加權指數與均線';
         $('bt-px-lg').innerHTML = isLev
@@ -362,7 +371,7 @@
         R.isLev ? [['#b9b8c2', '加權指數', nf(R.P[k])], [C.s4, `${R.N} 日線`, nf(R.m1[k])]]
           : [['#b9b8c2', '加權指數', nf(R.P[k])], [C.s3, `${R.S} 日線`, nf(R.m1[k])], [C.s4, `${R.L} 日線`, nf(R.m2[k])]]]);
       Object.values(ctl).forEach(c => c.addEventListener('input', run));
-      $('bt-preset').addEventListener('click', () => { ctl.ma.value = 200; ctl.hi.value = 1.5; ctl.lo.value = 0.5; ctl.s.value = 20; ctl.l.value = 60; run(); });
+      $('bt-preset').addEventListener('click', () => { ctl.ma.value = 200; ctl.hi.value = 2.5; ctl.lo.value = 0.5; ctl.s.value = 20; ctl.l.value = 60; run(); });
       new ResizeObserver(() => { if (R) { eqH.redraw(); pxH.redraw(); } }).observe(eq);
       $('t-bt').addEventListener('click', () => requestAnimationFrame(() => { run(); if (OF) drawOF(); }));
       run();

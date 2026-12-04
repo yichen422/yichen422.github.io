@@ -12,7 +12,7 @@
    PICTURE: each section a card with what it is, key facts, and the file to open.
    COLOUR and TYPE: same near-black ground, soft white, cool blue, warm accent; Inter + Noto Sans TC.
    LAYOUT: one column up to 960px, a back link, title, section links, then sections stacked. */
-:root{color-scheme:dark;--bg:#0e0f13;--ink:#ecebf0;--mute:#9a99a6;--line:#24252d;--card:#15161c;--blue:#8fb4ff;--warm:#f2b880;--green:#9ad7b0}
+:root{color-scheme:dark;--bg:#0e0f13;--ink:#ecebf0;--mute:#9a99a6;--line:#24252d;--card:#15161c;--blue:#8fb4ff;--warm:#f2b880;--green:#9ad7b0;--violet:#c3a6ff;--bar:#9478e0;--grid:#2a2b34}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
@@ -51,6 +51,40 @@ h2{font-size:26px;font-weight:500;margin:0;line-height:1.2}
 .flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}
 .flow span{border:1px solid var(--line);border-radius:8px;padding:3px 10px}
 .flow i{color:var(--mute);font-style:normal}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.stat .k{color:var(--mute);font-size:14px}
+.stat .v{font-size:30px;font-weight:600;line-height:1.2;margin-top:2px}
+.stat .v small{font-size:15px;font-weight:400;color:var(--mute);margin-left:4px}
+@media(max-width:640px){.stats{gap:8px}.stat{padding:12px}.stat .k{font-size:13px}.stat .v{font-size:19px}.stat .v small{display:none}}
+.chart-t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline}
+.chart-t span{color:var(--mute);font-size:13px}
+.hbars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;margin-top:4px}
+.hbars .lb{font-size:14px;color:var(--ink);white-space:nowrap}
+.hb{position:relative;display:flex;align-items:center;gap:8px;height:30px;border-radius:4px;outline:none;cursor:default}
+.hb i{display:block;height:20px;background:var(--bar);border-radius:0 4px 4px 0;min-width:3px;transition:filter .15s}
+.hb b{font-weight:400;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hb:hover i,.hb:focus-visible i,.col:hover i,.col:focus-visible i{filter:brightness(1.25)}
+.hb:focus-visible,.col:focus-visible{box-shadow:0 0 0 2px var(--violet)}
+.cols{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;height:220px;margin:8px 0 0;border-bottom:1px solid var(--grid);background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),var(--grid) calc(25% - 1px),var(--grid) 25%)}
+.col{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;outline:none;border-radius:4px 4px 0 0}
+.col i{display:block;width:min(24px,60%);background:var(--bar);border-radius:4px 4px 0 0;min-height:2px;transition:filter .15s}
+.col b{position:absolute;bottom:calc(var(--h) + 4px);font-weight:400;font-size:13px;font-variant-numeric:tabular-nums}
+.xl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;text-align:center;color:var(--mute);font-size:13px;margin-top:6px}
+.yl{display:flex;justify-content:space-between;color:var(--mute);font-size:12px}
+.tip{position:fixed;z-index:9;pointer-events:none;background:#1f2029;border:1px solid #34353f;border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.45;opacity:0;transition:opacity .1s;max-width:240px}
+.tip.on{opacity:1}
+.tip strong{display:block;font-size:15px;font-weight:600}
+.tip span{color:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin:0}
+details.tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 20px}
+details.tbl summary{cursor:pointer;padding:12px 0;font-size:15px;min-height:44px;display:flex;align-items:center}
+.tbl-wrap{overflow-x:auto;padding-bottom:12px}
+.tbl table{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:7px 10px;border-top:1px solid var(--line);white-space:nowrap}
+.tbl th{color:var(--mute);font-weight:400}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tfoot td{font-weight:600}
 footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(--line);margin-top:48px}
 </style>
 </head>
@@ -59,11 +93,12 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
   <a class="back" href="../">← 回到奕辰的角落</a>
   <header>
     <h1>中央大學數學系學會</h1>
-    <p class="lede">數學系系學會的資料都整理在這裡：組織章程、新生週的資料，點檔案名稱就能打開 PDF。</p>
+    <p class="lede">數學系系學會的資料都整理在這裡：組織章程、新生週、耶誕晚會和經費使用情形，點檔案名稱就能打開 PDF。</p>
     <nav class="jump" aria-label="本頁目錄">
       <a href="#charter" style="--c:var(--blue)">組織章程</a>
       <a href="#freshman" style="--c:var(--green)">新生週</a>
       <a href="#xmas" style="--c:var(--warm)">耶誕晚會</a>
+      <a href="#money" style="--c:var(--violet)">經費使用</a>
     </nav>
   </header>
 
@@ -118,9 +153,71 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
         </div>
       </div>
     </section>
+    <section id="money" style="--c:var(--violet)">
+      <div class="sh"><h2><span class="dot"></span>經費使用</h2><span class="en">115 學年度上學期收支</span></div>
+      <p class="note" style="margin-bottom:16px">依系學會帳本整理，資料截至 2026/12/4，單位為新台幣（元）。</p>
+      <div class="stats">
+        <div class="stat"><div class="k">總收入</div><div class="v">141,200<small>元</small></div></div>
+        <div class="stat"><div class="k">總支出</div><div class="v">109,831<small>元</small></div></div>
+        <div class="stat"><div class="k">目前結餘</div><div class="v">31,369<small>元</small></div></div>
+      </div>
+      <div class="grid" style="margin-top:16px">
+        <div class="card wide">
+          <div class="chart-t"><h3>支出分類</h3><span>移到或點長條可看占比</span></div>
+          <div class="hbars" id="byCat" role="list" aria-label="各分類支出金額"></div>
+          <p class="note">系服院服支出包含同學加購的商品，其中一部分已由商品銷售收入（28,200 元）收回。</p>
+        </div>
+        <div class="card wide">
+          <div class="chart-t"><h3>每月支出</h3><span>12 月只統計到 12/4</span></div>
+          <div class="yl" aria-hidden="true"><span>單位：元</span><span>格線每格 20,000 元</span></div>
+          <div class="cols" id="byMonth" role="list" aria-label="每月支出金額"></div>
+          <div class="xl" id="months" aria-hidden="true"></div>
+        </div>
+      </div>
+      <details class="tbl" style="margin-top:16px">
+        <summary>查看每一筆支出明細（共 18 筆）</summary>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>月份</th><th>分類</th><th>項目</th><th class="n">金額（元）</th></tr></thead>
+          <tbody id="rows"></tbody>
+          <tfoot><tr><td colspan="3">合計</td><td class="n">109,831</td></tr></tfoot>
+        </table></div>
+      </details>
+      <details class="tbl" style="margin-top:12px">
+        <summary>收入來源</summary>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>來源</th><th class="n">金額（元）</th><th class="n">占比</th></tr></thead>
+          <tbody id="inc"></tbody>
+          <tfoot><tr><td>合計</td><td class="n">141,200</td><td class="n">100%</td></tr></tfoot>
+        </table></div>
+      </details>
+    </section>
   </main>
 
   <footer>中央大學數學系學會｜網頁由葉奕辰整理。資料有誤或想補充，歡迎寫信到 1020167yahoo@gmail.com。</footer>
 </div>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var EXP=[["2026/09","團康活動","合力建塔團康遊戲",3193],["2026/09","團康活動","合力建塔五金",338],["2026/09","茶會茶點","茶會點心",728],["2026/09","茶會茶點","茶會飲料",1650],["2026/09","新生週","新生週 Day 1 午餐",8000],["2026/09","新生週","新生週 Day 2 午餐",5120],["2026/09","新生週","新生週 Day 2 素食午餐",300],["2026/09","新生週","新生週 Day 3 午餐",6500],["2026/09","新生週","新生週 Day 3 追加午餐",362],["2026/10","體育競賽","資電杯",3000],["2026/10","系服院服","理學院院服",6400],["2026/10","系服院服","數學系系服及加購商品",53180],["2026/11","體育競賽","運動會吉祥物",500],["2026/11","器材用品","桌遊、撲克牌",250],["2026/11","茶會茶點","系學會茶點",1550],["2026/11","耶誕晚會","耶誕晚會",16310],["2026/11","耶誕晚會","聖誕節裝飾",450],["2026/12","器材用品","冰箱",2000]];
+  var INC=[["系費",100800],["商品銷售",28200],["系辦餐費補助",9000],["教授贊助",2000],["耶誕晚會入場費",1200]];
+  var fmt=function(n){return n.toLocaleString("en-US")};
+  var total=0,cat={},mon={};
+  EXP.forEach(function(r){total+=r[3];cat[r[1]]=(cat[r[1]]||0)+r[3];mon[r[0]]=(mon[r[0]]||0)+r[3]});
+  var tip=document.getElementById("tip");
+  function show(el,head,sub){tip.textContent="";var s=document.createElement("strong");s.textContent=head;var t=document.createElement("span");t.textContent=sub;tip.append(s,t);var r=el.getBoundingClientRect();tip.classList.add("on");var w=tip.offsetWidth,h=tip.offsetHeight;var x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8);var y=r.top-h-8;if(y<8)y=r.bottom+8;tip.style.left=x+"px";tip.style.top=y+"px"}
+  function hide(){tip.classList.remove("on")}
+  function bind(el,head,sub){el.tabIndex=0;el.setAttribute("role","listitem");el.setAttribute("aria-label",sub+"："+head);["pointerenter","focus"].forEach(function(e){el.addEventListener(e,function(){show(el,head,sub)})});["pointerleave","blur"].forEach(function(e){el.addEventListener(e,hide)})}
+  var cats=Object.keys(cat).sort(function(a,b){return cat[b]-cat[a]}),max=cat[cats[0]];
+  var box=document.getElementById("byCat");
+  cats.forEach(function(c){var l=document.createElement("div");l.className="lb";l.textContent=c;var b=document.createElement("div");b.className="hb";var i=document.createElement("i");i.style.width="calc((100% - 70px) * "+(cat[c]/max)+")";var v=document.createElement("b");v.textContent=fmt(cat[c]);b.append(i,v);bind(b,fmt(cat[c])+" 元",c+"・占總支出 "+(cat[c]/total*100).toFixed(1)+"%");box.append(l,b)});
+  var mb=document.getElementById("byMonth"),ml=document.getElementById("months"),top=80000;
+  Object.keys(mon).sort().forEach(function(m){var c=document.createElement("div");c.className="col";var v=document.createElement("b");v.textContent=fmt(mon[m]);var i=document.createElement("i");var h=(mon[m]/top*100)+"%";i.style.height=h;c.style.setProperty("--h",h);c.append(v,i);var name=+m.slice(5)+" 月";bind(c,fmt(mon[m])+" 元",name+(m==="2026/12"?"（統計到 12/4）":""));mb.append(c);var x=document.createElement("span");x.textContent=name;ml.append(x)});
+  var tb=document.getElementById("rows");
+  EXP.forEach(function(r){var tr=document.createElement("tr");[r[0],r[1],r[2],fmt(r[3])].forEach(function(t,k){var td=document.createElement("td");td.textContent=t;if(k===3)td.className="n";tr.append(td)});tb.append(tr)});
+  var ti=document.getElementById("inc"),itot=0;INC.forEach(function(r){itot+=r[1]});
+  INC.forEach(function(r){var tr=document.createElement("tr");[r[0],fmt(r[1]),(r[1]/itot*100).toFixed(1)+"%"].forEach(function(t,k){var td=document.createElement("td");td.textContent=t;if(k)td.className="n";tr.append(td)});ti.append(tr)});
+  addEventListener("scroll",hide,{passive:true});
+})();
+</script>
 </body>
 </html>

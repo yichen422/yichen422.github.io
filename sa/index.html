@@ -203,14 +203,14 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
       <p class="note" style="margin-bottom:16px">依系學會帳本整理，資料截至 2026/12/4，單位為新台幣（元）。</p>
       <div class="stats">
         <div class="stat"><div class="k">總收入</div><div class="v">141,200<small>元</small></div></div>
-        <div class="stat"><div class="k">總支出</div><div class="v">109,831<small>元</small></div></div>
-        <div class="stat"><div class="k">目前結餘</div><div class="v">31,369<small>元</small></div></div>
+        <div class="stat"><div class="k">總支出</div><div class="v">107,172<small>元</small></div></div>
+        <div class="stat"><div class="k">目前結餘</div><div class="v">34,028<small>元</small></div></div>
       </div>
       <div class="grid" style="margin-top:16px">
         <div class="card wide">
-          <div class="chart-t"><h3>支出分類</h3><span>總支出 109,831 元</span></div>
+          <div class="chart-t"><h3>支出分類</h3><span>總支出 107,172 元</span></div>
           <div class="pie">
-            <svg id="donut" viewBox="0 0 220 220" role="img" aria-label="支出分類圓餅圖"><g id="slices"></g><text x="110" y="104" text-anchor="middle" class="c1" id="cv">109,831</text><text x="110" y="128" text-anchor="middle" class="c2" id="cl">總支出（元）</text></svg>
+            <svg id="donut" viewBox="0 0 220 220" role="img" aria-label="支出分類圓餅圖"><g id="slices"></g><text x="110" y="104" text-anchor="middle" class="c1" id="cv">107,172</text><text x="110" y="128" text-anchor="middle" class="c2" id="cl">總支出（元）</text></svg>
             <ul class="legend" id="byCat" aria-label="各分類支出金額與占比"></ul>
           </div>
           <p class="note">系服院服支出包含同學加購的商品，其中一部分已由商品銷售收入（28,200 元）收回；耶誕晚會另有系辦補助 9,000 元和入場費 1,200 元。</p>
@@ -222,8 +222,8 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
           <thead><tr><th>月份</th><th class="cat">分類</th><th>項目</th><th class="n">收入</th><th class="n">支出</th></tr></thead>
           <tbody id="rows"></tbody>
           <tfoot>
-            <tr><td>合計</td><td class="cat"></td><td></td><td class="n">141,200</td><td class="n">109,831</td></tr>
-            <tr><td>結餘</td><td class="cat"></td><td></td><td class="n" colspan="2">31,369</td></tr>
+            <tr><td>合計</td><td class="cat"></td><td></td><td class="n">141,200</td><td class="n">107,172</td></tr>
+            <tr><td>結餘</td><td class="cat"></td><td></td><td class="n" colspan="2">34,028</td></tr>
           </tfoot>
         </table></div>
         <p class="note" style="padding-bottom:14px">單位：新台幣（元）。</p>
@@ -236,7 +236,7 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
 <script>
 (function(){
   // 每組是一件事：[組名, 明細列]；明細列為 [月份, 分類, 項目, "in"或"out", 金額或[名稱,金額]陣列]
-  var GROUPS=[[0,[["9 月","系費","系費（2,400 × 42 人）","in",100800]]],[0,[["9 月","團康活動","合力建塔團康遊戲","out",[["遊戲材料",3193],["五金",338]]]]],[0,[["9 月","茶會茶點","茶會","out",[["點心",728],["飲料",1650]]]]],[0,[["9 月","新生週","新生週三天午餐","out",[["Day 1",8000],["Day 2",5120],["Day 2 素食",300],["Day 3",6500],["Day 3 追加",362]]]]],[0,[["10 月","體育競賽","資電杯","out",3000]]],[0,[["10 月","系服院服","理學院院服","out",6400]]],["數學系系服及加購商品",[["10 月","系服院服","系服及加購商品","out",53180],["11 月","商品銷售","加購商品銷售","in",28200]]],[0,[["11 月","贊助","教授贊助","in",2000]]],[0,[["11 月","體育競賽","運動會吉祥物","out",500]]],[0,[["11 月","器材用品","桌遊、撲克牌","out",250]]],[0,[["11 月","茶會茶點","系學會茶點","out",1550]]],["耶誕晚會",[["11 月","補助","系辦補助","in",9000],["11 月","活動收入","入場費","in",1200],["11 月","耶誕晚會","晚會支出","out",[["活動支出",16310],["聖誕節裝飾",450]]]]],[0,[["12 月","器材用品","冰箱","out",2000]]]];
+  var GROUPS=[[0,[["9 月","系費","系費（2,400 × 42 人）","in",100800]]],[0,[["9 月","團康活動","合力建塔團康遊戲","out",[["遊戲材料",3193],["五金",338]]]]],[0,[["9 月","茶會茶點","茶會","out",[["點心",728],["飲料",1650]]]]],[0,[["9 月","新生週","新生週三天午餐","out",[["Day 1",8000],["Day 2",5120],["Day 2 素食",300],["Day 3",6500],["Day 3 追加",362]]]]],[0,[["10 月","體育競賽","資電杯","out",3000]]],[0,[["10 月","系服院服","理學院院服","out",6400]]],["數學系系服及加購商品",[["10 月","系服院服","系服及加購商品","out",50521],["11 月","商品銷售","加購商品銷售","in",28200]]],[0,[["11 月","贊助","教授贊助","in",2000]]],[0,[["11 月","體育競賽","運動會吉祥物","out",500]]],[0,[["11 月","器材用品","桌遊、撲克牌","out",250]]],[0,[["11 月","茶會茶點","系學會茶點","out",1550]]],["耶誕晚會",[["11 月","補助","系辦補助","in",9000],["11 月","活動收入","入場費","in",1200],["11 月","耶誕晚會","晚會支出","out",[["活動支出",16310],["聖誕節裝飾",450]]]]],[0,[["12 月","器材用品","冰箱","out",2000]]]];
   var sum=function(v){return typeof v==="number"?v:v.reduce(function(a,x){return a+x[1]},0)};
   var EXP=[];GROUPS.forEach(function(g){g[1].forEach(function(l){if(l[3]==="out")EXP.push([l[0],l[1],l[2],sum(l[4])])})});
   var fmt=function(n){return n.toLocaleString("en-US")};

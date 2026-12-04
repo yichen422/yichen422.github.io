@@ -13,6 +13,7 @@
  *   股價作答統計：只有三個數字（多少人回答過、累計幾題、答對幾題），不留每一題的紀錄
  *   股價連勝排行榜：登記的連續猜中次數
  *   留言板：訪客留言（時間、暱稱、留言、顯示）。想隱藏某一則，把它的「顯示」改成 FALSE，或直接刪掉那一列
+ *   TAIEX日資料：網站內建資料（到 2026/12/4）之後的加權指數每日收盤，由網站自動向證交所抓取
  *
  * 同一個暱稱只會留一筆：新成績比較好才覆蓋，否則保留原本的成績。
  */
@@ -21,12 +22,13 @@
 const SS_ID = '1CknA0zNt6AZhLCbN4ymQt-JQWlfDQ3R6vhSR_rYaqZU';
 const ss_ = () => SpreadsheetApp.openById(SS_ID);
 
-const SHEET = { bowl: '保齡球排行榜', stat: '股價作答統計', streak: '股價連勝排行榜', msg: '留言板' };
+const SHEET = { bowl: '保齡球排行榜', stat: '股價作答統計', streak: '股價連勝排行榜', msg: '留言板', tx: 'TAIEX日資料' };
 const HEAD = {
   bowl: ['時間', '暱稱', '總分', '第1格', '第2格', '第3格', '第4格', '第5格', '第6格', '第7格', '第8格', '第9格', '第10格', 'rolls', 'splits'],
   stat: ['回答過的人數', '累計題數', '答對題數', '更新時間'],
   streak: ['時間', '暱稱', '連續猜中'],
-  msg: ['時間', '暱稱', '留言', '顯示']
+  msg: ['時間', '暱稱', '留言', '顯示'],
+  tx: ['日期', '收盤指數']
 };
 
 function setup() {
@@ -53,8 +55,54 @@ function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.tx) {
+    try { return json_({ ok: true, tx: taiex_(String(e.parameter.tx)) }); }
+    catch (err) { return json_({ ok: false, error: String(err && err.message || err) }); }
+  }
   return json_({ ok: true, data: stats_() });
+}
+
+// ---- 台股加權指數每日收盤：網站內建資料只到 TX_BASE，之後的日子由這裡補 ----
+// 有人打開網頁時檢查一次；同一小時內只會向證交所抓一次，抓到的資料存在「TAIEX日資料」分頁
+const TX_BASE = 20261204;
+function taiex_(since) {
+  const from = Math.max(TX_BASE, Number(since) || TX_BASE);
+  const cache = CacheService.getScriptCache();
+  if (!cache.get('txchk')) {
+    const lock = LockService.getScriptLock();
+    if (lock.tryLock(20000)) {
+      try { if (!cache.get('txchk')) { txUpdate_(); cache.put('txchk', '1', 3600); } }
+      catch (err) { console.error(err); cache.put('txchk', '1', 600); }   // 抓失敗就 10 分鐘後再試
+      finally { lock.releaseLock(); }
+    }
+  }
+  const sh = sheet_(ss_(), 'tx'), n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, 2).getValues().map(r => [Number(r[0]), Number(r[1])]).filter(r => r[0] > from && r[1] > 0);
+}
+
+function txUpdate_() {
+  const sh = sheet_(ss_(), 'tx'), n = sh.getLastRow();
+  const last = n < 2 ? TX_BASE : Number(sh.getRange(n, 1).getValue());
+  const now = new Date(Utilities.formatDate(new Date(), 'Asia/Taipei', "yyyy-MM-dd'T'00:00:00"));
+  let y = Math.floor(last / 10000), m = Math.floor(last / 100) % 100;
+  const rows = [];
+  while (y < now.getFullYear() || (y === now.getFullYear() && m <= now.getMonth() + 1)) {
+    const url = 'https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?response=json&date=' + y + String(m).padStart(2, '0') + '01';
+    const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+    if (res.getResponseCode() !== 200) throw new Error('證交所回應 ' + res.getResponseCode());
+    const j = JSON.parse(res.getContentText());
+    (j.data || []).forEach(r => {
+      const p = String(r[0]).split('/').map(Number), d = (p[0] + 1911) * 10000 + p[1] * 100 + p[2];
+      const c = Number(String(r[4]).replace(/,/g, ''));
+      if (d > last && c > 0) rows.push([d, c]);
+    });
+    if (++m > 12) { m = 1; y++; }
+    Utilities.sleep(400);
+  }
+  rows.sort((a, b) => a[0] - b[0]);
+  if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, 2).setValues(rows);
 }
 
 function doPost(e) {
@@ -238,4 +286,10 @@ function stats_() {
     streak,
     msgs
   };
+}
+
+// 手動測試：在編輯器選這個函式按「執行」，第一次會要求授權連到外部網站（證交所）
+function testTaiex() {
+  txUpdate_();
+  console.log(taiex_(String(TX_BASE)));
 }

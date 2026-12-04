@@ -12,6 +12,7 @@
  *   保齡球排行榜：每一筆登記的分數（時間、暱稱、總分、每一格的分數）
  *   股價作答統計：只有三個數字（多少人回答過、累計幾題、答對幾題），不留每一題的紀錄
  *   股價連勝排行榜：登記的連續猜中次數
+ *   留言板：訪客留言（時間、暱稱、留言、顯示）。想隱藏某一則，把它的「顯示」改成 FALSE，或直接刪掉那一列
  *
  * 同一個暱稱只會留一筆：新成績比較好才覆蓋，否則保留原本的成績。
  */
@@ -20,11 +21,12 @@
 const SS_ID = '1CknA0zNt6AZhLCbN4ymQt-JQWlfDQ3R6vhSR_rYaqZU';
 const ss_ = () => SpreadsheetApp.openById(SS_ID);
 
-const SHEET = { bowl: '保齡球排行榜', stat: '股價作答統計', streak: '股價連勝排行榜' };
+const SHEET = { bowl: '保齡球排行榜', stat: '股價作答統計', streak: '股價連勝排行榜', msg: '留言板' };
 const HEAD = {
   bowl: ['時間', '暱稱', '總分', '第1格', '第2格', '第3格', '第4格', '第5格', '第6格', '第7格', '第8格', '第9格', '第10格', 'rolls', 'splits'],
   stat: ['回答過的人數', '累計題數', '答對題數', '更新時間'],
-  streak: ['時間', '暱稱', '連續猜中']
+  streak: ['時間', '暱稱', '連續猜中'],
+  msg: ['時間', '暱稱', '留言', '顯示']
 };
 
 function setup() {
@@ -80,6 +82,9 @@ function doPost(e) {
       if (!Number.isInteger(n) || n < 1 || n > 500) throw new Error('連勝次數不合理');
       const name = name_(d.name);
       job = ss => Object.assign(extra, upsert_(sheet_(ss, 'streak'), name, 3, n, [now, name, n]));
+    } else if (d.action === 'msg') {
+      const name = name_(d.name), text = text_(d.text);
+      job = ss => { msgLimit_(); sheet_(ss, 'msg').appendRow([now, safe_(name), safe_(text), true]); };
     } else {
       throw new Error('未知的動作');
     }
@@ -144,6 +149,27 @@ function rateLimit_() {
   c.put(k, String(n), 120);
 }
 
+// 留言：去掉控制字元、限制 120 字，不接受網址（擋廣告）
+function text_(s) {
+  const t = String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t) throw new Error('留言不能是空的');
+  if (t.length > 120) throw new Error('留言最多 120 個字');
+  if (/https?:|www\.|\.(com|net|org|io|cc|xyz)\b/i.test(t)) throw new Error('留言裡不能放網址');
+  return t;
+}
+
+// 以 = + - @ 開頭的文字前面加 '，避免被試算表當成公式
+function safe_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
+
+// 留言板另外限制：全站每分鐘最多 10 則
+function msgLimit_() {
+  const c = CacheService.getScriptCache();
+  const k = 'msg' + Math.floor(Date.now() / 60000);
+  const n = Number(c.get(k) || 0) + 1;
+  if (n > 10) throw new Error('留言的人太多了，請過一分鐘再試');
+  c.put(k, String(n), 120);
+}
+
 function name_(s) {
   const t = String(s || '').replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
   return t || '匿名';
@@ -202,9 +228,14 @@ function stats_() {
   const streak = rows(sheet_(ss, 'streak'))
     .map(r => ({ t: new Date(r[0]).getTime(), name: String(r[1]), streak: Number(r[2]) }))
     .sort((x, y) => y.streak - x.streak || x.t - y.t).slice(0, 10);
+  const msgs = rows(sheet_(ss, 'msg'))
+    .filter(r => r[3] !== false && String(r[3]).toUpperCase() !== 'FALSE' && String(r[2]).trim())
+    .map(r => ({ t: new Date(r[0]).getTime(), name: String(r[1]), text: String(r[2]) }))
+    .sort((x, y) => y.t - x.t).slice(0, 30);
   return {
     bowl,
     stock: { players: v[0], total: v[1], correct: v[2] },
-    streak
+    streak,
+    msgs
   };
 }

@@ -573,5 +573,18 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 <script src="games.js?v=20261205u"></script>
 <script src="taiex-daily.js?v=20261205u"></script>
 <script src="lab.js?v=20261205u"></script>
+<script>
+// 瀏覽統計：只送「哪一頁」和「今天是不是第一次來」，不記錄任何個人資料。網址加上 ?nostat 可以讓這個瀏覽器以後都不被計入
+(() => {
+  try {
+    if (location.protocol === 'file:') return;
+    if (/[?&]nostat\b/.test(location.search)) localStorage.setItem('nostat', '1');
+    if (localStorage.getItem('nostat')) return;
+    const k = 'seen-home', today = new Date().toLocaleDateString('sv');
+    const uniq = localStorage.getItem(k) !== today; localStorage.setItem(k, today);
+    fetch('https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'visit', page: 'home', uniq }), keepalive: true }).catch(() => {});
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>

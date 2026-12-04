@@ -13,6 +13,7 @@
  *   股價作答統計：只有三個數字（多少人回答過、累計幾題、答對幾題），不留每一題的紀錄
  *   股價連勝排行榜：登記的連續猜中次數
  *   留言板：訪客留言（時間、暱稱、留言、顯示）。想隱藏某一則，把它的「顯示」改成 FALSE，或直接刪掉那一列
+ *   瀏覽統計：每天每個頁面被打開幾次、有幾個不同的訪客（同一個瀏覽器一天只算一次）。不記錄 IP 或任何個人資料
  *   TAIEX日資料：網站內建資料（到 2026/12/4）之後的加權指數每日收盤，由網站自動向證交所抓取
  *
  * 同一個暱稱只會留一筆：新成績比較好才覆蓋，否則保留原本的成績。
@@ -22,13 +23,14 @@
 const SS_ID = '1CknA0zNt6AZhLCbN4ymQt-JQWlfDQ3R6vhSR_rYaqZU';
 const ss_ = () => SpreadsheetApp.openById(SS_ID);
 
-const SHEET = { bowl: '保齡球排行榜', stat: '股價作答統計', streak: '股價連勝排行榜', msg: '留言板', tx: 'TAIEX日資料' };
+const SHEET = { bowl: '保齡球排行榜', stat: '股價作答統計', streak: '股價連勝排行榜', msg: '留言板', tx: 'TAIEX日資料', visit: '瀏覽統計' };
 const HEAD = {
   bowl: ['時間', '暱稱', '總分', '第1格', '第2格', '第3格', '第4格', '第5格', '第6格', '第7格', '第8格', '第9格', '第10格', 'rolls', 'splits'],
   stat: ['回答過的人數', '累計題數', '答對題數', '更新時間'],
   streak: ['時間', '暱稱', '連續猜中'],
   msg: ['時間', '暱稱', '留言', '顯示'],
-  tx: ['日期', '收盤指數']
+  tx: ['日期', '收盤指數'],
+  visit: ['日期', '頁面', '瀏覽次數', '不重複訪客']
 };
 
 function setup() {
@@ -110,6 +112,7 @@ function doPost(e) {
     // 先在鎖外面把資料檢查好，鎖只包住「讀寫試算表」這一小段
     const d = JSON.parse(e.postData.contents || '{}');
     const now = new Date();
+    if (d.action === 'visit') return json_(visit_(d));
     let job, extra = {};
     if (d.action === 'bowl') {
       const g = score_(d.rolls, d.splits);
@@ -195,6 +198,25 @@ function rateLimit_() {
   const n = Number(c.get(k) || 0) + 1;
   if (n > 120) throw new Error('太多人同時送出，請稍後再試');
   c.put(k, String(n), 120);
+}
+
+// ---- 瀏覽統計：只記每天每頁的次數，不記任何個人資料 ----
+const PAGES = { home: '首頁', sa: '數學系學會', modeling: '數學建模講義', probability: '機率論講義' };
+function visit_(d) {
+  const page = PAGES[d.page]; if (!page) return { ok: false, error: '未知的頁面' };
+  const cache = CacheService.getScriptCache(), k = 'v' + Math.floor(Date.now() / 60000), c = Number(cache.get(k) || 0) + 1;
+  if (c > 300) return { ok: false, error: 'busy' };   // 每分鐘最多記 300 次，避免被灌爆
+  cache.put(k, String(c), 120);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return { ok: false, error: 'busy' };
+  try {
+    const sh = sheet_(ss_(), 'visit'), day = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd'), n = sh.getLastRow();
+    const from = Math.max(2, n - 9), rows = n >= 2 ? sh.getRange(from, 1, n - from + 1, 4).getDisplayValues() : [];
+    const i = rows.findIndex(r => r[0] === day && r[1] === page);
+    if (i < 0) sh.appendRow(["'" + day, page, 1, d.uniq === true ? 1 : 0]);
+    else { const r = from + i, v = sh.getRange(r, 3, 1, 2).getValues()[0]; sh.getRange(r, 3, 1, 2).setValues([[Number(v[0]) + 1, Number(v[1]) + (d.uniq === true ? 1 : 0)]]); }
+  } finally { lock.releaseLock(); }
+  return { ok: true };
 }
 
 // 留言：去掉控制字元、限制 120 字，不接受網址（擋廣告）

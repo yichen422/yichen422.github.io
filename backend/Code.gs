@@ -2,8 +2,8 @@
  * 奕辰的角落：遊戲排行榜後端（Google Apps Script，綁在試算表上）
  *
  * 安裝步驟：
- *   1. 在試算表選單「擴充功能 → Apps Script」，把這整份程式貼上，取代原本的內容，按儲存。
- *   2. 上方函式選單選 setup，按「執行」，依照畫面授權（只會用到這份試算表）。
+ *   1. 到 script.google.com 新增專案，把這整份程式貼上，取代原本的內容，按儲存。
+ *   2. 上方函式選單選 setup，按「執行」，依照畫面授權（只會用到 SS_ID 這份試算表）。
  *   3. 右上角「部署 → 新增部署作業」，類型選「網頁應用程式」：
  *        執行身分：我　／　誰可以存取：所有人
  *      按「部署」，複製「網頁應用程式網址」（https://script.google.com/macros/s/.../exec）。
@@ -14,6 +14,10 @@
  *   股價連勝排行榜：登記的連續猜中次數
  */
 
+// 資料存在這份試算表（奕辰的角落｜遊戲排行榜資料）
+const SS_ID = '1CknA0zNt6AZhLCbN4ymQt-JQWlfDQ3R6vhSR_rYaqZU';
+const ss_ = () => SpreadsheetApp.openById(SS_ID);
+
 const SHEET = { bowl: '保齡球排行榜', guess: '股價作答紀錄', streak: '股價連勝排行榜' };
 const HEAD = {
   bowl: ['時間', '暱稱', '總分', '第1格', '第2格', '第3格', '第4格', '第5格', '第6格', '第7格', '第8格', '第9格', '第10格', 'rolls', 'splits'],
@@ -22,7 +26,7 @@ const HEAD = {
 };
 
 function setup() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   Object.keys(SHEET).forEach(k => sheet_(ss, k));
   const first = ss.getSheets()[0];
   if (first.getName() !== SHEET.bowl && first.getLastRow() === 0 && ss.getSheets().length > 3) ss.deleteSheet(first);
@@ -53,7 +57,7 @@ function doPost(e) {
     lock.waitLock(8000);
     rateLimit_();
     const d = JSON.parse(e.postData.contents || '{}');
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = ss_();
     const now = new Date();
     let extra = {};
     if (d.action === 'bowl') {
@@ -138,7 +142,7 @@ function score_(rolls, splits) {
 }
 
 function stats_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   const rows = sh => { const n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues(); };
   const bowl = rows(sheet_(ss, 'bowl'))
     .map(r => ({ t: new Date(r[0]).getTime(), name: String(r[1]), total: Number(r[2]), frames: r.slice(3, 13).map(String) }))

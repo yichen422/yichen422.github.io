@@ -87,8 +87,6 @@ details.tbl summary{cursor:pointer;padding:12px 0;font-size:15px;min-height:44px
 .tbl tr.grp td{font-weight:500;color:var(--ink);padding-top:12px}
 .tbl tr.in-grp td{border-top:0}
 .tbl tr.in-grp td:nth-child(3){padding-left:22px}
-.tbl tr.sub-tot td{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
-.tbl tr.sub-tot td:nth-child(3){padding-left:22px}
 .tbl tfoot td{font-weight:600}
 footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(--line);margin-top:48px}
 </style>
@@ -229,12 +227,10 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
   GROUPS.forEach(function(g){
     var multi=g[0];
     if(multi){var h=document.createElement("tr");h.className="grp";cell(h,"");cell(h,"","cat");cell(h,multi);cell(h,"","n");cell(h,"","n");tb.append(h)}
-    var inc=0,exp=0;
-    g[1].forEach(function(l){var tr=document.createElement("tr");if(multi)tr.className="in-grp";var v=sum(l[4]);if(l[3]==="in")inc+=v;else exp+=v;
+    g[1].forEach(function(l){var tr=document.createElement("tr");if(multi)tr.className="in-grp";var v=sum(l[4]);
       cell(tr,l[0]);cell(tr,l[1],"cat");var td=cell(tr,l[2]);cell(tr,l[3]==="in"?fmt(v):"","n");cell(tr,l[3]==="out"?fmt(v):"","n");
       if(typeof l[4]!=="number"){var d=document.createElement("small");d.className="sub";d.textContent=l[4].map(function(x){return x[0]+" "+fmt(x[1])}).join("、");td.append(d)}
       tb.append(tr)});
-    if(multi){var f=document.createElement("tr");f.className="sub-tot";cell(f,"");cell(f,"","cat");var net=exp-inc;var t=cell(f,net>=0?"小計：扣掉收入後實際支出":"小計：收入多於支出");t.colSpan=1;cell(f,"","n");cell(f,fmt(Math.abs(net)),"n");tb.append(f)}
   });
 })();
 </script>

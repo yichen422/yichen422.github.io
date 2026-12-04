@@ -12,7 +12,7 @@
    PICTURE: each section a card with what it is, key facts, and the file to open.
    COLOUR and TYPE: same near-black ground, soft white, cool blue, warm accent; Inter + Noto Sans TC.
    LAYOUT: one column up to 960px, a back link, title, section links, then sections stacked. */
-:root{color-scheme:dark;--bg:#0e0f13;--ink:#ecebf0;--mute:#9a99a6;--line:#24252d;--card:#15161c;--blue:#8fb4ff;--warm:#f2b880;--green:#9ad7b0;--violet:#c3a6ff;--bar:#9478e0;--grid:#2a2b34}
+:root{color-scheme:dark;--bg:#0e0f13;--ink:#ecebf0;--mute:#9a99a6;--line:#24252d;--card:#15161c;--blue:#8fb4ff;--warm:#f2b880;--green:#9ad7b0;--violet:#c3a6ff;--pink:#f0a3c0;--bar:#9478e0;--grid:#2a2b34}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
@@ -96,11 +96,12 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
   <a class="back" href="../">← 回到奕辰的角落</a>
   <header>
     <h1>中央大學數學系學會</h1>
-    <p class="lede">數學系系學會的資料都整理在這裡：組織章程、新生週、耶誕晚會和經費使用情形，點檔案名稱就能打開 PDF。</p>
+    <p class="lede">數學系系學會的資料都整理在這裡：組織章程、新生週、耶誕晚會、交換禮物和經費使用情形，點檔案名稱就能打開 PDF。</p>
     <nav class="jump" aria-label="本頁目錄">
       <a href="#charter" style="--c:var(--blue)">組織章程</a>
       <a href="#freshman" style="--c:var(--green)">新生週</a>
       <a href="#xmas" style="--c:var(--warm)">耶誕晚會</a>
+      <a href="#gift" style="--c:var(--pink)">交換禮物</a>
       <a href="#money" style="--c:var(--violet)">經費使用</a>
     </nav>
   </header>
@@ -156,6 +157,28 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
         </div>
       </div>
     </section>
+    <section id="gift" style="--c:var(--pink)">
+      <div class="sh"><h2><span class="dot"></span>交換禮物</h2><span class="en">Gift Exchange 2026</span></div>
+      <div class="grid">
+        <div class="card wide">
+          <h3>🎁 數學系交換禮物</h3>
+          <dl class="facts">
+            <dt>時間</dt><dd>2026/12/15（二）19:00，請準時出席</dd>
+            <dt>地點</dt><dd>鴻經館一樓大廳</dd>
+            <dt>報名</dt><dd>填寫報名表單，統計到 12/13（日）為止</dd>
+            <dt>費用</dt><dd>免費，有帶禮物就能參加，有沒有繳系費都可以</dd>
+          </dl>
+          <p>每人準備兩份禮物，都要包裝好，別讓人一眼看出裡面是什麼：</p>
+          <ul>
+            <li>😇 天堂禮物：300～500 元，收到會開心的好禮</li>
+            <li>😈 地獄禮物：100 元以上，越整人、越好笑越好，但不要危險或真的造成困擾</li>
+          </ul>
+          <p>有填表單的人當天有點心，預計是熱豆花 🍮</p>
+          <a class="go" href="https://docs.google.com/forms/d/e/1FAIpQLScQWbkb7mKiD5eQLTKQXI8jIYLTeQ9gwyvmDK8CG_RDsCTMMw/viewform" target="_blank" rel="noopener">填寫報名表單 →</a>
+        </div>
+      </div>
+    </section>
+
     <section id="money" style="--c:var(--violet)">
       <div class="sh"><h2><span class="dot"></span>經費使用</h2><span class="en">115 學年度上學期收支</span></div>
       <p class="note" style="margin-bottom:16px">依系學會帳本整理，資料截至 2026/12/4，單位為新台幣（元）。</p>
@@ -189,7 +212,7 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
     </section>
   </main>
 
-  <footer>中央大學數學系學會｜網頁由葉奕辰整理。資料有誤或想補充，歡迎寫信到 1020167yahoo@gmail.com。</footer>
+  <footer>中央大學數學系學會｜網頁由葉奕辰整理，最後更新：2026/12/4。資料有誤或想補充，歡迎寫信到 1020167yahoo@gmail.com。</footer>
 </div>
 <script>
 (function(){

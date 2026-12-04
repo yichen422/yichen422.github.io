@@ -137,25 +137,10 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 .hand input{position:absolute;opacity:0;pointer-events:none}
 .hand label:has(input:checked){border-color:var(--blue);color:var(--blue);background:rgba(143,180,255,.08)}
 .hand label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
-.nn{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px 22px;align-items:start}
-@media(max-width:720px){.nn{grid-template-columns:minmax(0,1fr)}}
-.nn-board{position:relative;aspect-ratio:1;width:100%;max-width:380px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.nn-board canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
-.nn-side{display:flex;flex-direction:column;gap:10px}
-.nn-side .sliders{margin-top:0}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg .btn[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:rgba(143,180,255,.08)}
-.sw{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:7px}
-.sel{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+@media(max-width:720px){.sel{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .sel select{font:14px "Inter","Noto Sans TC",sans-serif;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:36px;cursor:pointer}
 .chk input{accent-color:var(--blue);width:16px;height:16px}
-.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 0}
-.kpi div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.kpi dt{font-size:12px;color:var(--mute)}
-.kpi dd{margin:2px 0 0;font-size:18px;font-weight:600;color:var(--ink)}
-.nn-net{position:relative;height:150px;border:1px solid var(--line);border-radius:10px}
-.nn-net canvas{position:absolute;inset:0;width:100%;height:100%}
 .plot{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 10px 6px}
 .plot-t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin:0 4px 6px;font-size:14px;color:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute)}
@@ -214,7 +199,6 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     <div class="tabs" role="tablist" aria-label="小遊戲">
       <button role="tab" id="t-bowl" aria-controls="p-bowl" aria-selected="true">保齡球曲球</button>
       <button role="tab" id="t-stock" aria-controls="p-stock" aria-selected="false" tabindex="-1">哪條是真股價？</button>
-      <button role="tab" id="t-nn" aria-controls="p-nn" aria-selected="false" tabindex="-1">神經網路遊樂場</button>
       <button role="tab" id="t-bt" aria-controls="p-bt" aria-selected="false" tabindex="-1">策略回測</button>
       <button role="tab" id="t-gbm" aria-controls="p-gbm" aria-selected="false" tabindex="-1">股價模擬</button>
     </div>
@@ -345,47 +329,6 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
       <div class="row" id="s-submit" hidden></div>
       <div class="lb-wrap"><p class="small" id="s-global">全站累計：載入中⋯⋯</p><h3 class="lb-h">連續猜中排行榜（前 10 名）</h3><div class="scroll" id="s-lb"><p class="small">載入中⋯⋯</p></div></div>
       <p class="note">大部分人的答對率都在 50% 附近，跟丟銅板差不多。如果光看圖分不出真假，靠圖形「預測」股價也就很難。這正是量化交易要用統計方法找規律的原因。資料來源：臺灣證券交易所「發行量加權股價指數歷史資料」每日收盤指數，起點標準化為 100。</p>
-    </div>
-
-    <div class="panel" id="p-nn" role="tabpanel" aria-labelledby="t-nn" hidden>
-      <p class="sub">方格一開始是空的：點一下就能放一個點，也可以直接選右邊的範例資料。神經網路只看得到每個點的座標 (<i>x</i>, <i>y</i>)，要自己學會把藍點和橘點分開。背景顏色是它目前的判斷：越藍代表越確定是藍點，越橘代表越確定是橘點。試試看把隱藏層減到 1 層、每層 2 個神經元，螺旋還分得開嗎？</p>
-      <div class="nn">
-        <div class="nn-board"><canvas id="nn" aria-label="神經網路的資料點與決策邊界，點一下可以新增資料點"></canvas></div>
-        <div class="nn-side">
-          <div class="seg" role="group" aria-label="範例資料">
-            <button type="button" class="btn" data-nn-set="circle">圓形</button>
-            <button type="button" class="btn" data-nn-set="xor">XOR</button>
-            <button type="button" class="btn" data-nn-set="spiral">螺旋</button>
-            <button type="button" class="btn" data-nn-set="blobs">兩群</button>
-            <button type="button" class="btn" id="nn-clear">清空</button>
-          </div>
-          <div class="hand" role="radiogroup" aria-label="點一下要放哪一種點">
-            <span>點一下放</span>
-            <label><input type="radio" name="nn-cls" value="1" checked><i class="sw" style="background:#338ced"></i>藍點</label>
-            <label><input type="radio" name="nn-cls" value="0"><i class="sw" style="background:#e76624"></i>橘點</label>
-          </div>
-          <p class="small" style="margin:0">按住 Shift 點、或按右鍵，會放另一種顏色。</p>
-          <div class="sliders">
-            <label for="nn-layers">隱藏層數<output id="nn-layers-v"></output><input type="range" id="nn-layers" min="1" max="4" step="1" value="2"></label>
-            <label for="nn-width">每層神經元<output id="nn-width-v"></output><input type="range" id="nn-width" min="2" max="8" step="1" value="6"></label>
-          </div>
-          <label class="sel">學習率（learning rate）
-            <select id="nn-lr"><option value="0.003">0.003</option><option value="0.01">0.01</option><option value="0.03" selected>0.03</option><option value="0.1">0.1</option></select>
-          </label>
-          <div class="row" style="margin-top:4px"><button type="button" class="btn pri" id="nn-run">開始訓練</button><button type="button" class="btn" id="nn-reset">重新初始化權重</button></div>
-          <dl class="kpi"><div><dt>訓練次數（epoch）</dt><dd id="nn-epoch">0</dd></div><div><dt>損失（loss）</dt><dd id="nn-loss">—</dd></div><div><dt>準確率</dt><dd id="nn-acc">—</dd></div></dl>
-          <div class="nn-net"><canvas id="nn-net" aria-label="神經網路結構圖：藍線是正的權重、橘線是負的權重，越粗代表越大"></canvas></div>
-        </div>
-      </div>
-      <details class="model">
-        <summary>神經網路是怎麼學的？<span class="hint">點開看數學</span></summary>
-        <p>每個神經元做的事情很簡單：把上一層的輸出乘上權重（weight）加起來，加上偏差（bias），再通過一個非線性函數。隱藏層用 tanh，最後一層用 sigmoid，把結果壓到 0 到 1 之間，當成「是藍點的機率」：</p>
-        <div class="eq"><div><b>a</b><sup>(ℓ)</sup> = tanh(<b>W</b><sup>(ℓ)</sup><b>a</b><sup>(ℓ−1)</sup> + <b>b</b><sup>(ℓ)</sup>),　<b>a</b><sup>(0)</sup> = (<i>x</i>, <i>y</i>)</div><div><i>ŷ</i> = σ(<b>w</b>·<b>a</b><sup>(L)</sup> + <i>b</i>),　σ(<i>z</i>) = 1 / (1 + e<sup>−<i>z</i></sup>)</div></div>
-        <p>好壞用交叉熵損失（cross-entropy loss）衡量，猜錯而且很有把握時罰得最重：</p>
-        <div class="eq"><i>J</i> = −(1/<i>n</i>) Σ [ <i>y</i> log <i>ŷ</i> + (1 − <i>y</i>) log(1 − <i>ŷ</i>) ]</div>
-        <p>接著用連鎖律（chain rule）從輸出層一路往回算每個權重的偏微分，這就是反向傳播（backpropagation）。sigmoid 配交叉熵有個漂亮的結果：輸出層的誤差剛好是 <i>ŷ</i> − <i>y</i>；往前一層時再乘上 tanh 的導數 1 − <i>a</i>²。拿到梯度後用 Adam 更新權重：它幫每個權重各自記住梯度的平均和平方平均，步伐會自動調整。</p>
-        <p>為什麼要非線性？如果把 tanh 拿掉，不管疊幾層，整個網路都只是一個線性函數，邊界永遠是一條直線，連 XOR 都分不開。可以把隱藏層設成 1 層、2 個神經元，看看圓形或螺旋會發生什麼事。</p>
-      </details>
     </div>
 
     <div class="panel" id="p-bt" role="tabpanel" aria-labelledby="t-bt" hidden>
@@ -534,10 +477,10 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261205l"></script>
-<script src="bowling-physics.js?v=20261205l"></script>
-<script src="games.js?v=20261205l"></script>
-<script src="taiex-daily.js?v=20261205l"></script>
-<script src="lab.js?v=20261205l"></script>
+<script src="games-data.js?v=20261205m"></script>
+<script src="bowling-physics.js?v=20261205m"></script>
+<script src="games.js?v=20261205m"></script>
+<script src="taiex-daily.js?v=20261205m"></script>
+<script src="lab.js?v=20261205m"></script>
 </body>
 </html>

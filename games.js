@@ -116,7 +116,7 @@
       if (!lefty) return B.simulate(v, st);
       const s = B.simulate({ ...v, angle: -v.angle }, MIR.map(k => st[k]));
       return { ...s,
-        frames: s.frames.map(f => ({ b: [f.b[0], -f.b[1]], p: MIR.map(k => f.p[k] && [f.p[k][0], -f.p[k][1]]) })),
+        frames: s.frames.map(f => ({ b: [f.b[0], -f.b[1]], p: MIR.map(k => f.p[k] && [f.p[k][0], -f.p[k][1], f.p[k][2]]) })),
         down: MIR.map(k => s.down[k]),
         yAtHead: s.yAtHead == null ? s.yAtHead : -s.yAtHead,
         real: { ...s.real, angle: -s.real.angle } };
@@ -165,7 +165,7 @@
         if (!cur && !standing[k]) return;
         const p = cur ? cur.p[k] : [p0.x, p0.y];
         if (!p) return;
-        const moved = cur && Math.hypot(p[0] - p0.x, p[1] - p0.y) > 0.04;
+        const moved = cur && (p[2] || Math.hypot(p[0] - p0.x, p[1] - p0.y) > 0.04);
         g.globalAlpha = moved ? 0.45 : 1;
         g.fillStyle = '#f4f1ea'; g.beginPath(); g.ellipse(V.X(p[0]), V.Y(p[1]), pr, Math.max(minR, B.PR * V.sy), 0, 0, 7); g.fill();
         if (pr > 4) { g.strokeStyle = '#d0453a'; g.lineWidth = Math.max(1, pr * 0.28); g.beginPath(); g.arc(V.X(p[0]), V.Y(p[1]), pr * 0.55, 0, 7); g.stroke(); }

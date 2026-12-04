@@ -44,6 +44,7 @@
 
   const randn = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
 
+  const FALL_V = 0.35;   // m/s：被撞到超過這個速度，瓶子就會倒
   function simulate(o, standing) {
     standing = standing || PIN0.map(() => true);
     // o: { board (1–39, 由右數), angle (度，正 = 往右), speed (km/h), spin (0–10), noise (預設 true) }
@@ -60,12 +61,12 @@
     const v = real.speed / 3.6, th = real.angle * Math.PI / 180;
     const ball = { x: 0, y: y0, vx: v * Math.cos(th), vy: v * Math.sin(th), gutter: false };
     const hook = 0.12 * real.spin;
-    const pins = PIN0.map((p, k) => ({ x: p.x + n * 0.004 * randn(), y: p.y + n * 0.004 * randn(), vx: 0, vy: 0, gone: !standing[k] }));
+    const pins = PIN0.map((p, k) => ({ x: p.x + n * 0.004 * randn(), y: p.y + n * 0.004 * randn(), vx: 0, vy: 0, gone: !standing[k], fell: false }));
     const eBP = 0.75 + n * 0.03 * randn(), ePP = 0.8 + n * 0.03 * randn();
     const dt = 0.0004, every = Math.round(1 / 60 / dt);
     const frames = [];
     let t = 0, i = 0, quiet = 0;
-    const push = () => frames.push({ b: [ball.x, ball.y], p: pins.map(p => p.gone ? null : [p.x, p.y]) });
+    const push = () => frames.push({ b: [ball.x, ball.y], p: pins.map(p => p.gone ? null : [p.x, p.y, p.fell ? 1 : 0]) });
     push();
     while (t < 6) {
       // ball
@@ -83,6 +84,8 @@
         if (Math.abs(p.y) > WALL - PR && p.x > DECK_START) { p.y = Math.sign(p.y) * (WALL - PR); p.vy = -0.55 * p.vy; }
         if (p.x > PIT_X || p.x < DECK_START - 0.3 || (p.x < DECK_START && Math.abs(p.y) > LANE_HALF)) p.gone = true;
       }
+      // 倒瓶判定：瓶子一旦被撞到明顯的速度或位移就算倒，之後不會再「站回去」
+      for (let k = 0; k < 10; k++) { const p = pins[k]; if (!p.gone && !p.fell && (Math.hypot(p.vx, p.vy) > FALL_V || Math.hypot(p.x - PIN0[k].x, p.y - PIN0[k].y) > 0.04)) p.fell = true; }
       // collisions
       if (!ball.gutter) for (const p of pins) if (!p.gone) hit(ball, BR, BM, p, PR, PM, eBP);
       for (let a = 0; a < 10; a++) for (let b = a + 1; b < 10; b++)
@@ -93,7 +96,7 @@
       if (ball.x > PIT_X + 0.3) { quiet = moving ? 0 : quiet + dt; if (quiet > 0.25) break; }
     }
     push();
-    const down = pins.map((p, k) => !standing[k] || p.gone || Math.hypot(p.x - PIN0[k].x, p.y - PIN0[k].y) > 0.04);
+    const down = pins.map((p, k) => !standing[k] || p.gone || p.fell);
     const knocked = pins.filter((p, k) => standing[k] && down[k]).length;
     const yAtHead = interpY(frames, HEAD_X);
     return { frames, down, knocked, count: down.filter(Boolean).length, gutter: ball.gutter, yAtHead, real, oilShift };

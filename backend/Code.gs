@@ -64,16 +64,17 @@ function doGet(e) {
 }
 
 // ---- 台股加權指數每日收盤：網站內建資料只到 TX_BASE，之後的日子由這裡補 ----
-// 有人打開網頁時檢查一次；同一小時內只會向證交所抓一次，抓到的資料存在「TAIEX日資料」分頁
+// 有人打開網頁時檢查一次；一天（台灣時間）最多向證交所抓一次，抓到的資料存在「TAIEX日資料」分頁
 const TX_BASE = 20261204;
 function taiex_(since) {
   const from = Math.max(TX_BASE, Number(since) || TX_BASE);
-  const cache = CacheService.getScriptCache();
-  if (!cache.get('txchk')) {
+  const props = PropertiesService.getScriptProperties(), cache = CacheService.getScriptCache();
+  const today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMdd');
+  if (props.getProperty('txDay') !== today && !cache.get('txfail')) {
     const lock = LockService.getScriptLock();
     if (lock.tryLock(20000)) {
-      try { if (!cache.get('txchk')) { txUpdate_(); cache.put('txchk', '1', 3600); } }
-      catch (err) { console.error(err); cache.put('txchk', '1', 600); }   // 抓失敗就 10 分鐘後再試
+      try { if (props.getProperty('txDay') !== today) { txUpdate_(); props.setProperty('txDay', today); } }
+      catch (err) { console.error(err); cache.put('txfail', '1', 1800); }   // 抓失敗就 30 分鐘後再試
       finally { lock.releaseLock(); }
     }
   }

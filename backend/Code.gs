@@ -315,3 +315,59 @@ function testTaiex() {
   txUpdate_();
   console.log(taiex_(String(TX_BASE)));
 }
+
+// ---- 每週報告：每週一早上 8 點寄一封信，整理過去 7 天的使用情況 ----
+// 第一次使用：在編輯器選 setupWeeklyReport 按「執行」並授權（會順便立刻寄一封試寄的信）
+function setupWeeklyReport() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'weeklyReport').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('weeklyReport').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).inTimezone('Asia/Taipei').create();
+  weeklyReport();
+}
+
+function weeklyReport() {
+  const ss = ss_(), tz = 'Asia/Taipei', now = new Date(), DAY = 864e5;
+  const fmt = (d, p) => Utilities.formatDate(new Date(d), tz, p || 'yyyy/MM/dd');
+  const end = new Date(fmt(now, "yyyy-MM-dd'T'00:00:00") + '+08:00'), start = new Date(end.getTime() - 7 * DAY), prev = new Date(start.getTime() - 7 * DAY);
+  const inWeek = t => t >= start && t < end, inPrev = t => t >= prev && t < start;
+  const rows = sh => { const n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues(); };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toDate = v => v instanceof Date ? v : new Date(String(v).replace(/^'/, '').replace(/\//g, '-') + 'T00:00:00+08:00');
+
+  // 瀏覽統計
+  const vis = rows(sheet_(ss, 'visit')), pages = ['首頁', '數學系學會', '數學建模講義', '機率論講義'];
+  const sum = (f, p, col) => vis.filter(r => f(toDate(r[0])) && r[1] === p).reduce((a, r) => a + Number(r[col] || 0), 0);
+  let vt = 0, ut = 0, vp = 0;
+  const vRows = pages.map(p => { const v = sum(inWeek, p, 2), u = sum(inWeek, p, 3), pv = sum(inPrev, p, 2); vt += v; ut += u; vp += pv;
+    return `<tr><td>${p}</td><td align="right">${v}</td><td align="right">${u}</td><td align="right">${pv}</td></tr>`; }).join('');
+
+  // 留言
+  const msgs = rows(sheet_(ss, 'msg')).filter(r => inWeek(new Date(r[0])));
+  const mHtml = msgs.length ? '<ul>' + msgs.map(r => `<li>${fmt(r[0], 'MM/dd HH:mm')}　<b>${esc(r[1])}</b>：${esc(r[2])}${r[3] === false || String(r[3]).toUpperCase() === 'FALSE' ? '（已隱藏）' : ''}</li>`).join('') + '</ul>' : '<p>這週沒有新留言。</p>';
+
+  // 遊戲
+  const bowl = rows(sheet_(ss, 'bowl')).filter(r => inWeek(new Date(r[0])));
+  const streak = rows(sheet_(ss, 'streak')).filter(r => inWeek(new Date(r[0])));
+  const st = sheet_(ss, 'stat'), sv = st.getLastRow() < 2 ? [0, 0, 0] : st.getRange(2, 1, 1, 3).getValues()[0].map(Number);
+  const props = PropertiesService.getScriptProperties(), last = JSON.parse(props.getProperty('reportStock') || 'null');
+  const dq = last ? sv[1] - last[1] : null, dc = last ? sv[2] - last[2] : null, dp = last ? sv[0] - last[0] : null;
+  props.setProperty('reportStock', JSON.stringify(sv));
+
+  // TAIEX 資料
+  const tx = sheet_(ss, 'tx'), txLast = tx.getLastRow() >= 2 ? String(tx.getRange(tx.getLastRow(), 1).getValue()) : '20261204';
+
+  const range = `${fmt(start)}–${fmt(end.getTime() - DAY)}`;
+  const html = `<div style="font-family:sans-serif;line-height:1.6;color:#222">
+<h2 style="margin:0 0 4px">奕辰的角落｜每週報告</h2><p style="color:#666;margin:0 0 16px">${range}</p>
+<h3>瀏覽</h3><p>這週一共被打開 <b>${vt}</b> 次，約 <b>${ut}</b> 位不重複訪客（上週 ${vp} 次）。</p>
+<table cellpadding="6" style="border-collapse:collapse" border="1"><tr><th>頁面</th><th>瀏覽次數</th><th>不重複訪客</th><th>上週瀏覽</th></tr>${vRows}</table>
+<h3>留言板（${msgs.length} 則新留言）</h3>${mHtml}
+<p style="color:#666;font-size:13px">想隱藏某一則：到試算表「留言板」分頁，把「顯示」改成 FALSE。</p>
+<h3>遊戲</h3><ul>
+<li>保齡球排行榜這週有 ${bowl.length} 筆登記${bowl.length ? '：' + bowl.map(r => `${esc(r[1])} ${r[2]} 分`).join('、') : ''}</li>
+<li>股價連勝排行榜這週有 ${streak.length} 筆登記${streak.length ? '：' + streak.map(r => `${esc(r[1])} ${r[2]} 次`).join('、') : ''}</li>
+<li>哪條是真股價：累計 ${sv[1]} 題、答對 ${sv[2]} 題、${sv[0]} 人回答過${last ? `（這週新增 ${dq} 題、答對 ${dc} 題、${dp} 位新玩家）` : '（從下週開始會顯示這週新增多少）'}</li>
+</ul>
+<h3>其他</h3><ul><li>網站的加權指數資料目前更新到 ${txLast.slice(0, 4)}/${txLast.slice(4, 6)}/${txLast.slice(6, 8)}</li></ul>
+<p style="color:#999;font-size:12px">這封信由「奕辰的角落 排行榜後端」每週一早上 8 點自動寄出。不想再收到：在 Apps Script 左邊的「觸發條件」刪掉 weeklyReport。</p></div>`;
+  MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: `奕辰的角落 每週報告 ${range}`, htmlBody: html });
+}

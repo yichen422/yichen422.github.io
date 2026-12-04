@@ -52,36 +52,39 @@ function doGet() {
 }
 
 function doPost(e) {
-  const lock = LockService.getScriptLock();
   try {
-    lock.waitLock(8000);
-    rateLimit_();
+    // 先在鎖外面把資料檢查好、整理成一列，鎖只包住「寫進試算表」這一小段
     const d = JSON.parse(e.postData.contents || '{}');
-    const ss = ss_();
     const now = new Date();
-    let extra = {};
+    let key, row, extra = {};
     if (d.action === 'bowl') {
       const g = score_(d.rolls, d.splits);
-      const name = name_(d.name);
       const frames = g.marks.map((m, i) => `${m}｜${g.cum[i]}`);
-      sheet_(ss, 'bowl').appendRow([now, name, g.total].concat(frames, [JSON.stringify(d.rolls), JSON.stringify(g.splits)]));
+      key = 'bowl'; row = [now, name_(d.name), g.total].concat(frames, [JSON.stringify(d.rolls), JSON.stringify(g.splits)]);
       extra.total = g.total;
     } else if (d.action === 'guess') {
       const id = String(d.player || '').replace(/[^a-z0-9]/gi, '').slice(0, 16) || 'anon';
       const range = String(d.range || '').replace(/[^0-9\-~ ]/g, '').slice(0, 30);
-      sheet_(ss, 'guess').appendRow([now, id, d.ok === true ? '對' : '錯', range]);
+      key = 'guess'; row = [now, id, d.ok === true ? '對' : '錯', range];
     } else if (d.action === 'streak') {
       const n = Number(d.streak);
       if (!Number.isInteger(n) || n < 1 || n > 500) throw new Error('連勝次數不合理');
-      sheet_(ss, 'streak').appendRow([now, name_(d.name), n]);
+      key = 'streak'; row = [now, name_(d.name), n];
     } else {
       throw new Error('未知的動作');
+    }
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(25000)) throw new Error('伺服器忙碌中，請再按一次送出');
+    try {
+      rateLimit_();
+      sheet_(ss_(), key).appendRow(row);
+      SpreadsheetApp.flush();
+    } finally {
+      lock.releaseLock();
     }
     return json_(Object.assign({ ok: true, data: stats_() }, extra));
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message || err) });
-  } finally {
-    try { lock.releaseLock(); } catch (x) {}
   }
 }
 

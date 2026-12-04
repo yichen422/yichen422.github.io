@@ -1,4 +1,4 @@
-// 首頁小遊戲：保齡球曲球模擬、哪條是真股價、三扇門
+// 首頁小遊戲：保齡球曲球模擬、哪條是真股價
 {
   const C = {
     ink: '#ecebf0', mute: '#9a99a6', line: '#24252d', card: '#15161c', bg: '#0e0f13',
@@ -28,13 +28,23 @@
       if (!API) return null;
       try { const j = await (await fetch(API)).json(); if (j.ok) this.set(j.data); return j; } catch (e) { console.error(e); return null; }
     },
-    async post(d) {
-      if (!API) return { ok: false, error: '排行榜尚未啟用' };
-      try {
-        const j = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })).json();
-        if (j.ok) this.set(j.data);
-        return j;
-      } catch (e) { console.error(e); return { ok: false, error: '連線失敗，請稍後再試' }; }
+    // 同一個瀏覽器的請求排隊一個一個送，失敗（例如伺服器忙碌）自動再試一次
+    q: Promise.resolve(),
+    post(d) {
+      const run = async () => {
+        if (!API) return { ok: false, error: '排行榜尚未啟用' };
+        for (let t = 0; t < 2; t++) {
+          try {
+            const j = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })).json();
+            if (j.ok) { this.set(j.data); return j; }
+            if (t === 1 || !/忙碌|鎖定|Lock|lock|timed out/.test(j.error || '')) return j;
+          } catch (e) { console.error(e); if (t === 1) return { ok: false, error: '連線失敗，請稍後再試' }; }
+          await new Promise(r => setTimeout(r, 1500));
+        }
+      };
+      const p = this.q.then(run, run);
+      this.q = p.catch(() => {});
+      return p;
     },
     set(d) { this.data = d; this.listeners.forEach(f => f(d)); }
   };
@@ -446,59 +456,6 @@
     });
     new ResizeObserver(draw).observe($('s-a'));
     next();
-  }
-
-  /* ---------- 3. 三扇門 ---------- */
-  {
-    const doors = [...document.querySelectorAll('.door')];
-    const st = { sw: [0, 0], st: [0, 0] };   // [贏, 玩]
-    let car = 0, first = -1, opened = -1, phase = 'pick';
-    const msg = t => { $('m-msg').textContent = t; };
-    const reset = () => {
-      car = Math.floor(Math.random() * 3); first = opened = -1; phase = 'pick';
-      doors.forEach(d => { d.className = 'door'; d.disabled = false; d.querySelector('.face').textContent = d.dataset.n; });
-      $('m-keep').hidden = $('m-switch').hidden = $('m-again').hidden = true;
-      msg('有一扇門後面是跑車，另外兩扇是山羊。先選一扇門吧。');
-    };
-    const finish = k => {
-      const win = k === car, sw = k !== first;
-      const s = sw ? st.sw : st.st; s[1]++; if (win) s[0]++;
-      doors.forEach((d, i) => { d.disabled = true; d.querySelector('.face').textContent = i === car ? '🚗' : '🐐'; d.classList.toggle('final', i === k); });
-      msg((win ? '恭喜，開到跑車！' : '是山羊⋯⋯') + (sw ? '（你換了門）' : '（你沒換門）'));
-      $('m-keep').hidden = $('m-switch').hidden = true; $('m-again').hidden = false;
-      bars();
-    };
-    doors.forEach((d, i) => d.addEventListener('click', () => {
-      if (phase !== 'pick') return;
-      first = i; phase = 'decide';
-      const goats = [0, 1, 2].filter(k => k !== first && k !== car);
-      opened = goats[Math.floor(Math.random() * goats.length)];
-      doors.forEach((x, k) => { x.classList.toggle('chosen', k === first); x.disabled = true; });
-      doors[opened].classList.add('open'); doors[opened].querySelector('.face').textContent = '🐐';
-      msg(`你選了 ${first + 1} 號門。主持人打開了 ${opened + 1} 號門，是山羊。要換到另一扇門嗎？`);
-      $('m-keep').hidden = $('m-switch').hidden = false;
-    }));
-    $('m-keep').addEventListener('click', () => finish(first));
-    $('m-switch').addEventListener('click', () => finish([0, 1, 2].find(k => k !== first && k !== opened)));
-    $('m-again').addEventListener('click', reset);
-    const auto = sw => {
-      for (let n = 0; n < 1000; n++) {
-        const c = Math.floor(Math.random() * 3), f = Math.floor(Math.random() * 3);
-        const win = sw ? c !== f : c === f;
-        const s = sw ? st.sw : st.st; s[1]++; if (win) s[0]++;
-      }
-      bars();
-    };
-    $('m-auto-sw').addEventListener('click', () => auto(true));
-    $('m-auto-st').addEventListener('click', () => auto(false));
-    const bars = () => {
-      [['sw', st.sw], ['st', st.st]].forEach(([k, s]) => {
-        const r = s[1] ? s[0] / s[1] : 0;
-        $(`m-bar-${k}`).style.width = (r * 100).toFixed(1) + '%';
-        $(`m-txt-${k}`).textContent = s[1] ? `${s[0]} / ${s[1]} = ${(r * 100).toFixed(1)}%` : '還沒玩';
-      });
-    };
-    reset(); bars();
   }
 
   if (LB.on) LB.get(); else document.querySelectorAll('.lb-wrap').forEach(e => e.hidden = true);

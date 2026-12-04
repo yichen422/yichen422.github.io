@@ -171,10 +171,10 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
       <div class="scroll" id="b-board-tbl"></div>
       <details class="model">
         <summary>球的路徑是怎麼算出來的？<span class="hint">點開看微分方程與演算法</span></summary>
-        <p>畫面上那條藍色軌跡不是預先畫好的動畫，而是每次出手時，電腦解一組微分方程（differential equation）即時算出來的。</p>
+        <p>畫面上那條藍色軌跡不是預先畫好的動畫，而是每次出手時，電腦解一組微分方程即時算出來的。</p>
 
         <h4>1. 模型</h4>
-        <p>從上往下看球道：<i>x</i> 是沿著球道的距離（犯規線 <i>x</i> = 0，1 號瓶在 <i>X</i> = 18.29 m），<i>y</i> 是橫向位置，往投球者右手邊為正。球的狀態 (<i>x</i>, <i>y</i>, <i>v<sub>x</sub></i>, <i>v<sub>y</sub></i>) 滿足一階常微分方程組（system of first-order ODEs）</p>
+        <p>從上往下看球道：<i>x</i> 是沿著球道的距離（犯規線 <i>x</i> = 0，1 號瓶在 <i>X</i> = 18.29 m），<i>y</i> 是橫向位置，往投球者右手邊為正。球的狀態 (<i>x</i>, <i>y</i>, <i>v<sub>x</sub></i>, <i>v<sub>y</sub></i>) 滿足一階常微分方程組</p>
         <div class="eq">
           <div><i>dx</i>/<i>dt</i> = <i>v<sub>x</sub></i>,　　<i>dy</i>/<i>dt</i> = <i>v<sub>y</sub></i>,　　<i>dv<sub>x</sub></i>/<i>dt</i> = 0,　　<i>dv<sub>y</sub></i>/<i>dt</i> = −<i>a</i> · <i>μ</i>(<i>x</i>, <i>y</i>)</div>
         </div>
@@ -188,9 +188,9 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         </ul>
 
         <h4>2. 把時間消掉：軌跡的積分公式</h4>
-        <p>因為 <i>v<sub>x</sub></i> 是常數，<i>t</i> = <i>x</i> / <i>v<sub>x</sub></i>，用連鎖律（chain rule）把對 <i>t</i> 的微分換成對 <i>x</i> 的微分，橫向位置 <i>y</i>(<i>x</i>) 滿足二階方程</p>
+        <p>因為 <i>v<sub>x</sub></i> 是常數，<i>t</i> = <i>x</i> / <i>v<sub>x</sub></i>，用連鎖律把對 <i>t</i> 的微分換成對 <i>x</i> 的微分，橫向位置 <i>y</i>(<i>x</i>) 滿足二階方程</p>
         <div class="eq"><div><i>y</i>″(<i>x</i>) = −(<i>a</i> / <i>v<sub>x</sub></i>²) · <i>μ</i>(<i>x</i>, <i>y</i>(<i>x</i>)),　　<i>y</i>(0) = <i>y</i><sub>0</sub>,　<i>y</i>′(0) = tan <i>θ</i></div></div>
-        <p>油圖是一格一格的（每一板、每一段距離油量固定），在每一格裡 <i>μ</i> 是常數，所以軌跡是一段一段的拋物線（parabola），曲率是 <i>μ a</i>/<i>v<sub>x</sub></i>²，接點處的值和斜率都連續。油很厚的地方 <i>μ</i> ≈ 0，幾乎是直線；過了 39 呎 <i>μ</i> = 1，彎得最多。積分兩次得到</p>
+        <p>油圖是一格一格的（每一板、每一段距離油量固定），在每一格裡 <i>μ</i> 是常數，所以軌跡是一段一段的拋物線，曲率是 <i>μ a</i>/<i>v<sub>x</sub></i>²，接點處的值和斜率都連續。油很厚的地方 <i>μ</i> ≈ 0，幾乎是直線；過了 39 呎 <i>μ</i> = 1，彎得最多。積分兩次得到</p>
         <div class="eq">
           <div><i>y</i>′(<i>x</i>) = tan <i>θ</i> − (<i>a</i>/<i>v<sub>x</sub></i>²) · ∫<sub>0</sub><sup><i>x</i></sup> <i>μ</i> <i>ds</i></div>
           <div><i>y</i>(<i>x</i>) = <i>y</i><sub>0</sub> + <i>x</i> tan <i>θ</i> − (<i>a</i>/<i>v<sub>x</sub></i>²) · ∫<sub>0</sub><sup><i>x</i></sup> (<i>x</i> − <i>s</i>) <i>μ</i> <i>ds</i></div>

@@ -172,6 +172,13 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 .mini th{color:var(--mute);font-size:13px}
 .mini .n{text-align:right}
 .mini i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.sliders[hidden]{display:none}
+.of{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.plot-c.map{height:230px}
+.of-maps{margin-top:6px}
+.of-maps .plot{margin-top:8px}
+.of-lg{margin:10px 2px 0}
+.legend i.ring{width:10px;height:10px;border:2px solid var(--ink);border-radius:2px;background:transparent}
 .lab-tip{position:fixed;z-index:20;pointer-events:none;background:#1f2029;border:1px solid #34353f;border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.5;color:var(--ink);opacity:0;transition:opacity .1s;max-width:260px;font-variant-numeric:tabular-nums}
 .lab-tip.on{opacity:1}
 .lab-tip .th{color:var(--mute);font-size:12px;margin-bottom:2px}
@@ -207,7 +214,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
       <button role="tab" id="t-bowl" aria-controls="p-bowl" aria-selected="true">保齡球曲球</button>
       <button role="tab" id="t-stock" aria-controls="p-stock" aria-selected="false" tabindex="-1">哪條是真股價？</button>
       <button role="tab" id="t-nn" aria-controls="p-nn" aria-selected="false" tabindex="-1">神經網路遊樂場</button>
-      <button role="tab" id="t-bt" aria-controls="p-bt" aria-selected="false" tabindex="-1">均線策略回測</button>
+      <button role="tab" id="t-bt" aria-controls="p-bt" aria-selected="false" tabindex="-1">策略回測</button>
       <button role="tab" id="t-gbm" aria-controls="p-gbm" aria-selected="false" tabindex="-1">股價模擬</button>
     </div>
 
@@ -381,29 +388,52 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     </div>
 
     <div class="panel" id="p-bt" role="tabpanel" aria-labelledby="t-bt" hidden>
-      <p class="sub">最常見的技術分析策略之一：短天期均線（moving average）在長天期均線上面時買進持有，跌到下面就賣掉、拿現金。用台股加權指數 2015 年到現在的每日收盤資料，看看這招跟「買了就一直抱著」比起來如何。</p>
-      <div class="sliders">
-        <label for="bt-short">短均線<output id="bt-short-v"></output><input type="range" id="bt-short" min="5" max="60" step="1" value="20"></label>
-        <label for="bt-long">長均線<output id="bt-long-v"></output><input type="range" id="bt-long" min="20" max="240" step="5" value="60"></label>
-      </div>
-      <div class="row">
+      <p class="sub">用台股加權指數 2015 年到現在的每日收盤資料回測交易策略，跟「買了就一直抱著」比比看。預設的「均線＋槓桿」是：指數站上 200 日均線（趨勢向上）時借錢買到 1.5 倍，跌破時降到 0.5 倍。它在這段期間贏過大盤，但要先說清楚：多賺的主要來源是槓桿，不是神準的進出場時機。</p>
+      <div class="row" style="margin-top:0">
+        <label class="sel">策略
+          <select id="bt-strat"><option value="lev" selected>均線＋槓桿調整</option><option value="cross">均線交叉（不加槓桿）</option></select>
+        </label>
         <label class="sel">回測期間
           <select id="bt-period"><option value="0">全部（2015 起）</option><option value="5">最近 5 年</option><option value="3">最近 3 年</option><option value="1">最近 1 年</option></select>
         </label>
         <label class="chk"><input type="checkbox" id="bt-cost" checked>計入交易成本</label>
-        <button type="button" class="btn" id="bt-preset">恢復 20／60 日</button>
+        <button type="button" class="btn" id="bt-preset">恢復預設參數</button>
+      </div>
+      <div class="sliders" data-strat="lev">
+        <label for="bt-ma">均線天數<output id="bt-ma-v"></output><input type="range" id="bt-ma" min="20" max="250" step="10" value="200"></label>
+        <label for="bt-hi">站上均線時持有<output id="bt-hi-v"></output><input type="range" id="bt-hi" min="0.5" max="2" step="0.1" value="1.5"></label>
+        <label for="bt-lo">跌破均線時持有<output id="bt-lo-v"></output><input type="range" id="bt-lo" min="0" max="1" step="0.1" value="0.5"></label>
+      </div>
+      <div class="sliders" data-strat="cross" hidden>
+        <label for="bt-short">短均線<output id="bt-short-v"></output><input type="range" id="bt-short" min="5" max="60" step="1" value="20"></label>
+        <label for="bt-long">長均線<output id="bt-long-v"></output><input type="range" id="bt-long" min="20" max="240" step="5" value="60"></label>
       </div>
       <p class="result bt-sum" id="bt-sum" aria-live="polite"></p>
       <div class="plot">
-        <p class="plot-t">資產走勢（起點 = 100）<span class="legend"><span><i style="background:#338ced"></i>均線策略</span><span><i style="background:#e76624"></i>買進持有</span></span></p>
-        <div class="plot-c"><canvas id="bt-eq" tabindex="0" aria-label="均線策略與買進持有的資產走勢，可以用左右方向鍵看每一天的數值"></canvas></div>
+        <p class="plot-t">資產走勢（起點 = 100）<span class="legend" id="bt-eq-lg"></span></p>
+        <div class="plot-c"><canvas id="bt-eq" tabindex="0" aria-label="策略與買進持有的資產走勢，可以用左右方向鍵看每一天的數值"></canvas></div>
       </div>
       <div class="plot">
-        <p class="plot-t">加權指數與均線<span class="legend"><span><i style="background:#b9b8c2"></i>加權指數</span><span><i style="background:#00a888"></i>短均線</span><span><i style="background:#d28e05"></i>長均線</span><span><i class="blk" style="background:rgba(51,140,237,.25)"></i>持有期間</span></span></p>
-        <div class="plot-c"><canvas id="bt-px" tabindex="0" aria-label="加權指數與兩條均線，藍色底代表策略持有股票的期間"></canvas></div>
+        <p class="plot-t"><span id="bt-px-t">加權指數與均線</span><span class="legend" id="bt-px-lg"></span></p>
+        <div class="plot-c"><canvas id="bt-px" tabindex="0" aria-label="加權指數與均線，藍色底代表站上均線、持有較多股票的期間"></canvas></div>
       </div>
       <div class="scroll" id="bt-stats"></div>
-      <p class="note">規則：每天收盤時比較兩條均線，用當天收盤價買進或賣出，所以不會偷看到未來的價格。交易成本以 0050 這類 ETF 計算：買進手續費 0.1425%，賣出手續費 0.1425% 加證交稅 0.1%。加權指數是價格指數，不含股息，兩邊都沒算股息；空手時現金也沒算利息。過去的回測結果不代表未來的報酬。資料來源：臺灣證券交易所 Fact Book 每日加權指數（2015–2025）與「發行量加權股價指數歷史資料」（2026），收盤指數取到整數。</p>
+      <p class="note">規則：每天收盤時看訊號、用當天收盤價調整部位，所以不會偷看到未來的價格。持有超過 1 倍的部分是借錢買的，借款年利率以 3% 計；交易成本以 0050 這類 ETF 計算：買進手續費 0.1425%，賣出手續費 0.1425% 加證交稅 0.1%。沒算的東西：股息（加權指數是價格指數）、空手或低於 1 倍時現金的利息、融資追繳的風險。槓桿會同時放大漲跌，這段期間台股大致向上，槓桿才佔便宜；過去的回測結果不代表未來的報酬，也不是投資建議。資料來源：臺灣證券交易所 Fact Book 每日加權指數（2015–2025）與「發行量加權股價指數歷史資料」（2026），收盤指數取到整數。</p>
+
+      <div class="of">
+        <h3 class="lb-h">過度擬合（overfitting）示範：回測漂亮，不代表會賺錢</h3>
+        <p class="small" style="margin:0">顏色代表每組參數在同一段期間裡的報酬排名（滑鼠移上去可以看實際報酬）。把「均線交叉」的短均線（5–60 日）和長均線（20–240 日）所有組合都試一遍。先只看 2016–2020 年（訓練資料）挑出最賺的一組，再拿它去跑沒看過的 2021–2026 年（測試資料），看看還靈不靈。</p>
+        <div class="row"><button type="button" class="btn pri" id="of-run">開始示範</button></div>
+        <div id="of-out" aria-live="polite"></div>
+        <div id="of-maps" hidden>
+          <div class="charts of-maps">
+            <div class="plot"><p class="plot-t">訓練：2016–2020</p><div class="plot-c map"><canvas id="of-tr" aria-label="2016 到 2020 年每組均線相對大盤的報酬熱圖"></canvas></div></div>
+            <div class="plot"><p class="plot-t">測試：2021–2026</p><div class="plot-c map"><canvas id="of-te" aria-label="2021 到 2026 年每組均線相對大盤的報酬熱圖"></canvas></div></div>
+          </div>
+          <p class="legend of-lg"><span><i style="background:#338ced"></i>同期間排名前段</span><span><i style="background:#3a3b45"></i>中段</span><span><i style="background:#e76624"></i>後段</span><span><i class="ring"></i>訓練期間最好的那一組</span><span>縱軸：短均線（日）</span></p>
+          <p class="note">白框那一格在左圖是排名第 1、最藍的那格，到了右圖卻掉到中後段。左右兩張圖的顏色分布也對不太起來，代表在這段資料裡，哪組參數比較好主要是運氣。在同一份資料上反覆調參數，很容易調出「剛好適合過去」的結果；真正的量化研究一定要把資料分成訓練和測試，參數只能用訓練資料決定。</p>
+        </div>
+      </div>
     </div>
 
     <div class="panel" id="p-gbm" role="tabpanel" aria-labelledby="t-gbm" hidden>
@@ -503,10 +533,10 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261205"></script>
-<script src="bowling-physics.js?v=20261205"></script>
-<script src="games.js?v=20261205"></script>
-<script src="taiex-daily.js?v=20261205"></script>
-<script src="lab.js?v=20261205"></script>
+<script src="games-data.js?v=20261205c"></script>
+<script src="bowling-physics.js?v=20261205c"></script>
+<script src="games.js?v=20261205c"></script>
+<script src="taiex-daily.js?v=20261205c"></script>
+<script src="lab.js?v=20261205c"></script>
 </body>
 </html>

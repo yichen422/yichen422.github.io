@@ -275,76 +275,166 @@
     return out;
   };
 
-  /* ---------- 2. 均線策略回測 ---------- */
+  /* ---------- 2. 策略回測 ---------- */
   {
     const eq = $('bt-eq'), px = $('bt-px');
     if (eq && TX) {
-      const ctl = { s: $('bt-short'), l: $('bt-long'), per: $('bt-period'), cost: $('bt-cost') };
+      const ctl = { strat: $('bt-strat'), ma: $('bt-ma'), hi: $('bt-hi'), lo: $('bt-lo'), s: $('bt-short'), l: $('bt-long'), per: $('bt-period'), cost: $('bt-cost') };
       const pre = [0]; TX.close.forEach(v => pre.push(pre[pre.length - 1] + v));
       const sma = (i, k) => i + 1 < k ? NaN : (pre[i + 1] - pre[i + 1 - k]) / k;
       const BUY = 0.001425, SELL = 0.001425 + 0.001;   // 手續費 0.1425%；賣出另收 ETF 證交稅 0.1%
+      const BORROW = 0.03;                              // 超過 1 倍的部分要借錢，年利率 3%
+      // 回測引擎：pos(i) 是第 i 天收盤後決定的持股倍數，賺的是第 i+1 天的漲跌（不偷看未來）
+      const engine = (pos, a, b, cost) => {
+        const n = b - a + 1, E = new Float64Array(n); let e = 100, prev = 0, trades = 0, expo = 0;
+        for (let k = 0; k < n; k++) {
+          const i = a + k;
+          if (k > 0) {
+            const r = TX.close[i] / TX.close[i - 1] - 1, dt = (TX.time[i] - TX.time[i - 1]) / 864e5 / 365;
+            e *= 1 + prev * r - Math.max(0, prev - 1) * BORROW * dt;
+          }
+          const p = k < n - 1 ? pos(i) : prev;
+          if (Math.abs(p - prev) > 1e-9) { trades++; if (cost) e *= 1 - (p > prev ? BUY : SELL) * Math.abs(p - prev); prev = p; }
+          E[k] = e; if (k < n - 1) expo += p;
+        }
+        return { E, trades, expo: expo / Math.max(1, n - 1) };
+      };
+      const stat = (v, years) => {
+        const n = v.length; let peak = v[0], dd = 0, m = 0, m2 = 0;
+        for (let k = 1; k < n; k++) { peak = Math.max(peak, v[k]); dd = Math.min(dd, v[k] / peak - 1); const r = v[k] / v[k - 1] - 1; m += r; m2 += r * r; }
+        const mean = m / (n - 1), sd = Math.sqrt(Math.max(0, m2 / (n - 1) - mean * mean));
+        return { tot: v[n - 1] / v[0] - 1, cagr: (v[n - 1] / v[0]) ** (1 / years) - 1, dd, vol: sd * Math.sqrt(252), sharpe: sd ? mean / sd * Math.sqrt(252) : NaN };
+      };
+      const lev = () => ctl.strat.value === 'lev';
       let R = null;
       const run = () => {
+        const isLev = lev();
+        document.querySelectorAll('[data-strat]').forEach(el => el.hidden = el.dataset.strat !== ctl.strat.value);
         let S = +ctl.s.value, L = +ctl.l.value;
         if (S >= L) { L = Math.min(+ctl.l.max, S + 5); ctl.l.value = L; }
+        const N = +ctl.ma.value, hi = +ctl.hi.value, lo = +ctl.lo.value;
         $('bt-short-v').textContent = S + ' 日'; $('bt-long-v').textContent = L + ' 日';
+        $('bt-ma-v').textContent = N + ' 日'; $('bt-hi-v').textContent = hi.toFixed(1) + ' 倍'; $('bt-lo-v').textContent = lo.toFixed(1) + ' 倍';
         const end = TX.n - 1, yrs = +ctl.per.value;
         let start = 0;
         if (yrs) { const t = TX.time[end] - yrs * 365.25 * 864e5; while (TX.time[start] < t) start++; }
-        const i0 = Math.max(start, L - 1), n = end - i0 + 1, cost = ctl.cost.checked;
-        const E = new Float64Array(n), B = new Float64Array(n), ms = new Float64Array(n), ml = new Float64Array(n), pos = new Uint8Array(n), P = new Float64Array(n);
-        for (let k = 0; k < n; k++) { const i = i0 + k; ms[k] = sma(i, S); ml[k] = sma(i, L); pos[k] = ms[k] > ml[k] ? 1 : 0; P[k] = TX.close[i]; }
-        // 第 k 天收盤看訊號、用收盤價成交，所以第 k 天的部位賺的是第 k+1 天的漲跌（不偷看未來）
-        let trades = 0, e = 100;
-        if (pos[0]) { trades++; if (cost) e *= 1 - BUY; }
-        E[0] = e; B[0] = cost ? 100 * (1 - BUY) : 100;
-        for (let k = 1; k < n; k++) {
-          const r = P[k] / P[k - 1] - 1;
-          e *= 1 + pos[k - 1] * r;
-          if (pos[k] !== pos[k - 1]) { trades++; if (cost) e *= pos[k] ? 1 - BUY : 1 - SELL; }
-          E[k] = e; B[k] = B[0] * P[k] / P[0];
-        }
+        const need = isLev ? N : L, i0 = Math.max(start, need - 1), n = end - i0 + 1, cost = ctl.cost.checked;
+        const up = i => isLev ? TX.close[i] > sma(i, N) : sma(i, S) > sma(i, L);
+        const pos = isLev ? (i => up(i) ? hi : lo) : (i => up(i) ? 1 : 0);
+        const A = engine(pos, i0, end, cost), Bh = engine(() => 1, i0, end, cost);
+        const P = new Float64Array(n), m1 = new Float64Array(n), m2 = new Float64Array(n), on = new Uint8Array(n);
+        for (let k = 0; k < n; k++) { const i = i0 + k; P[k] = TX.close[i]; m1[k] = isLev ? sma(i, N) : sma(i, S); m2[k] = isLev ? NaN : sma(i, L); on[k] = up(i) ? 1 : 0; }
         const years = (TX.time[end] - TX.time[i0]) / 864e5 / 365.25;
-        const st = v => {
-          let peak = v[0], dd = 0, m = 0, m2 = 0;
-          for (let k = 1; k < n; k++) { peak = Math.max(peak, v[k]); dd = Math.min(dd, v[k] / peak - 1); const r = v[k] / v[k - 1] - 1; m += r; m2 += r * r; }
-          const mean = m / (n - 1), sd = Math.sqrt(Math.max(0, m2 / (n - 1) - mean * mean));
-          return { tot: v[n - 1] / 100 - 1, cagr: (v[n - 1] / 100) ** (1 / years) - 1, dd, vol: sd * Math.sqrt(252), sharpe: sd ? mean / sd * Math.sqrt(252) : NaN };
-        };
-        R = { i0, n, E, B, ms, ml, pos, P, S, L, trades, a: st(E), b: st(B), years, exposure: pos.reduce((x, y) => x + y, 0) / n };
-        const a = R.a, b = R.b;
-        const cell = (v, f) => `<td class="n">${f(v)}</td>`;
-        $('bt-stats').innerHTML = `<table class="mini"><thead><tr><th></th><th class="n"><i style="background:${C.s1}"></i>均線策略</th><th class="n"><i style="background:${C.s2}"></i>買進持有</th></tr></thead><tbody>
+        R = { i0, n, E: A.E, B: Bh.E, P, m1, m2, on, isLev, S, L, N, hi, lo, a: stat(A.E, years), b: stat(Bh.E, years), trades: A.trades, expo: A.expo };
+        const a = R.a, b = R.b, name = isLev ? '均線＋槓桿' : '均線交叉';
+        const cell = (v, f) => `<td class="n">${f(v)}</td>`, f1 = v => (v * 100).toFixed(1) + '%';
+        $('bt-stats').innerHTML = `<table class="mini"><thead><tr><th></th><th class="n"><i style="background:${C.s1}"></i>${name}</th><th class="n"><i style="background:${C.s2}"></i>買進持有</th></tr></thead><tbody>
           <tr><td>總報酬</td>${cell(a.tot, pct)}${cell(b.tot, pct)}</tr>
           <tr><td>年化報酬（CAGR）</td>${cell(a.cagr, pct)}${cell(b.cagr, pct)}</tr>
           <tr><td>最大回檔（max drawdown）</td>${cell(a.dd, pct)}${cell(b.dd, pct)}</tr>
-          <tr><td>年化波動度（volatility）</td>${cell(a.vol, v => (v * 100).toFixed(1) + '%')}${cell(b.vol, v => (v * 100).toFixed(1) + '%')}</tr>
+          <tr><td>年化波動度（volatility）</td>${cell(a.vol, f1)}${cell(b.vol, f1)}</tr>
           <tr><td>夏普值（Sharpe，無風險利率 0）</td>${cell(a.sharpe, v => v.toFixed(2))}${cell(b.sharpe, v => v.toFixed(2))}</tr>
-          <tr><td>買賣次數</td><td class="n">${nf(trades)}</td><td class="n">1</td></tr>
-          <tr><td>持有股票的時間</td><td class="n">${(R.exposure * 100).toFixed(0)}%</td><td class="n">100%</td></tr></tbody></table>`;
+          <tr><td>調整部位的次數</td><td class="n">${nf(R.trades)}</td><td class="n">1</td></tr>
+          <tr><td>平均持股倍數</td><td class="n">${R.expo.toFixed(2)} 倍</td><td class="n">1.00 倍</td></tr></tbody></table>`;
         $('bt-sum').textContent = `回測期間 ${TX.label(i0)}–${TX.label(end)}（約 ${years.toFixed(1)} 年）。` +
-          `${S} 日線在 ${L} 日線上面時持有、下面時空手：${a.tot >= b.tot ? '這段期間贏過' : '這段期間輸給'}一直抱著，` +
-          `報酬 ${pct(a.tot)} 對 ${pct(b.tot)}，最大回檔 ${pct(a.dd)} 對 ${pct(b.dd)}。`;
+          (isLev ? `指數在 ${N} 日線上面時持有 ${hi.toFixed(1)} 倍、跌破時降到 ${lo.toFixed(1)} 倍：` : `${S} 日線在 ${L} 日線上面時持有、下面時空手：`) +
+          `${a.tot >= b.tot ? '這段期間贏過' : '這段期間輸給'}一直抱著，報酬 ${pct(a.tot)} 對 ${pct(b.tot)}，最大回檔 ${pct(a.dd)} 對 ${pct(b.dd)}。`;
+        $('bt-px-t').textContent = isLev ? `加權指數與 ${N} 日線` : '加權指數與均線';
+        $('bt-px-lg').innerHTML = isLev
+          ? `<span><i style="background:#b9b8c2"></i>加權指數</span><span><i style="background:${C.s4}"></i>${N} 日線</span><span><i class="blk" style="background:rgba(51,140,237,.25)"></i>站上均線（${hi.toFixed(1)} 倍）</span>`
+          : `<span><i style="background:#b9b8c2"></i>加權指數</span><span><i style="background:${C.s3}"></i>${S} 日線</span><span><i style="background:${C.s4}"></i>${L} 日線</span><span><i class="blk" style="background:rgba(51,140,237,.25)"></i>持有期間</span>`;
+        $('bt-eq-lg').innerHTML = `<span><i style="background:${C.s1}"></i>${name}</span><span><i style="background:${C.s2}"></i>買進持有</span>`;
         eqH.redraw(); pxH.redraw();
       };
       const xt = () => yearTicks(R.i0, R.i0 + R.n - 1);
       const eqH = hoverable(eq, h => {
         if (!R) return null; let lo = Infinity, hi = -Infinity; for (let k = 0; k < R.n; k++) { lo = Math.min(lo, R.E[k], R.B[k]); hi = Math.max(hi, R.E[k], R.B[k]); }
-        const pad = (hi - lo) * 0.06;
+        const pad = (hi - lo) * 0.06, nm = R.isLev ? '均線＋槓桿' : '均線交叉';
         return lineChart(eq, { n: R.n, yMin: Math.max(0, lo - pad), yMax: hi + pad, xTicks: xt(), hover: h, ref: 100, endLabels: true,
-          series: [{ name: '買進持有', color: C.s2, v: R.B, label: '買進持有', labelValue: nf(R.B[R.n - 1]) }, { name: '均線策略', color: C.s1, v: R.E, label: '均線策略', labelValue: nf(R.E[R.n - 1]) }] });
-      }, k => [TX.label(R.i0 + k), [[C.s1, '均線策略', nf(R.E[k], 1)], [C.s2, '買進持有', nf(R.B[k], 1)]]]);
+          series: [{ name: '買進持有', color: C.s2, v: R.B, label: '買進持有', labelValue: nf(R.B[R.n - 1]) }, { name: nm, color: C.s1, v: R.E, label: nm, labelValue: nf(R.E[R.n - 1]) }] });
+      }, k => [TX.label(R.i0 + k), [[C.s1, R.isLev ? '均線＋槓桿' : '均線交叉', nf(R.E[k], 1)], [C.s2, '買進持有', nf(R.B[k], 1)]]]);
       const pxH = hoverable(px, h => {
         if (!R) return null; let lo = Infinity, hi = -Infinity; for (let k = 0; k < R.n; k++) { lo = Math.min(lo, R.P[k]); hi = Math.max(hi, R.P[k]); }
         const pad = (hi - lo) * 0.06;
-        return lineChart(px, { n: R.n, yMin: lo - pad, yMax: hi + pad, xTicks: xt(), hover: h, shade: k => R.pos[k],
-          series: [{ name: '加權指數', color: '#b9b8c2', v: R.P, w: 1.5 }, { name: `${R.S} 日線`, color: C.s3, v: R.ms, w: 1.5 }, { name: `${R.L} 日線`, color: C.s4, v: R.ml, w: 1.5 }] });
-      }, k => [TX.label(R.i0 + k) + (R.pos[k] ? '・持有中' : '・空手'), [['#b9b8c2', '加權指數', nf(R.P[k])], [C.s3, `${R.S} 日線`, nf(R.ms[k])], [C.s4, `${R.L} 日線`, nf(R.ml[k])]]]);
+        const series = R.isLev ? [{ color: '#b9b8c2', v: R.P, w: 1.5 }, { color: C.s4, v: R.m1, w: 1.5 }] : [{ color: '#b9b8c2', v: R.P, w: 1.5 }, { color: C.s3, v: R.m1, w: 1.5 }, { color: C.s4, v: R.m2, w: 1.5 }];
+        return lineChart(px, { n: R.n, yMin: lo - pad, yMax: hi + pad, xTicks: xt(), hover: h, shade: k => R.on[k], series });
+      }, k => [TX.label(R.i0 + k) + (R.isLev ? `・持有 ${(R.on[k] ? R.hi : R.lo).toFixed(1)} 倍` : R.on[k] ? '・持有中' : '・空手'),
+        R.isLev ? [['#b9b8c2', '加權指數', nf(R.P[k])], [C.s4, `${R.N} 日線`, nf(R.m1[k])]]
+          : [['#b9b8c2', '加權指數', nf(R.P[k])], [C.s3, `${R.S} 日線`, nf(R.m1[k])], [C.s4, `${R.L} 日線`, nf(R.m2[k])]]]);
       Object.values(ctl).forEach(c => c.addEventListener('input', run));
-      $('bt-preset').addEventListener('click', () => { ctl.s.value = 20; ctl.l.value = 60; run(); });
+      $('bt-preset').addEventListener('click', () => { ctl.ma.value = 200; ctl.hi.value = 1.5; ctl.lo.value = 0.5; ctl.s.value = 20; ctl.l.value = 60; run(); });
       new ResizeObserver(() => { if (R) { eqH.redraw(); pxH.redraw(); } }).observe(eq);
-      $('t-bt').addEventListener('click', () => requestAnimationFrame(run));
+      $('t-bt').addEventListener('click', () => requestAnimationFrame(() => { run(); if (OF) drawOF(); }));
       run();
+
+      /* 過度擬合示範：前半段（訓練）挑最佳參數，後半段（測試）驗證 */
+      const SS = [], LL = [];
+      for (let v = 5; v <= 60; v += 5) SS.push(v);
+      for (let v = 20; v <= 240; v += 10) LL.push(v);
+      const A0 = 239, MID = TX.time.findIndex(t => new Date(t).getUTCFullYear() >= 2021), END = TX.n - 1;
+      let OF = null, ofHover = null;
+      const runOF = () => {
+        const bhTr = engine(() => 1, A0, MID, true).E, bhTe = engine(() => 1, MID, END, true).E;
+        const bTr = bhTr[bhTr.length - 1] / 100 - 1, bTe = bhTe[bhTe.length - 1] / 100 - 1;
+        const tr = [], te = [];
+        SS.forEach((S, r) => { tr[r] = []; te[r] = []; LL.forEach((L, c) => {
+          if (S >= L) { tr[r][c] = te[r][c] = null; return; }
+          const pos = i => sma(i, S) > sma(i, L) ? 1 : 0;
+          const x = engine(pos, A0, MID, true).E, y = engine(pos, MID, END, true).E;
+          tr[r][c] = x[x.length - 1] / 100 - 1; te[r][c] = y[y.length - 1] / 100 - 1;
+        }); });
+        let best = null; SS.forEach((_, r) => LL.forEach((_, c) => { if (tr[r][c] != null && (!best || tr[r][c] > tr[best[0]][best[1]])) best = [r, c]; }));
+        const all = []; SS.forEach((_, r) => LL.forEach((_, c) => { if (te[r][c] != null) all.push(te[r][c]); })); all.sort((x, y) => y - x);
+        const [br, bc] = best, rank = all.indexOf(te[br][bc]) + 1, beatTe = all.filter(v => v > bTe).length;
+        const ranks = data => { const v = []; data.forEach((row, r) => row.forEach((x, c) => { if (x != null) v.push([x, r, c]); })); v.sort((a, b) => b[0] - a[0]);
+          const out = data.map(row => row.map(() => null)); v.forEach(([, r, c], k) => { out[r][c] = k + 1; }); return out; };
+        OF = { tr, te, bTr, bTe, best, rank, total: all.length, beatTe, rTr: ranks(tr), rTe: ranks(te) };
+        { const x = [], y = []; OF.rTr.forEach((row, r) => row.forEach((v, c) => { if (v != null) { x.push(v); y.push(OF.rTe[r][c]); } }));
+          const m = (x.length + 1) / 2; let num = 0, dx = 0, dy = 0; x.forEach((v, i) => { num += (v - m) * (y[i] - m); dx += (v - m) ** 2; dy += (y[i] - m) ** 2; }); OF.rho = num / Math.sqrt(dx * dy); }
+        $('of-out').innerHTML = '';
+        const p = document.createElement('p'); p.className = 'bt-sum';
+        p.textContent = `在 2016–2020 年（訓練資料）試了 ${all.length} 組均線，表現最好的是 ${SS[br]}／${LL[bc]} 日，報酬 ${pct(tr[br][bc])}，大盤是 ${pct(bTr)}。` +
+          `把同一組參數拿到 2021–2026 年（測試資料）：報酬 ${pct(te[br][bc])}，大盤 ${pct(bTe)}，在 ${all.length} 組裡只排第 ${rank} 名。` +
+          `測試期間 ${all.length} 組裡${beatTe ? `只有 ${beatTe} 組` : '沒有任何一組'}贏過大盤。` +
+          `兩段期間的排名相關係數（Spearman）只有 ${OF.rho.toFixed(2).replace('-', '−')}：前半段排名好不好，跟後半段幾乎沒有關係。`;
+        $('of-out').append(p);
+        $('of-maps').hidden = false; drawOF();
+      };
+      const div = (v, m) => { // 發散色階：橘（排名後段）— 灰（中間）— 藍（排名前段）
+        const t = Math.max(-1, Math.min(1, v / m)), mid = [58, 59, 69], to = t > 0 ? [51, 140, 237] : [231, 102, 36], a = Math.abs(t) ** 0.8;
+        return `rgb(${mid.map((x, i) => Math.round(x + (to[i] - x) * a)).join(',')})`;
+      };
+      const mapGeo = cv => { const { g, W, H } = setupCanvas(cv); const pl = 40, pt = 6, pb = 30, cw = (W - pl - 4) / LL.length, ch = (H - pt - pb) / SS.length; return { g, W, H, pl, pt, pb, cw, ch }; };
+      const drawMap = (cv, data, rk) => {
+        const G = mapGeo(cv); if (!G.W) return; const { g, W, H, pl, pt, cw, ch } = G;
+        g.clearRect(0, 0, W, H); g.font = FONT;
+        SS.forEach((S, r) => LL.forEach((L, c) => { const v = data[r][c]; if (v == null) return;
+          g.fillStyle = div(1 - 2 * (rk[r][c] - 1) / (OF.total - 1), 1); g.fillRect(pl + c * cw + 1, pt + r * ch + 1, cw - 2, ch - 2); }));
+        const [br, bc] = OF.best;
+        g.strokeStyle = C.ink; g.lineWidth = 2; g.strokeRect(pl + bc * cw + 0.5, pt + br * ch + 0.5, cw - 1, ch - 1);
+        if (ofHover && ofHover.cv === cv) { g.strokeStyle = 'rgba(236,235,240,.6)'; g.lineWidth = 1; g.strokeRect(pl + ofHover.c * cw + 1.5, pt + ofHover.r * ch + 1.5, cw - 3, ch - 3); }
+        g.fillStyle = C.mute; g.textAlign = 'right'; g.textBaseline = 'middle';
+        SS.forEach((S, r) => { if (r % 2 === 0) g.fillText(S, pl - 6, pt + (r + 0.5) * ch); });
+        g.textAlign = 'center'; g.textBaseline = 'top';
+        LL.forEach((L, c) => { if (c % 4 === 0) g.fillText(L, pl + (c + 0.5) * cw, pt + SS.length * ch + 4); });
+        g.fillText('長均線（日）', pl + (W - pl) / 2, H - 13);
+      };
+      const drawOF = () => { if (!OF) return; drawMap($('of-tr'), OF.tr, OF.rTr); drawMap($('of-te'), OF.te, OF.rTe); };
+      ['of-tr', 'of-te'].forEach(id => {
+        const cv = $(id);
+        cv.addEventListener('pointermove', e => {
+          if (!OF) return; const G = mapGeo(cv), r0 = cv.getBoundingClientRect();
+          const c = Math.floor((e.clientX - r0.left - G.pl) / G.cw), r = Math.floor((e.clientY - r0.top - G.pt) / G.ch);
+          const data = id === 'of-tr' ? OF.tr : OF.te, base = id === 'of-tr' ? OF.bTr : OF.bTe, rk = id === 'of-tr' ? OF.rTr : OF.rTe;
+          if (r < 0 || c < 0 || r >= SS.length || c >= LL.length || data[r][c] == null) { ofHover = null; hideTip(); drawOF(); return; }
+          ofHover = { cv, r, c }; drawOF();
+          showTip(e.clientX, e.clientY, `${SS[r]}／${LL[c]} 日・${id === 'of-tr' ? '訓練 2016–2020' : '測試 2021–2026'}`,
+            [[div(1 - 2 * (rk[r][c] - 1) / (OF.total - 1), 1), '策略報酬', pct(data[r][c])], ['#9a99a6', '排名', `第 ${rk[r][c]} / ${OF.total} 名`], [C.s2, '同期間大盤', pct(base)]]);
+        });
+        cv.addEventListener('pointerleave', () => { ofHover = null; hideTip(); drawOF(); });
+      });
+      new ResizeObserver(drawOF).observe($('of-tr'));
+      $('of-run').addEventListener('click', () => { $('of-run').disabled = true; $('of-run').textContent = '計算中⋯⋯'; setTimeout(() => { runOF(); $('of-run').disabled = false; $('of-run').textContent = '重新計算'; }, 30); });
     }
   }
 

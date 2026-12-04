@@ -73,7 +73,7 @@
     }
     const ticks = niceTicks(o.yMin, o.yMax, Math.max(2, Math.round(ih / 45))), maxAbs = Math.max(Math.abs(o.yMin), Math.abs(o.yMax));
     g.strokeStyle = C.grid; g.lineWidth = 1; g.fillStyle = C.mute; g.textAlign = 'right'; g.textBaseline = 'middle';
-    ticks.forEach(t => { const y = Math.round(Y(t)) + 0.5; g.beginPath(); g.moveTo(pl, y); g.lineTo(pl + iw, y); g.stroke(); g.fillText(tickFmt(t, maxAbs), pl - 6, y); });
+    ticks.forEach(t => { const y = Math.round(Y(t)) + 0.5; g.beginPath(); g.moveTo(pl, y); g.lineTo(pl + iw, y); g.stroke(); g.fillText(o.yPct ? Math.round(t * 100) + '%' : tickFmt(t, maxAbs), pl - 6, y); });
     g.textAlign = 'center'; g.textBaseline = 'top';
     (o.xTicks || []).forEach(t => g.fillText(t.label, Math.min(pl + iw - 14, Math.max(pl + 14, X(t.i))), pt + ih + 6));
     if (o.ref != null) { g.strokeStyle = 'rgba(236,235,240,.35)'; const y = Math.round(Y(o.ref)) + 0.5; g.beginPath(); g.moveTo(pl, y); g.lineTo(pl + iw, y); g.stroke(); }
@@ -101,12 +101,13 @@
     }
     (o.marks || []).forEach(m => {   // 事件標記（例如斷頭）：直線＋圓點＋文字
       const x = X(m.i), y = Y(m.v);
-      g.strokeStyle = 'rgba(235,98,99,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(x) + 0.5, pt); g.lineTo(Math.round(x) + 0.5, pt + ih); g.stroke();
+      const col = m.color || '#eb6263', icon = m.icon ?? '⚠ ', ty = m.line === false ? Math.max(pt, y - 26) : pt + 4 + (m.row || 0) * 20;
+      if (m.line !== false) { g.strokeStyle = m.color ? 'rgba(236,235,240,.35)' : 'rgba(235,98,99,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(x) + 0.5, pt); g.lineTo(Math.round(x) + 0.5, pt + ih); g.stroke(); }
       g.fillStyle = C.card; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
-      g.fillStyle = '#eb6263'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
-      g.font = '12px Inter, "Noto Sans TC", sans-serif'; g.textBaseline = 'top'; const tw = g.measureText('⚠ ' + m.text).width;
+      g.fillStyle = col; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
+      g.font = '12px Inter, "Noto Sans TC", sans-serif'; g.textBaseline = 'top'; const tw = g.measureText(icon + m.text).width;
       const tx = x + 8 + tw > pl + iw ? x - 8 - tw : x + 8;
-      g.fillStyle = C.card; g.fillRect(tx - 3, pt + 2, tw + 6, 18); g.fillStyle = C.ink; g.textAlign = 'left'; g.fillText('⚠ ' + m.text, tx, pt + 4); g.font = FONT;
+      g.fillStyle = C.card; g.fillRect(tx - 3, ty - 2, tw + 6, 18); g.fillStyle = C.ink; g.textAlign = 'left'; g.fillText(icon + m.text, tx, ty); g.font = FONT;
     });
     if (o.hover != null) {
       const x = Math.round(X(o.hover)) + 0.5;
@@ -389,6 +390,43 @@
         $('gbm-est').textContent = `台股加權指數 ${TX.label(0)}–${TX.label(TX.n - 1)} 的日報酬估計：μ ≈ ${(mu * 100).toFixed(1)}%、σ ≈ ${(sig * 100).toFixed(1)}%（不含股息）`;
       };
       if (TX) { estimate(); addEventListener('taiex-updated', estimate); }
+      // 正 2 分析：用 GBM 的封閉解比較 1 倍和每天 2 倍
+      const gG = $('lev-g');
+      let LV = null;
+      const lev = () => {
+        if (!gG) return;
+        const mu = +ctl.mu.value / 100, sig = +ctl.sig.value / 100, T = +ctl.T.value, c = +$('lev-c').value / 100;
+        $('lev-c-v').textContent = (c * 100).toFixed(1) + '% / 年';
+        const z = 1.6448536, s2 = sig * sig;
+        const one = { m: (mu - s2 / 2) * T, s: sig * Math.sqrt(T), mean: Math.exp(mu * T) };
+        const two = { m: (2 * mu - c - 2 * s2) * T, s: 2 * sig * Math.sqrt(T), mean: Math.exp((2 * mu - c) * T) };
+        const f = v => nf(100 * v, 1), row = (name, a, b) => `<tr><td>${name}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`;
+        $('lev-stats').innerHTML = `<table class="mini"><thead><tr><th>投入 100 元，${T} 年後</th><th class="n"><i style="background:${C.s1}"></i>指數（1 倍）</th><th class="n"><i style="background:${C.s2}"></i>正 2</th></tr></thead><tbody>` +
+          row('平均數', f(one.mean), f(two.mean)) +
+          row('中位數', f(Math.exp(one.m)), f(Math.exp(two.m))) +
+          row('5% 分位數（運氣差的時候）', f(Math.exp(one.m - z * one.s)), f(Math.exp(two.m - z * two.s))) +
+          row('95% 分位數（運氣好的時候）', f(Math.exp(one.m + z * one.s)), f(Math.exp(two.m + z * two.s))) +
+          row('賠錢的機率', (Phi(-one.m / one.s) * 100).toFixed(1) + '%', (Phi(-two.m / two.s) * 100).toFixed(1) + '%') +
+          row('中位數年成長率', pct(mu - s2 / 2), pct(2 * mu - c - 2 * s2)) + '</tbody></table>';
+        const need = c + 1.5 * s2, kelly = (mu - c) / s2;
+        $('lev-sum').textContent = `目前的設定 μ = ${(mu * 100).toFixed(0)}%、σ = ${(sig * 100).toFixed(0)}%、c = ${(c * 100).toFixed(1)}%：正 2 要划算，μ 至少要 ${(need * 100).toFixed(1)}%，` +
+          (Math.abs(mu - need) < 0.003 ? `現在的 μ 剛好差不多，正 2 和指數的中位數幾乎一樣，但正 2 的波動大一倍。` : mu > need ? `現在的 μ 有超過，所以正 2 的中位數比較高。` : `現在的 μ 不夠，所以正 2 的中位數反而比較低。`) +
+          `凱利公式算出最佳槓桿是 ${kelly.toFixed(2)} 倍${kelly <= 0 ? '，也就是根本不該用槓桿（連 1 倍都嫌多）' : ''}。` +
+          (two.mean > one.mean && Math.exp(two.m) < Math.exp(one.m) ? '注意：正 2 的平均數比較高、中位數卻比較低，平均是被少數大賺的情況拉高的。' : '');
+        const B = 81, bs = Array.from({ length: B }, (_, k) => k / 20), gv = bs.map(b => b * mu - (b - 1) * c - b * b * s2 / 2);
+        LV = { bs, gv, kelly, mu, c, s2 };
+        gH.redraw();
+      };
+      const gAt = b => b * LV.mu - (b - 1) * LV.c - b * b * LV.s2 / 2;
+      const gH = gG ? hoverable(gG, h => {
+        if (!LV) return null; const lo = Math.min(...LV.gv), hi = Math.max(...LV.gv), pad = (hi - lo) * 0.15 || 0.01;
+        const marks = [{ i: 20, v: gAt(1), text: `1 倍 ${pct(gAt(1))}`, color: C.s1, icon: '', line: false }, { i: 40, v: gAt(2), text: `正 2 ${pct(gAt(2))}`, color: C.s2, icon: '', line: false, row: 1 }];
+        if (LV.kelly > 0 && LV.kelly <= 4) marks.push({ i: Math.round(LV.kelly * 20), v: gAt(Math.round(LV.kelly * 20) / 20), text: `凱利 ${LV.kelly.toFixed(2)} 倍`, color: C.ink, icon: '', row: 2 });
+        return lineChart(gG, { n: B, yMin: Math.min(lo - pad, -0.02), yMax: hi + pad, ref: 0, hover: h, xTicks: [0, 1, 2, 3, 4].map(b => ({ i: b * 20, label: b + ' 倍' })),
+          series: [{ name: 'g', color: C.s1, v: LV.gv.map(v => v * 100 / 100) }], marks, yPct: true });
+      }, k => [`槓桿 ${LV.bs[k].toFixed(2)} 倍`, [[C.s1, '中位數年成長率', pct(LV.gv[k])]]]) : null;
+      const B = 81;
+      if (gG) { $('lev-c').addEventListener('input', lev); new ResizeObserver(() => gH && gH.redraw()).observe(gG); $('lev2').addEventListener('toggle', () => gH.redraw()); }
       const sim = () => {
         const mu = +ctl.mu.value / 100, sig = +ctl.sig.value / 100, T = +ctl.T.value, N = +ctl.N.value;
         $('gbm-mu-v').textContent = (mu >= 0 ? '' : '−') + Math.abs(mu * 100).toFixed(0) + '% / 年';
@@ -413,7 +451,7 @@
           row('5% 分位數', nf(q(0.05), 1), nf(S0 * Math.exp(m - z * s), 1)) +
           row('95% 分位數', nf(q(0.95), 1), nf(S0 * Math.exp(m + z * s), 1)) +
           row('跌破起點 100 的機率', (below * 100).toFixed(1) + '%', (Phi(-m / s) * 100).toFixed(1) + '%') + '</tbody></table>';
-        H.redraw(); drawHist();
+        H.redraw(); drawHist(); lev();
       };
       const xt = () => { const out = []; const T = R.T, every = T <= 1 ? 0.25 : T <= 3 ? 0.5 : T <= 5 ? 1 : 2;
         for (let t = every; t <= T + 1e-9; t += every) out.push({ i: Math.round(t / R.dt), label: T <= 1 ? `${Math.round(t * 12)} 個月` : `${+t.toFixed(2)} 年` }); return out; };

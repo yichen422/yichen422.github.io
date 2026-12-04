@@ -417,6 +417,40 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <p>兩者的差距 σ²/2 常被叫作「波動拖累」（volatility drag）：同樣的平均報酬，波動越大，中位數的結果越差。把 σ 拉到 60% 以上看看，中位數甚至可能往下走。這裡的模擬直接用上面的精確解一步一步算，所以沒有離散化誤差，模擬值和理論值的差距只來自隨機抽樣。</p>
         <p>真實的股價不完全是 GBM：大漲大跌出現的頻率比常態分布多（肥尾，fat tails），波動度也會隨時間改變。這些都是量化金融後面要處理的問題。</p>
       </details>
+      <details class="model" id="lev2">
+        <summary>該不該買正 2？用幾何布朗運動算算看<span class="hint">點開看數學，會跟著上面的 μ、σ 和期間一起變</span></summary>
+        <p>「正 2」是每天追蹤指數 2 倍報酬的槓桿型 ETF，例如元大台灣 50 正 2（00631L）。重點是<b>每天</b>：今天指數漲 1%，它漲約 2%，隔天再重新調回 2 倍。這個「每天重新平衡」會讓長期報酬不是單純的 2 倍。</p>
+        <h4>先看一個小例子</h4>
+        <p>指數先漲 10% 再跌 10%：1.1 × 0.9 = 0.99，少了 1%。正 2 是先漲 20% 再跌 20%：1.2 × 0.8 = 0.96，少了 4%。指數最後是持平附近，正 2 卻虧了 4 倍。波動越大，這個損耗越明顯，叫作波動耗損（volatility decay）。</p>
+        <h4>用 GBM 寫成公式</h4>
+        <p>假設指數 <i>S</i> 是幾何布朗運動，正 2 每天的報酬是指數的 2 倍，再扣掉年化成本 <i>c</i>（ETF 的管理費，加上用期貨放大部位隱含的資金成本）：</p>
+        <div class="eq"><div><i>dL</i> / <i>L</i> = 2 · <i>dS</i> / <i>S</i> − <i>c dt</i></div><div>⇒　<i>L</i><sub><i>t</i></sub> / <i>L</i><sub>0</sub> = (<i>S</i><sub><i>t</i></sub> / <i>S</i><sub>0</sub>)² · exp( −(σ² + <i>c</i>)<i>t</i> )</div></div>
+        <p>同樣用伊藤引理（Itô's lemma）推，正 2 的對數報酬也是常態分布，只是平均和波動都變了：</p>
+        <div class="eq"><div>指數：log(<i>S</i><sub><i>t</i></sub>/<i>S</i><sub>0</sub>) ~ N( (μ − σ²/2)<i>t</i>,　σ²<i>t</i> )</div><div>正 2：log(<i>L</i><sub><i>t</i></sub>/<i>L</i><sub>0</sub>) ~ N( (2μ − <i>c</i> − 2σ²)<i>t</i>,　4σ²<i>t</i> )</div></div>
+        <p>中位數的成長率（也就是「一般人最可能遇到的結果」）要正 2 比較高，條件是 2μ − <i>c</i> − 2σ² > μ − σ²/2，整理一下：</p>
+        <div class="eq">μ > <i>c</i> + 1.5σ²</div>
+        <p>也就是說，平均報酬要高到能蓋過成本和波動耗損，正 2 才划算。σ 只要大一點，1.5σ² 會長得很快：σ = 20% 時是 6%，σ = 30% 時就是 13.5%。</p>
+        <div class="sliders" style="margin-top:14px"><label for="lev-c"><span>正 2 的年化成本 <i>c</i></span><output id="lev-c-v"></output><input type="range" id="lev-c" min="0" max="5" step="0.1" value="2"></label></div>
+        <p class="small" style="margin:6px 0 0">預設 2%：00631L 的經理費 1% 加保管費 0.04%，再加上用期貨借錢的隱含成本（約等於短期利率，這裡假設 1%）。</p>
+        <p class="bt-sum" id="lev-sum"></p>
+        <div class="scroll" id="lev-stats"></div>
+        <h4>槓桿開幾倍最好？凱利公式（Kelly criterion）</h4>
+        <p>把槓桿 β 當成變數，β 倍的中位數年成長率是 <i>g</i>(β) = βμ − (β − 1)<i>c</i> − β²σ²/2。這是一條開口向下的拋物線，微分等於 0 得到成長最快的槓桿：</p>
+        <div class="eq">β* = (μ − <i>c</i>) / σ²</div>
+        <div class="plot">
+          <p class="plot-t">槓桿倍數 β 和中位數年成長率<span class="legend"><span><i class="ln" style="background:#338ced"></i>g(β)</span></span></p>
+          <div class="plot-c"><canvas id="lev-g" tabindex="0" aria-label="不同槓桿倍數下的中位數年成長率"></canvas></div>
+        </div>
+        <p>超過 β* 之後，槓桿開越大，長期反而成長越慢，開太大甚至會變成負成長。要注意的是：β* 對 μ 非常敏感，而 μ 是最難估準的參數。用 12 年的資料估 μ，標準誤差大約是 σ / √12 ≈ 5%，所以 β* 的不確定性很大。實務上很多人只用凱利值的一半（half Kelly），寧可少賺一點，也不要高估 μ 開過頭。</p>
+        <h4>真實世界還要多想的事</h4>
+        <ul>
+          <li>發行的投信自己在基金名稱裡就寫明：本基金為策略交易型產品且具槓桿操作風險，不適合長期持有。</li>
+          <li>00631L 追蹤的是臺灣 50 指數，不是上面用的加權指數；兩者走勢接近但不一樣。</li>
+          <li>GBM 假設波動度固定、沒有肥尾。真實市場一天大跌 10% 的機率比常態分布高，正 2 那天就是跌 20%。</li>
+          <li>過去 10 年台股大漲、波動不算大，正 2 的成績非常好；這是在 μ 遠大於 <i>c</i> + 1.5σ² 的環境下才成立。未來的 μ 和 σ 是多少，沒有人知道。</li>
+        </ul>
+        <p>所以「該不該買」沒有標準答案：取決於你相信未來的 μ 有多高、能不能承受比大盤大一倍的回檔。上面的拉桿可以讓你自己試試不同的假設。這是數學上的分析，不是投資建議。</p>
+      </details>
     </div>
 
   </section>
@@ -477,10 +511,10 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261205o"></script>
-<script src="bowling-physics.js?v=20261205o"></script>
-<script src="games.js?v=20261205o"></script>
-<script src="taiex-daily.js?v=20261205o"></script>
-<script src="lab.js?v=20261205o"></script>
+<script src="games-data.js?v=20261205q"></script>
+<script src="bowling-physics.js?v=20261205q"></script>
+<script src="games.js?v=20261205q"></script>
+<script src="taiex-daily.js?v=20261205q"></script>
+<script src="lab.js?v=20261205q"></script>
 </body>
 </html>

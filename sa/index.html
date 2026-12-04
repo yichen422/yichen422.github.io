@@ -84,6 +84,11 @@ details.tbl summary{cursor:pointer;padding:12px 0;font-size:15px;min-height:44px
 .tbl td{vertical-align:top}
 .tbl td:nth-child(3){white-space:normal}
 @media(max-width:640px){details.tbl .cat{display:none}.tbl th,.tbl td{padding:7px 5px}.tbl table{font-size:13px}}
+.tbl tr.grp td{font-weight:500;color:var(--ink);padding-top:12px}
+.tbl tr.in-grp td{border-top:0}
+.tbl tr.in-grp td:nth-child(3){padding-left:22px}
+.tbl tr.sub-tot td{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.tbl tr.sub-tot td:nth-child(3){padding-left:22px}
 .tbl tfoot td{font-weight:600}
 footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(--line);margin-top:48px}
 </style>
@@ -168,11 +173,11 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
             <svg id="donut" viewBox="0 0 220 220" role="img" aria-label="支出分類圓餅圖"><g id="slices"></g><text x="110" y="104" text-anchor="middle" class="c1" id="cv">109,831</text><text x="110" y="128" text-anchor="middle" class="c2" id="cl">總支出（元）</text></svg>
             <ul class="legend" id="byCat" aria-label="各分類支出金額與占比"></ul>
           </div>
-          <p class="note">系服院服支出包含同學加購的商品，其中一部分已由商品銷售收入（28,200 元）收回。</p>
+          <p class="note">系服院服支出包含同學加購的商品，其中一部分已由商品銷售收入（28,200 元）收回；耶誕晚會另有系辦補助 9,000 元和入場費 1,200 元。</p>
         </div>
       </div>
       <details class="tbl" style="margin-top:16px">
-        <summary>查看收支明細（同一件事的收入和支出寫在同一筆）</summary>
+        <summary>查看收支明細（同一件事的收入和支出放在一起）</summary>
         <div class="tbl-wrap"><table>
           <thead><tr><th>月份</th><th class="cat">分類</th><th>項目</th><th class="n">收入</th><th class="n">支出</th></tr></thead>
           <tbody id="rows"></tbody>
@@ -190,10 +195,10 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
 </div>
 <script>
 (function(){
-  // [月份, 分類, 項目, 收入細項, 支出細項]；細項為數字或 [名稱, 金額] 陣列
-  var ROWS=[["9 月","系費","系費",[["2,400 × 42 人",100800]],0],["9 月","團康活動","合力建塔團康遊戲",0,[["遊戲材料",3193],["五金",338]]],["9 月","茶會茶點","茶會",0,[["點心",728],["飲料",1650]]],["9 月","新生週","新生週三天午餐",0,[["Day 1",8000],["Day 2",5120],["Day 2 素食",300],["Day 3",6500],["Day 3 追加",362]]],["10 月","體育競賽","資電杯",0,3000],["10 月","系服院服","理學院院服",0,6400],["10–11 月","系服院服","數學系系服及加購商品",[["加購商品銷售",28200]],[["系服及加購商品",53180]]],["11 月","贊助補助","教授贊助",2000,0],["11 月","贊助補助","系辦補助餐費",9000,0],["11 月","體育競賽","運動會吉祥物",0,500],["11 月","器材用品","桌遊、撲克牌",0,250],["11 月","茶會茶點","系學會茶點",0,1550],["11 月","耶誕晚會","耶誕晚會",[["入場費",1200]],[["活動支出",16310],["聖誕節裝飾",450]]],["12 月","器材用品","冰箱",0,2000]];
+  // 每組是一件事：[組名, 明細列]；明細列為 [月份, 分類, 項目, "in"或"out", 金額或[名稱,金額]陣列]
+  var GROUPS=[[0,[["9 月","系費","系費（2,400 × 42 人）","in",100800]]],[0,[["9 月","團康活動","合力建塔團康遊戲","out",[["遊戲材料",3193],["五金",338]]]]],[0,[["9 月","茶會茶點","茶會","out",[["點心",728],["飲料",1650]]]]],[0,[["9 月","新生週","新生週三天午餐","out",[["Day 1",8000],["Day 2",5120],["Day 2 素食",300],["Day 3",6500],["Day 3 追加",362]]]]],[0,[["10 月","體育競賽","資電杯","out",3000]]],[0,[["10 月","系服院服","理學院院服","out",6400]]],["數學系系服及加購商品",[["10 月","系服院服","系服及加購商品","out",53180],["11 月","商品銷售","加購商品銷售","in",28200]]],[0,[["11 月","贊助","教授贊助","in",2000]]],[0,[["11 月","體育競賽","運動會吉祥物","out",500]]],[0,[["11 月","器材用品","桌遊、撲克牌","out",250]]],[0,[["11 月","茶會茶點","系學會茶點","out",1550]]],["耶誕晚會",[["11 月","補助","系辦補助","in",9000],["11 月","活動收入","入場費","in",1200],["11 月","耶誕晚會","晚會支出","out",[["活動支出",16310],["聖誕節裝飾",450]]]]],[0,[["12 月","器材用品","冰箱","out",2000]]]];
   var sum=function(v){return typeof v==="number"?v:v.reduce(function(a,x){return a+x[1]},0)};
-  var EXP=ROWS.filter(function(r){return sum(r[4])>0}).map(function(r){return [r[0],r[1],r[2],sum(r[4])]});
+  var EXP=[];GROUPS.forEach(function(g){g[1].forEach(function(l){if(l[3]==="out")EXP.push([l[0],l[1],l[2],sum(l[4])])})});
   var fmt=function(n){return n.toLocaleString("en-US")};
   var total=0,cat={};
   EXP.forEach(function(r){total+=r[3];cat[r[1]]=(cat[r[1]]||0)+r[3]});
@@ -220,14 +225,17 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
     [p,li].forEach(function(el){["pointerenter","focus"].forEach(function(e){el.addEventListener(e,function(){hl(k)})});["pointerleave","blur"].forEach(function(e){el.addEventListener(e,function(){hl(-1)})})});
   });
   var tb=document.getElementById("rows");
-  ROWS.forEach(function(r){var tr=document.createElement("tr"),inc=sum(r[3]),exp=sum(r[4]);
-    [r[0],r[1],r[2],inc?fmt(inc):"",exp?fmt(exp):""].forEach(function(t,k){var td=document.createElement("td");td.textContent=t;if(k>2)td.className="n";if(k===1)td.className="cat";tr.append(td)});
-    var list=function(v){return v.length>1?v.map(function(x){return x[0]+" "+fmt(x[1])}).join("、"):v[0][0]};
-    var subs=[];if(typeof r[3]!=="number")subs.push((exp?"收入：":"")+list(r[3]));
-    if(typeof r[4]!=="number"&&r[4].length>1)subs.push((inc?"支出：":"")+list(r[4]));
-    if(inc&&exp)subs.push("扣掉收入後實際支出 "+fmt(exp-inc));
-    subs.forEach(function(t){var d=document.createElement("small");d.className="sub";d.textContent=t;tr.children[2].append(d)});
-    tb.append(tr)});
+  function cell(tr,t,c){var td=document.createElement("td");td.textContent=t;if(c)td.className=c;tr.append(td);return td}
+  GROUPS.forEach(function(g){
+    var multi=g[0];
+    if(multi){var h=document.createElement("tr");h.className="grp";cell(h,"");cell(h,"","cat");cell(h,multi);cell(h,"","n");cell(h,"","n");tb.append(h)}
+    var inc=0,exp=0;
+    g[1].forEach(function(l){var tr=document.createElement("tr");if(multi)tr.className="in-grp";var v=sum(l[4]);if(l[3]==="in")inc+=v;else exp+=v;
+      cell(tr,l[0]);cell(tr,l[1],"cat");var td=cell(tr,l[2]);cell(tr,l[3]==="in"?fmt(v):"","n");cell(tr,l[3]==="out"?fmt(v):"","n");
+      if(typeof l[4]!=="number"){var d=document.createElement("small");d.className="sub";d.textContent=l[4].map(function(x){return x[0]+" "+fmt(x[1])}).join("、");td.append(d)}
+      tb.append(tr)});
+    if(multi){var f=document.createElement("tr");f.className="sub-tot";cell(f,"");cell(f,"","cat");var net=exp-inc;var t=cell(f,net>=0?"小計：扣掉收入後實際支出":"小計：收入多於支出");t.colSpan=1;cell(f,"","n");cell(f,fmt(Math.abs(net)),"n");tb.append(f)}
+  });
 })();
 </script>
 </body>

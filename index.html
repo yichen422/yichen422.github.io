@@ -137,6 +137,58 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 .hand input{position:absolute;opacity:0;pointer-events:none}
 .hand label:has(input:checked){border-color:var(--blue);color:var(--blue);background:rgba(143,180,255,.08)}
 .hand label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+.nn{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px 22px;align-items:start}
+@media(max-width:720px){.nn{grid-template-columns:minmax(0,1fr)}}
+.nn-board{position:relative;aspect-ratio:1;width:100%;max-width:380px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.nn-board canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+.nn-side{display:flex;flex-direction:column;gap:10px}
+.nn-side .sliders{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .btn[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:rgba(143,180,255,.08)}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:7px}
+.sel{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.sel select{font:14px "Inter","Noto Sans TC",sans-serif;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:36px;cursor:pointer}
+.chk input{accent-color:var(--blue);width:16px;height:16px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 0}
+.kpi div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kpi dt{font-size:12px;color:var(--mute)}
+.kpi dd{margin:2px 0 0;font-size:18px;font-weight:600;color:var(--ink)}
+.nn-net{position:relative;height:150px;border:1px solid var(--line);border-radius:10px}
+.nn-net canvas{position:absolute;inset:0;width:100%;height:100%}
+.plot{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 10px 6px}
+.plot-t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin:0 4px 6px;font-size:14px;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.legend i.ln{height:2px;width:14px;border-radius:1px}
+.plot-c{position:relative;height:220px}
+.plot-c.tall{height:280px}
+.plot-c canvas{position:absolute;inset:0;width:100%;height:100%;outline:none}
+.plot-c canvas:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.bt-sum{font-size:15px;font-weight:400;margin:12px 0 0;line-height:1.6}
+.mini{border-collapse:collapse;width:100%;min-width:420px;margin-top:14px;font-size:14px;font-variant-numeric:tabular-nums}
+.mini th,.mini td{padding:7px 10px;border-top:1px solid var(--line);text-align:left;color:var(--ink);font-weight:400}
+.mini th{color:var(--mute);font-size:13px}
+.mini .n{text-align:right}
+.mini i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.lab-tip{position:fixed;z-index:20;pointer-events:none;background:#1f2029;border:1px solid #34353f;border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.5;color:var(--ink);opacity:0;transition:opacity .1s;max-width:260px;font-variant-numeric:tabular-nums}
+.lab-tip.on{opacity:1}
+.lab-tip .th{color:var(--mute);font-size:12px;margin-bottom:2px}
+.lab-tip .tr{display:flex;align-items:center;gap:7px}
+.lab-tip .tr i{width:12px;height:2px;border-radius:1px;flex:none}
+.lab-tip .tr b{font-weight:600}
+.lab-tip .tr span{color:var(--mute)}
+.gb-form{display:grid;gap:10px;max-width:560px}
+.gb-form input,.gb-form textarea{font:16px "Inter","Noto Sans TC",sans-serif;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.gb-form textarea{min-height:84px;resize:vertical}
+.gb-form input:focus-visible,.gb-form textarea:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+.gb-form label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.gb-list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
+.gb-list li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.gb-list .who{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:14px;color:var(--ink);font-weight:500}
+.gb-list time{font-size:12px;color:var(--mute);font-weight:400}
+.gb-list p{margin:4px 0 0;color:var(--ink);font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -154,6 +206,9 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     <div class="tabs" role="tablist" aria-label="小遊戲">
       <button role="tab" id="t-bowl" aria-controls="p-bowl" aria-selected="true">保齡球曲球</button>
       <button role="tab" id="t-stock" aria-controls="p-stock" aria-selected="false" tabindex="-1">哪條是真股價？</button>
+      <button role="tab" id="t-nn" aria-controls="p-nn" aria-selected="false" tabindex="-1">神經網路遊樂場</button>
+      <button role="tab" id="t-bt" aria-controls="p-bt" aria-selected="false" tabindex="-1">均線策略回測</button>
+      <button role="tab" id="t-gbm" aria-controls="p-gbm" aria-selected="false" tabindex="-1">股價模擬</button>
     </div>
 
     <div class="panel" id="p-bowl" role="tabpanel" aria-labelledby="t-bowl">
@@ -284,6 +339,112 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
       <p class="note">大部分人的答對率都在 50% 附近，跟丟銅板差不多。如果光看圖分不出真假，靠圖形「預測」股價也就很難。這正是量化交易要用統計方法找規律的原因。資料來源：臺灣證券交易所「發行量加權股價指數歷史資料」每日收盤指數，起點標準化為 100。</p>
     </div>
 
+    <div class="panel" id="p-nn" role="tabpanel" aria-labelledby="t-nn" hidden>
+      <p class="sub">在左邊的方格裡點一下就能放一個點。神經網路只看得到每個點的座標 (<i>x</i>, <i>y</i>)，要自己學會把藍點和橘點分開。背景顏色是它目前的判斷：越藍代表越確定是藍點，越橘代表越確定是橘點。試試看把隱藏層減到 1 層、每層 2 個神經元，螺旋還分得開嗎？</p>
+      <div class="nn">
+        <div class="nn-board"><canvas id="nn" aria-label="神經網路的資料點與決策邊界，點一下可以新增資料點"></canvas></div>
+        <div class="nn-side">
+          <div class="seg" role="group" aria-label="範例資料">
+            <button type="button" class="btn" data-nn-set="circle">圓形</button>
+            <button type="button" class="btn" data-nn-set="xor">XOR</button>
+            <button type="button" class="btn" data-nn-set="spiral">螺旋</button>
+            <button type="button" class="btn" data-nn-set="blobs">兩群</button>
+            <button type="button" class="btn" id="nn-clear">清空</button>
+          </div>
+          <div class="hand" role="radiogroup" aria-label="點一下要放哪一種點">
+            <span>點一下放</span>
+            <label><input type="radio" name="nn-cls" value="1" checked><i class="sw" style="background:#338ced"></i>藍點</label>
+            <label><input type="radio" name="nn-cls" value="0"><i class="sw" style="background:#e76624"></i>橘點</label>
+          </div>
+          <p class="small" style="margin:0">按住 Shift 點、或按右鍵，會放另一種顏色。</p>
+          <div class="sliders">
+            <label for="nn-layers">隱藏層數<output id="nn-layers-v"></output><input type="range" id="nn-layers" min="1" max="4" step="1" value="2"></label>
+            <label for="nn-width">每層神經元<output id="nn-width-v"></output><input type="range" id="nn-width" min="2" max="8" step="1" value="6"></label>
+          </div>
+          <label class="sel">學習率（learning rate）
+            <select id="nn-lr"><option value="0.003">0.003</option><option value="0.01">0.01</option><option value="0.03" selected>0.03</option><option value="0.1">0.1</option></select>
+          </label>
+          <div class="row" style="margin-top:4px"><button type="button" class="btn pri" id="nn-run">開始訓練</button><button type="button" class="btn" id="nn-reset">重新初始化權重</button></div>
+          <dl class="kpi"><div><dt>訓練次數（epoch）</dt><dd id="nn-epoch">0</dd></div><div><dt>損失（loss）</dt><dd id="nn-loss">—</dd></div><div><dt>準確率</dt><dd id="nn-acc">—</dd></div></dl>
+          <div class="nn-net"><canvas id="nn-net" aria-label="神經網路結構圖：藍線是正的權重、橘線是負的權重，越粗代表越大"></canvas></div>
+        </div>
+      </div>
+      <details class="model">
+        <summary>神經網路是怎麼學的？<span class="hint">點開看數學</span></summary>
+        <p>每個神經元做的事情很簡單：把上一層的輸出乘上權重（weight）加起來，加上偏差（bias），再通過一個非線性函數。隱藏層用 tanh，最後一層用 sigmoid，把結果壓到 0 到 1 之間，當成「是藍點的機率」：</p>
+        <div class="eq"><div><b>a</b><sup>(ℓ)</sup> = tanh(<b>W</b><sup>(ℓ)</sup><b>a</b><sup>(ℓ−1)</sup> + <b>b</b><sup>(ℓ)</sup>),　<b>a</b><sup>(0)</sup> = (<i>x</i>, <i>y</i>)</div><div><i>ŷ</i> = σ(<b>w</b>·<b>a</b><sup>(L)</sup> + <i>b</i>),　σ(<i>z</i>) = 1 / (1 + e<sup>−<i>z</i></sup>)</div></div>
+        <p>好壞用交叉熵損失（cross-entropy loss）衡量，猜錯而且很有把握時罰得最重：</p>
+        <div class="eq"><i>J</i> = −(1/<i>n</i>) Σ [ <i>y</i> log <i>ŷ</i> + (1 − <i>y</i>) log(1 − <i>ŷ</i>) ]</div>
+        <p>接著用連鎖律（chain rule）從輸出層一路往回算每個權重的偏微分，這就是反向傳播（backpropagation）。sigmoid 配交叉熵有個漂亮的結果：輸出層的誤差剛好是 <i>ŷ</i> − <i>y</i>；往前一層時再乘上 tanh 的導數 1 − <i>a</i>²。拿到梯度後用 Adam 更新權重：它幫每個權重各自記住梯度的平均和平方平均，步伐會自動調整。</p>
+        <p>為什麼要非線性？如果把 tanh 拿掉，不管疊幾層，整個網路都只是一個線性函數，邊界永遠是一條直線，連 XOR 都分不開。可以把隱藏層設成 1 層、2 個神經元，看看圓形或螺旋會發生什麼事。</p>
+      </details>
+    </div>
+
+    <div class="panel" id="p-bt" role="tabpanel" aria-labelledby="t-bt" hidden>
+      <p class="sub">最常見的技術分析策略之一：短天期均線（moving average）在長天期均線上面時買進持有，跌到下面就賣掉、拿現金。用台股加權指數 2015 年到現在的每日收盤資料，看看這招跟「買了就一直抱著」比起來如何。</p>
+      <div class="sliders">
+        <label for="bt-short">短均線<output id="bt-short-v"></output><input type="range" id="bt-short" min="5" max="60" step="1" value="20"></label>
+        <label for="bt-long">長均線<output id="bt-long-v"></output><input type="range" id="bt-long" min="20" max="240" step="5" value="60"></label>
+      </div>
+      <div class="row">
+        <label class="sel">回測期間
+          <select id="bt-period"><option value="0">全部（2015 起）</option><option value="5">最近 5 年</option><option value="3">最近 3 年</option><option value="1">最近 1 年</option></select>
+        </label>
+        <label class="chk"><input type="checkbox" id="bt-cost" checked>計入交易成本</label>
+        <button type="button" class="btn" id="bt-preset">恢復 20／60 日</button>
+      </div>
+      <p class="result bt-sum" id="bt-sum" aria-live="polite"></p>
+      <div class="plot">
+        <p class="plot-t">資產走勢（起點 = 100）<span class="legend"><span><i style="background:#338ced"></i>均線策略</span><span><i style="background:#e76624"></i>買進持有</span></span></p>
+        <div class="plot-c"><canvas id="bt-eq" tabindex="0" aria-label="均線策略與買進持有的資產走勢，可以用左右方向鍵看每一天的數值"></canvas></div>
+      </div>
+      <div class="plot">
+        <p class="plot-t">加權指數與均線<span class="legend"><span><i style="background:#b9b8c2"></i>加權指數</span><span><i style="background:#00a888"></i>短均線</span><span><i style="background:#d28e05"></i>長均線</span><span><i class="blk" style="background:rgba(51,140,237,.25)"></i>持有期間</span></span></p>
+        <div class="plot-c"><canvas id="bt-px" tabindex="0" aria-label="加權指數與兩條均線，藍色底代表策略持有股票的期間"></canvas></div>
+      </div>
+      <div class="scroll" id="bt-stats"></div>
+      <p class="note">規則：每天收盤時比較兩條均線，用當天收盤價買進或賣出，所以不會偷看到未來的價格。交易成本以 0050 這類 ETF 計算：買進手續費 0.1425%，賣出手續費 0.1425% 加證交稅 0.1%。加權指數是價格指數，不含股息，兩邊都沒算股息；空手時現金也沒算利息。過去的回測結果不代表未來的報酬。資料來源：臺灣證券交易所 Fact Book 每日加權指數（2015–2025）與「發行量加權股價指數歷史資料」（2026），收盤指數取到整數。</p>
+    </div>
+
+    <div class="panel" id="p-gbm" role="tabpanel" aria-labelledby="t-gbm" hidden>
+      <p class="sub">財務數學最常用的股價模型是幾何布朗運動（geometric Brownian motion，GBM）：每一小段時間的報酬率 = 固定的平均報酬 μ + 隨機波動 σ。從 100 元出發，同時模擬很多條可能的未來，看看結果會散得多開。</p>
+      <div class="sliders">
+        <label for="gbm-mu">平均報酬 μ<output id="gbm-mu-v"></output><input type="range" id="gbm-mu" min="-20" max="30" step="1" value="8"></label>
+        <label for="gbm-sig">波動度 σ<output id="gbm-sig-v"></output><input type="range" id="gbm-sig" min="5" max="80" step="1" value="20"></label>
+      </div>
+      <div class="row">
+        <label class="sel">模擬期間<select id="gbm-T"><option value="1" selected>1 年</option><option value="3">3 年</option><option value="5">5 年</option><option value="10">10 年</option></select></label>
+        <label class="sel">路徑數<select id="gbm-N"><option value="100">100 條</option><option value="500" selected>500 條</option><option value="2000">2,000 條</option></select></label>
+        <button type="button" class="btn pri" id="gbm-run">重新模擬</button>
+        <button type="button" class="btn" id="gbm-tw">套用台股的 μ 和 σ</button>
+      </div>
+      <p class="small" id="gbm-est"></p>
+      <div class="plot">
+        <p class="plot-t">模擬股價路徑（畫出前 60 條）<span class="legend"><span><i class="ln" style="background:#338ced"></i>模擬路徑</span><span><i class="blk" style="background:rgba(51,140,237,.3)"></i>90% 的路徑落在這裡</span><span><i class="ln" style="background:#ecebf0"></i>中位數</span><span><i class="ln" style="background:#e76624"></i>期望值</span></span></p>
+        <div class="plot-c tall"><canvas id="gbm" tabindex="0" aria-label="幾何布朗運動模擬的股價路徑，可以用左右方向鍵看每個時間點的數值"></canvas></div>
+      </div>
+      <div class="plot">
+        <p class="plot-t">期末股價的分布<span class="legend"><span><i style="background:#338ced"></i>模擬結果</span><span><i class="ln" style="background:#e76624"></i>理論：對數常態分布</span></span></p>
+        <div class="plot-c"><canvas id="gbm-hist" aria-label="期末股價的直方圖，以及理論的對數常態分布曲線"></canvas></div>
+      </div>
+      <div class="scroll" id="gbm-stats"></div>
+      <details class="model">
+        <summary>為什麼期望值比中位數高？<span class="hint">點開看數學</span></summary>
+        <p>GBM 寫成隨機微分方程（stochastic differential equation）是</p>
+        <div class="eq"><i>dS</i> = μ<i>S dt</i> + σ<i>S dW</i>　（<i>W</i> 是布朗運動）</div>
+        <p>用伊藤引理（Itô's lemma）對 log <i>S</i> 微分，會多出一項 −σ²/2，所以解是</p>
+        <div class="eq"><i>S</i><sub><i>t</i></sub> = <i>S</i><sub>0</sub> exp( (μ − σ²/2)<i>t</i> + σ<i>W</i><sub><i>t</i></sub> ),　<i>W</i><sub><i>t</i></sub> ~ N(0, <i>t</i>)</div>
+        <p>也就是說 log <i>S</i><sub><i>t</i></sub> 是常態分布，<i>S</i><sub><i>t</i></sub> 是對數常態分布（lognormal）。由此可以算出：</p>
+        <ul>
+          <li>期望值 E[<i>S</i><sub><i>t</i></sub>] = <i>S</i><sub>0</sub>e<sup>μ<i>t</i></sup>：少數大漲的路徑把平均拉高。</li>
+          <li>中位數 = <i>S</i><sub>0</sub>e<sup>(μ − σ²/2)<i>t</i></sup>：一般人比較可能遇到的結果，比期望值低。</li>
+          <li>跌破起點的機率 = Φ( −(μ − σ²/2)√<i>t</i> / σ )。</li>
+        </ul>
+        <p>兩者的差距 σ²/2 常被叫作「波動拖累」（volatility drag）：同樣的平均報酬，波動越大，中位數的結果越差。把 σ 拉到 60% 以上看看，中位數甚至可能往下走。這裡的模擬直接用上面的精確解一步一步算，所以沒有離散化誤差，模擬值和理論值的差距只來自隨機抽樣。</p>
+        <p>真實的股價不完全是 GBM：大漲大跌出現的頻率比常態分布多（肥尾，fat tails），波動度也會隨時間改變。這些都是量化金融後面要處理的問題。</p>
+      </details>
+    </div>
+
   </section>
 </header>
 
@@ -312,6 +473,15 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
       </a>
     </div>
   </section>
+  <section id="guestbook" style="--c:#7fd6a4">
+    <div class="sh"><h2><span class="dot" style="background:#7fd6a4"></span>留言板</h2><span class="en">Guestbook</span></div>
+    <form class="gb-form" id="gb-form">
+      <label>暱稱<input id="gb-name" maxlength="12" required autocomplete="nickname" placeholder="最多 12 個字"></label>
+      <label>想說的話<textarea id="gb-text" maxlength="120" required placeholder="最多 120 個字"></textarea></label>
+      <div class="row" style="margin-top:0"><button class="btn pri" type="submit">送出留言</button><span class="small" id="gb-msg">留言會公開顯示在這裡；不能放網址。</span></div>
+    </form>
+    <ul class="gb-list" id="gb-list"><li><p class="small">載入中⋯⋯</p></li></ul>
+  </section>
 </main>
 
 <footer class="contact">
@@ -336,5 +506,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 <script src="games-data.js"></script>
 <script src="bowling-physics.js"></script>
 <script src="games.js"></script>
+<script src="taiex-daily.js"></script>
+<script src="lab.js"></script>
 </body>
 </html>

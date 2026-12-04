@@ -485,5 +485,36 @@
     next();
   }
 
+  /* ---------- 留言板 ---------- */
+  {
+    const form = $('gb-form'), list = $('gb-list'), msg = $('gb-msg');
+    if (form) {
+      const when = t => { const d = new Date(t); return isNaN(d) ? '' : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+      const render = d => {
+        const ms = (d && d.msgs) || [];
+        list.textContent = '';
+        if (!ms.length) { const li = document.createElement('li'); li.innerHTML = '<p class="small">還沒有人留言，來當第一個吧！</p>'; list.append(li); return; }
+        ms.forEach(m => {
+          const li = document.createElement('li'), who = document.createElement('div'), n = document.createElement('span'), t = document.createElement('time'), p = document.createElement('p');
+          who.className = 'who'; n.textContent = m.name; t.textContent = when(m.t); p.textContent = m.text;
+          who.append(n, t); li.append(who, p); list.append(li);
+        });
+      };
+      LB.listeners.push(render);
+      if (!LB.on) { form.hidden = true; list.innerHTML = '<li><p class="small">留言板暫時關閉。</p></li>'; }
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = $('gb-name').value.trim(), text = $('gb-text').value.trim();
+        if (!name || !text) return;
+        if (/https?:|www\./i.test(text)) { msg.textContent = '留言裡不能放網址喔。'; return; }
+        form.querySelectorAll('input,textarea,button').forEach(x => x.disabled = true); msg.textContent = '送出中⋯⋯';
+        const j = await LB.post({ action: 'msg', name, text });
+        form.querySelectorAll('input,textarea,button').forEach(x => x.disabled = false);
+        if (j && j.ok) { $('gb-text').value = ''; msg.textContent = '已送出，謝謝你的留言！'; }
+        else msg.textContent = (j && j.error) || '送出失敗，請稍後再試';
+      });
+    }
+  }
+
   if (LB.on) LB.get(); else document.querySelectorAll('.lb-wrap').forEach(e => e.hidden = true);
 }

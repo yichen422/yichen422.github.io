@@ -48,14 +48,15 @@ h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14
 .result{font-size:17px;color:var(--ink);font-weight:500}
 .scroll{overflow-x:auto}
 .turn{justify-content:space-between;font-size:15px;color:var(--ink)}
-.score{border-collapse:collapse;width:100%;min-width:560px;margin-top:6px;font-variant-numeric:tabular-nums;table-layout:fixed}
+.score{border-collapse:collapse;width:100%;min-width:600px;margin-top:6px;font-variant-numeric:tabular-nums;table-layout:fixed}
 .score th{font-size:12px;font-weight:500;color:var(--mute);padding:4px 0;border:1px solid var(--line);background:var(--bg)}
 .score td{border:1px solid var(--line);padding:0;vertical-align:top;background:var(--bg)}
 .score th.cur,.score td.cur{background:#1d2233}
 .score th:last-child{width:64px}
 .balls{display:flex;justify-content:flex-end}
-.balls span{width:22px;height:22px;display:grid;place-items:center;font-size:13px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--ink)}
-.balls.b3 span{width:21px}
+.balls span{width:24px;height:22px;display:flex;align-items:center;justify-content:center;font-size:13px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.balls b.sp{color:var(--red,#ff8a80);font-size:11px;font-weight:700;margin-right:1px}
+.balls.b3 span{width:23px}
 .balls.b3 span:first-child{border-left:0}
 .tot{height:26px;display:grid;place-items:center;font-size:15px;color:var(--ink)}
 .score td.grand{vertical-align:middle;text-align:center;font-size:20px;font-weight:600;color:var(--warm)}
@@ -151,7 +152,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     </div>
 
     <div class="panel" id="p-bowl" role="tabpanel" aria-labelledby="t-bowl">
-      <p class="sub">打一整局 10 格，滿分 300。每格有兩球：第一球沒全倒，第二球要把剩下的瓶子補掉（補中）；第 10 格打出全倒或補中，可以多投一球。球道上的油分三層、排成「聖誕樹形」：重油區球完全打滑、薄油區只會微微轉、乾區才會大轉；中間的油最長、兩側比較短，所以走外側的球會比較早開始轉彎。補中時記得調整站位和角度，瞄準剩下的瓶子。</p>
+      <p class="sub">打一整局 10 格，滿分 300。每格有兩球：第一球沒全倒，第二球要把剩下的瓶子補掉（補中）；第 10 格打出全倒或補中，可以多投一球。球道上的油照著真實比賽用的 Kegel「Easy Street V2」油圖：油鋪到 39 呎（約 11.9 m），中間的油比外側多 12 倍，所以球在中間打滑、走到外側乾的地方就會轉回來。第一球打完如果出現技術瓶（split），計分板上會標 S。補中時記得調整站位和角度，瞄準剩下的瓶子。</p>
       <div class="lane"><canvas id="lane" aria-label="保齡球道俯視圖"></canvas></div>
       <div class="sliders">
         <label for="b-board">站位（由右數）<output id="b-board-v"></output><input type="range" id="b-board" min="3" max="36" step="1" value="15"></label>
@@ -181,15 +182,15 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <ul>
           <li><i>y</i><sub>0</sub> = 0.527 − 0.027 × 板號（球道寬 105.4 cm，共 39 板），<i>v</i> 是球速，<i>θ</i> 是出手角度。</li>
           <li><i>a</i> = 0.12 × 旋轉強度（m/s²）是球在完全乾燥的球道上，旋轉和摩擦力產生的側向加速度；負號代表往左轉（右手投球的曲球）。</li>
-          <li><i>μ</i>(<i>x</i>, <i>y</i>) 是這個位置的相對摩擦係數，由三層油圖決定：
-            <div class="eq"><div><i>μ</i> = 0（重油區，<i>x</i> &lt; 11.0 − 8|<i>y</i>|）,　　<i>μ</i> = 0.35（薄油區，<i>x</i> &lt; 13.4 − 6|<i>y</i>|）,　　<i>μ</i> = 1（乾區）</div></div>
-            兩條邊界都是 <i>x</i> = <i>L</i> − <i>s</i>|<i>y</i>| 的形式：中線的油最長、往兩側越短，從上面看是兩棵疊在一起、尖端朝向球瓶的「聖誕樹」。</li>
+          <li><i>μ</i>(<i>x</i>, <i>y</i>) 是這個位置的相對摩擦係數，由油量 <i>o</i>(<i>x</i>, <i>y</i>) 決定：
+            <div class="eq"><div><i>μ</i> = 1 / (1 + (<i>o</i> / <i>o</i><sub>0</sub>)²),　　<i>o</i><sub>0</sub> = 0.05</div></div>
+            沒有油時 <i>μ</i> = 1，油越多 <i>μ</i> 越接近 0。油量 <i>o</i> 用的是 Kegel「Easy Street V2」油圖的官方給油資料：油機去程、回程各走 6 段，每段寫明從第幾板到第幾板（例如 13L–13R）、從幾呎到幾呎、給油幾次、機器速度多快。把每一板、每一段距離上經過的「給油次數 ÷ 速度」加起來，就是那一格的油量；再加上刷子把油往後帶的一層薄油（carry-down）。整片油鋪到 39 呎（11.89 m），之後全乾。上面球道圖裡越藍的地方油越多，算出來中間和外側的油量比例大約是 12:1，跟官方數據一致。</li>
         </ul>
 
         <h4>2. 把時間消掉：軌跡的積分公式</h4>
         <p>因為 <i>v<sub>x</sub></i> 是常數，<i>t</i> = <i>x</i> / <i>v<sub>x</sub></i>，用連鎖律（chain rule）把對 <i>t</i> 的微分換成對 <i>x</i> 的微分，橫向位置 <i>y</i>(<i>x</i>) 滿足二階方程</p>
         <div class="eq"><div><i>y</i>″(<i>x</i>) = −(<i>a</i> / <i>v<sub>x</sub></i>²) · <i>μ</i>(<i>x</i>, <i>y</i>(<i>x</i>)),　　<i>y</i>(0) = <i>y</i><sub>0</sub>,　<i>y</i>′(0) = tan <i>θ</i></div></div>
-        <p>在每一層油裡 <i>μ</i> 是常數，所以軌跡是一段一段的拋物線（parabola）：重油區曲率 0（直線），薄油區曲率 0.35<i>a</i>/<i>v<sub>x</sub></i>²，乾區曲率 <i>a</i>/<i>v<sub>x</sub></i>²，接點處的值和斜率都連續。積分兩次得到</p>
+        <p>油圖是一格一格的（每一板、每一段距離油量固定），在每一格裡 <i>μ</i> 是常數，所以軌跡是一段一段的拋物線（parabola），曲率是 <i>μ a</i>/<i>v<sub>x</sub></i>²，接點處的值和斜率都連續。油很厚的地方 <i>μ</i> ≈ 0，幾乎是直線；過了 39 呎 <i>μ</i> = 1，彎得最多。積分兩次得到</p>
         <div class="eq">
           <div><i>y</i>′(<i>x</i>) = tan <i>θ</i> − (<i>a</i>/<i>v<sub>x</sub></i>²) · ∫<sub>0</sub><sup><i>x</i></sup> <i>μ</i> <i>ds</i></div>
           <div><i>y</i>(<i>x</i>) = <i>y</i><sub>0</sub> + <i>x</i> tan <i>θ</i> − (<i>a</i>/<i>v<sub>x</sub></i>²) · ∫<sub>0</sub><sup><i>x</i></sup> (<i>x</i> − <i>s</i>) <i>μ</i> <i>ds</i></div>
@@ -199,27 +200,29 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <h4>3. 為什麼推薦參數長這樣？</h4>
         <p>要打出全倒，球在 1 號瓶的位置 <i>X</i> 要滿足兩個條件：</p>
         <ol>
-          <li><b>打進口袋（pocket）</b>：球心落在 1 號和 3 號瓶之間，大約 <i>y</i>(<i>X</i>) = <i>y<sub>p</sub></i> ≈ 0.06 m。</li>
-          <li><b>進瓶角度（entry angle）</b>夠大：球斜斜地切進球瓶，才能把瓶子往兩側推開。真實球道上一般認為 <i>φ</i> ≈ 6° 最理想，也就是 <i>y</i>′(<i>X</i>) = −tan <i>φ</i>。</li>
+          <li><b>打進口袋（pocket）</b>：球心落在 1 號和 3 號瓶之間，大約 <i>y</i>(<i>X</i>) = <i>y<sub>p</sub></i> ≈ 0.06 m（約第 17 板）。</li>
+          <li><b>進瓶角度（entry angle）</b> <i>φ</i>：球斜斜地切進球瓶，才能把瓶子往兩側推開，也就是 <i>y</i>′(<i>X</i>) = −tan <i>φ</i>。</li>
         </ol>
         <p>令 <i>B</i> = ∫<sub>0</sub><sup><i>X</i></sup> <i>μ</i> <i>ds</i>（等效的乾區長度）、<i>A</i> = ∫<sub>0</sub><sup><i>X</i></sup> (<i>X</i> − <i>s</i>) <i>μ</i> <i>ds</i>，代進第 2 節的公式，兩個條件變成未知數 (<i>y</i><sub>0</sub>, tan <i>θ</i>) 的<b>一次聯立方程</b>：</p>
         <div class="eq">
           <div>tan <i>θ</i> = (<i>a</i>/<i>v<sub>x</sub></i>²) <i>B</i> − tan <i>φ</i></div>
           <div><i>y</i><sub>0</sub> = <i>y<sub>p</sub></i> + (<i>a</i>/<i>v<sub>x</sub></i>²) <i>A</i> − <i>X</i> tan <i>θ</i></div>
         </div>
-        <p>也就是說：<b>球速和旋轉決定了你該站哪裡、往哪裡丟</b>。拿推薦參數（第 17 板、往右 1.75°、29 km/h、旋轉 9）實際算一次：</p>
+        <p>也就是說：<b>球速和旋轉決定了你該站哪裡、往哪裡丟</b>。拿推薦參數（第 21 板、往右 1.5°、29 km/h、旋轉 5）實際算一次：</p>
         <ul>
-          <li><i>v<sub>x</sub></i> = 8.05 m/s，<i>a</i> = 1.08 m/s²，所以 <i>a</i>/<i>v<sub>x</sub></i>² = 0.0167 m⁻¹。</li>
-          <li>沿著球的路線，球在 <i>x</i> = 8.41 m 離開重油區、在 <i>x</i> = 11.09 m 離開薄油區，算出 <i>B</i> = 8.14 m、<i>A</i> = 33.96 m²。</li>
-          <li>第一式：tan <i>θ</i> = 0.0167 × 8.14 − tan 6° = 0.1356 − 0.1051 = 0.0305，所以 <i>θ</i> ≈ 1.75°。</li>
-          <li>第二式：<i>y</i><sub>0</sub> = 0.061 + 0.0167 × 33.96 − 18.29 × 0.0305 ≈ 0.068 m，換成板號是 (0.527 − 0.068) / 0.027 ≈ 第 17 板。</li>
+          <li><i>v<sub>x</sub></i> = 8.05 m/s，<i>a</i> = 0.6 m/s²，所以 <i>a</i>/<i>v<sub>x</sub></i>² = 0.00925 m⁻¹。</li>
+          <li>沿著球的路線看 <i>μ</i>：前 3 呎是薄油（<i>μ</i> ≈ 0.15），3～28 呎球走在第 20～13 板的厚油上（<i>μ</i> ≈ 0.01～0.05，幾乎不轉），28～39 呎是刷子帶過去的薄油（<i>μ</i> ≈ 0.1～0.6），39 呎（11.89 m）以後全乾（<i>μ</i> = 1）。積分得到 <i>B</i> = 8.60 m、<i>A</i> = 40.13 m²。<i>B</i> 裡面有 6.4 m 來自最後全乾的那一段，轉彎幾乎都發生在那裡。</li>
+          <li>球在 1 號瓶的位置是 <i>y</i>(<i>X</i>) = 0.067 m（第 17 板，正好在口袋），進瓶角度 <i>φ</i> ≈ 3.1°。</li>
+          <li>第一式：tan <i>θ</i> = 0.00925 × 8.60 − tan 3.1° = 0.0796 − 0.0535 = 0.0261，所以 <i>θ</i> ≈ 1.5°。</li>
+          <li>第二式：<i>y</i><sub>0</sub> = 0.067 + 0.00925 × 40.13 − 18.29 × 0.0261 ≈ −0.039 m，換成板號是 (0.527 + 0.039) / 0.027 ≈ 第 21 板。</li>
         </ul>
-        <p>兩個數字都跟推薦參數吻合。嚴格來說 <i>A</i>、<i>B</i> 也跟路線有關（油的邊界跟 <i>y</i> 有關），所以這其實是個不動點問題（fixed-point problem）；但它們隨參數變化得很慢，把實際路線代進去就能驗證兩邊一致。</p>
+        <p>兩個數字都跟推薦參數吻合。嚴格來說 <i>A</i>、<i>B</i> 也跟路線有關（<i>μ</i> 跟 <i>y</i> 有關），所以這其實是個不動點問題（fixed-point problem）；把實際路線代進去，兩邊就會一致。</p>
         <p>從這組方程還能讀出幾件事：</p>
         <ul>
-          <li><b>折返點（breakpoint）</b>：<i>y</i>′(<i>x</i>) = 0 的地方就是球離中線最遠的點。推薦參數的球會先往右走，在 <i>x</i> ≈ 12.0 m 到達第 5 板，然後轉回來打進口袋。</li>
-          <li><b>全倒帶是一條斜線</b>：固定球速和旋轉、只要求打進口袋，第二式近似是 <i>y</i><sub>0</sub> + <i>X</i> tan <i>θ</i> ≈ 常數。站位往左移 1 板（<i>y</i><sub>0</sub> 少 0.027 m），角度就要往右多 0.027/18.29 rad ≈ 0.085°。我在旋轉 9 時掃過所有站位和角度，全倒的組合從「第 5 板、0.5°」一路排到「第 28 板、2.25°」，平均每板 0.076°，跟預測一致。</li>
-          <li><b>旋轉不是越強越好</b>：第一式表示 <i>a</i> 越大，就要丟得越往右，才能讓進瓶角度不要太大；這時球的折返點會被推到球道邊緣，很容易掉溝。實際掃描（角度限制在 3° 內）的全倒組合數：旋轉 6 有 55 組、9 有 63 組、12 只剩 29 組、15 只有 6 組。</li>
+          <li><b>折返點（breakpoint）</b>：<i>y</i>′(<i>x</i>) = 0 的地方就是球離中線最遠的點。推薦參數的球從第 21 板出手，一路往右滑到 <i>x</i> ≈ 12.5 m、第 11 板，剛好在油圖結束（11.89 m）之後，然後轉回第 17 板打進口袋。</li>
+          <li><b>為什麼叫 Easy Street</b>：外側的油只有中間的 1/12，幾乎是乾的。如果球丟得太右，會比較早碰到乾的板子、提早轉回來；丟得太左則留在厚油上、比較晚轉。這種「外側有摩擦、中間滑」的油圖會自動把偏掉的球往口袋拉，所以容錯率高。</li>
+          <li><b>全倒帶是一條斜線</b>：固定球速和旋轉、只要求打進口袋，第二式近似是 <i>y</i><sub>0</sub> + <i>X</i> tan <i>θ</i> ≈ 常數。站位往左移 1 板（<i>y</i><sub>0</sub> 少 0.027 m），角度就要往右多 0.027/18.29 rad ≈ 0.085°。</li>
+          <li><b>旋轉不是越強越好</b>：油圖後面有 6.4 m 全乾的球道，<i>a</i> 一大，球在乾區會轉得太多。我把站位 3～30 板、角度 −2°～4° 全部掃過一次（不加隨機誤差），能全倒的組合數：旋轉 3 有 55 組、5 有 57 組、7 有 38 組、9 只剩 12 組、12 只有 1 組、15 一組都沒有。</li>
           <li><b>球速的影響是平方</b>：所有轉彎都乘上 <i>a</i>/<i>v<sub>x</sub></i>²，球速快 10%，轉彎量大約少 17%。</li>
         </ul>
 

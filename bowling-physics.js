@@ -3,12 +3,39 @@
 (function (root) {
   const LANE_HALF = 0.527, BOARD = 1.054 / 39;
   const HEAD_X = 18.29, DECK_START = 18.0, PIT_X = 19.45, WALL = 0.62;
-  // 三層聖誕樹油圖：重油區（完全打滑）、薄油區（一點摩擦）、乾區（完整摩擦）
-  // 邊界都是 x = L − s|y|：中線最長，往兩側越短
-  const HEAVY_L = 11.0, HEAVY_S = 8.0, LIGHT_L = 13.4, LIGHT_S = 6.0, KAPPA = 0.35;
-  const OIL_C = LIGHT_L, OIL_S = LIGHT_S, OIL_END = LIGHT_L;
-  // 摩擦係數 μ(x, y)：0（重油）、KAPPA（薄油）、1（乾）
-  const mu = (x, y, d) => x < HEAVY_L + d - HEAVY_S * Math.abs(y) ? 0 : x < LIGHT_L + d - LIGHT_S * Math.abs(y) ? KAPPA : 1;
+  // 油圖：Kegel「Easy Street V2」（39 呎、比例 12:1）。
+  // 依照官方給油資料（每一趟從第幾板到第幾板、幾次給油、機器速度），算出每一板、每一段距離的油量。
+  // d = 離球道邊緣第幾板（2L–2R 代表 d ≥ 2 的板子都有上油）
+  const FT = 0.3048, PATTERN_FT = 39;
+  const LOADS = [
+    // 去程（forward）：from, to（呎）, 最外側板 d, 給油次數, 速度（吋/秒）
+    [0, 3, 2, 2, 18], [3, 13, 10, 4, 18], [13, 18, 11, 2, 18], [18, 28, 13, 4, 18],
+    // 回程（reverse）
+    [28, 33, 14, 2, 18], [18, 28, 13, 4, 18], [10, 18, 12, 4, 14], [6, 10, 11, 2, 14]
+  ];
+  const CUTS = [0, 3, 6, 10, 13, 18, 28, 33, 39];
+  // OIL[d][i]：第 d 板在第 i 段（CUTS[i]–CUTS[i+1] 呎）的相對油量（給油次數 ÷ 速度）
+  const OIL = Array.from({ length: 21 }, (_, d) => CUTS.slice(0, -1).map((c0, i) => {
+    const mid = (c0 + CUTS[i + 1]) / 2;
+    let o = 0;
+    for (const [f, t, dmin, n, v] of LOADS) if (mid >= f && mid < t && d >= dmin) o += n / v;
+    // 刷子把油往後帶（carry-down）：28–39 呎中間板子留一層薄油；外側只有很薄的一層
+    if (mid >= 28 && d >= 10) o += 0.03;
+    if (d >= 1) o += 0.008;
+    return o;
+  }));
+  const oilAt = (x, y, shift) => {
+    const ft = (x - shift) / FT;
+    if (ft < 0 || ft >= PATTERN_FT) return 0;
+    const k = Math.min(39, Math.max(1, Math.floor((LANE_HALF - y) / BOARD) + 1));   // 板號（由右數 1–39）
+    const d = Math.min(k, 40 - k);
+    let i = 0; while (ft >= CUTS[i + 1]) i++;
+    return OIL[Math.min(d, 20)][i];
+  };
+  // 摩擦係數 μ：油越多越滑。μ = 1 / (1 + (油量 / 0.05)²)，沒油時 μ = 1
+  const OIL0 = 0.05;
+  const mu = (x, y, shift) => { const o = oilAt(x, y, shift); return 1 / (1 + (o / OIL0) ** 2); };
+  const OIL_C = PATTERN_FT * FT, OIL_S = 0, OIL_END = OIL_C;
   const BR = 0.109, BM = 7.0;        // 球半徑、質量
   const PR = 0.06, PM = 1.55;        // 瓶半徑、質量
   const ROW = 0.264, COL = 0.1525;
@@ -91,5 +118,5 @@
     b.vx += j * nx / mb; b.vy += j * ny / mb;
   }
 
-  root.Bowling = { simulate, mu, PIN0, LANE_HALF, BOARD, HEAD_X, DECK_START, PIT_X, OIL_END, OIL_C, OIL_S, HEAVY_L, HEAVY_S, LIGHT_L, LIGHT_S, KAPPA, BR, PR, WALL };
+  root.Bowling = { simulate, mu, oilAt, OIL, CUTS, FT, PATTERN_FT, PIN0, LANE_HALF, BOARD, HEAD_X, DECK_START, PIT_X, OIL_END, OIL_C, OIL_S, BR, PR, WALL };
 })(typeof window !== 'undefined' ? window : globalThis);

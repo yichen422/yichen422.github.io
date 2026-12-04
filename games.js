@@ -50,7 +50,7 @@
     };
     const val = () => ({ board: +ctl.board.value, angle: +ctl.angle.value, speed: +ctl.speed.value, spin: +ctl.spin.value });
     const sync = () => { for (const k in ctl) outs[k].textContent = fmt[k](ctl[k].value); if (!anim) draw(null, 0); };
-    let shot = null, anim = 0, frame = 0, pending = null, rollId = 0, standing = Array(10).fill(true), rolls = [], fi = 0, ri = 0, over = false;
+    let shot = null, anim = 0, frame = 0, pending = null, rollId = 0, standing = Array(10).fill(true), rolls = [], splits = [], fi = 0, ri = 0, over = false;
 
     // 兩個視角：左邊是整條球道（比例固定，橫向放大），右邊是球瓶區放大圖（等比例）
     const DX0 = 17.85, DX1 = B.PIT_X + 0.2;
@@ -73,17 +73,17 @@
       g.fillStyle = C.wood; g.fillRect(X(x0), Y(-B.LANE_HALF), X(B.DECK_START) - X(x0), 2 * B.LANE_HALF * sy);
       g.fillStyle = C.wood2;
       for (let k = 0; k < 39; k += 2) g.fillRect(X(x0), Y(-B.LANE_HALF + k * B.BOARD), X(B.DECK_START) - X(x0), B.BOARD * sy);
-      if (full) {   // 三層聖誕樹油圖：薄油區在外、重油區在內
-        const H = B.LANE_HALF;
-        const tree = (L, S, fill, stroke) => {
-          const xe = L - S * H;
-          g.fillStyle = fill;
-          g.beginPath(); g.moveTo(X(0), Y(-H)); g.lineTo(X(xe), Y(-H)); g.lineTo(X(L), Y(0)); g.lineTo(X(xe), Y(H)); g.lineTo(X(0), Y(H)); g.closePath(); g.fill();
-          g.setLineDash([3, 4]); g.strokeStyle = stroke;
-          g.beginPath(); g.moveTo(X(xe), Y(-H)); g.lineTo(X(L), Y(0)); g.lineTo(X(xe), Y(H)); g.stroke(); g.setLineDash([]);
-        };
-        tree(B.LIGHT_L, B.LIGHT_S, 'rgba(143,180,255,.10)', 'rgba(143,180,255,.45)');
-        tree(B.HEAVY_L, B.HEAVY_S, 'rgba(143,180,255,.16)', 'rgba(143,180,255,.7)');
+      if (full) {   // 油圖熱度：每一板、每一段的油量（越藍越多油）
+        for (let k = 1; k <= 39; k++) {
+          const d = Math.min(k, 40 - k), y1 = B.LANE_HALF - (k - 1) * B.BOARD;
+          for (let i = 0; i < B.CUTS.length - 1; i++) {
+            const o = B.OIL[Math.min(d, 20)][i];
+            g.fillStyle = `rgba(143,180,255,${Math.min(0.55, o * 1.1).toFixed(3)})`;
+            g.fillRect(X(B.CUTS[i] * B.FT), Y(y1 - B.BOARD), X(B.CUTS[i + 1] * B.FT) - X(B.CUTS[i] * B.FT) + 0.5, B.BOARD * sy + 0.5);
+          }
+        }
+        g.setLineDash([3, 4]); g.strokeStyle = 'rgba(143,180,255,.6)';
+        g.beginPath(); g.moveTo(X(B.OIL_C), Y(-B.LANE_HALF)); g.lineTo(X(B.OIL_C), Y(B.LANE_HALF)); g.stroke(); g.setLineDash([]);
       }
       g.fillStyle = '#000'; g.fillRect(X(B.PIT_X), Y(-B.WALL), X(DX1) - X(B.PIT_X), 2 * B.WALL * sy);
     };
@@ -125,10 +125,10 @@
       g.fillStyle = C.mute; g.font = '11px Inter, "Noto Sans TC", sans-serif'; g.textAlign = 'left';
       const ty = L.Y(-B.WALL) - 6;
       if (L.w > 300) {
-        g.fillText('重油：打滑', L.X(0.3), ty);
-        g.fillText('薄油：微轉', L.X(B.HEAVY_L - B.HEAVY_S * B.LANE_HALF) + 4, ty);
-        g.fillText('乾區：大轉', L.X(B.LIGHT_L - B.LIGHT_S * B.LANE_HALF) + 4, ty);
+        g.fillText('油圖：Kegel Easy Street V2（39 呎，12:1）', L.X(0.3), ty);
+        g.fillText('乾區', L.X(B.OIL_C) + 4, ty);
       }
+
       g.textAlign = 'center'; g.fillText('球瓶區放大', Z.X((DX0 + DX1) / 2), Z.Y(-B.WALL) - 5); g.textAlign = 'left';
       // 放大框位置提示
       g.strokeStyle = 'rgba(236,235,240,.25)'; g.strokeRect(L.X(DX0), L.Y(-B.WALL), L.X(DX1) - L.X(DX0), 2 * B.WALL * L.sy);
@@ -149,9 +149,11 @@
       g.strokeStyle = 'rgba(236,235,240,.25)'; g.strokeRect(Z.x0, Z.Y(-B.WALL), Z.w, 2 * B.WALL * Z.sy);
     };
     // ---- 計分：一局 10 格 ----
+    const frameStart = [];               // 每一格第一球在 rolls 裡的位置
     const frameRolls = () => {          // 把 rolls 切成每一格
       const out = []; let i = 0;
       for (let f = 0; f < 10; f++) {
+        frameStart[f] = i;
         if (f < 9) {
           if (rolls[i] === 10) { out.push([10]); i += 1; }
           else { out.push(rolls.slice(i, i + 2)); i += 2; }
@@ -190,7 +192,8 @@
           if (v === 10 && fresh) { m.push('X'); continue; }
           if (k > 0 && !fresh && prev + v === 10) { m.push('/'); continue; }
         }
-        m.push(v === 0 ? '–' : String(v));
+        const txt = v === 0 ? '–' : String(v);
+        m.push(splits[frameStart[f] + k] ? `<b class="sp">S</b>${txt}` : txt);
       }
       return m;
     };
@@ -208,8 +211,21 @@
       $('b-board-tbl').innerHTML = html;
       $('b-turn').textContent = over ? `一局結束，總分 ${last}` : `第 ${fi + 1} 格・第 ${ri + 1} 球` + (standing.every(Boolean) ? '' : `（補中：剩 ${standing.map((s, k) => s ? k + 1 : null).filter(Boolean).join('、')} 號瓶）`);
     };
+    // 技術瓶（split）：1 號瓶倒了、剩下至少兩支，而且剩下的瓶子彼此不相連
+    // 相連：同一排相鄰、前後排斜對角相鄰，或正前正後（例如 2-8、1-5）
+    const PIN_RC = [[0, 0], [1, -1], [1, 1], [2, -2], [2, 0], [2, 2], [3, -3], [3, -1], [3, 1], [3, 3]];
+    const isSplit = left => {
+      if (left.length < 2 || left.includes(1)) return false;
+      const near = (a, b) => { const [r1, c1] = PIN_RC[a - 1], [r2, c2] = PIN_RC[b - 1], dr = Math.abs(r1 - r2), dc = Math.abs(c1 - c2);
+        return (dr === 0 && dc === 2) || (dr === 1 && dc === 1) || (dr === 2 && dc === 0); };
+      const seen = new Set([left[0]]), st = [left[0]];
+      while (st.length) { const p = st.pop(); for (const q of left) if (!seen.has(q) && near(p, q)) { seen.add(q); st.push(q); } }
+      return seen.size < left.length;
+    };
     const advance = r => {
       const n = r.knocked; rolls.push(n);
+      const fresh = standing.every(Boolean), left = r.down.map((d, k) => d ? null : k + 1).filter(Boolean);
+      splits.push(fresh && isSplit(left));
       standing = standing.map((s, k) => s && !r.down[k]);
       const reset = () => { standing = Array(10).fill(true); };
       if (fi < 9) {
@@ -242,7 +258,8 @@
       const first = ri === 0 || (fi === 9 && standing.every(Boolean));
       if (r.gutter && r.knocked === 0) el.textContent = '洗溝了⋯⋯';
       else if (left.length === 0) el.textContent = first ? '全倒！STRIKE 🎳' : '補中！SPARE';
-      else if (first && left.length === 2 && left.includes(7) && left.includes(10)) el.textContent = '7–10 大開花，最難補的那種';
+      else if (first && left.length === 2 && left.includes(7) && left.includes(10)) el.textContent = '7–10 技術瓶（大開花），最難補的那種';
+      else if (first && isSplit(left)) el.textContent = `技術瓶！剩 ${left.join('、')} 號瓶`;
       else el.textContent = `打倒 ${r.knocked} 支，剩 ${left.join('、')} 號瓶`;
       const R = r.real, a = Math.round(R.angle * 100) / 100;
       $('b-real').textContent = `這一球實際出手：第 ${R.board.toFixed(1)} 板、${a > 0 ? '往右 ' + a : a < 0 ? '往左 ' + (-a) : '正前方 0'}°、${R.speed.toFixed(1)} km/h、旋轉 ${R.spin.toFixed(1)}`;
@@ -280,7 +297,7 @@
     const newGame = () => {
       if (anim) { cancelAnimationFrame(anim); anim = 0; }
       pending = null;
-      rollId++; rolls = []; fi = 0; ri = 0; over = false; standing = Array(10).fill(true); shot = null;
+      rollId++; rolls = []; splits = []; fi = 0; ri = 0; over = false; standing = Array(10).fill(true); shot = null;
       $('b-roll').disabled = false; $('b-result').textContent = '　'; $('b-real').textContent = '　';
       board(); draw(null, 0);
     };
@@ -291,7 +308,7 @@
     for (const k in ctl) ctl[k].addEventListener('input', () => { if (!anim) shot = null; sync(); });
     $('b-roll').addEventListener('click', roll);
     $('b-preset').addEventListener('click', () => {
-      ctl.board.value = 17; ctl.angle.value = 1.75; ctl.speed.value = 29; ctl.spin.value = 9; if (!anim) shot = null; sync();
+      ctl.board.value = 21; ctl.angle.value = 1.5; ctl.speed.value = 29; ctl.spin.value = 5; if (!anim) shot = null; sync();
     });
     new ResizeObserver(() => { if (!anim) shot ? draw(shot.frames, shot.frames.length - 1) : draw(null, 0); }).observe(cv);
     sync(); board();

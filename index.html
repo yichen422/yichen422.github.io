@@ -178,6 +178,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 .of-maps{margin-top:6px}
 .of-maps .plot{margin-top:8px}
 .of-lg{margin:10px 2px 0}
+.legend i.dotk{width:8px;height:8px;border-radius:50%;background:var(--ink)}
 .legend i.ring{width:10px;height:10px;border:2px solid var(--ink);border-radius:2px;background:transparent}
 .lab-tip{position:fixed;z-index:20;pointer-events:none;background:#1f2029;border:1px solid #34353f;border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.5;color:var(--ink);opacity:0;transition:opacity .1s;max-width:260px;font-variant-numeric:tabular-nums}
 .lab-tip.on{opacity:1}
@@ -422,7 +423,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 
       <div class="of">
         <h3 class="lb-h">過度擬合（overfitting）示範：回測漂亮，不代表會賺錢</h3>
-        <p class="small" style="margin:0">顏色代表每組參數在同一段期間裡的報酬排名（滑鼠移上去可以看實際報酬）。把「均線交叉」的短均線（5–60 日）和長均線（20–240 日）所有組合都試一遍。先只看 2016–2020 年（訓練資料）挑出最賺的一組，再拿它去跑沒看過的 2021–2026 年（測試資料），看看還靈不靈。</p>
+        <p class="small" style="margin:0">上面的策略參數是我看著 2015–2026 整段資料挑的，這本身就有作弊的嫌疑。這裡把<span id="of-what"></span>所有組合都試一遍：先只看 2016–2020 年（訓練資料）挑出最賺的一組，再拿它去跑沒看過的 2021–2026 年（測試資料），看看還靈不靈。顏色是每組參數在同一段期間裡的報酬排名，滑鼠移上去可以看實際報酬。</p>
         <div class="row"><button type="button" class="btn pri" id="of-run">開始示範</button></div>
         <div id="of-out" aria-live="polite"></div>
         <div id="of-maps" hidden>
@@ -430,8 +431,8 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
             <div class="plot"><p class="plot-t">訓練：2016–2020</p><div class="plot-c map"><canvas id="of-tr" aria-label="2016 到 2020 年每組均線相對大盤的報酬熱圖"></canvas></div></div>
             <div class="plot"><p class="plot-t">測試：2021–2026</p><div class="plot-c map"><canvas id="of-te" aria-label="2021 到 2026 年每組均線相對大盤的報酬熱圖"></canvas></div></div>
           </div>
-          <p class="legend of-lg"><span><i style="background:#338ced"></i>同期間排名前段</span><span><i style="background:#3a3b45"></i>中段</span><span><i style="background:#e76624"></i>後段</span><span><i class="ring"></i>訓練期間最好的那一組</span><span>縱軸：短均線（日）</span></p>
-          <p class="note">白框那一格在左圖是排名第 1、最藍的那格，到了右圖卻掉到中後段。左右兩張圖的顏色分布也對不太起來，代表在這段資料裡，哪組參數比較好主要是運氣。在同一份資料上反覆調參數，很容易調出「剛好適合過去」的結果；真正的量化研究一定要把資料分成訓練和測試，參數只能用訓練資料決定。</p>
+          <p class="legend of-lg"><span><i style="background:#338ced"></i>同期間排名前段</span><span><i style="background:#3a3b45"></i>中段</span><span><i style="background:#e76624"></i>後段</span><span><i class="ring"></i>訓練期間最好的那一組</span><span><i class="dotk"></i>你現在選的參數</span><span id="of-ylab">縱軸：短均線（日）</span></p>
+          <p class="note">白框那一格在左圖是排名第 1、最藍的那格，到了右圖卻不再突出。左右兩張圖的顏色分布也對不太起來，代表在這段資料裡，哪組參數比較好有很大一部分是運氣。在同一份資料上反覆調參數，很容易調出「剛好適合過去」的結果；真正的量化研究一定要把資料分成訓練和測試，參數只能用訓練資料決定。</p>
         </div>
       </div>
     </div>
@@ -533,10 +534,10 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261205d"></script>
-<script src="bowling-physics.js?v=20261205d"></script>
-<script src="games.js?v=20261205d"></script>
-<script src="taiex-daily.js?v=20261205d"></script>
-<script src="lab.js?v=20261205d"></script>
+<script src="games-data.js?v=20261205e"></script>
+<script src="bowling-physics.js?v=20261205e"></script>
+<script src="games.js?v=20261205e"></script>
+<script src="taiex-daily.js?v=20261205e"></script>
+<script src="lab.js?v=20261205e"></script>
 </body>
 </html>

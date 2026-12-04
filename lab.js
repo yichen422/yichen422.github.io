@@ -373,77 +373,97 @@
       Object.values(ctl).forEach(c => c.addEventListener('input', run));
       $('bt-preset').addEventListener('click', () => { ctl.ma.value = 200; ctl.hi.value = 2.5; ctl.lo.value = 0.5; ctl.s.value = 20; ctl.l.value = 60; run(); });
       new ResizeObserver(() => { if (R) { eqH.redraw(); pxH.redraw(); } }).observe(eq);
-      $('t-bt').addEventListener('click', () => requestAnimationFrame(() => { run(); if (OF) drawOF(); }));
+      $('t-bt').addEventListener('click', () => requestAnimationFrame(() => { run(); drawOF(); }));
       run();
 
-      /* 過度擬合示範：前半段（訓練）挑最佳參數，後半段（測試）驗證 */
-      const SS = [], LL = [];
-      for (let v = 5; v <= 60; v += 5) SS.push(v);
-      for (let v = 20; v <= 240; v += 10) LL.push(v);
-      const A0 = 239, MID = TX.time.findIndex(t => new Date(t).getUTCFullYear() >= 2021), END = TX.n - 1;
+      /* 過度擬合示範：跟上面選的策略一樣，前半段（訓練）挑最佳參數，後半段（測試）驗證 */
+      const A0 = 249, MID = TX.time.findIndex(t => new Date(t).getUTCFullYear() >= 2021), END = TX.n - 1;
+      const range = (a, b, st) => { const o = []; for (let v = a; v <= b + 1e-9; v += st) o.push(+v.toFixed(2)); return o; };
+      // 每種策略要掃的兩個參數：rows 是縱軸、cols 是橫軸
+      const grids = {
+        lev: () => { const lo = +ctl.lo.value; return { rows: range(1, 2.5, 0.1), cols: range(20, 250, 10), rowName: '站上均線時的倍數', colName: '均線天數（日）',
+          rowFmt: v => v.toFixed(1), valid: () => true, pos: (h, N) => i => TX.close[i] > sma(i, N) ? h : lo,
+          label: (h, N) => `${N} 日線・${h.toFixed(1)} 倍`, cur: [+ctl.hi.value, +ctl.ma.value], what: `「均線＋槓桿」（跌破時固定 ${lo.toFixed(1)} 倍）的均線天數（20–250 日）和站上時的倍數（1.0–2.5 倍）` }; },
+        cross: () => ({ rows: range(5, 60, 5), cols: range(20, 240, 10), rowName: '短均線（日）', colName: '長均線（日）',
+          rowFmt: v => String(v), valid: (S, L) => S < L, pos: (S, L) => i => sma(i, S) > sma(i, L) ? 1 : 0,
+          label: (S, L) => `${S}／${L} 日`, cur: [+ctl.s.value, +ctl.l.value], what: '「均線交叉」的短均線（5–60 日）和長均線（20–240 日）' })
+      };
       let OF = null, ofHover = null;
+      const nearest = (arr, v) => arr.reduce((bi, x, i) => Math.abs(x - v) < Math.abs(arr[bi] - v) ? i : bi, 0);
       const runOF = () => {
-        const bhTr = engine(() => 1, A0, MID, true).E, bhTe = engine(() => 1, MID, END, true).E;
-        const bTr = bhTr[bhTr.length - 1] / 100 - 1, bTe = bhTe[bhTe.length - 1] / 100 - 1;
+        const G = grids[ctl.strat.value]();
+        const ret = x => x[x.length - 1] / 100 - 1;
+        const bTr = ret(engine(() => 1, A0, MID, true).E), bTe = ret(engine(() => 1, MID, END, true).E);
         const tr = [], te = [];
-        SS.forEach((S, r) => { tr[r] = []; te[r] = []; LL.forEach((L, c) => {
-          if (S >= L) { tr[r][c] = te[r][c] = null; return; }
-          const pos = i => sma(i, S) > sma(i, L) ? 1 : 0;
-          const x = engine(pos, A0, MID, true).E, y = engine(pos, MID, END, true).E;
-          tr[r][c] = x[x.length - 1] / 100 - 1; te[r][c] = y[y.length - 1] / 100 - 1;
+        G.rows.forEach((rv, r) => { tr[r] = []; te[r] = []; G.cols.forEach((cv, c) => {
+          if (!G.valid(rv, cv)) { tr[r][c] = te[r][c] = null; return; }
+          const pos = G.pos(rv, cv);
+          tr[r][c] = ret(engine(pos, A0, MID, true).E); te[r][c] = ret(engine(pos, MID, END, true).E);
         }); });
-        let best = null; SS.forEach((_, r) => LL.forEach((_, c) => { if (tr[r][c] != null && (!best || tr[r][c] > tr[best[0]][best[1]])) best = [r, c]; }));
-        const all = []; SS.forEach((_, r) => LL.forEach((_, c) => { if (te[r][c] != null) all.push(te[r][c]); })); all.sort((x, y) => y - x);
-        const [br, bc] = best, rank = all.indexOf(te[br][bc]) + 1, beatTe = all.filter(v => v > bTe).length;
-        const ranks = data => { const v = []; data.forEach((row, r) => row.forEach((x, c) => { if (x != null) v.push([x, r, c]); })); v.sort((a, b) => b[0] - a[0]);
+        const ranks = data => { const v = []; data.forEach((row, r) => row.forEach((x, c) => { if (x != null) v.push([x, r, c]); })); v.sort((p, q) => q[0] - p[0]);
           const out = data.map(row => row.map(() => null)); v.forEach(([, r, c], k) => { out[r][c] = k + 1; }); return out; };
-        OF = { tr, te, bTr, bTe, best, rank, total: all.length, beatTe, rTr: ranks(tr), rTe: ranks(te) };
-        { const x = [], y = []; OF.rTr.forEach((row, r) => row.forEach((v, c) => { if (v != null) { x.push(v); y.push(OF.rTe[r][c]); } }));
-          const m = (x.length + 1) / 2; let num = 0, dx = 0, dy = 0; x.forEach((v, i) => { num += (v - m) * (y[i] - m); dx += (v - m) ** 2; dy += (y[i] - m) ** 2; }); OF.rho = num / Math.sqrt(dx * dy); }
+        const rTr = ranks(tr), rTe = ranks(te);
+        let best = null; G.rows.forEach((_, r) => G.cols.forEach((_, c) => { if (rTr[r][c] === 1) best = [r, c]; }));
+        const total = tr.flat().filter(v => v != null).length, beatTe = te.flat().filter(v => v != null && v > bTe).length;
+        const x = [], y = []; rTr.forEach((row, r) => row.forEach((v, c) => { if (v != null) { x.push(v); y.push(rTe[r][c]); } }));
+        const m = (total + 1) / 2; let nu = 0, dx = 0, dy = 0; x.forEach((v, i) => { nu += (v - m) * (y[i] - m); dx += (v - m) ** 2; dy += (y[i] - m) ** 2; });
+        const cur = [nearest(G.rows, G.cur[0]), nearest(G.cols, G.cur[1])];
+        OF = { G, tr, te, rTr, rTe, bTr, bTe, best, total, cur, rho: nu / Math.sqrt(dx * dy) };
+        const [br, bc] = best, [cr, cc] = cur, L = G.label;
+        const curOk = tr[cr][cc] != null;
         $('of-out').innerHTML = '';
         const p = document.createElement('p'); p.className = 'bt-sum';
-        p.textContent = `在 2016–2020 年（訓練資料）試了 ${all.length} 組均線，表現最好的是 ${SS[br]}／${LL[bc]} 日，報酬 ${pct(tr[br][bc])}，大盤是 ${pct(bTr)}。` +
-          `把同一組參數拿到 2021–2026 年（測試資料）：報酬 ${pct(te[br][bc])}，大盤 ${pct(bTe)}，在 ${all.length} 組裡只排第 ${rank} 名。` +
-          `測試期間 ${all.length} 組裡${beatTe ? `只有 ${beatTe} 組` : '沒有任何一組'}贏過大盤。` +
-          `兩段期間的排名相關係數（Spearman）只有 ${OF.rho.toFixed(2).replace('-', '−')}：前半段排名好不好，跟後半段幾乎沒有關係。`;
+        p.textContent = `在 2016–2020 年（訓練資料）試了 ${total} 組參數，最賺的是 ${L(G.rows[br], G.cols[bc])}，報酬 ${pct(tr[br][bc])}（大盤 ${pct(bTr)}）。` +
+          `同一組拿到 2021–2026 年（測試資料）：報酬 ${pct(te[br][bc])}（大盤 ${pct(bTe)}），在 ${total} 組裡排第 ${rTe[br][bc]} 名。` +
+          `兩段期間的排名相關係數（Spearman）是 ${OF.rho.toFixed(2).replace('-', '−')}。` +
+          (curOk ? `你現在上面選的 ${L(G.rows[cr], G.cols[cc])}：訓練期間 ${pct(tr[cr][cc])}、排第 ${rTr[cr][cc]} 名，測試期間 ${pct(te[cr][cc])}、排第 ${rTe[cr][cc]} 名。` : '');
         $('of-out').append(p);
+        $('of-what').textContent = G.what;
+        $('of-ylab').textContent = `縱軸：${G.rowName}`;
         $('of-maps').hidden = false; drawOF();
       };
       const div = (v, m) => { // 發散色階：橘（排名後段）— 灰（中間）— 藍（排名前段）
         const t = Math.max(-1, Math.min(1, v / m)), mid = [58, 59, 69], to = t > 0 ? [51, 140, 237] : [231, 102, 36], a = Math.abs(t) ** 0.8;
         return `rgb(${mid.map((x, i) => Math.round(x + (to[i] - x) * a)).join(',')})`;
       };
-      const mapGeo = cv => { const { g, W, H } = setupCanvas(cv); const pl = 40, pt = 6, pb = 30, cw = (W - pl - 4) / LL.length, ch = (H - pt - pb) / SS.length; return { g, W, H, pl, pt, pb, cw, ch }; };
+      const mapGeo = cv => { const { g, W, H } = setupCanvas(cv); const G = OF.G, pl = 40, pt = 6, pb = 30; return { g, W, H, pl, pt, pb, cw: (W - pl - 4) / G.cols.length, ch: (H - pt - pb) / G.rows.length }; };
       const drawMap = (cv, data, rk) => {
-        const G = mapGeo(cv); if (!G.W) return; const { g, W, H, pl, pt, cw, ch } = G;
+        const M = mapGeo(cv); if (!M.W) return; const { g, W, H, pl, pt, cw, ch } = M, G = OF.G;
         g.clearRect(0, 0, W, H); g.font = FONT;
-        SS.forEach((S, r) => LL.forEach((L, c) => { const v = data[r][c]; if (v == null) return;
+        G.rows.forEach((_, r) => G.cols.forEach((_, c) => { if (data[r][c] == null) return;
           g.fillStyle = div(1 - 2 * (rk[r][c] - 1) / (OF.total - 1), 1); g.fillRect(pl + c * cw + 1, pt + r * ch + 1, cw - 2, ch - 2); }));
-        const [br, bc] = OF.best;
+        const [br, bc] = OF.best, [cr, cc] = OF.cur;
         g.strokeStyle = C.ink; g.lineWidth = 2; g.strokeRect(pl + bc * cw + 0.5, pt + br * ch + 0.5, cw - 1, ch - 1);
+        if (data[cr][cc] != null) { g.fillStyle = C.ink; g.beginPath(); g.arc(pl + (cc + 0.5) * cw, pt + (cr + 0.5) * ch, Math.min(4, cw / 3, ch / 3), 0, 7); g.fill(); }
         if (ofHover && ofHover.cv === cv) { g.strokeStyle = 'rgba(236,235,240,.6)'; g.lineWidth = 1; g.strokeRect(pl + ofHover.c * cw + 1.5, pt + ofHover.r * ch + 1.5, cw - 3, ch - 3); }
         g.fillStyle = C.mute; g.textAlign = 'right'; g.textBaseline = 'middle';
-        SS.forEach((S, r) => { if (r % 2 === 0) g.fillText(S, pl - 6, pt + (r + 0.5) * ch); });
+        const rs = Math.ceil(G.rows.length / 6), cs = Math.ceil(G.cols.length / 6);
+        G.rows.forEach((v, r) => { if (r % rs === 0) g.fillText(G.rowFmt(v), pl - 6, pt + (r + 0.5) * ch); });
         g.textAlign = 'center'; g.textBaseline = 'top';
-        LL.forEach((L, c) => { if (c % 4 === 0) g.fillText(L, pl + (c + 0.5) * cw, pt + SS.length * ch + 4); });
-        g.fillText('長均線（日）', pl + (W - pl) / 2, H - 13);
+        G.cols.forEach((v, c) => { if (c % cs === 0) g.fillText(v, pl + (c + 0.5) * cw, pt + G.rows.length * ch + 4); });
+        g.fillText(G.colName, pl + (W - pl) / 2, H - 13);
       };
       const drawOF = () => { if (!OF) return; drawMap($('of-tr'), OF.tr, OF.rTr); drawMap($('of-te'), OF.te, OF.rTe); };
       ['of-tr', 'of-te'].forEach(id => {
         const cv = $(id);
         cv.addEventListener('pointermove', e => {
-          if (!OF) return; const G = mapGeo(cv), r0 = cv.getBoundingClientRect();
-          const c = Math.floor((e.clientX - r0.left - G.pl) / G.cw), r = Math.floor((e.clientY - r0.top - G.pt) / G.ch);
-          const data = id === 'of-tr' ? OF.tr : OF.te, base = id === 'of-tr' ? OF.bTr : OF.bTe, rk = id === 'of-tr' ? OF.rTr : OF.rTe;
-          if (r < 0 || c < 0 || r >= SS.length || c >= LL.length || data[r][c] == null) { ofHover = null; hideTip(); drawOF(); return; }
+          if (!OF) return; const M = mapGeo(cv), r0 = cv.getBoundingClientRect(), G = OF.G;
+          const c = Math.floor((e.clientX - r0.left - M.pl) / M.cw), r = Math.floor((e.clientY - r0.top - M.pt) / M.ch);
+          const tr = id === 'of-tr', data = tr ? OF.tr : OF.te, base = tr ? OF.bTr : OF.bTe, rk = tr ? OF.rTr : OF.rTe;
+          if (r < 0 || c < 0 || r >= G.rows.length || c >= G.cols.length || data[r][c] == null) { ofHover = null; hideTip(); drawOF(); return; }
           ofHover = { cv, r, c }; drawOF();
-          showTip(e.clientX, e.clientY, `${SS[r]}／${LL[c]} 日・${id === 'of-tr' ? '訓練 2016–2020' : '測試 2021–2026'}`,
+          showTip(e.clientX, e.clientY, `${G.label(G.rows[r], G.cols[c])}・${tr ? '訓練 2016–2020' : '測試 2021–2026'}`,
             [[div(1 - 2 * (rk[r][c] - 1) / (OF.total - 1), 1), '策略報酬', pct(data[r][c])], ['#9a99a6', '排名', `第 ${rk[r][c]} / ${OF.total} 名`], [C.s2, '同期間大盤', pct(base)]]);
         });
         cv.addEventListener('pointerleave', () => { ofHover = null; hideTip(); drawOF(); });
       });
       new ResizeObserver(drawOF).observe($('of-tr'));
-      $('of-run').addEventListener('click', () => { $('of-run').disabled = true; $('of-run').textContent = '計算中⋯⋯'; setTimeout(() => { runOF(); $('of-run').disabled = false; $('of-run').textContent = '重新計算'; }, 30); });
+      const go = () => { $('of-run').disabled = true; $('of-run').textContent = '計算中⋯⋯'; setTimeout(() => { runOF(); $('of-run').disabled = false; $('of-run').textContent = '用目前的設定重新計算'; }, 30); };
+      $('of-run').addEventListener('click', go);
+      // 換策略後舊的示範就不適用了，收起來等使用者重新按
+      ctl.strat.addEventListener('input', () => { OF = null; $('of-maps').hidden = true; $('of-out').innerHTML = ''; $('of-run').textContent = '開始示範';
+        $('of-what').textContent = grids[ctl.strat.value]().what; });
+      $('of-what').textContent = grids[ctl.strat.value]().what;
     }
   }
 

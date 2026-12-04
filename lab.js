@@ -288,9 +288,9 @@
       // 回測引擎（用股數記帳）：pos(i) 是第 i 天收盤後想要的持股倍數，只在訊號改變時調整部位，
       // 所以槓桿會隨漲跌自然變動，跟真的融資一樣。超過 1 倍的部分向券商借錢，每天計息；
       // 融資維持率（股票市值 ÷ 融資金額）跌破門檻就視為斷頭：全部賣出，等下一次訊號改變才重新進場。
-      const engine = (pos, a, b, cost) => {
+      const engine = (pos, a, b, cost, sig = pos) => {
         const n = b - a + 1, E = new Float64Array(n);
-        let cash = 100, sh = 0, loan = 0, trades = 0, expo = 0, calls = 0, minM = Infinity, prevT = null, blocked = false;
+        let cash = 100, sh = 0, loan = 0, trades = 0, expo = 0, calls = 0, minM = Infinity, prevT = null, prevS = null, blocked = false;
         const eqv = i => cash + sh * TX.close[i] - loan;
         const setT = (i, lev) => {
           const p = TX.close[i], dv = lev * eqv(i) - sh * p;
@@ -302,7 +302,7 @@
           const i = a + k, p = TX.close[i];
           if (k > 0 && loan > 0) loan *= 1 + RATE * (TX.time[i] - TX.time[i - 1]) / 864e5 / 365;
           if (loan > 0) { const m = sh * p / loan; minM = Math.min(minM, m); if (m < (TX.time[i] >= CUT ? 1.2 : 1.3)) { calls++; setT(i, 0); blocked = true; } }
-          if (k < n - 1) { const t = pos(i); if (t !== prevT) { if (prevT !== null) blocked = false; if (!blocked) setT(i, t); prevT = t; } }
+          if (k < n - 1) { const t = pos(i), sg = sig(i); if (prevS !== null && sg !== prevS) blocked = false; if ((t !== prevT || sg !== prevS) && !blocked) setT(i, t); prevT = t; prevS = sg; }
           E[k] = eqv(i); if (E[k] > 0) expo += sh * p / E[k];
         }
         return { E, trades, expo: expo / n, calls, minM };
@@ -329,7 +329,7 @@
         const need = isLev ? N : L, i0 = Math.max(start, need - 1), n = end - i0 + 1, cost = ctl.cost.checked;
         const up = i => isLev ? TX.close[i] > sma(i, N) : sma(i, S) > sma(i, L);
         const pos = isLev ? (i => up(i) ? hi : lo) : (i => up(i) ? 1 : 0);
-        const A = engine(pos, i0, end, cost), Bh = engine(() => 1, i0, end, cost);
+        const A = engine(pos, i0, end, cost, up), Bh = engine(() => 1, i0, end, cost);
         const P = new Float64Array(n), m1 = new Float64Array(n), m2 = new Float64Array(n), on = new Uint8Array(n);
         for (let k = 0; k < n; k++) { const i = i0 + k; P[k] = TX.close[i]; m1[k] = isLev ? sma(i, N) : sma(i, S); m2[k] = isLev ? NaN : sma(i, L); on[k] = up(i) ? 1 : 0; }
         const years = (TX.time[end] - TX.time[i0]) / 864e5 / 365.25;
@@ -346,7 +346,7 @@
           <tr><td>平均持股倍數</td><td class="n">${R.expo.toFixed(2)} 倍</td><td class="n">1.00 倍</td></tr>` +
           (isFinite(R.minM) ? `<tr><td>最低融資維持率</td><td class="n">${(R.minM * 100).toFixed(0)}%</td><td class="n">—</td></tr><tr><td>被追繳斷頭的次數</td><td class="n">${R.calls}</td><td class="n">—</td></tr>` : '') + `</tbody></table>`;
         $('bt-sum').textContent = `回測期間 ${TX.label(i0)}–${TX.label(end)}（約 ${years.toFixed(1)} 年）。` +
-          (isLev ? `指數站上 ${N} 日線時${hi > 1 ? '用融資' : ''}買到 ${hi.toFixed(1)} 倍、跌破時降到 ${lo.toFixed(1)} 倍：` : `${S} 日線在 ${L} 日線上面時持有、下面時空手：`) +
+          (isLev ? `指數站上 ${N} 日線時持有 ${hi.toFixed(1)} 倍、跌破時${lo < hi ? '降到' : lo > hi ? '提高到' : '一樣'} ${lo.toFixed(1)} 倍${Math.max(hi, lo) > 1 ? '（超過 1 倍的部分用融資）' : ''}：` : `${S} 日線在 ${L} 日線上面時持有、下面時空手：`) +
           `${a.tot >= b.tot ? '這段期間贏過' : '這段期間輸給'}一直抱著，報酬 ${pct(a.tot)} 對 ${pct(b.tot)}，最大回檔 ${pct(a.dd)} 對 ${pct(b.dd)}。`;
         $('bt-px-t').textContent = isLev ? `加權指數與 ${N} 日線` : '加權指數與均線';
         $('bt-px-lg').innerHTML = isLev
@@ -382,7 +382,7 @@
       // 每種策略要掃的兩個參數：rows 是縱軸、cols 是橫軸
       const grids = {
         lev: () => { const lo = +ctl.lo.value; return { rows: range(1, 2.5, 0.1), cols: range(20, 250, 10), rowName: '站上均線時的倍數', colName: '均線天數（日）',
-          rowFmt: v => v.toFixed(1), valid: () => true, pos: (h, N) => i => TX.close[i] > sma(i, N) ? h : lo,
+          rowFmt: v => v.toFixed(1), valid: () => true, pos: (h, N) => i => TX.close[i] > sma(i, N) ? h : lo, sig: (h, N) => i => TX.close[i] > sma(i, N),
           label: (h, N) => `${N} 日線・${h.toFixed(1)} 倍`, cur: [+ctl.hi.value, +ctl.ma.value], what: `「均線＋槓桿」（跌破時固定 ${lo.toFixed(1)} 倍）的均線天數（20–250 日）和站上時的倍數（1.0–2.5 倍）` }; },
         cross: () => ({ rows: range(5, 60, 5), cols: range(20, 240, 10), rowName: '短均線（日）', colName: '長均線（日）',
           rowFmt: v => String(v), valid: (S, L) => S < L, pos: (S, L) => i => sma(i, S) > sma(i, L) ? 1 : 0,
@@ -397,8 +397,8 @@
         const tr = [], te = [];
         G.rows.forEach((rv, r) => { tr[r] = []; te[r] = []; G.cols.forEach((cv, c) => {
           if (!G.valid(rv, cv)) { tr[r][c] = te[r][c] = null; return; }
-          const pos = G.pos(rv, cv);
-          tr[r][c] = ret(engine(pos, A0, MID, true).E); te[r][c] = ret(engine(pos, MID, END, true).E);
+          const pos = G.pos(rv, cv), sg = G.sig ? G.sig(rv, cv) : pos;
+          tr[r][c] = ret(engine(pos, A0, MID, true, sg).E); te[r][c] = ret(engine(pos, MID, END, true, sg).E);
         }); });
         const ranks = data => { const v = []; data.forEach((row, r) => row.forEach((x, c) => { if (x != null) v.push([x, r, c]); })); v.sort((p, q) => q[0] - p[0]);
           const out = data.map(row => row.map(() => null)); v.forEach(([, r, c], k) => { out[r][c] = k + 1; }); return out; };

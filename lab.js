@@ -99,6 +99,15 @@
         g.fillText(s.label, pl + iw + 8, y - 7); g.fillStyle = C.mute; g.fillText(s.labelValue, pl + iw + 8, y + 7);
       });
     }
+    (o.marks || []).forEach(m => {   // 事件標記（例如斷頭）：直線＋圓點＋文字
+      const x = X(m.i), y = Y(m.v);
+      g.strokeStyle = 'rgba(235,98,99,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(x) + 0.5, pt); g.lineTo(Math.round(x) + 0.5, pt + ih); g.stroke();
+      g.fillStyle = C.card; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
+      g.fillStyle = '#eb6263'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
+      g.font = '12px Inter, "Noto Sans TC", sans-serif'; g.textBaseline = 'top'; const tw = g.measureText('⚠ ' + m.text).width;
+      const tx = x + 8 + tw > pl + iw ? x - 8 - tw : x + 8;
+      g.fillStyle = C.card; g.fillRect(tx - 3, pt + 2, tw + 6, 18); g.fillStyle = C.ink; g.textAlign = 'left'; g.fillText('⚠ ' + m.text, tx, pt + 4); g.font = FONT;
+    });
     if (o.hover != null) {
       const x = Math.round(X(o.hover)) + 0.5;
       g.strokeStyle = 'rgba(236,235,240,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, pt); g.lineTo(x, pt + ih); g.stroke();
@@ -290,7 +299,7 @@
       // 融資維持率（股票市值 ÷ 融資金額）跌破門檻就視為斷頭：全部賣出，等下一次訊號改變才重新進場。
       const engine = (pos, a, b, cost, sig = pos) => {
         const n = b - a + 1, E = new Float64Array(n);
-        let cash = 100, sh = 0, loan = 0, trades = 0, expo = 0, calls = 0, minM = Infinity, prevT = null, prevS = null, blocked = false;
+        let cash = 100, sh = 0, loan = 0, trades = 0, expo = 0, calls = 0, minM = Infinity, prevT = null, prevS = null, blocked = false, callK = null, callM = null, final = 100;
         const eqv = i => cash + sh * TX.close[i] - loan;
         const setT = (i, lev) => {
           const p = TX.close[i], dv = lev * eqv(i) - sh * p;
@@ -301,11 +310,12 @@
         for (let k = 0; k < n; k++) {
           const i = a + k, p = TX.close[i];
           if (k > 0 && loan > 0) loan *= 1 + RATE * (TX.time[i] - TX.time[i - 1]) / 864e5 / 365;
-          if (loan > 0) { const m = sh * p / loan; minM = Math.min(minM, m); if (m < (TX.time[i] >= CUT ? 1.2 : 1.3)) { calls++; setT(i, 0); blocked = true; } }
+          if (callK !== null) { E[k] = NaN; continue; }   // 已經斷頭：遊戲結束
+          if (loan > 0) { const m = sh * p / loan; minM = Math.min(minM, m); if (m < (TX.time[i] >= CUT ? 1.2 : 1.3)) { calls++; setT(i, 0); callK = k; callM = m; E[k] = final = eqv(i); continue; } }
           if (k < n - 1) { const t = pos(i), sg = sig(i); if (prevS !== null && sg !== prevS) blocked = false; if ((t !== prevT || sg !== prevS) && !blocked) setT(i, t); prevT = t; prevS = sg; }
-          E[k] = eqv(i); if (E[k] > 0) expo += sh * p / E[k];
+          E[k] = final = eqv(i); if (E[k] > 0) expo += sh * p / E[k];
         }
-        return { E, trades, expo: expo / n, calls, minM };
+        return { E, trades, expo: expo / ((callK ?? n - 1) + 1), calls, minM, callK, callM, final };
       };
       const stat = (v, years) => {
         const n = v.length; let peak = v[0], dd = 0, m = 0, m2 = 0;
@@ -332,22 +342,23 @@
         const A = engine(pos, i0, end, cost, up), Bh = engine(() => 1, i0, end, cost);
         const P = new Float64Array(n), m1 = new Float64Array(n), m2 = new Float64Array(n), on = new Uint8Array(n);
         for (let k = 0; k < n; k++) { const i = i0 + k; P[k] = TX.close[i]; m1[k] = isLev ? sma(i, N) : sma(i, S); m2[k] = isLev ? NaN : sma(i, L); on[k] = up(i) ? 1 : 0; }
-        const years = (TX.time[end] - TX.time[i0]) / 864e5 / 365.25;
-        R = { i0, n, E: A.E, B: Bh.E, P, m1, m2, on, isLev, S, L, N, hi, lo, a: stat(A.E, years), b: stat(Bh.E, years), trades: A.trades, expo: A.expo, calls: A.calls, minM: A.minM };
+        const years = (TX.time[end] - TX.time[i0]) / 864e5 / 365.25, cK = A.callK, yA = cK != null ? Math.max(1 / 365, (TX.time[i0 + cK] - TX.time[i0]) / 864e5 / 365.25) : years;
+        R = { i0, n, E: A.E, B: Bh.E, callK: cK, callM: A.callM, P, m1, m2, on, isLev, S, L, N, hi, lo, a: stat(cK != null ? A.E.slice(0, cK + 1) : A.E, yA), b: stat(Bh.E, years), trades: A.trades, expo: A.expo, calls: A.calls, minM: A.minM };
         const a = R.a, b = R.b, name = isLev ? '均線＋槓桿' : '均線交叉';
         const cell = (v, f) => `<td class="n">${f(v)}</td>`, f1 = v => (v * 100).toFixed(1) + '%';
         $('bt-stats').innerHTML = `<table class="mini"><thead><tr><th></th><th class="n"><i style="background:${C.s1}"></i>${name}</th><th class="n"><i style="background:${C.s2}"></i>買進持有</th></tr></thead><tbody>
-          <tr><td>總報酬</td>${cell(a.tot, pct)}${cell(b.tot, pct)}</tr>
+          <tr><td>總報酬${R.callK != null ? `（策略算到 ${TX.label(i0 + R.callK)} 斷頭為止）` : ''}</td>${cell(a.tot, pct)}${cell(b.tot, pct)}</tr>
           <tr><td>年化報酬（CAGR）</td>${cell(a.cagr, pct)}${cell(b.cagr, pct)}</tr>
           <tr><td>最大回檔（max drawdown）</td>${cell(a.dd, pct)}${cell(b.dd, pct)}</tr>
           <tr><td>年化波動度（volatility）</td>${cell(a.vol, f1)}${cell(b.vol, f1)}</tr>
           <tr><td>夏普值（Sharpe，無風險利率 0）</td>${cell(a.sharpe, v => v.toFixed(2))}${cell(b.sharpe, v => v.toFixed(2))}</tr>
           <tr><td>調整部位的次數</td><td class="n">${nf(R.trades)}</td><td class="n">1</td></tr>
           <tr><td>平均持股倍數</td><td class="n">${R.expo.toFixed(2)} 倍</td><td class="n">1.00 倍</td></tr>` +
-          (isFinite(R.minM) ? `<tr><td>最低融資維持率</td><td class="n">${(R.minM * 100).toFixed(0)}%</td><td class="n">—</td></tr><tr><td>被追繳斷頭的次數</td><td class="n">${R.calls}</td><td class="n">—</td></tr>` : '') + `</tbody></table>`;
-        $('bt-sum').textContent = `回測期間 ${TX.label(i0)}–${TX.label(end)}（約 ${years.toFixed(1)} 年）。` +
-          (isLev ? `指數站上 ${N} 日線時持有 ${hi.toFixed(1)} 倍、跌破時${lo < hi ? '降到' : lo > hi ? '提高到' : '一樣'} ${lo.toFixed(1)} 倍${Math.max(hi, lo) > 1 ? '（超過 1 倍的部分用融資）' : ''}：` : `${S} 日線在 ${L} 日線上面時持有、下面時空手：`) +
-          `${a.tot >= b.tot ? '這段期間贏過' : '這段期間輸給'}一直抱著，報酬 ${pct(a.tot)} 對 ${pct(b.tot)}，最大回檔 ${pct(a.dd)} 對 ${pct(b.dd)}。`;
+          (isFinite(R.minM) ? `<tr><td>最低融資維持率</td><td class="n">${(R.minM * 100).toFixed(0)}%</td><td class="n">—</td></tr><tr><td>被斷頭</td><td class="n">${R.callK != null ? '是，' + TX.label(i0 + R.callK) : '沒有'}</td><td class="n">—</td></tr>` : '') + `</tbody></table>`;
+        const rule = (isLev ? `指數站上 ${N} 日線時持有 ${hi.toFixed(1)} 倍、跌破時${lo < hi ? '降到' : lo > hi ? '提高到' : '一樣'} ${lo.toFixed(1)} 倍${Math.max(hi, lo) > 1 ? '（超過 1 倍的部分用融資）' : ''}：` : `${S} 日線在 ${L} 日線上面時持有、下面時空手：`);
+        $('bt-sum').textContent = `回測期間 ${TX.label(i0)}–${TX.label(end)}（約 ${years.toFixed(1)} 年）。` + rule + (cK != null
+          ? `${TX.label(i0 + cK)} 融資維持率跌破 ${TX.time[i0 + cK] >= CUT ? 120 : 130}%（剩 ${(A.callM * 100).toFixed(1)}%），被券商斷頭，遊戲結束。斷頭時資產剩 ${nf(A.final, 1)}（起點 100，報酬 ${pct(a.tot)}）；同一天一直抱著是 ${nf(Bh.E[cK], 1)}，抱到現在是 ${pct(b.tot)}。`
+          : `${a.tot >= b.tot ? '這段期間贏過' : '這段期間輸給'}一直抱著，報酬 ${pct(a.tot)} 對 ${pct(b.tot)}，最大回檔 ${pct(a.dd)} 對 ${pct(b.dd)}。`);
         $('bt-px-t').textContent = isLev ? `加權指數與 ${N} 日線` : '加權指數與均線';
         $('bt-px-lg').innerHTML = isLev
           ? `<span><i style="background:#b9b8c2"></i>加權指數</span><span><i style="background:${C.s4}"></i>${N} 日線</span><span><i class="blk" style="background:rgba(51,140,237,.25)"></i>站上均線（${hi.toFixed(1)} 倍）</span>`
@@ -357,16 +368,18 @@
       };
       const xt = () => yearTicks(R.i0, R.i0 + R.n - 1);
       const eqH = hoverable(eq, h => {
-        if (!R) return null; let lo = Infinity, hi = -Infinity; for (let k = 0; k < R.n; k++) { lo = Math.min(lo, R.E[k], R.B[k]); hi = Math.max(hi, R.E[k], R.B[k]); }
+        if (!R) return null; let lo = Infinity, hi = -Infinity; for (let k = 0; k < R.n; k++) { lo = Math.min(lo, R.B[k]); hi = Math.max(hi, R.B[k]); if (!isNaN(R.E[k])) { lo = Math.min(lo, R.E[k]); hi = Math.max(hi, R.E[k]); } }
         const pad = (hi - lo) * 0.06, nm = R.isLev ? '均線＋槓桿' : '均線交叉';
         return lineChart(eq, { n: R.n, yMin: Math.max(0, lo - pad), yMax: hi + pad, xTicks: xt(), hover: h, ref: 100, endLabels: true,
-          series: [{ name: '買進持有', color: C.s2, v: R.B, label: '買進持有', labelValue: nf(R.B[R.n - 1]) }, { name: nm, color: C.s1, v: R.E, label: nm, labelValue: nf(R.E[R.n - 1]) }] });
-      }, k => [TX.label(R.i0 + k), [[C.s1, R.isLev ? '均線＋槓桿' : '均線交叉', nf(R.E[k], 1)], [C.s2, '買進持有', nf(R.B[k], 1)]]]);
+          series: [{ name: '買進持有', color: C.s2, v: R.B, label: '買進持有', labelValue: nf(R.B[R.n - 1]) }, { name: nm, color: C.s1, v: R.E, label: R.callK != null ? null : nm, labelValue: nf(R.E[R.n - 1]) }],
+          marks: R.callK != null ? [{ i: R.callK, v: R.E[R.callK], text: `斷頭 ${TX.label(R.i0 + R.callK)}・遊戲結束` }] : [] });
+      }, k => [TX.label(R.i0 + k), [[C.s1, R.isLev ? '均線＋槓桿' : '均線交叉', isNaN(R.E[k]) ? '已斷頭出場' : nf(R.E[k], 1)], [C.s2, '買進持有', nf(R.B[k], 1)]]]);
       const pxH = hoverable(px, h => {
         if (!R) return null; let lo = Infinity, hi = -Infinity; for (let k = 0; k < R.n; k++) { lo = Math.min(lo, R.P[k]); hi = Math.max(hi, R.P[k]); }
         const pad = (hi - lo) * 0.06;
         const series = R.isLev ? [{ color: '#b9b8c2', v: R.P, w: 1.5 }, { color: C.s4, v: R.m1, w: 1.5 }] : [{ color: '#b9b8c2', v: R.P, w: 1.5 }, { color: C.s3, v: R.m1, w: 1.5 }, { color: C.s4, v: R.m2, w: 1.5 }];
-        return lineChart(px, { n: R.n, yMin: lo - pad, yMax: hi + pad, xTicks: xt(), hover: h, shade: k => R.on[k], series });
+        return lineChart(px, { n: R.n, yMin: lo - pad, yMax: hi + pad, xTicks: xt(), hover: h, shade: k => R.callK == null || k <= R.callK ? R.on[k] : 0, series,
+          marks: R.callK != null ? [{ i: R.callK, v: R.P[R.callK], text: `斷頭 ${TX.label(R.i0 + R.callK)}` }] : [] });
       }, k => [TX.label(R.i0 + k) + (R.isLev ? `・持有 ${(R.on[k] ? R.hi : R.lo).toFixed(1)} 倍` : R.on[k] ? '・持有中' : '・空手'),
         R.isLev ? [['#b9b8c2', '加權指數', nf(R.P[k])], [C.s4, `${R.N} 日線`, nf(R.m1[k])]]
           : [['#b9b8c2', '加權指數', nf(R.P[k])], [C.s3, `${R.S} 日線`, nf(R.m1[k])], [C.s4, `${R.L} 日線`, nf(R.m2[k])]]]);
@@ -398,7 +411,7 @@
         G.rows.forEach((rv, r) => { tr[r] = []; te[r] = []; G.cols.forEach((cv, c) => {
           if (!G.valid(rv, cv)) { tr[r][c] = te[r][c] = null; return; }
           const pos = G.pos(rv, cv), sg = G.sig ? G.sig(rv, cv) : pos;
-          tr[r][c] = ret(engine(pos, A0, MID, true, sg).E); te[r][c] = ret(engine(pos, MID, END, true, sg).E);
+          tr[r][c] = engine(pos, A0, MID, true, sg).final / 100 - 1; te[r][c] = engine(pos, MID, END, true, sg).final / 100 - 1;
         }); });
         const ranks = data => { const v = []; data.forEach((row, r) => row.forEach((x, c) => { if (x != null) v.push([x, r, c]); })); v.sort((p, q) => q[0] - p[0]);
           const out = data.map(row => row.map(() => null)); v.forEach(([, r, c], k) => { out[r][c] = k + 1; }); return out; };

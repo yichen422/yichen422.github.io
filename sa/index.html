@@ -80,6 +80,10 @@ details.tbl summary{cursor:pointer;padding:12px 0;font-size:15px;min-height:44px
 .tbl th,.tbl td{text-align:left;padding:7px 10px;border-top:1px solid var(--line);white-space:nowrap}
 .tbl th{color:var(--mute);font-weight:400}
 .tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl small.sub{display:block;color:var(--mute);font-size:12px;margin-top:2px;white-space:normal}
+.tbl td{vertical-align:top}
+.tbl td:nth-child(3){white-space:normal}
+@media(max-width:640px){#rows~* .cat,details.tbl .cat{display:none}.tbl th,.tbl td{padding:7px 6px}}
 .tbl tfoot td{font-weight:600}
 footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(--line);margin-top:48px}
 </style>
@@ -168,11 +172,11 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
         </div>
       </div>
       <details class="tbl" style="margin-top:16px">
-        <summary>查看每一筆支出明細（共 18 筆）</summary>
+        <summary>查看支出明細（同一件事的支出合併成一筆）</summary>
         <div class="tbl-wrap"><table>
-          <thead><tr><th>月份</th><th>分類</th><th>項目</th><th class="n">金額（元）</th></tr></thead>
+          <thead><tr><th>月份</th><th class="cat">分類</th><th>項目</th><th class="n">金額（元）</th></tr></thead>
           <tbody id="rows"></tbody>
-          <tfoot><tr><td colspan="3">合計</td><td class="n">109,831</td></tr></tfoot>
+          <tfoot><tr><td>合計</td><td class="cat"></td><td></td><td class="n">109,831</td></tr></tfoot>
         </table></div>
       </details>
       <details class="tbl" style="margin-top:12px">
@@ -190,7 +194,8 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
 </div>
 <script>
 (function(){
-  var EXP=[["2026/09","團康活動","合力建塔團康遊戲",3193],["2026/09","團康活動","合力建塔五金",338],["2026/09","茶會茶點","茶會點心",728],["2026/09","茶會茶點","茶會飲料",1650],["2026/09","新生週","新生週 Day 1 午餐",8000],["2026/09","新生週","新生週 Day 2 午餐",5120],["2026/09","新生週","新生週 Day 2 素食午餐",300],["2026/09","新生週","新生週 Day 3 午餐",6500],["2026/09","新生週","新生週 Day 3 追加午餐",362],["2026/10","體育競賽","資電杯",3000],["2026/10","系服院服","理學院院服",6400],["2026/10","系服院服","數學系系服及加購商品",53180],["2026/11","體育競賽","運動會吉祥物",500],["2026/11","器材用品","桌遊、撲克牌",250],["2026/11","茶會茶點","系學會茶點",1550],["2026/11","耶誕晚會","耶誕晚會",16310],["2026/11","耶誕晚會","聖誕節裝飾",450],["2026/12","器材用品","冰箱",2000]];
+  var EXP=[["2026/09","團康活動","合力建塔團康遊戲",[["遊戲材料",3193],["五金",338]]],["2026/09","茶會茶點","茶會",[["點心",728],["飲料",1650]]],["2026/09","新生週","新生週三天午餐",[["Day 1",8000],["Day 2",5120],["Day 2 素食",300],["Day 3",6500],["Day 3 追加",362]]],["2026/10","體育競賽","資電杯",3000],["2026/10","系服院服","理學院院服",6400],["2026/10","系服院服","數學系系服及加購商品",53180],["2026/11","體育競賽","運動會吉祥物",500],["2026/11","器材用品","桌遊、撲克牌",250],["2026/11","茶會茶點","系學會茶點",1550],["2026/11","耶誕晚會","耶誕晚會",[["活動支出",16310],["聖誕節裝飾",450]]],["2026/12","器材用品","冰箱",2000]];
+  EXP.forEach(function(r){if(typeof r[3]!=="number"){r[4]=r[3];r[3]=r[3].reduce(function(a,x){return a+x[1]},0)}});
   var INC=[["系費",100800],["商品銷售",28200],["系辦餐費補助",9000],["教授贊助",2000],["耶誕晚會入場費",1200]];
   var fmt=function(n){return n.toLocaleString("en-US")};
   var total=0,cat={};
@@ -218,7 +223,7 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
     [p,li].forEach(function(el){["pointerenter","focus"].forEach(function(e){el.addEventListener(e,function(){hl(k)})});["pointerleave","blur"].forEach(function(e){el.addEventListener(e,function(){hl(-1)})})});
   });
   var tb=document.getElementById("rows");
-  EXP.forEach(function(r){var tr=document.createElement("tr");[r[0],r[1],r[2],fmt(r[3])].forEach(function(t,k){var td=document.createElement("td");td.textContent=t;if(k===3)td.className="n";tr.append(td)});tb.append(tr)});
+  EXP.forEach(function(r){var tr=document.createElement("tr");[(+r[0].slice(5))+" 月",r[1],r[2],fmt(r[3])].forEach(function(t,k){var td=document.createElement("td");td.textContent=t;if(k===3)td.className="n";if(k===1)td.className="cat";if(k===2&&r[4]){var d=document.createElement("small");d.className="sub";d.textContent=r[4].map(function(x){return x[0]+" "+fmt(x[1])}).join("、");td.append(d)}tr.append(td)});tb.append(tr)});
   var ti=document.getElementById("inc"),itot=0;INC.forEach(function(r){itot+=r[1]});
   INC.forEach(function(r){var tr=document.createElement("tr");[r[0],fmt(r[1]),(r[1]/itot*100).toFixed(1)+"%"].forEach(function(t,k){var td=document.createElement("td");td.textContent=t;if(k)td.className="n";tr.append(td)});ti.append(tr)});
 })();

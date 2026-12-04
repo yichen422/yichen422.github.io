@@ -256,7 +256,7 @@
       for (let k = 0; k < fr.length; k++) {
         const v = fr[k];
         if (f < 9) {
-          if (k === 0 && v === 10) { m.push('', 'X'); break; }
+          if (k === 0 && v === 10) { m.push('X', ''); break; }
           if (k === 1 && fr[0] + v === 10) { m.push('/'); continue; }
         } else {
           const prev = fr[k - 1], pprev = fr[k - 2];

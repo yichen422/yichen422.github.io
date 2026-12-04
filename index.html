@@ -132,6 +132,12 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 .mail a{color:var(--blue);font-size:17px;overflow-wrap:anywhere}
 .mail button{font:14px "Inter","Noto Sans TC",sans-serif;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
 .mail button:hover,.mail button:focus-visible{border-color:var(--blue);color:var(--blue)}
+.hand{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 2px;font-size:14px}
+.hand>span{color:var(--mute);margin-right:4px}
+.hand label{display:inline-flex;align-items:center;min-height:36px;padding:4px 16px;border:1px solid var(--line);border-radius:999px;cursor:pointer;color:var(--ink)}
+.hand input{position:absolute;opacity:0;pointer-events:none}
+.hand label:has(input:checked){border-color:var(--blue);color:var(--blue);background:rgba(143,180,255,.08)}
+.hand label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -154,9 +160,14 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     <div class="panel" id="p-bowl" role="tabpanel" aria-labelledby="t-bowl">
       <p class="sub">打一整局 10 格，滿分 300。每格有兩球：第一球沒全倒，第二球要把剩下的瓶子補掉（補中）；第 10 格打出全倒或補中，可以多投一球。球道上的油照著真實比賽用的 Kegel「Easy Street V2」油圖：油鋪到 39 呎（約 11.9 m），中間的油比外側多 12 倍，所以球在中間打滑、走到外側乾的地方就會轉回來。補中時記得調整站位和角度，瞄準剩下的瓶子。</p>
       <div class="lane"><canvas id="lane" aria-label="保齡球道俯視圖"></canvas></div>
+      <div class="hand" role="radiogroup" aria-label="慣用手">
+        <span>慣用手</span>
+        <label><input type="radio" name="b-hand" value="R" checked>右手</label>
+        <label><input type="radio" name="b-hand" value="L">左手</label>
+      </div>
       <div class="sliders">
-        <label for="b-board">站位（由右數）<output id="b-board-v"></output><input type="range" id="b-board" min="3" max="36" step="1" value="15"></label>
-        <label for="b-angle">出手角度<output id="b-angle-v"></output><input type="range" id="b-angle" min="-3" max="4" step="0.25" value="0.5"></label>
+        <label for="b-board"><span id="b-board-l">站位（由右數）</span><output id="b-board-v"></output><input type="range" id="b-board" min="3" max="36" step="1" value="15"></label>
+        <label for="b-angle">出手角度<output id="b-angle-v"></output><input type="range" id="b-angle" min="-6" max="6" step="0.25" value="0.5"></label>
         <label for="b-speed">球速<output id="b-speed-v"></output><input type="range" id="b-speed" min="22" max="34" step="1" value="28"></label>
         <label for="b-spin">旋轉強度<output id="b-spin-v"></output><input type="range" id="b-spin" min="0" max="15" step="1" value="4"></label>
       </div>
@@ -183,7 +194,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <p>初始條件（initial conditions）：<i>x</i>(0) = 0，<i>y</i>(0) = <i>y</i><sub>0</sub>，<i>v<sub>x</sub></i>(0) = <i>v</i> cos <i>θ</i>，<i>v<sub>y</sub></i>(0) = <i>v</i> sin <i>θ</i>。</p>
         <ul>
           <li><i>y</i><sub>0</sub> = 0.527 − 0.027 × 板號（球道寬 105.4 cm，共 39 板），<i>v</i> 是球速，<i>θ</i> 是出手角度。</li>
-          <li><i>a</i> = 0.12 × 旋轉強度（m/s²）是球在完全乾燥的球道上，旋轉和摩擦力產生的側向加速度；負號代表往左轉（右手投球的曲球）。</li>
+          <li><i>a</i> = 0.12 × 旋轉強度（m/s²）是球在完全乾燥的球道上，旋轉和摩擦力產生的側向加速度；負號代表往左轉（右手投球的曲球）。左手投球就把整條球道左右鏡射（<i>y</i> 換成 −<i>y</i>），方程式完全一樣。</li>
           <li><i>μ</i>(<i>x</i>, <i>y</i>) 是這個位置的相對摩擦係數，由油量 <i>o</i>(<i>x</i>, <i>y</i>) 決定：
             <div class="eq"><div><i>μ</i> = 1 / (1 + (<i>o</i> / <i>o</i><sub>0</sub>)²),　　<i>o</i><sub>0</sub> = 0.05</div></div>
             沒有油時 <i>μ</i> = 1，油越多 <i>μ</i> 越接近 0。油量 <i>o</i> 用的是 Kegel「Easy Street V2」油圖的官方給油資料：油機去程、回程各走 6 段，每段寫明從第幾板到第幾板（例如 13L–13R）、從幾呎到幾呎、給油幾次、機器速度多快。把每一板、每一段距離上經過的「給油次數 ÷ 速度」加起來，就是那一格的油量；再加上刷子把油往後帶的一層薄油（carry-down）。整片油鋪到 39 呎（11.89 m），之後全乾。上面球道圖裡越藍的地方油越多，算出來中間和外側的油量比例大約是 12:1，跟官方數據一致。</li>

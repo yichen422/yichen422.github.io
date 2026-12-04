@@ -108,6 +108,19 @@
       spin: v => (v == 0 ? '直球' : `${v}`)
     };
     const val = () => ({ board: +ctl.board.value, angle: +ctl.angle.value, speed: +ctl.speed.value, spin: +ctl.spin.value });
+    // 左手：把整個球道左右鏡射。物理一律用右手座標算，再把結果翻回來。
+    let lefty = false;
+    const MIR = [0, 2, 1, 5, 4, 3, 9, 8, 7, 6];   // 左右對稱的球瓶編號（2↔3、4↔6、7↔10、8↔9）
+    const startY = v => (lefty ? -1 : 1) * (B.LANE_HALF - v.board * B.BOARD);
+    const simulate = (v, st) => {
+      if (!lefty) return B.simulate(v, st);
+      const s = B.simulate({ ...v, angle: -v.angle }, MIR.map(k => st[k]));
+      return { ...s,
+        frames: s.frames.map(f => ({ b: [f.b[0], -f.b[1]], p: MIR.map(k => f.p[k] && [f.p[k][0], -f.p[k][1]]) })),
+        down: MIR.map(k => s.down[k]),
+        yAtHead: s.yAtHead == null ? s.yAtHead : -s.yAtHead,
+        real: { ...s.real, angle: -s.real.angle } };
+    };
     const sync = () => { for (const k in ctl) outs[k].textContent = fmt[k](ctl[k].value); if (!anim) draw(null, 0); };
     let shot = null, anim = 0, frame = 0, pending = null, rollId = 0, standing = Array(10).fill(true), rolls = [], splits = [], fi = 0, ri = 0, over = false;
 
@@ -174,7 +187,7 @@
       if (!W) return;
       const { L, Z } = views(W, H);
       g.clearRect(0, 0, W, H);
-      const v = val(), cur = f ? f[upto] : null, b = cur ? cur.b : [0, B.LANE_HALF - v.board * B.BOARD];
+      const v = val(), cur = f ? f[upto] : null, b = cur ? cur.b : [0, startY(v)];
       // 整條球道
       paintLane(g, L, true);
       g.strokeStyle = C.red; g.lineWidth = 2; g.beginPath(); g.moveTo(L.X(0), L.Y(-B.LANE_HALF)); g.lineTo(L.X(0), L.Y(B.LANE_HALF)); g.stroke(); g.lineWidth = 1;
@@ -334,7 +347,7 @@
     const roll = () => {
       if (anim || over) return;
       $('b-roll').disabled = true;
-      shot = B.simulate(val(), standing);
+      shot = simulate(val(), standing);
       $('b-result').textContent = '　'; $('b-real').textContent = '　';
       if (reduce) { draw(shot.frames, shot.frames.length - 1); result(shot); return; }
       // 依經過的時間決定畫哪一格；另外設一個保險計時器，萬一動畫被瀏覽器暫停也一定會結算
@@ -380,8 +393,14 @@
     for (const k in ctl) ctl[k].addEventListener('input', () => { if (!anim) shot = null; sync(); });
     $('b-roll').addEventListener('click', roll);
     $('b-preset').addEventListener('click', () => {
-      ctl.board.value = 21; ctl.angle.value = 1.5; ctl.speed.value = 29; ctl.spin.value = 5; if (!anim) shot = null; sync();
+      ctl.board.value = 21; ctl.angle.value = lefty ? -1.5 : 1.5; ctl.speed.value = 29; ctl.spin.value = 5; if (!anim) shot = null; sync();
     });
+    document.querySelectorAll('input[name="b-hand"]').forEach(r => r.addEventListener('change', () => {
+      const was = lefty; lefty = r.value === 'L' && r.checked ? true : r.value === 'R' && r.checked ? false : lefty;
+      if (was !== lefty) ctl.angle.value = -ctl.angle.value;   // 換手時把角度一起鏡射，保持同樣的打法
+      $('b-board-l').textContent = lefty ? '站位（由左數）' : '站位（由右數）';
+      if (!anim) shot = null; sync();
+    }));
     new ResizeObserver(() => { if (!anim) shot ? draw(shot.frames, shot.frames.length - 1) : draw(null, 0); }).observe(cv);
     sync(); board();
   }

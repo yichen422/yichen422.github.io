@@ -357,7 +357,7 @@
           (isFinite(R.minM) ? `<tr><td>最低融資維持率</td><td class="n">${(R.minM * 100).toFixed(0)}%</td><td class="n">—</td></tr><tr><td>被斷頭</td><td class="n">${R.callK != null ? '是，' + TX.label(i0 + R.callK) : '沒有'}</td><td class="n">—</td></tr>` : '') + `</tbody></table>`;
         const rule = (isLev ? `指數站上 ${N} 日線時持有 ${hi.toFixed(1)} 倍、跌破時${lo < hi ? '降到' : lo > hi ? '提高到' : '一樣'} ${lo.toFixed(1)} 倍${Math.max(hi, lo) > 1 ? '（超過 1 倍的部分用融資）' : ''}：` : `${S} 日線在 ${L} 日線上面時持有、下面時空手：`);
         $('bt-sum').textContent = `回測期間 ${TX.label(i0)}–${TX.label(end)}（約 ${years.toFixed(1)} 年）。` + rule + (cK != null
-          ? `${TX.label(i0 + cK)} 融資維持率跌破 ${TX.time[i0 + cK] >= CUT ? 120 : 130}%（剩 ${(A.callM * 100).toFixed(1)}%），被券商斷頭，遊戲結束。斷頭時資產剩 ${nf(A.final, 1)}（起點 100，報酬 ${pct(a.tot)}）；同一天一直抱著是 ${nf(Bh.E[cK], 1)}，抱到現在是 ${pct(b.tot)}。`
+          ? `${TX.label(i0 + cK)} 融資維持率跌破 ${TX.time[i0 + cK] >= CUT ? 120 : 130}%（剩 ${(A.callM * 100).toFixed(1)}%），被券商斷頭。斷頭時資產剩 ${nf(A.final, 1)}（起點 100，報酬 ${pct(a.tot)}）；同一天一直抱著是 ${nf(Bh.E[cK], 1)}，抱到現在是 ${pct(b.tot)}。`
           : `${a.tot >= b.tot ? '這段期間贏過' : '這段期間輸給'}一直抱著，報酬 ${pct(a.tot)} 對 ${pct(b.tot)}，最大回檔 ${pct(a.dd)} 對 ${pct(b.dd)}。`);
         $('bt-px-t').textContent = isLev ? `加權指數與 ${N} 日線` : '加權指數與均線';
         $('bt-px-lg').innerHTML = isLev
@@ -372,7 +372,7 @@
         const pad = (hi - lo) * 0.06, nm = R.isLev ? '均線＋槓桿' : '均線交叉';
         return lineChart(eq, { n: R.n, yMin: Math.max(0, lo - pad), yMax: hi + pad, xTicks: xt(), hover: h, ref: 100, endLabels: true,
           series: [{ name: '買進持有', color: C.s2, v: R.B, label: '買進持有', labelValue: nf(R.B[R.n - 1]) }, { name: nm, color: C.s1, v: R.E, label: R.callK != null ? null : nm, labelValue: nf(R.E[R.n - 1]) }],
-          marks: R.callK != null ? [{ i: R.callK, v: R.E[R.callK], text: `斷頭 ${TX.label(R.i0 + R.callK)}・遊戲結束` }] : [] });
+          marks: R.callK != null ? [{ i: R.callK, v: R.E[R.callK], text: `斷頭 ${TX.label(R.i0 + R.callK)}` }] : [] });
       }, k => [TX.label(R.i0 + k), [[C.s1, R.isLev ? '均線＋槓桿' : '均線交叉', isNaN(R.E[k]) ? '已斷頭出場' : nf(R.E[k], 1)], [C.s2, '買進持有', nf(R.B[k], 1)]]]);
       const pxH = hoverable(px, h => {
         if (!R) return null; let lo = Infinity, hi = -Infinity; for (let k = 0; k < R.n; k++) { lo = Math.min(lo, R.P[k]); hi = Math.max(hi, R.P[k]); }

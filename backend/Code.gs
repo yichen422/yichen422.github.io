@@ -1,0 +1,156 @@
+/**
+ * 奕辰的角落：遊戲排行榜後端（Google Apps Script，綁在試算表上）
+ *
+ * 安裝步驟：
+ *   1. 在試算表選單「擴充功能 → Apps Script」，把這整份程式貼上，取代原本的內容，按儲存。
+ *   2. 上方函式選單選 setup，按「執行」，依照畫面授權（只會用到這份試算表）。
+ *   3. 右上角「部署 → 新增部署作業」，類型選「網頁應用程式」：
+ *        執行身分：我　／　誰可以存取：所有人
+ *      按「部署」，複製「網頁應用程式網址」（https://script.google.com/macros/s/.../exec）。
+ *
+ * 試算表會有三個分頁：
+ *   保齡球排行榜：每一筆登記的分數（時間、暱稱、總分、每一格的分數）
+ *   股價作答紀錄：每一次猜股價的結果（不記名，只有隨機的瀏覽器代號）
+ *   股價連勝排行榜：登記的連續猜中次數
+ */
+
+const SHEET = { bowl: '保齡球排行榜', guess: '股價作答紀錄', streak: '股價連勝排行榜' };
+const HEAD = {
+  bowl: ['時間', '暱稱', '總分', '第1格', '第2格', '第3格', '第4格', '第5格', '第6格', '第7格', '第8格', '第9格', '第10格', 'rolls', 'splits'],
+  guess: ['時間', '玩家代號', '結果', '題目區間'],
+  streak: ['時間', '暱稱', '連續猜中']
+};
+
+function setup() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(SHEET).forEach(k => sheet_(ss, k));
+  const first = ss.getSheets()[0];
+  if (first.getName() !== SHEET.bowl && first.getLastRow() === 0 && ss.getSheets().length > 3) ss.deleteSheet(first);
+}
+
+function sheet_(ss, key) {
+  let sh = ss.getSheetByName(SHEET[key]);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET[key]);
+    sh.appendRow(HEAD[key]);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, HEAD[key].length).setFontWeight('bold');
+  }
+  return sh;
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  return json_({ ok: true, data: stats_() });
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(8000);
+    rateLimit_();
+    const d = JSON.parse(e.postData.contents || '{}');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const now = new Date();
+    let extra = {};
+    if (d.action === 'bowl') {
+      const g = score_(d.rolls, d.splits);
+      const name = name_(d.name);
+      const frames = g.marks.map((m, i) => `${m}｜${g.cum[i]}`);
+      sheet_(ss, 'bowl').appendRow([now, name, g.total].concat(frames, [JSON.stringify(d.rolls), JSON.stringify(g.splits)]));
+      extra.total = g.total;
+    } else if (d.action === 'guess') {
+      const id = String(d.player || '').replace(/[^a-z0-9]/gi, '').slice(0, 16) || 'anon';
+      const range = String(d.range || '').replace(/[^0-9\-~ ]/g, '').slice(0, 30);
+      sheet_(ss, 'guess').appendRow([now, id, d.ok === true ? '對' : '錯', range]);
+    } else if (d.action === 'streak') {
+      const n = Number(d.streak);
+      if (!Number.isInteger(n) || n < 1 || n > 500) throw new Error('連勝次數不合理');
+      sheet_(ss, 'streak').appendRow([now, name_(d.name), n]);
+    } else {
+      throw new Error('未知的動作');
+    }
+    return json_(Object.assign({ ok: true, data: stats_() }, extra));
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message || err) });
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+
+// 全站每分鐘最多 120 次寫入，避免被灌爆
+function rateLimit_() {
+  const c = CacheService.getScriptCache();
+  const k = 'rl' + Math.floor(Date.now() / 60000);
+  const n = Number(c.get(k) || 0) + 1;
+  if (n > 120) throw new Error('太多人同時送出，請稍後再試');
+  c.put(k, String(n), 120);
+}
+
+function name_(s) {
+  const t = String(s || '').replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+  return t || '匿名';
+}
+
+// 依照每一球的倒瓶數重算分數，並檢查是不是合法的一局
+function score_(rolls, splits) {
+  if (!Array.isArray(rolls) || rolls.length < 11 || rolls.length > 21) throw new Error('球數不合理');
+  rolls.forEach(v => { if (!Number.isInteger(v) || v < 0 || v > 10) throw new Error('倒瓶數不合理'); });
+  splits = Array.isArray(splits) && splits.length === rolls.length ? splits.map(Boolean) : rolls.map(() => false);
+  const sym = (v, k) => (splits[k] ? 'S' : '') + (v === 0 ? '-' : String(v));
+  const marks = [], cum = [];
+  let i = 0, tot = 0;
+  const need = n => { if (i + n > rolls.length) throw new Error('這一局還沒打完'); };
+  for (let f = 0; f < 9; f++) {
+    need(1);
+    if (rolls[i] === 10) {
+      need(3); tot += 10 + rolls[i + 1] + rolls[i + 2]; marks.push('X'); i += 1;
+    } else {
+      need(2);
+      const a = rolls[i], b = rolls[i + 1];
+      if (a + b > 10) throw new Error('第 ' + (f + 1) + ' 格倒瓶數超過 10');
+      if (a + b === 10) { need(3); tot += 10 + rolls[i + 2]; marks.push(sym(a, i) + ' /'); }
+      else { tot += a + b; marks.push(sym(a, i) + ' ' + sym(b, i + 1)); }
+      i += 2;
+    }
+    cum.push(tot);
+  }
+  const r = rolls.slice(i);
+  const [a, b, c] = r;
+  if (r.length < 2) throw new Error('這一局還沒打完');
+  if (a < 10 && a + b > 10) throw new Error('第 10 格倒瓶數超過 10');
+  const bonus = a === 10 || a + b === 10;
+  if (r.length !== (bonus ? 3 : 2)) throw new Error('第 10 格球數不對');
+  if (a === 10 && b < 10 && b + c > 10) throw new Error('第 10 格倒瓶數超過 10');
+  let m = a === 10 ? 'X' : sym(a, i);
+  m += ' ' + (b === 10 && a === 10 ? 'X' : a < 10 && a + b === 10 ? '/' : sym(b, i + 1));
+  if (bonus) {
+    const fresh = (a === 10 && b === 10) || (a < 10 && a + b === 10);
+    m += ' ' + (c === 10 && fresh ? 'X' : !fresh && b + c === 10 ? '/' : sym(c, i + 2));
+  }
+  tot += a + b + (bonus ? c : 0);
+  marks.push(m); cum.push(tot);
+  if (tot > 300) throw new Error('分數不合理');
+  return { total: tot, marks, cum, splits };
+}
+
+function stats_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const rows = sh => { const n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues(); };
+  const bowl = rows(sheet_(ss, 'bowl'))
+    .map(r => ({ t: new Date(r[0]).getTime(), name: String(r[1]), total: Number(r[2]), frames: r.slice(3, 13).map(String) }))
+    .sort((x, y) => y.total - x.total || x.t - y.t).slice(0, 10);
+  const g = rows(sheet_(ss, 'guess'));
+  const players = new Set(g.map(r => r[1]));
+  const streak = rows(sheet_(ss, 'streak'))
+    .map(r => ({ t: new Date(r[0]).getTime(), name: String(r[1]), streak: Number(r[2]) }))
+    .sort((x, y) => y.streak - x.streak || x.t - y.t).slice(0, 10);
+  return {
+    bowl,
+    stock: { total: g.length, correct: g.filter(r => r[2] === '對').length, players: players.size },
+    streak
+  };
+}

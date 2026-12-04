@@ -18,6 +18,50 @@
     return { g, W, H };
   };
 
+  /* ---------- 排行榜後端（Google 試算表 + Apps Script） ---------- */
+  const API = window.SCORE_API || '';
+  const LB = {
+    on: !!API,
+    data: null,
+    listeners: [],
+    async get() {
+      if (!API) return null;
+      try { const j = await (await fetch(API)).json(); if (j.ok) this.set(j.data); return j; } catch (e) { console.error(e); return null; }
+    },
+    async post(d) {
+      if (!API) return { ok: false, error: '排行榜尚未啟用' };
+      try {
+        const j = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })).json();
+        if (j.ok) this.set(j.data);
+        return j;
+      } catch (e) { console.error(e); return { ok: false, error: '連線失敗，請稍後再試' }; }
+    },
+    set(d) { this.data = d; this.listeners.forEach(f => f(d)); }
+  };
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 暱稱表單：按下「計入排行榜」才出現，送出後呼叫 onSubmit(name)
+  const nameForm = (box, label, onSubmit) => {
+    box.innerHTML = `<button type="button" class="btn pri lb-open">${esc(label)}</button>`;
+    box.hidden = false;
+    box.querySelector('.lb-open').addEventListener('click', () => {
+      box.innerHTML = `<form class="lb-form"><label>暱稱 <input maxlength="12" required autocomplete="nickname" placeholder="最多 12 個字"></label><button class="btn pri" type="submit">送出</button><button class="btn" type="button" data-x>取消</button><span class="small lb-msg">暱稱和成績會公開顯示在排行榜上</span></form>`;
+      const f = box.querySelector('form'), inp = f.querySelector('input'), msg = f.querySelector('.lb-msg');
+      inp.focus();
+      f.querySelector('[data-x]').addEventListener('click', () => nameForm(box, label, onSubmit));
+      f.addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = inp.value.trim(); if (!name) return;
+        f.querySelectorAll('button,input').forEach(x => x.disabled = true); msg.textContent = '送出中⋯⋯';
+        const j = await onSubmit(name);
+        if (j && j.ok) box.innerHTML = '<span class="small">已計入排行榜，謝謝！</span>';
+        else { msg.textContent = (j && j.error) || '送出失敗'; f.querySelectorAll('button,input').forEach(x => x.disabled = false); }
+      });
+    });
+  };
+  const lbTable = (rows, head, row, empty) => rows && rows.length
+    ? `<table class="lb"><thead><tr>${head}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table>`
+    : `<p class="small">${empty}</p>`;
+
   /* ---------- 分頁 ---------- */
   const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
   const show = id => {
@@ -245,6 +289,10 @@
         let best = 0; try { best = +localStorage.getItem('bowl-best') || 0; if (tot > best) localStorage.setItem('bowl-best', tot); } catch (e) {}
         $('b-best').textContent = `最高分 ${Math.max(best, tot)}`;
         $('b-roll').disabled = true;
+        if (LB.on) {
+          const myRolls = rolls.slice(), mySplits = splits.slice();
+          nameForm($('b-submit'), '將此分數計入排行榜', name => LB.post({ action: 'bowl', name, rolls: myRolls, splits: mySplits }));
+        }
       }
     };
     const result = r => {
@@ -299,8 +347,17 @@
       pending = null;
       rollId++; rolls = []; splits = []; fi = 0; ri = 0; over = false; standing = Array(10).fill(true); shot = null;
       $('b-roll').disabled = false; $('b-result').textContent = '　'; $('b-real').textContent = '　';
+      $('b-submit').hidden = true; $('b-submit').innerHTML = '';
       board(); draw(null, 0);
     };
+    // 保齡球排行榜（前 10 名，含每一格的分數）
+    LB.listeners.push(d => {
+      const fr = f => { const [m, c] = String(f).split('｜'); return `<td><span class="lm">${esc(m || '').replace(/S/g, '<b class="sp">S</b>')}</span><span class="lc">${esc(c || '')}</span></td>`; };
+      $('b-lb').innerHTML = lbTable(d.bowl,
+        '<th>名次</th><th>暱稱</th>' + Array.from({ length: 10 }, (_, i) => `<th>${i + 1}</th>`).join('') + '<th>總分</th>',
+        (r, i) => `<tr><td class="rk">${i + 1}</td><td class="nm">${esc(r.name)}</td>${r.frames.map(fr).join('')}<td class="tt">${esc(r.total)}</td></tr>`,
+        '還沒有人登上排行榜，打完一局來當第一個吧！');
+    });
     $('b-new').addEventListener('click', newGame);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && pending) pending(); });
     try { const best = +localStorage.getItem('bowl-best'); if (best) $('b-best').textContent = `最高分 ${best}`; } catch (e) {}
@@ -355,10 +412,20 @@
       plot($('s-a'), round.a, round.realIsA ? rc : fc);
       plot($('s-b'), round.b, round.realIsA ? fc : rc);
     };
+    let streak = 0, best = 0;
+    let player = ''; try { player = localStorage.getItem('stock-player') || ''; if (!player) { player = Math.random().toString(36).slice(2, 12); localStorage.setItem('stock-player', player); } } catch (e) { player = Math.random().toString(36).slice(2, 12); }
     const pick = a => {
       if (!round || round.done) return;
       round.done = true; total++;
       const ok = a === round.realIsA; if (ok) right++;
+      LB.post({ action: 'guess', ok, player, range: `${round.w.from}~${round.w.to}` });
+      if (ok) { streak++; best = Math.max(best, streak); $('s-submit').hidden = true; }
+      else {
+        const ended = streak; streak = 0;
+        if (LB.on && ended >= 1) nameForm($('s-submit'), `將剛剛的連勝（${ended} 次）計入排行榜`, name => LB.post({ action: 'streak', name, streak: ended }));
+        else $('s-submit').hidden = true;
+      }
+      $('s-streak').textContent = `目前連續猜中 ${streak} 次（這次最高 ${best} 次）`;
       const real = `真實：台股加權指數，${round.w.from} 到 ${round.w.to}`, rnd = '假的：電腦用隨機漫步產生';
       $('s-a-tag').textContent = 'A ' + (round.realIsA ? real : rnd);
       $('s-b-tag').textContent = 'B ' + (round.realIsA ? rnd : real);
@@ -370,6 +437,13 @@
     $('s-pick-a').addEventListener('click', () => pick(true));
     $('s-pick-b').addEventListener('click', () => pick(false));
     $('s-next').addEventListener('click', next);
+    LB.listeners.push(d => {
+      const st = d.stock, p = st.total ? Math.round(100 * st.correct / st.total) : 0;
+      $('s-global').textContent = `全站累計：${st.players} 人猜過，共 ${st.total} 題，猜對 ${st.correct} 題（${p}%）`;
+      $('s-lb').innerHTML = lbTable(d.streak, '<th>名次</th><th>暱稱</th><th>連續猜中</th>',
+        (r, i) => `<tr><td class="rk">${i + 1}</td><td class="nm">${esc(r.name)}</td><td class="tt">${esc(r.streak)} 次</td></tr>`,
+        '還沒有人登記連勝紀錄。');
+    });
     new ResizeObserver(draw).observe($('s-a'));
     next();
   }
@@ -426,4 +500,6 @@
     };
     reset(); bars();
   }
+
+  if (LB.on) LB.get(); else document.querySelectorAll('.lb-wrap').forEach(e => e.hidden = true);
 }

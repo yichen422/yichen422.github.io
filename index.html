@@ -61,6 +61,22 @@ h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14
 .tot{height:26px;display:grid;place-items:center;font-size:15px;color:var(--ink)}
 .score td.grand{vertical-align:middle;text-align:center;font-size:20px;font-weight:600;color:var(--warm)}
 .small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.lb-wrap{margin-top:16px}
+.lb-h{font-size:15px;font-weight:500;color:var(--ink);margin:4px 0 8px}
+.lb{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.lb th{color:var(--mute);font-weight:500;padding:6px 4px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.lb td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center;color:var(--ink);white-space:nowrap}
+.lb td.nm{text-align:left;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.lb td.rk{color:var(--mute)}
+.lb td.tt{color:var(--warm);font-weight:600}
+.lb .lm{display:block;font-size:12px;color:var(--mute)}
+.lb .lc{display:block}
+.lb b.sp{color:#ff8a80;font-size:10px}
+#b-lb .lb{min-width:640px}
+.lb-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.lb-form label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
+.lb-form input{font:16px "Inter","Noto Sans TC",sans-serif;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:11em}
+.lb-form input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .note{font-size:13px;color:var(--mute);margin:12px 0 0}
 .model{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--mute)}
 .model summary{cursor:pointer;font-size:16px;font-weight:500;color:var(--ink);min-height:44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style:none}
@@ -169,6 +185,8 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
       <div class="row small"><span id="b-real">　</span></div>
       <div class="row turn"><span id="b-turn"></span><span class="small" id="b-best"></span></div>
       <div class="scroll" id="b-board-tbl"></div>
+      <div class="row" id="b-submit" hidden></div>
+      <div class="lb-wrap"><h3 class="lb-h">保齡球排行榜（前 10 名）</h3><div class="scroll" id="b-lb"><p class="small">載入中⋯⋯</p></div></div>
       <details class="model">
         <summary>球的路徑是怎麼算出來的？<span class="hint">點開看微分方程與演算法</span></summary>
         <p>畫面上那條藍色軌跡不是預先畫好的動畫，而是每次出手時，電腦解一組微分方程即時算出來的。</p>
@@ -266,7 +284,9 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <button type="button" class="btn" id="s-next" hidden>下一題</button>
         <span class="result" id="s-msg" aria-live="polite"></span>
       </div>
-      <div class="row small"><span id="s-score">還沒作答</span></div>
+      <div class="row small"><span id="s-score">還沒作答</span><span id="s-streak">目前連續猜中 0 次</span></div>
+      <div class="row" id="s-submit" hidden></div>
+      <div class="lb-wrap"><p class="small" id="s-global">全站累計：載入中⋯⋯</p><h3 class="lb-h">連續猜中排行榜（前 10 名）</h3><div class="scroll" id="s-lb"><p class="small">載入中⋯⋯</p></div></div>
       <p class="note">大部分人的答對率都在 50% 附近，跟丟銅板差不多。如果光看圖分不出真假，靠圖形「預測」股價也就很難。這正是量化交易要用統計方法找規律的原因。資料來源：臺灣證券交易所「發行量加權股價指數歷史資料」每日收盤指數，起點標準化為 100。</p>
     </div>
 
@@ -340,6 +360,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
   });
 }
 </script>
+<script>window.SCORE_API = "";  // Apps Script 網頁應用程式網址</script>
 <script src="games-data.js"></script>
 <script src="bowling-physics.js"></script>
 <script src="games.js"></script>

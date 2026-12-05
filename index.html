@@ -287,9 +287,9 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     <h2 id="play-h">來玩一下</h2>
     <div class="tabs cards" role="tablist" aria-label="小遊戲">
       <button role="tab" id="t-bowl" aria-controls="p-bowl" aria-selected="false"><span class="ic" aria-hidden="true">🎳</span><span class="tt">保齡球曲球</span><span class="ds">用微分方程算出來的曲球，你打得出全倒嗎？</span><span class="st" id="st-bowl">照真實比賽的油圖，滿分 300</span></button>
-      <button role="tab" id="t-ai" aria-controls="p-ai" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">🤖</span><span class="tt">AI 學打保齡球</span><span class="ds">從亂丟開始，看 AI 要練幾球才會打出全倒。</span><span class="st" id="st-ai">交叉熵法，每代 20 球</span></button>
+      <button role="tab" id="t-ai" aria-controls="p-ai" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">🤖</span><span class="tt">機器學習打保齡球</span><span class="ds">電腦從亂丟開始自己練，看它要練幾球才會打出全倒。</span><span class="st" id="st-ai">交叉熵法，每代 20 球</span></button>
       <button role="tab" id="t-stock" aria-controls="p-stock" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">📈</span><span class="tt">哪條是真股價？</span><span class="ds">一條是真的台股，一條是亂數，你分得出來嗎？</span><span class="st" id="st-stock">猜猜看你能連對幾題</span></button>
-      <button role="tab" id="t-ml" aria-controls="p-ml" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">🧠</span><span class="tt">AI 能預測台股嗎？</span><span class="ds">用三種機器學習模型猜明天漲跌，準確率會有多少？</span><span class="st" id="st-ml">訓練 2015–2020，測試 2021 以後</span></button>
+      <button role="tab" id="t-ml" aria-controls="p-ml" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">🧠</span><span class="tt">機器學習能預測台股嗎？</span><span class="ds">用三種機器學習模型猜明天漲跌，準確率會有多少？</span><span class="st" id="st-ml">訓練 2015–2020，測試 2021 以後</span></button>
       <button role="tab" id="t-bt" aria-controls="p-bt" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">💰</span><span class="tt">策略回測</span><span class="ds">開 2.5 倍融資能打敗大盤嗎？會不會被斷頭？</span><span class="st" id="st-bt">台股 2015 年到現在的每日資料</span></button>
       <button role="tab" id="t-gbm" aria-controls="p-gbm" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">🎲</span><span class="tt">幾何布朗運動</span><span class="ds">模擬幾百種未來的股價，順便算算該不該買正 2。</span><span class="st" id="st-gbm">附凱利公式和數學推導</span></button>
     </div>
@@ -412,24 +412,24 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <button type="button" class="btn" id="ai-reset">從頭開始</button>
         <label class="chk"><input type="checkbox" id="ai-watch">看每一球丟出去（關掉會練得比較快）</label>
       </div>
-      <div class="plot"><p class="plot-t"><span id="ai-now" aria-live="polite">還沒開始練習</span><span class="small" style="color:var(--mute)">左：整條球道　右：球瓶區放大（快轉）</span></p><div class="plot-c" style="height:130px"><canvas id="ai-lane" aria-label="AI 剛剛丟出去的那一球"></canvas></div></div>
+      <div class="plot"><p class="plot-t"><span id="ai-now" aria-live="polite">還沒開始練習</span><span class="small" style="color:var(--mute)">左：整條球道　右：球瓶區放大（快轉）</span></p><div class="plot-c" style="height:130px"><canvas id="ai-lane" aria-label="電腦剛剛丟出去的那一球"></canvas></div></div>
       <dl class="kpi"><div><dt>已經練了幾代</dt><dd id="ai-gen">0</dd></div><div><dt>上一代平均擊倒</dt><dd id="ai-avg">—</dd></div><div><dt>上一代全倒</dt><dd id="ai-str">—</dd></div></dl>
-      <div class="row"><button type="button" class="btn" id="ai-use" disabled>用 AI 學到的參數去打保齡球 →</button></div>
+      <div class="row"><button type="button" class="btn" id="ai-use" disabled>用電腦學到的參數去打保齡球 →</button></div>
       <div class="charts of-maps">
         <div class="plot"><p class="plot-t">學習曲線<span class="legend"><span><i class="ln" style="background:#338ced"></i>平均擊倒瓶數</span><span><i class="ln" style="background:#e76624"></i>全倒率（× 10）</span></span></p><div class="plot-c"><canvas id="ai-curve" tabindex="0" aria-label="每一代的平均擊倒瓶數和全倒率"></canvas></div></div>
         <div class="plot"><p class="plot-t">這一代的 20 球<span class="legend"><span><i style="background:#338ced;border-radius:50%"></i>全倒</span><span><i style="background:#e76624;border-radius:50%"></i>沒全倒</span><span><i class="ring" style="border-radius:50%"></i>目前的分布（平均 ± 1 個標準差）</span></span></p><div class="plot-c"><canvas id="ai-cloud" aria-label="這一代每一球的站位和出手角度"></canvas></div></div>
       </div>
-      <div class="scroll"><table class="mini"><thead><tr><th>AI 目前學到的參數</th><th class="n">平均</th><th class="n">標準差</th></tr></thead><tbody id="ai-par"></tbody></table></div>
+      <div class="scroll"><table class="mini"><thead><tr><th>電腦目前學到的參數</th><th class="n">平均</th><th class="n">標準差</th></tr></thead><tbody id="ai-par"></tbody></table></div>
       <details class="model">
         <summary>交叉熵法是怎麼運作的？<span class="hint">點開看演算法</span></summary>
-        <p>把出手的四個參數（站位、角度、球速、旋轉）寫成向量 <b>θ</b>。AI 心裡有一個常態分布 N(<b>μ</b>, diag(<b>σ</b>²))，代表「它覺得好的參數大概在哪裡、有多不確定」。每一代：</p>
+        <p>把出手的四個參數（站位、角度、球速、旋轉）寫成向量 <b>θ</b>。電腦心裡有一個常態分布 N(<b>μ</b>, diag(<b>σ</b>²))，代表「它覺得好的參數大概在哪裡、有多不確定」。每一代：</p>
         <ol>
           <li>從分布裡抽 20 組 <b>θ</b>，每組丟一球，記下擊倒幾支。</li>
           <li>挑出最好的 5 組，叫作菁英（elite）。</li>
           <li>把 <b>μ</b> 換成菁英的平均、<b>σ</b> 換成菁英的標準差。</li>
         </ol>
-        <p>一開始 <b>σ</b> 很大，AI 到處亂試；越練越知道好球長什麼樣子，<b>σ</b> 越縮越小，右邊的點雲也會越來越集中。它完全不需要知道物理公式或微分，只看結果好壞，所以叫黑箱最佳化（black-box optimization）。</p>
-        <p>因為每一球都有隨機誤差，AI 學到的是「平均來說最穩」的參數，而不是某一次運氣好的球。每次重新開始，它找到的打法也可能不一樣，有時候會卡在還不錯、但不是最好的地方（局部最佳解）。</p>
+        <p>一開始 <b>σ</b> 很大，電腦到處亂試；越練越知道好球長什麼樣子，<b>σ</b> 越縮越小，右邊的點雲也會越來越集中。它完全不需要知道物理公式或微分，只看結果好壞，所以叫黑箱最佳化（black-box optimization）。</p>
+        <p>因為每一球都有隨機誤差，電腦學到的是「平均來說最穩」的參數，而不是某一次運氣好的球。每次重新開始，它找到的打法也可能不一樣，有時候會卡在還不錯、但不是最好的地方（局部最佳解）。</p>
       </details>
     </div>
 
@@ -644,11 +644,11 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261205z"></script>
-<script src="bowling-physics.js?v=20261205z"></script>
-<script src="games.js?v=20261205z"></script>
-<script src="taiex-daily.js?v=20261205z"></script>
-<script src="lab.js?v=20261205z"></script>
+<script src="games-data.js?v=20261206a"></script>
+<script src="bowling-physics.js?v=20261206a"></script>
+<script src="games.js?v=20261206a"></script>
+<script src="taiex-daily.js?v=20261206a"></script>
+<script src="lab.js?v=20261206a"></script>
 <script>
 // 瀏覽統計：只送「哪一頁」和「今天是不是第一次來」，不記錄任何個人資料。網址加上 ?nostat 可以讓這個瀏覽器以後都不被計入
 (() => {

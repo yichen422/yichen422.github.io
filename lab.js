@@ -504,7 +504,7 @@
     }
   }
 
-  /* ---------- 4. AI 學打保齡球：交叉熵法（cross-entropy method） ---------- */
+  /* ---------- 4. 機器學習打保齡球：交叉熵法（cross-entropy method） ---------- */
   {
     const B = window.Bowling, cvL = $('ai-curve'), cvS = $('ai-cloud'), cvT = $('ai-lane');
     if (B && cvL) {
@@ -530,10 +530,23 @@
           const ox = vi ? v.px + (v.pw - (v.x1 - v.x0) * sx) / 2 : v.px;
           const X = x => ox + (x - v.x0) * sx, Y = y => cy + y * sy;
           g.save(); g.beginPath(); g.rect(X(v.x0), cy - B.WALL * sy, (v.x1 - v.x0) * sx, 2 * B.WALL * sy); g.clip();
-          g.fillStyle = '#1b1c23'; g.fillRect(v.px, 0, v.pw, H);                                    // 溝
-          g.fillStyle = '#6b4a2b'; g.fillRect(X(Math.max(v.x0, 0)), Y(-B.LANE_HALF), X(B.DECK_START) - X(Math.max(v.x0, 0)), 2 * B.LANE_HALF * sy);
-          g.fillStyle = '#7a5733'; g.fillRect(X(B.DECK_START), Y(-B.WALL), X(B.PIT_X) - X(B.DECK_START), 2 * B.WALL * sy);   // 瓶區
-          g.fillStyle = 'rgba(160,190,255,.18)'; g.fillRect(X(Math.max(v.x0, 0)), Y(-B.LANE_HALF), Math.max(0, X(B.OIL_END || 11.9) - X(Math.max(v.x0, 0))), 2 * B.LANE_HALF * sy);   // 油
+          const lx0 = Math.max(v.x0, 0), DS = B.DECK_START;
+          g.fillStyle = '#111217'; g.fillRect(v.px, 0, v.pw, H);                                         // 溝
+          g.fillStyle = '#4d3921'; g.fillRect(X(DS), Y(-B.WALL), X(B.PIT_X) - X(DS), 2 * B.WALL * sy);    // 瓶區
+          if (lx0 < DS) {
+            g.fillStyle = '#3a2a19'; g.fillRect(X(lx0), Y(-B.LANE_HALF), X(DS) - X(lx0), 2 * B.LANE_HALF * sy);
+            g.fillStyle = '#46331e'; for (let k = 0; k < 39; k += 2) g.fillRect(X(lx0), Y(-B.LANE_HALF + k * B.BOARD), X(DS) - X(lx0), B.BOARD * sy);
+            if (!vi) {   // 跟保齡球曲球同一張油圖（Kegel Easy Street V2）：越藍越多油
+              for (let k = 1; k <= 39; k++) {
+                const d = Math.min(k, 40 - k), y1 = B.LANE_HALF - (k - 1) * B.BOARD;
+                for (let i = 0; i < B.CUTS.length - 1; i++) {
+                  g.fillStyle = `rgba(143,180,255,${Math.min(0.55, B.OIL[Math.min(d, 20)][i] * 1.1).toFixed(3)})`;
+                  g.fillRect(X(B.CUTS[i] * B.FT), Y(y1 - B.BOARD), X(B.CUTS[i + 1] * B.FT) - X(B.CUTS[i] * B.FT) + 0.5, B.BOARD * sy + 0.5);
+                }
+              }
+            }
+          }
+          g.fillStyle = '#000'; g.fillRect(X(B.PIT_X), Y(-B.WALL), X(v.x1) - X(B.PIT_X), 2 * B.WALL * sy);
           if (r) {
             g.strokeStyle = 'rgba(143,180,255,.9)'; g.lineWidth = vi ? 2 : 1.5; g.beginPath();
             for (let k = 0; k <= fi; k++) { const [x, y] = r.frames[k].b; if (x >= v.x0 - 0.2) g.lineTo(X(x), Y(y)); }

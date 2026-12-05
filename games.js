@@ -80,6 +80,7 @@
   /* ---------- 分頁 ---------- */
   const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
   const show = id => {
+    document.querySelector('.tabs').classList.remove('cards');   // 選了之後，卡片縮成一排小按鈕
     tabs.forEach(t => {
       const on = t.getAttribute('aria-controls') === id;
       t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
@@ -381,6 +382,7 @@
     };
     // 保齡球排行榜（前 10 名，含每一格的分數）
     LB.listeners.push(d => {
+      if (d.bowl && d.bowl.length) $('st-bowl').textContent = `目前最高 ${d.bowl[0].total} 分，挑戰看看`;
       const fr = f => { const [m, c] = String(f).split('｜'); return `<td><span class="lm">${esc(m || '').replace(/S/g, '<b class="sp">S</b>')}</span><span class="lc">${esc(c || '')}</span></td>`; };
       $('b-lb').innerHTML = lbTable(d.bowl,
         '<th>名次</th><th>暱稱</th>' + Array.from({ length: 10 }, (_, i) => `<th>${i + 1}</th>`).join('') + '<th>總分</th>',
@@ -476,6 +478,7 @@
     $('s-next').addEventListener('click', next);
     LB.listeners.push(d => {
       const st = d.stock, p = st.total ? Math.round(100 * st.correct / st.total) : 0;
+      if (st.players) $('st-stock').textContent = `已有 ${st.players} 人挑戰，平均答對 ${p}%`;
       $('s-global').textContent = `全站累計：${st.players} 人回答過，共 ${st.total} 題，答對 ${st.correct} 題（${p}%）`;
       $('s-lb').innerHTML = lbTable(d.streak, '<th>名次</th><th>暱稱</th><th>連續猜中</th>',
         (r, i) => `<tr><td class="rk">${i + 1}</td><td class="nm">${esc(r.name)}</td><td class="tt">${esc(r.streak)} 次</td></tr>`,

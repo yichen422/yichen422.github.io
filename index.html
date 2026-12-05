@@ -38,8 +38,20 @@ h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14
 .play{margin:32px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 18px}
 .play>h2{font-size:18px;font-weight:500;margin:0 0 12px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line);padding-bottom:12px}
-.tabs button{font:14px "Inter","Noto Sans TC",sans-serif;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mute);cursor:pointer}
+.tabs button{font:14px "Inter","Noto Sans TC",sans-serif;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mute);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tabs button .ds,.tabs button .st{display:none}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* 還沒選遊戲時：四張大卡片 */
+.tabs.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:0;padding:0;margin:4px 0 0}
+@media(max-width:600px){.tabs.cards{grid-template-columns:minmax(0,1fr)}}
+.tabs.cards button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:14px;row-gap:3px;align-items:start;text-align:left;border-radius:14px;padding:16px 18px;min-height:0;background:var(--bg);color:var(--ink);transition:border-color .15s,transform .15s}
+.tabs.cards button:hover{border-color:var(--blue);transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.tabs.cards button{transition:none}.tabs.cards button:hover{transform:none}}
+.tabs.cards .ic{grid-row:1/4;font-size:30px;line-height:1.1}
+.tabs.cards .tt{font-size:16px;font-weight:500}
+.tabs.cards .ds{display:block;font-size:14px;color:var(--mute);line-height:1.55}
+.tabs.cards .st{display:block;font-size:13px;color:var(--blue);margin-top:4px}
+.tabs.cards .st::after{content:" →"}
 .tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .panel .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
 .btn{font:14px "Inter","Noto Sans TC",sans-serif;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
@@ -269,14 +281,14 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
   </section>
   <section class="play" id="play" aria-labelledby="play-h">
     <h2 id="play-h">來玩一下</h2>
-    <div class="tabs" role="tablist" aria-label="小遊戲">
-      <button role="tab" id="t-bowl" aria-controls="p-bowl" aria-selected="true">保齡球曲球</button>
-      <button role="tab" id="t-stock" aria-controls="p-stock" aria-selected="false" tabindex="-1">哪條是真股價？</button>
-      <button role="tab" id="t-bt" aria-controls="p-bt" aria-selected="false" tabindex="-1">策略回測</button>
-      <button role="tab" id="t-gbm" aria-controls="p-gbm" aria-selected="false" tabindex="-1">幾何布朗運動</button>
+    <div class="tabs cards" role="tablist" aria-label="小遊戲">
+      <button role="tab" id="t-bowl" aria-controls="p-bowl" aria-selected="false"><span class="ic" aria-hidden="true">🎳</span><span class="tt">保齡球曲球</span><span class="ds">用微分方程算出來的曲球，你打得出全倒嗎？</span><span class="st" id="st-bowl">照真實比賽的油圖，滿分 300</span></button>
+      <button role="tab" id="t-stock" aria-controls="p-stock" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">📈</span><span class="tt">哪條是真股價？</span><span class="ds">一條是真的台股，一條是亂數，你分得出來嗎？</span><span class="st" id="st-stock">猜猜看你能連對幾題</span></button>
+      <button role="tab" id="t-bt" aria-controls="p-bt" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">💰</span><span class="tt">策略回測</span><span class="ds">開 2.5 倍融資能打敗大盤嗎？會不會被斷頭？</span><span class="st" id="st-bt">台股 2015 年到現在的每日資料</span></button>
+      <button role="tab" id="t-gbm" aria-controls="p-gbm" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">🎲</span><span class="tt">幾何布朗運動</span><span class="ds">模擬幾百種未來的股價，順便算算該不該買正 2。</span><span class="st" id="st-gbm">附凱利公式和數學推導</span></button>
     </div>
 
-    <div class="panel" id="p-bowl" role="tabpanel" aria-labelledby="t-bowl">
+    <div class="panel" id="p-bowl" role="tabpanel" aria-labelledby="t-bowl" hidden>
       <p class="sub">打一整局 10 格，滿分 300。每格有兩球：第一球沒全倒，第二球要把剩下的瓶子補掉（補中）；第 10 格打出全倒或補中，可以多投一球。球道上的油照著真實比賽用的 Kegel「Easy Street V2」油圖：油鋪到 39 呎（約 11.9 m），中間的油比外側多 12 倍，所以球在中間打滑、走到外側乾的地方就會轉回來。補中時記得調整站位和角度，瞄準剩下的瓶子。</p>
       <div class="lane"><canvas id="lane" aria-label="保齡球道俯視圖"></canvas></div>
       <div class="hand" role="radiogroup" aria-label="慣用手">
@@ -573,11 +585,11 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261205u"></script>
-<script src="bowling-physics.js?v=20261205u"></script>
-<script src="games.js?v=20261205u"></script>
-<script src="taiex-daily.js?v=20261205u"></script>
-<script src="lab.js?v=20261205u"></script>
+<script src="games-data.js?v=20261205v"></script>
+<script src="bowling-physics.js?v=20261205v"></script>
+<script src="games.js?v=20261205v"></script>
+<script src="taiex-daily.js?v=20261205v"></script>
+<script src="lab.js?v=20261205v"></script>
 <script>
 // 瀏覽統計：只送「哪一頁」和「今天是不是第一次來」，不記錄任何個人資料。網址加上 ?nostat 可以讓這個瀏覽器以後都不被計入
 (() => {

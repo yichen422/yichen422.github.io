@@ -410,7 +410,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
         <button type="button" class="btn pri" id="ai-run">開始連續訓練</button>
         <button type="button" class="btn" id="ai-one">訓練一代（20 球）</button>
         <button type="button" class="btn" id="ai-reset">從頭開始</button>
-        <label class="chk"><input type="checkbox" id="ai-watch" checked>看每一球丟出去（關掉會練得比較快）</label>
+        <label class="chk"><input type="checkbox" id="ai-watch">看每一球丟出去（關掉會練得比較快）</label>
       </div>
       <div class="plot"><p class="plot-t"><span id="ai-now" aria-live="polite">還沒開始練習</span><span class="small" style="color:var(--mute)">左：整條球道　右：球瓶區放大（快轉）</span></p><div class="plot-c" style="height:130px"><canvas id="ai-lane" aria-label="AI 剛剛丟出去的那一球"></canvas></div></div>
       <dl class="kpi"><div><dt>已經練了幾代</dt><dd id="ai-gen">0</dd></div><div><dt>上一代平均擊倒</dt><dd id="ai-avg">—</dd></div><div><dt>上一代全倒</dt><dd id="ai-str">—</dd></div></dl>
@@ -644,11 +644,11 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261205y"></script>
-<script src="bowling-physics.js?v=20261205y"></script>
-<script src="games.js?v=20261205y"></script>
-<script src="taiex-daily.js?v=20261205y"></script>
-<script src="lab.js?v=20261205y"></script>
+<script src="games-data.js?v=20261205z"></script>
+<script src="bowling-physics.js?v=20261205z"></script>
+<script src="games.js?v=20261205z"></script>
+<script src="taiex-daily.js?v=20261205z"></script>
+<script src="lab.js?v=20261205z"></script>
 <script>
 // 瀏覽統計：只送「哪一頁」和「今天是不是第一次來」，不記錄任何個人資料。網址加上 ?nostat 可以讓這個瀏覽器以後都不被計入
 (() => {

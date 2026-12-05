@@ -2,7 +2,7 @@
 <h1 class="unit">單元 6　隨機變數的進階主題</h1>
 <div class="unit-tag">從衍生分布、共變異數、條件期望值與轉換，到二元常態分布</div>
 
-<p class="lead">單元 4、5 建立了描述隨機變數的語言：分布、期望值、獨立性。本單元用這套語言做五件事：求函數的分布（§6.1）、度量兩個隨機變數的線性關聯（§6.2）、把條件期望值看成一個隨機變數並證明它是最佳預測（§6.3）、用轉換處理獨立和（§6.4），以及隨機個數之和（§6.5）。最後一節（§6.6）把五個工具同時用在二元常態分布上。</p>
+<p class="lead"><a class="refx" data-u="u4" href="#u4">單元 4</a>、5 建立了描述隨機變數的語言：分布、期望值、獨立性。本單元用這套語言做五件事：求函數的分布（<a class="refx" data-r="s6-1" href="#u6">§6.1</a>）、度量兩個隨機變數的線性關聯（<a class="refx" data-r="s6-2" href="#u6">§6.2</a>）、把條件期望值看成一個隨機變數並證明它是最佳預測（<a class="refx" data-r="s6-3" href="#u6">§6.3</a>）、用轉換處理獨立和（<a class="refx" data-r="s6-4" href="#u6">§6.4</a>），以及隨機個數之和（<a class="refx" data-r="s6-5" href="#u6">§6.5</a>）。最後一節（<a class="refx" data-r="s6-6" href="#u6">§6.6</a>）把五個工具同時用在二元常態分布上。</p>
 
 <div class="tbox q"><div class="tt">貫穿本單元的問題</div><div class="tb">
 <p>某生期中考的成績遠高於全班平均。對他的期末考，我們該預期什麼？</p>
@@ -10,24 +10,24 @@
 </div></div>
 <div data-sim="regress"></div>
 
-<p>§6.3 說明「最佳預測」是什麼，§6.6 在二元常態模型中把它算出來，<a class="refx" data-r="x6-44">例 6.44</a> 回答貫穿問題。</p>
-<p><b>閱讀起點</b>　單元 4 的期望值、變異數、條件期望值與獨立性；單元 5 的密度、聯合密度、條件密度與常態分布。高微：變數代換、重積分與 Fubini 定理、冪級數。</p>
+<p><a class="refx" data-r="s6-3" href="#u6">§6.3</a> 說明「最佳預測」是什麼，<a class="refx" data-r="s6-6" href="#u6">§6.6</a> 在二元常態模型中把它算出來，<a class="refx" data-r="x6-44">例 6.44</a> 回答貫穿問題。</p>
+<p><b>閱讀起點</b>　<a class="refx" data-u="u4" href="#u4">單元 4</a> 的期望值、變異數、條件期望值與獨立性；<a class="refx" data-u="u5" href="#u5">單元 5</a> 的密度、聯合密度、條件密度與常態分布。高微：變數代換、重積分與 Fubini 定理、冪級數。</p>
 <p><b>如何讀本單元</b>　本單元的主題較多，建議先讀每節開頭與里程碑框，掌握五個工具各自回答什麼問題，再讀證明。二元常態一節是全單元的匯合點，值得完整讀過。</p>
-<p><b>本單元與下一單元</b>　本單元對應 B&amp;T 第 4 章；二元常態分布在 B&amp;T 只出現在 Problem 4.28*，本講義放入正文。單元 7 的極限定理會用到本單元的 Markov 型論證（<a class="refx" data-r="x6-12">引理 6.12</a>）、轉換與常態分布。</p>
+<p><b>本單元與下一單元</b>　本單元對應 B&amp;T 第 4 章；二元常態分布在 B&amp;T 只出現在 Problem 4.28*，本講義放入正文。<a class="refx" data-u="u7" href="#u7">單元 7</a> 的極限定理會用到本單元的 Markov 型論證（<a class="refx" data-r="x6-12">引理 6.12</a>）、轉換與常態分布。</p>
 
 <h2 id="s6-1"><span class="num">6.1</span>已知 \(X\) 的分布，\(g(X)\) 的分布是什麼？</h2>
 <div class="box method" id="x6-1"><span class="hd">方法 6.1<span class="ttl">（CDF 法）</span></span>設 \(X\)（或 \((X,Y)\)）的分布已知，要求 \(Y=g(X)\)（或 \(Z=g(X,Y)\)）的分布：
 <ol><li>寫出 \(F_Y(y)=\P(g(X)\le y)\)，把事件 \(\{g(X)\le y\}\) 化為 \(X\) 落在某個集合，再用 \(X\) 的密度（或聯合密度）積分；</li>
-<li>若 \(F_Y\) 分段可微，對 \(y\) 微分得到 \(f_Y\)，並檢查 \(F_Y\) 確實是 \(f_Y\) 的積分（單元 5 定義 5.8）。</li></ol></div>
+<li>若 \(F_Y\) 分段可微，對 \(y\) 微分得到 \(f_Y\)，並檢查 \(F_Y\) 確實是 \(f_Y\) 的積分（<a class="refx" data-u="u5" data-r="x5-8" href="#u5">單元 5 定義 5.8</a>）。</li></ol></div>
 <p>這是一個方法，不是定理：它不斷言任何結論，只告訴我們該算什麼。下面兩個定理是它在特殊情形下的結果。</p>
 <div class="box thm" id="x6-2"><span class="hd">定理 6.2<span class="ttl">（線性變換）</span></span>設 \(X\) 有密度 \(f_X\)，\(a\ne0\)。則 \(Y=aX+b\) 有密度 \(f_Y(y)=\dfrac1{|a|}f_X\Big(\dfrac{y-b}a\Big)\)。</div>
-<div class="proof"><span class="hd">證明.</span> 若 \(a\gt 0\)：\(F_Y(y)=\P(X\le\frac{y-b}a)=\int_{-\infty}^{(y-b)/a}f_X(t)\,dt=\int_{-\infty}^y\frac1af_X(\frac{u-b}a)\,du\)（代換 \(t=\frac{u-b}a\)）。若 \(a\lt 0\)：\(F_Y(y)=\P(X\ge\frac{y-b}a)=\int_{(y-b)/a}^\infty f_X(t)\,dt=\int_{-\infty}^y\frac1{|a|}f_X(\frac{u-b}a)\,du\)。兩種情形都符合單元 5 定義 5.8。</div>
-<div class="box ex" id="x6-3"><span class="hd">例 6.3</span>若 \(X\sim N(\mu,\sigma^2)\)、\(a\ne0\)，代入定理 6.2，\(aX+b\) 的密度為 \(\frac1{\sqrt{2\pi}|a|\sigma}\exp\Big(-\frac{(y-b-a\mu)^2}{2a^2\sigma^2}\Big)\)，即 \(aX+b\sim N(a\mu+b,a^2\sigma^2)\)，與<a class="refx" data-u="u5" data-r="x5-22">單元 5 系 5.22</a> 用 CDF 得到的結論一致。</div>
+<div class="proof"><span class="hd">證明.</span> 若 \(a\gt 0\)：\(F_Y(y)=\P(X\le\frac{y-b}a)=\int_{-\infty}^{(y-b)/a}f_X(t)\,dt=\int_{-\infty}^y\frac1af_X(\frac{u-b}a)\,du\)（代換 \(t=\frac{u-b}a\)）。若 \(a\lt 0\)：\(F_Y(y)=\P(X\ge\frac{y-b}a)=\int_{(y-b)/a}^\infty f_X(t)\,dt=\int_{-\infty}^y\frac1{|a|}f_X(\frac{u-b}a)\,du\)。兩種情形都符合<a class="refx" data-u="u5" data-r="x5-8" href="#u5">單元 5 定義 5.8</a>。</div>
+<div class="box ex" id="x6-3"><span class="hd">例 6.3</span>若 \(X\sim N(\mu,\sigma^2)\)、\(a\ne0\)，代入<a class="refx" data-r="x6-2" href="#u6">定理 6.2</a>，\(aX+b\) 的密度為 \(\frac1{\sqrt{2\pi}|a|\sigma}\exp\Big(-\frac{(y-b-a\mu)^2}{2a^2\sigma^2}\Big)\)，即 \(aX+b\sim N(a\mu+b,a^2\sigma^2)\)，與<a class="refx" data-u="u5" data-r="x5-22">單元 5 系 5.22</a> 用 CDF 得到的結論一致。</div>
 <div class="box thm" id="x6-4"><span class="hd">定理 6.4<span class="ttl">（嚴格單調變換）</span></span>設 \(X\) 有密度 \(f_X\)，且 \(\P(X\in I)=1\)，其中 \(I\) 為開區間。設 \(g:I\to J\) 為嚴格單調的 \(C^1\) 雙射，反函數 \(h=g^{-1}\)。則 \(Y=g(X)\) 有密度
 \[f_Y(y)=f_X(h(y))\,|h'(y)|,\qquad y\in J\]
 （在 \(J\) 外為 0）。</div>
 <div class="proof"><span class="hd">證明.</span> 設 \(g\) 遞增，則 \(h\) 遞增且 \(\{g(X)\le y\}=\{X\le h(y)\}\)。對 \(y\in J\)，\(F_Y(y)=F_X(h(y))=\int_{\inf I}^{h(y)}f_X(t)\,dt=\int_{\inf J}^yf_X(h(u))h'(u)\,du\)（代換 \(t=h(u)\)）。遞減時 \(\{g(X)\le y\}=\{X\ge h(y)\}\)，同理得 \(-h'(u)=|h'(u)|\)。</div>
-<div class="tbox warn"><div class="tt">變數變換別忘了 \(|h'(y)|\)</div><div class="tb"><p>設 \(X\sim\mathrm{Unif}[0,1]\)，\(Y=X^2\)。常見的錯誤是「\(Y\) 的密度等於 \(X\) 的密度在 \(\sqrt y\) 的值，也就是 1」。雖然這個「密度」的積分也是 1，答案仍然是錯的：\(\P(Y\le\frac14)=\P(X\le\frac12)=\frac12\)，而錯誤的密度給出 \(\frac14\)。正確答案由定理 6.4，\(h(y)=\sqrt y\)，\(f_Y(y)=1\cdot\frac1{2\sqrt y}\)（\(0\lt y\lt 1\)）。密度是「每單位長度的機率」，\(g\) 把區間拉長或壓縮時，密度必須反向調整，\(|h'(y)|\) 就是這個調整因子。不確定時，回到 CDF 法：先算 \(F_Y\)，再微分，永遠不會漏掉這個因子。</p></div></div>
+<div class="tbox warn"><div class="tt">變數變換別忘了 \(|h'(y)|\)</div><div class="tb"><p>設 \(X\sim\mathrm{Unif}[0,1]\)，\(Y=X^2\)。常見的錯誤是「\(Y\) 的密度等於 \(X\) 的密度在 \(\sqrt y\) 的值，也就是 1」。雖然這個「密度」的積分也是 1，答案仍然是錯的：\(\P(Y\le\frac14)=\P(X\le\frac12)=\frac12\)，而錯誤的密度給出 \(\frac14\)。正確答案由<a class="refx" data-r="x6-4" href="#u6">定理 6.4</a>，\(h(y)=\sqrt y\)，\(f_Y(y)=1\cdot\frac1{2\sqrt y}\)（\(0\lt y\lt 1\)）。密度是「每單位長度的機率」，\(g\) 把區間拉長或壓縮時，密度必須反向調整，\(|h'(y)|\) 就是這個調整因子。不確定時，回到 CDF 法：先算 \(F_Y\)，再微分，永遠不會漏掉這個因子。</p></div></div>
 <div class="box ex" id="x6-5"><span class="hd">例 6.5<span class="ttl">（非單調的情形）</span></span>\(Z\sim N(0,1)\)，\(Y=Z^2\)。\(g(z)=z^2\) 在 \(\R\) 上不單調，所以直接用 CDF 法：對 \(y\gt 0\)，\(F_Y(y)=\P(-\sqrt y\le Z\le\sqrt y)=2\Phi(\sqrt y)-1\)，用連鎖律微分（\(\Phi'\) 是標準常態密度）：\(f_Y(y)=2\Phi'(\sqrt y)\cdot\frac1{2\sqrt y}=\frac1{\sqrt{2\pi}}e^{-y/2}\cdot\frac1{\sqrt y}=\frac1{\sqrt{2\pi y}}e^{-y/2}\)（\(y\gt 0\)）。這是自由度 1 的卡方分布。</div>
 <div class="box ex" id="x6-6"><span class="hd">例 6.6<span class="ttl">（i.i.d. 的最大值與最小值）</span></span>設 \(X_1,\dots,X_n\) i.i.d.，CDF 為 \(F\)。由獨立性，\(\P(\max_iX_i\le t)=\prod_i\P(X_i\le t)=F(t)^n\)，\(\P(\min_iX_i\gt t)=(1-F(t))^n\)。若 \(X_i\sim\mathrm{Exp}(\lambda)\)，則 \(\P(\min X_i\gt t)=e^{-n\lambda t}\)，即 \(\min_iX_i\sim\mathrm{Exp}(n\lambda)\)。</div>
 
@@ -36,9 +36,9 @@
 (a) 若 \(X,Y\) 離散，則 \(p_Z(z)=\sum_xp_X(x)\,p_Y(z-x)\)。
 (b) 若 \(X,Y\) 分別有密度 \(f_X,f_Y\)，且 \(h(z)=\int_{-\infty}^\infty f_X(x)f_Y(z-x)\,dx\) 分段連續，則 \(Z\) 有密度 \(f_Z=h\)。</div>
 <div class="proof"><span class="hd">證明.</span> (a) 以 \(\{X=x\}\) 分割並用獨立性：\(\P(Z=z)=\sum_x\P(X=x,Y=z-x)=\sum_xp_X(x)p_Y(z-x)\)。
-<br>(b) 由單元 5 定理 5.36，聯合密度為 \(f_X(x)f_Y(y)\)。由單元 5 引用結果 5.25 與非負函數的 Fubini 定理，
+<br>(b) 由<a class="refx" data-u="u5" data-r="x5-36" href="#u5">單元 5 定理 5.36</a>，聯合密度為 \(f_X(x)f_Y(y)\)。由<a class="refx" data-u="u5" data-r="x5-25" href="#u5">單元 5 引用結果 5.25</a> 與非負函數的 Fubini 定理，
 \[F_Z(z)=\iint_{x+y\le z}f_X(x)f_Y(y)\,dy\,dx=\int_{-\infty}^\infty f_X(x)\int_{-\infty}^zf_Y(t-x)\,dt\,dx=\int_{-\infty}^zh(t)\,dt,\]
-其中第二步代換 \(y=t-x\)，第三步交換積分次序。由單元 5 定義 5.8，\(h\) 是 \(Z\) 的密度。</div>
+其中第二步代換 \(y=t-x\)，第三步交換積分次序。由<a class="refx" data-u="u5" data-r="x5-8" href="#u5">單元 5 定義 5.8</a>，\(h\) 是 \(Z\) 的密度。</div>
 <div class="box ex" id="x6-8"><span class="hd">例 6.8</span>(i) \(X,Y\) i.i.d. Unif[0,1]：\(f_{X+Y}(z)=\int_0^1\one_{[0,1]}(z-x)\,dx\)，被積函數等於 1 當且僅當 \(0\le z-x\le1\)，即 \(z-1\le x\le z\)，所以積分是區間 \([0,1]\cap[z-1,z]\) 的長度：\(0\le z\le1\) 時是 \([0,z]\)，長度 \(z\)；\(1\le z\le2\) 時是 \([z-1,1]\)，長度 \(2-z\)；其餘為 0。兩個均勻分布的和不是均勻的，密度是三角形：和接近 1 的方式最多。
 <br>(ii) \(X,Y\) i.i.d. Exp(\(\lambda\))：\(f_{X+Y}(z)=\int_0^z\lambda e^{-\lambda x}\lambda e^{-\lambda(z-x)}\,dx=\lambda^2ze^{-\lambda z}\)（\(z\ge0\)）。積分範圍是 \([0,z]\)，因為需要 \(x\ge0\) 且 \(z-x\ge0\)；而被積函數 \(\lambda^2e^{-\lambda x}e^{-\lambda(z-x)}=\lambda^2e^{-\lambda z}\) 與 \(x\) 無關。</div>
 <div data-sim="conv"></div>
@@ -55,85 +55,85 @@
 (a) \((X-\mu_X)(Y-\mu_Y)=XY-\mu_XY-\mu_YX+\mu_X\mu_Y\)；取期望值，由線性得 \(\E[XY]-\mu_X\mu_Y-\mu_Y\mu_X+\mu_X\mu_Y=\E[XY]-\mu_X\mu_Y\)。
 (b) 對稱性由定義。\(aX+bY+c\) 減去自己的期望值是 \(a(X-\mu_X)+b(Y-\mu_Y)\)（常數 \(c\) 消掉了），乘以 \(W-\E W\) 之後取期望值，用線性。
 (c) \(\var(\sum X_i)=\cov(\sum_iX_i,\sum_jX_j)\)，用 (b) 展開成 \(\sum_{i,j}\cov(X_i,X_j)\)。\(i=j\) 的項是 \(\var(X_i)\)；\(i\ne j\) 的項成對出現（\(\cov(X_i,X_j)=\cov(X_j,X_i)\)），合起來是 \(2\sum_{i\lt j}\cov(X_i,X_j)\)。
-(d) 由 \(\E[XY]=\E X\,\E Y\)（單元 4 定理 4.43、單元 5 引用結果 5.14(iv)）與 (a)。</div>
+(d) 由 \(\E[XY]=\E X\,\E Y\)（<a class="refx" data-u="u4" data-r="x4-43" href="#u4">單元 4 定理 4.43</a>、<a class="refx" data-u="u5" data-r="x5-14" href="#u5">單元 5 引用結果 5.14</a>(iv)）與 (a)。</div>
 <div class="box ex" id="x6-11"><span class="hd">例 6.11<span class="ttl">（不相關但不獨立）</span></span>\((X,Y)\) 以各 \(1/4\) 的機率取 \((1,0),(0,1),(-1,0),(0,-1)\)。則 \(\E X=\E Y=0\)、\(XY\equiv0\)，故 \(\cov(X,Y)=0\)。但 \(\P(X=1,Y=1)=0\ne\P(X=1)\P(Y=1)=1/16\)。</div>
 <div class="box thm" id="x6-12"><span class="hd">引理 6.12</span>若 \(\E[X^2]=0\)，則 \(\P(X=0)=1\)。</div>
-<div class="proof"><span class="hd">證明.</span> 對 \(\varepsilon\gt 0\)，\(X^2\ge\varepsilon^2\one_{\{|X|\ge\varepsilon\}}\)。取期望值，由單調性與單元 4 命題 4.19，\(\varepsilon^2\P(|X|\ge\varepsilon)\le\E[X^2]=0\)。\(\{|X|\ge1/n\}\uparrow\{X\ne0\}\)，由連續性 \(\P(X\ne0)=0\)。</div>
-<p>（這個論證就是單元 7 的 Markov 不等式。）</p>
+<div class="proof"><span class="hd">證明.</span> 對 \(\varepsilon\gt 0\)，\(X^2\ge\varepsilon^2\one_{\{|X|\ge\varepsilon\}}\)。取期望值，由單調性與<a class="refx" data-u="u4" data-r="x4-19" href="#u4">單元 4 命題 4.19</a>，\(\varepsilon^2\P(|X|\ge\varepsilon)\le\E[X^2]=0\)。\(\{|X|\ge1/n\}\uparrow\{X\ne0\}\)，由連續性 \(\P(X\ne0)=0\)。</div>
+<p>（這個論證就是<a class="refx" data-u="u7" href="#u7">單元 7</a> 的 Markov 不等式。）</p>
 <div class="box thm" id="x6-13"><span class="hd">定理 6.13<span class="ttl">（Cauchy–Schwarz 不等式）</span></span>\((\E[XY])^2\le\E[X^2]\,\E[Y^2]\)。等號成立當且僅當存在不全為零的實數 \(a,b\) 使 \(\P(aX=bY)=1\)。</div>
-<div class="proof"><span class="hd">證明.</span> 若 \(\E[X^2]=0\)，由引理 6.12，\(X=0\) 的機率為 1，兩邊都是 0，且 \(a=1,b=0\) 滿足等號條件。設 \(\E[X^2]\gt 0\)。對所有 \(t\in\R\)，
+<div class="proof"><span class="hd">證明.</span> 若 \(\E[X^2]=0\)，由<a class="refx" data-r="x6-12" href="#u6">引理 6.12</a>，\(X=0\) 的機率為 1，兩邊都是 0，且 \(a=1,b=0\) 滿足等號條件。設 \(\E[X^2]\gt 0\)。對所有 \(t\in\R\)，
 \[0\le\E[(tX-Y)^2]=t^2\E[X^2]-2t\E[XY]+\E[Y^2].\]
-這個二次式非負，判別式 \(4(\E[XY])^2-4\E[X^2]\E[Y^2]\le0\)。等號成立當且僅當二次式有實根 \(t_0\)，即 \(\E[(t_0X-Y)^2]=0\)；由引理 6.12，這等價於 \(\P(Y=t_0X)=1\)。反之，若 \(\P(aX=bY)=1\) 且 \((a,b)\ne(0,0)\)，直接代入即可驗證等號成立。</div>
+這個二次式非負，判別式 \(4(\E[XY])^2-4\E[X^2]\E[Y^2]\le0\)。等號成立當且僅當二次式有實根 \(t_0\)，即 \(\E[(t_0X-Y)^2]=0\)；由<a class="refx" data-r="x6-12" href="#u6">引理 6.12</a>，這等價於 \(\P(Y=t_0X)=1\)。反之，若 \(\P(aX=bY)=1\) 且 \((a,b)\ne(0,0)\)，直接代入即可驗證等號成立。</div>
 <div class="box def" id="x6-14"><span class="hd">定義 6.14<span class="ttl">（相關係數）</span></span>若 \(\var X,\var Y\gt 0\)，定義 \(\rho(X,Y)=\dfrac{\cov(X,Y)}{\sqrt{\var(X)\var(Y)}}\)。</div>
 <div class="box thm" id="x6-15"><span class="hd">系 6.15</span>\(-1\le\rho(X,Y)\le1\)。且 \(|\rho|=1\) 當且僅當存在 \(c\ne0\) 使 \(\P\big(Y-\E Y=c(X-\E X)\big)=1\)，此時 \(c\) 與 \(\rho\) 同號。</div>
-<div class="proof"><span class="hd">證明.</span> 對 \(\tilde X=X-\E X\)、\(\tilde Y=Y-\E Y\) 用定理 6.13。等號情形中 \(a\tilde X=b\tilde Y\)；因 \(\var X,\var Y\gt 0\)，\(a,b\) 都不為零，取 \(c=a/b\)。代入得 \(\cov(X,Y)=c\var X\)，故 \(c\) 與 \(\rho\) 同號。</div>
-<div class="box ex" id="x6-16"><span class="hd">例 6.16</span>回到單元 4 例 4.22：擲兩枚公正硬幣，\(X\) 表示第一枚是否為正面，\(Y\) 為正面總數。由聯合 PMF 表，\(\E[XY]=1\cdot1\cdot\frac14+1\cdot2\cdot\frac14=\frac34\)，而 \(\E X=\frac12\)、\(\E Y=1\)，所以 \(\cov(X,Y)=\frac34-\frac12=\frac14\)。又 \(\var X=\frac14\)、\(\var Y=\frac12\)，故 \(\rho(X,Y)=\frac{1/4}{\sqrt{1/8}}=\frac1{\sqrt2}\approx0.71\)。也可以用雙線性：令 \(X'\) 表示第二枚是否為正面，則 \(Y=X+X'\)，\(\cov(X,Y)=\var(X)+\cov(X,X')=\frac14+0\)。\(\rho\) 為正而小於 1：\(Y\) 的變動一半來自 \(X\)，另一半來自與 \(X\) 獨立的 \(X'\)。</div>
-<div class="tbox warn"><div class="tt">相關係數只量「線性」關係</div><div class="tb"><p>\(\rho=0\) 不表示兩者無關，\(|\rho|\) 很小也不表示關係很弱。設 \(X\) 在 \(\{-1,0,1\}\) 上均勻、\(Y=X^2\)：\(Y\) 完全由 \(X\) 決定，但 \(\cov(X,Y)=\E[X^3]-\E X\,\E[X^2]=0\)。系 6.15 說的是：\(|\rho|=1\) 當且僅當兩者線性相關；\(\rho\) 量的是「點雲有多貼近一條直線」，不是「\(Y\) 有多依賴 \(X\)」。</p></div></div>
+<div class="proof"><span class="hd">證明.</span> 對 \(\tilde X=X-\E X\)、\(\tilde Y=Y-\E Y\) 用<a class="refx" data-r="x6-13" href="#u6">定理 6.13</a>。等號情形中 \(a\tilde X=b\tilde Y\)；因 \(\var X,\var Y\gt 0\)，\(a,b\) 都不為零，取 \(c=a/b\)。代入得 \(\cov(X,Y)=c\var X\)，故 \(c\) 與 \(\rho\) 同號。</div>
+<div class="box ex" id="x6-16"><span class="hd">例 6.16</span>回到<a class="refx" data-u="u4" data-r="x4-22" href="#u4">單元 4 例 4.22</a>：擲兩枚公正硬幣，\(X\) 表示第一枚是否為正面，\(Y\) 為正面總數。由聯合 PMF 表，\(\E[XY]=1\cdot1\cdot\frac14+1\cdot2\cdot\frac14=\frac34\)，而 \(\E X=\frac12\)、\(\E Y=1\)，所以 \(\cov(X,Y)=\frac34-\frac12=\frac14\)。又 \(\var X=\frac14\)、\(\var Y=\frac12\)，故 \(\rho(X,Y)=\frac{1/4}{\sqrt{1/8}}=\frac1{\sqrt2}\approx0.71\)。也可以用雙線性：令 \(X'\) 表示第二枚是否為正面，則 \(Y=X+X'\)，\(\cov(X,Y)=\var(X)+\cov(X,X')=\frac14+0\)。\(\rho\) 為正而小於 1：\(Y\) 的變動一半來自 \(X\)，另一半來自與 \(X\) 獨立的 \(X'\)。</div>
+<div class="tbox warn"><div class="tt">相關係數只量「線性」關係</div><div class="tb"><p>\(\rho=0\) 不表示兩者無關，\(|\rho|\) 很小也不表示關係很弱。設 \(X\) 在 \(\{-1,0,1\}\) 上均勻、\(Y=X^2\)：\(Y\) 完全由 \(X\) 決定，但 \(\cov(X,Y)=\E[X^3]-\E X\,\E[X^2]=0\)。<a class="refx" data-r="x6-15" href="#u6">系 6.15</a> 說的是：\(|\rho|=1\) 當且僅當兩者線性相關；\(\rho\) 量的是「點雲有多貼近一條直線」，不是「\(Y\) 有多依賴 \(X\)」。</p></div></div>
 
 <h2 id="s6-3"><span class="num">6.3</span>條件期望值作為隨機變數：最佳預測</h2>
 <p>本節設 \((X,Y)\) 為聯合離散或有聯合密度，且 \(X\) 可積。</p>
 <div class="box def" id="x6-17"><span class="hd">定義 6.17<span class="ttl">（條件期望值 \(\E[X\mid Y]\)）</span></span>令 \(g(y)=\E[X\mid Y=y]\)（在 \(p_Y(y)\gt 0\) 或 \(f_Y(y)\gt 0\) 處有定義，其餘處令 \(g(y)=0\)）。定義隨機變數 \(\E[X\mid Y]=g(Y)\)。類似地，令 \(v(y)=\E\big[(X-g(y))^2\mid Y=y\big]\)，定義<b>條件變異數</b> \(\var(X\mid Y)=v(Y)\)。</div>
 <p>\(\E[X\mid Y=y]\) 是一個數；\(\E[X\mid Y]\) 是一個隨機變數，是 \(Y\) 的函數。在 \(p_Y(y)=0\)（或 \(f_Y(y)=0\)）處怎麼定義 \(g\) 不重要，因為 \(Y\) 以機率 1 不落在那裡。</p>
-<div class="box ex" id="x6-18"><span class="hd">例 6.18</span>(i) 單元 4 例 4.22（兩枚硬幣；\(X\) 表示第一枚是否為正面，\(Y\) 為正面總數）：\(g(0)=0\)、\(g(1)=\frac12\)、\(g(2)=1\)，即 \(g(y)=y/2\)，所以 \(\E[X\mid Y]=Y/2\)。它是一個隨機變數，以機率 \(\frac14,\frac12,\frac14\) 取值 \(0,\frac12,1\)。
-<br>(ii) 單元 5 例 5.32（三角形上的均勻分布）：\(\E[X\mid Y=y]=y/2\)，所以同樣有 \(\E[X\mid Y]=Y/2\)。又給定 \(Y=y\) 時 \(X\) 在 \((0,y)\) 上均勻，變異數為 \(y^2/12\)，故 \(\var(X\mid Y)=Y^2/12\)。</div>
+<div class="box ex" id="x6-18"><span class="hd">例 6.18</span>(i) <a class="refx" data-u="u4" data-r="x4-22" href="#u4">單元 4 例 4.22</a>（兩枚硬幣；\(X\) 表示第一枚是否為正面，\(Y\) 為正面總數）：\(g(0)=0\)、\(g(1)=\frac12\)、\(g(2)=1\)，即 \(g(y)=y/2\)，所以 \(\E[X\mid Y]=Y/2\)。它是一個隨機變數，以機率 \(\frac14,\frac12,\frac14\) 取值 \(0,\frac12,1\)。
+<br>(ii) <a class="refx" data-u="u5" data-r="x5-32" href="#u5">單元 5 例 5.32</a>（三角形上的均勻分布）：\(\E[X\mid Y=y]=y/2\)，所以同樣有 \(\E[X\mid Y]=Y/2\)。又給定 \(Y=y\) 時 \(X\) 在 \((0,y)\) 上均勻，變異數為 \(y^2/12\)，故 \(\var(X\mid Y)=Y^2/12\)。</div>
 <div class="box thm" id="x6-19"><span class="hd">定理 6.19<span class="ttl">（重複期望值定律）</span></span>\(\E\big[\E[X\mid Y]\big]=\E[X]\)。</div>
-<div class="proof"><span class="hd">證明.</span> 由期望值規則，\(\E[g(Y)]=\sum_yg(y)p_Y(y)\) 或 \(\int g(y)f_Y(y)\,dy\)；由全期望值定理（單元 4 定理 4.36、單元 5 定理 5.31），它等於 \(\E[X]\)。（\(g(Y)\) 可積，因為 \(|g(y)|\le\E[|X|\mid Y=y]\)，而後者的期望值是 \(\E|X|\)。）</div>
+<div class="proof"><span class="hd">證明.</span> 由期望值規則，\(\E[g(Y)]=\sum_yg(y)p_Y(y)\) 或 \(\int g(y)f_Y(y)\,dy\)；由全期望值定理（<a class="refx" data-u="u4" data-r="x4-36" href="#u4">單元 4 定理 4.36</a>、<a class="refx" data-u="u5" data-r="x5-31" href="#u5">單元 5 定理 5.31</a>），它等於 \(\E[X]\)。（\(g(Y)\) 可積，因為 \(|g(y)|\le\E[|X|\mid Y=y]\)，而後者的期望值是 \(\E|X|\)。）</div>
 <div class="box thm" id="x6-20"><span class="hd">定理 6.20<span class="ttl">（正交性）</span></span>設 \(\E[X^2]\lt \infty\)，\(h\) 為 Borel 函數且 \(\E[h(Y)^2]\lt \infty\)。則 \(\E[g(Y)^2]\le\E[X^2]\)，且
 \[\E\big[(X-\E[X\mid Y])\,h(Y)\big]=0.\]</div>
-<div class="proof"><span class="hd">證明.</span> 寫離散情形，連續情形把和換成積分、用 Fubini 定理。先證第一個不等式。固定 \(y\)：\(p_{X\mid Y}(\cdot\mid y)\) 本身是一個 PMF，條件期望值就是對這個 PMF 取的期望值，所以定理 6.13 對它同樣成立；取第二個變數為常數 1，得 \(g(y)^2=\E[X\cdot1\mid Y=y]^2\le\E[X^2\mid Y=y]\)。兩邊乘以 \(p_Y(y)\) 對 \(y\) 求和，由全期望值定理得 \(\E[g(Y)^2]\le\E[X^2]\)。於是下列各量都可積。
+<div class="proof"><span class="hd">證明.</span> 寫離散情形，連續情形把和換成積分、用 Fubini 定理。先證第一個不等式。固定 \(y\)：\(p_{X\mid Y}(\cdot\mid y)\) 本身是一個 PMF，條件期望值就是對這個 PMF 取的期望值，所以<a class="refx" data-r="x6-13" href="#u6">定理 6.13</a> 對它同樣成立；取第二個變數為常數 1，得 \(g(y)^2=\E[X\cdot1\mid Y=y]^2\le\E[X^2\mid Y=y]\)。兩邊乘以 \(p_Y(y)\) 對 \(y\) 求和，由全期望值定理得 \(\E[g(Y)^2]\le\E[X^2]\)。於是下列各量都可積。
 <p>要證的等式移項後就是 \(\E[Xh(Y)]=\E[g(Y)h(Y)]\)。用 \(p_{X,Y}(x,y)=p_Y(y)\,p_{X\mid Y}(x\mid y)\) 把對 \(x\) 的和先做掉，再用 \(g\) 的定義：
 \[\E[Xh(Y)]=\sum_{x,y}x\,h(y)\,p_{X,Y}(x,y)=\sum_yh(y)p_Y(y)\sum_xx\,p_{X\mid Y}(x\mid y)=\sum_yh(y)g(y)p_Y(y)=\E[h(Y)g(Y)].\]</p></div>
 <p>正交性的意思是：預測誤差 \(X-\E[X\mid Y]\) 與任何只依賴 \(Y\) 的量都不相關。換句話說，\(Y\) 所含的關於 \(X\) 的資訊（在均方的意義下）已經被 \(\E[X\mid Y]\) 用完了，誤差裡沒有還能用 \(Y\) 解釋的部分。</p>
-<div class="box thm" id="x6-21"><span class="hd">系 6.21<span class="ttl">（最佳預測）</span></span>在定理 6.20 的條件下，對每個這樣的 \(h\)，
+<div class="box thm" id="x6-21"><span class="hd">系 6.21<span class="ttl">（最佳預測）</span></span>在<a class="refx" data-r="x6-20" href="#u6">定理 6.20</a> 的條件下，對每個這樣的 \(h\)，
 \[\E[(X-h(Y))^2]=\E[(X-g(Y))^2]+\E[(g(Y)-h(Y))^2]\ge\E[(X-g(Y))^2].\]
 即 \(\E[X\mid Y]\) 是所有「\(Y\) 的函數」中均方誤差最小的預測。</div>
-<div class="proof"><span class="hd">證明.</span> 寫 \(X-h(Y)=(X-g(Y))+(g(Y)-h(Y))\)，平方展開；交叉項由定理 6.20（取 \(g-h\) 代替 \(h\)）為零。</div>
+<div class="proof"><span class="hd">證明.</span> 寫 \(X-h(Y)=(X-g(Y))+(g(Y)-h(Y))\)，平方展開；交叉項由<a class="refx" data-r="x6-20" href="#u6">定理 6.20</a>（取 \(g-h\) 代替 \(h\)）為零。</div>
 <div class="box thm" id="x6-22"><span class="hd">系 6.22<span class="ttl">（估計誤差）</span></span>令 \(\tilde X=\E[X\mid Y]-X\)。則 \(\E[\tilde X]=0\)，且 \(\cov(\tilde X,\E[X\mid Y])=0\)。</div>
-<div class="proof"><span class="hd">證明.</span> 第一式即定理 6.19。第二式：\(\cov(\tilde X,g(Y))=\E[\tilde Xg(Y)]=-\E[(X-g(Y))g(Y)]=0\)，由定理 6.20。</div>
+<div class="proof"><span class="hd">證明.</span> 第一式即<a class="refx" data-r="x6-19" href="#u6">定理 6.19</a>。第二式：\(\cov(\tilde X,g(Y))=\E[\tilde Xg(Y)]=-\E[(X-g(Y))g(Y)]=0\)，由<a class="refx" data-r="x6-20" href="#u6">定理 6.20</a>。</div>
 <div class="box thm" id="x6-23"><span class="hd">定理 6.23<span class="ttl">（全變異數定律）</span></span>若 \(\E[X^2]\lt \infty\)，則 \(\var(X)=\E\big[\var(X\mid Y)\big]+\var\big(\E[X\mid Y]\big)\)。</div>
-<div class="proof"><span class="hd">證明.</span> 對固定的 \(y\)，把 \(\var=\E[X^2]-(\E X)^2\)（單元 4 定理 4.29(a)）用在條件分布上，得 \(v(y)=\E[X^2\mid Y=y]-g(y)^2\)。對 \(X^2\) 用重複期望值定律，\(\E[v(Y)]=\E[X^2]-\E[g(Y)^2]\)。另一方面，\(\var(g(Y))=\E[g(Y)^2]-(\E[g(Y)])^2=\E[g(Y)^2]-(\E X)^2\)。兩式相加得 \(\E[X^2]-(\E X)^2\)。</div>
-<p>第一項是「看到 \(Y\) 之後仍留下的平均不確定性」，第二項是「\(Y\) 的變動所解釋的不確定性」。例如在例 6.18(ii) 中，\(\E[\var(X\mid Y)]=\E[Y^2]/12=\frac1{24}\)，\(\var(\E[X\mid Y])=\var(Y)/4=\frac1{72}\)，相加得 \(\frac1{18}\)；直接由 \(f_X(x)=2(1-x)\) 計算，\(\var(X)=\frac16-\big(\frac13\big)^2=\frac1{18}\)，兩者相符。</p>
-<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb"><p>\(\E[X\mid Y=y]\) 是一個數，\(\E[X\mid Y]=g(Y)\) 是一個隨機變數。它有三個核心性質：平均起來等於 \(\E[X]\)（重複期望值定律）、誤差與所有「\(Y\) 的函數」正交（定理 6.20），因而是均方誤差最小的預測（系 6.21）。全變異數定律把 \(X\) 的不確定性拆成「看到 \(Y\) 後仍留下的」與「被 \(Y\) 解釋的」兩部分。這些都只用到單元 4、5 的期望值性質。</p></div></div>
+<div class="proof"><span class="hd">證明.</span> 對固定的 \(y\)，把 \(\var=\E[X^2]-(\E X)^2\)（<a class="refx" data-u="u4" data-r="x4-29" href="#u4">單元 4 定理 4.29</a>(a)）用在條件分布上，得 \(v(y)=\E[X^2\mid Y=y]-g(y)^2\)。對 \(X^2\) 用重複期望值定律，\(\E[v(Y)]=\E[X^2]-\E[g(Y)^2]\)。另一方面，\(\var(g(Y))=\E[g(Y)^2]-(\E[g(Y)])^2=\E[g(Y)^2]-(\E X)^2\)。兩式相加得 \(\E[X^2]-(\E X)^2\)。</div>
+<p>第一項是「看到 \(Y\) 之後仍留下的平均不確定性」，第二項是「\(Y\) 的變動所解釋的不確定性」。例如在<a class="refx" data-r="x6-18" href="#u6">例 6.18</a>(ii) 中，\(\E[\var(X\mid Y)]=\E[Y^2]/12=\frac1{24}\)，\(\var(\E[X\mid Y])=\var(Y)/4=\frac1{72}\)，相加得 \(\frac1{18}\)；直接由 \(f_X(x)=2(1-x)\) 計算，\(\var(X)=\frac16-\big(\frac13\big)^2=\frac1{18}\)，兩者相符。</p>
+<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb"><p>\(\E[X\mid Y=y]\) 是一個數，\(\E[X\mid Y]=g(Y)\) 是一個隨機變數。它有三個核心性質：平均起來等於 \(\E[X]\)（重複期望值定律）、誤差與所有「\(Y\) 的函數」正交（<a class="refx" data-r="x6-20" href="#u6">定理 6.20</a>），因而是均方誤差最小的預測（<a class="refx" data-r="x6-21" href="#u6">系 6.21</a>）。全變異數定律把 \(X\) 的不確定性拆成「看到 \(Y\) 後仍留下的」與「被 \(Y\) 解釋的」兩部分。這些都只用到<a class="refx" data-u="u4" href="#u4">單元 4</a>、5 的期望值性質。</p></div></div>
 
 <h2 id="s6-4"><span class="num">6.4</span>轉換（動差生成函數）</h2>
 <div class="box def" id="x6-24"><span class="hd">定義 6.24<span class="ttl">（轉換）</span></span>隨機變數 \(X\) 的<b>轉換</b>（transform，又稱動差生成函數）為 \(M_X(s)=\E[e^{sX}]\)，定義在使右邊有限的 \(s\) 上。\(M_X(0)=1\) 總是有限的。</div>
-<p>名稱的由來：把 \(e^{sX}=1+sX+\frac{s^2X^2}{2!}+\cdots\) 形式上逐項取期望值，得到 \(M_X(s)=1+s\E[X]+\frac{s^2}{2!}\E[X^2]+\cdots\)，各階動差出現在 \(s^n/n!\) 的係數裡。這個形式計算什麼時候合法，是下面引用結果 6.27 的內容。轉換有兩個用處：求動差，以及處理獨立隨機變數的和。</p>
+<p>名稱的由來：把 \(e^{sX}=1+sX+\frac{s^2X^2}{2!}+\cdots\) 形式上逐項取期望值，得到 \(M_X(s)=1+s\E[X]+\frac{s^2}{2!}\E[X^2]+\cdots\)，各階動差出現在 \(s^n/n!\) 的係數裡。這個形式計算什麼時候合法，是下面<a class="refx" data-r="x6-27" href="#u6">引用結果 6.27</a> 的內容。轉換有兩個用處：求動差，以及處理獨立隨機變數的和。</p>
 <div class="box ex" id="x6-25"><span class="hd">例 6.25</span>
 (i) Bernoulli(\(p\))：\(M(s)=1-p+pe^s\)。
 <br>(ii) Poisson(\(\lambda\))：\(M(s)=\sum_ke^{sk}e^{-\lambda}\lambda^k/k!=\exp(\lambda(e^s-1))\)，對所有 \(s\)。
 <br>(iii) Geom(\(p\))：\(M(s)=\sum_{k\ge1}e^{sk}(1-p)^{k-1}p=\dfrac{pe^s}{1-(1-p)e^s}\)，對 \((1-p)e^s\lt 1\)。
 <br>(iv) Exp(\(\lambda\))：\(M(s)=\int_0^\infty e^{sx}\lambda e^{-\lambda x}dx=\dfrac\lambda{\lambda-s}\)，對 \(s\lt \lambda\)；\(s\ge\lambda\) 時為 \(\infty\)。
-<br>(v) \(N(\mu,\sigma^2)\)：配方 \(sx-\frac{(x-\mu)^2}{2\sigma^2}=-\frac{(x-\mu-\sigma^2s)^2}{2\sigma^2}+\mu s+\frac{\sigma^2s^2}2\)，再用單元 5 定理 5.20，得 \(M(s)=\exp(\mu s+\sigma^2s^2/2)\)，對所有 \(s\)。
-<br>(vi) Cauchy（單元 5 例 5.13）：\(M(s)=\infty\) 對所有 \(s\ne0\)。</div>
+<br>(v) \(N(\mu,\sigma^2)\)：配方 \(sx-\frac{(x-\mu)^2}{2\sigma^2}=-\frac{(x-\mu-\sigma^2s)^2}{2\sigma^2}+\mu s+\frac{\sigma^2s^2}2\)，再用<a class="refx" data-u="u5" data-r="x5-20" href="#u5">單元 5 定理 5.20</a>，得 \(M(s)=\exp(\mu s+\sigma^2s^2/2)\)，對所有 \(s\)。
+<br>(vi) Cauchy（<a class="refx" data-u="u5" data-r="x5-13" href="#u5">單元 5 例 5.13</a>）：\(M(s)=\infty\) 對所有 \(s\ne0\)。</div>
 <div class="box thm" id="x6-26"><span class="hd">定理 6.26<span class="ttl">（基本性質）</span></span>(a) \(M_{aX+b}(s)=e^{bs}M_X(as)\)。(b) 若 \(X,Y\) 獨立，則在兩者都有限之處，\(M_{X+Y}(s)=M_X(s)M_Y(s)\)。</div>
-<div class="proof"><span class="hd">證明.</span> (a) \(e^{s(aX+b)}=e^{bs}e^{(as)X}\)。(b) 由單元 4 定理 4.41，\(e^{sX}\) 與 \(e^{sY}\) 獨立；由獨立乘積的期望值（單元 5 引用結果 5.14(iv)），\(\E[e^{sX}e^{sY}]=\E[e^{sX}]\E[e^{sY}]\)。</div>
+<div class="proof"><span class="hd">證明.</span> (a) \(e^{s(aX+b)}=e^{bs}e^{(as)X}\)。(b) 由<a class="refx" data-u="u4" data-r="x4-41" href="#u4">單元 4 定理 4.41</a>，\(e^{sX}\) 與 \(e^{sY}\) 獨立；由獨立乘積的期望值（<a class="refx" data-u="u5" data-r="x5-14" href="#u5">單元 5 引用結果 5.14</a>(iv)），\(\E[e^{sX}e^{sY}]=\E[e^{sX}]\E[e^{sY}]\)。</div>
 <p>轉換之所以叫「動差生成函數」，以及為什麼它能代替分布，需要兩個引用結果：</p>
 <div class="box cite" id="x6-27"><span class="src">〔高微：積分號下微分；測度論：控制收斂定理〕</span><span class="hd">引用結果 6.27<span class="ttl">（由轉換求動差）</span></span>若存在 \(a\gt 0\) 使 \(M_X(s)\lt \infty\) 對所有 \(|s|\lt a\)，則 \(X\) 的各階動差都有限，\(M_X\) 在 \((-a,a)\) 上無窮次可微，且 \(M_X^{(n)}(0)=\E[X^n]\)；此外 \(M_X(s)=\sum_{n\ge0}\E[X^n]s^n/n!\) 對 \(|s|\lt a\) 成立。</div>
-<p>例如 \(X\sim\mathrm{Exp}(\lambda)\)：\(M(s)=\frac\lambda{\lambda-s}\)，\(M'(s)=\frac\lambda{(\lambda-s)^2}\)，\(M''(s)=\frac{2\lambda}{(\lambda-s)^3}\)，所以 \(\E[X]=M'(0)=\frac1\lambda\)、\(\E[X^2]=M''(0)=\frac2{\lambda^2}\)，與單元 5 命題 5.17 的分部積分一致。</p>
+<p>例如 \(X\sim\mathrm{Exp}(\lambda)\)：\(M(s)=\frac\lambda{\lambda-s}\)，\(M'(s)=\frac\lambda{(\lambda-s)^2}\)，\(M''(s)=\frac{2\lambda}{(\lambda-s)^3}\)，所以 \(\E[X]=M'(0)=\frac1\lambda\)、\(\E[X^2]=M''(0)=\frac2{\lambda^2}\)，與<a class="refx" data-u="u5" data-r="x5-17" href="#u5">單元 5 命題 5.17</a> 的分部積分一致。</p>
 <div class="box cite" id="x6-28"><span class="src">〔分析：Laplace／Fourier 轉換的唯一性〕</span><span class="hd">引用結果 6.28<span class="ttl">（轉換決定分布）</span></span>若存在 \(a\gt 0\) 使 \(M_X(s)=M_Y(s)\lt \infty\) 對所有 \(|s|\lt a\)，則 \(X,Y\) 有相同的分布。</div>
-<div class="box note" id="x6-29"><span class="hd">附註 6.29</span>引用結果 6.27 的條件不可省：Cauchy 分布的 \(M\) 只在 0 有限，它也沒有期望值。若要對所有隨機變數都有可用的轉換，改用特徵函數 \(\varphi_X(t)=\E[e^{itX}]\)，它對每個 \(t\) 都有限（\(|e^{itX}|=1\)），並且同樣決定分布。本講義 §6.6 只用實數的轉換。</div>
+<div class="box note" id="x6-29"><span class="hd">附註 6.29</span><a class="refx" data-r="x6-27" href="#u6">引用結果 6.27</a> 的條件不可省：Cauchy 分布的 \(M\) 只在 0 有限，它也沒有期望值。若要對所有隨機變數都有可用的轉換，改用特徵函數 \(\varphi_X(t)=\E[e^{itX}]\)，它對每個 \(t\) 都有限（\(|e^{itX}|=1\)），並且同樣決定分布。本講義 <a class="refx" data-r="s6-6" href="#u6">§6.6</a> 只用實數的轉換。</div>
 <div class="box thm" id="x6-30"><span class="hd">系 6.30<span class="ttl">（分布族在獨立和下封閉）</span></span>(a) 若 \(X\sim\mathrm{Poisson}(\lambda)\)、\(Y\sim\mathrm{Poisson}(\mu)\) 獨立，則 \(X+Y\sim\mathrm{Poisson}(\lambda+\mu)\)。
 (b) 若 \(X\sim N(\mu_1,\sigma_1^2)\)、\(Y\sim N(\mu_2,\sigma_2^2)\) 獨立，則 \(X+Y\sim N(\mu_1+\mu_2,\sigma_1^2+\sigma_2^2)\)。</div>
-<div class="proof"><span class="hd">證明.</span> 由定理 6.26(b) 與例 6.25，(a) \(M_{X+Y}(s)=e^{\lambda(e^s-1)}e^{\mu(e^s-1)}=e^{(\lambda+\mu)(e^s-1)}\)；(b) \(M_{X+Y}(s)=e^{\mu_1s+\sigma_1^2s^2/2}e^{\mu_2s+\sigma_2^2s^2/2}=e^{(\mu_1+\mu_2)s+(\sigma_1^2+\sigma_2^2)s^2/2}\)。兩者都等於右邊分布的轉換，且對所有 \(s\) 有限；由引用結果 6.28，分布相同。</div>
-<div class="box ex" id="x6-31"><span class="hd">例 6.31</span>由例 6.25(v) 與引用結果 6.27，\(Z\sim N(0,1)\) 時 \(M_Z(s)=e^{s^2/2}=\sum_k\frac{s^{2k}}{2^kk!}\)，比較係數得 \(\E[Z^{2k}]=\frac{(2k)!}{2^kk!}\)，奇數階動差為 0。例如 \(\E[Z^4]=3\)。</div>
-<div class="tbox ext"><div class="tt">延伸閱讀｜特徵函數：對所有隨機變數都存在的轉換（可略讀）</div><div class="tb"><p>轉換 \(M_X(s)=\E[e^{sX}]\) 可能只在 \(s=0\) 有限（例如 Cauchy 分布）。把實數 \(s\) 換成虛數 \(it\)，得到特徵函數 \(\varphi_X(t)=\E[e^{itX}]=\E[\cos tX]+i\,\E[\sin tX]\)。因為 \(|e^{itX}|=1\)，它對每個隨機變數、每個 \(t\) 都有定義，並且保留了轉換最好用的兩個性質：獨立和的特徵函數是乘積，特徵函數決定分布。例如標準 Cauchy 分布的特徵函數是 \(e^{-|t|}\)；由乘積性質，兩個獨立標準 Cauchy 的平均 \(\frac{X_1+X_2}2\) 的特徵函數仍是 \(e^{-|t|}\)，所以平均之後還是標準 Cauchy，不會集中。單元 7 的中央極限定理，標準證明正是用特徵函數（或在轉換存在時用轉換）。特徵函數的理論需要複數值的期望值與 Fourier 分析，見 [Dur19] 第 3 章。</p></div></div>
+<div class="proof"><span class="hd">證明.</span> 由<a class="refx" data-r="x6-26" href="#u6">定理 6.26</a>(b) 與<a class="refx" data-r="x6-25" href="#u6">例 6.25</a>，(a) \(M_{X+Y}(s)=e^{\lambda(e^s-1)}e^{\mu(e^s-1)}=e^{(\lambda+\mu)(e^s-1)}\)；(b) \(M_{X+Y}(s)=e^{\mu_1s+\sigma_1^2s^2/2}e^{\mu_2s+\sigma_2^2s^2/2}=e^{(\mu_1+\mu_2)s+(\sigma_1^2+\sigma_2^2)s^2/2}\)。兩者都等於右邊分布的轉換，且對所有 \(s\) 有限；由<a class="refx" data-r="x6-28" href="#u6">引用結果 6.28</a>，分布相同。</div>
+<div class="box ex" id="x6-31"><span class="hd">例 6.31</span>由<a class="refx" data-r="x6-25" href="#u6">例 6.25</a>(v) 與<a class="refx" data-r="x6-27" href="#u6">引用結果 6.27</a>，\(Z\sim N(0,1)\) 時 \(M_Z(s)=e^{s^2/2}=\sum_k\frac{s^{2k}}{2^kk!}\)，比較係數得 \(\E[Z^{2k}]=\frac{(2k)!}{2^kk!}\)，奇數階動差為 0。例如 \(\E[Z^4]=3\)。</div>
+<div class="tbox ext"><div class="tt">延伸閱讀｜特徵函數：對所有隨機變數都存在的轉換（可略讀）</div><div class="tb"><p>轉換 \(M_X(s)=\E[e^{sX}]\) 可能只在 \(s=0\) 有限（例如 Cauchy 分布）。把實數 \(s\) 換成虛數 \(it\)，得到特徵函數 \(\varphi_X(t)=\E[e^{itX}]=\E[\cos tX]+i\,\E[\sin tX]\)。因為 \(|e^{itX}|=1\)，它對每個隨機變數、每個 \(t\) 都有定義，並且保留了轉換最好用的兩個性質：獨立和的特徵函數是乘積，特徵函數決定分布。例如標準 Cauchy 分布的特徵函數是 \(e^{-|t|}\)；由乘積性質，兩個獨立標準 Cauchy 的平均 \(\frac{X_1+X_2}2\) 的特徵函數仍是 \(e^{-|t|}\)，所以平均之後還是標準 Cauchy，不會集中。<a class="refx" data-u="u7" href="#u7">單元 7</a> 的中央極限定理，標準證明正是用特徵函數（或在轉換存在時用轉換）。特徵函數的理論需要複數值的期望值與 Fourier 分析，見 [<a class="refx" data-u="refs" data-r="ref-Dur19" href="#refs">Dur19</a>] 第 3 章。</p></div></div>
 
 <h2 id="s6-5"><span class="num">6.5</span>個數也是隨機的：隨機和</h2>
 <div class="box model" id="x6-32"><span class="hd">建模假設 6.32<span class="ttl">（隨機和）</span></span>\(N\) 是取值於 \(\{0,1,2,\dots\}\) 的隨機變數，\(X_1,X_2,\dots\) i.i.d.，且 \(N,X_1,X_2,\dots\) 這一族獨立。令 \(Y=\sum_{i=1}^NX_i\)（\(N=0\) 時 \(Y=0\)）。</div>
 <p>例如：一天內的顧客數 \(N\) 與每位顧客的消費 \(X_i\)。「顧客數不影響各人消費」是建模假設。證明需要把「一組獨立隨機變數分成不相交的兩群，各取函數後仍獨立」：</p>
 <div class="box cite" id="x6-33"><span class="src">〔測度論：π-λ 定理〕</span><span class="hd">引用結果 6.33<span class="ttl">（分組）</span></span>若 \(X_1,\dots,X_n\) 獨立，\(1\le k\lt n\)，\(u:\R^k\to\R\) 與 \(w:\R^{n-k}\to\R\) 使 \(u(X_1,\dots,X_k)\)、\(w(X_{k+1},\dots,X_n)\) 為隨機變數，則這兩者獨立。</div>
-<p>當所有 \(X_i\) 都離散時，這可以直接由單元 4 定理 4.40 證明（把 PMF 乘積按兩群分開求和）。</p>
-<div class="box thm" id="x6-34"><span class="hd">定理 6.34</span>在建模假設 6.32 下，記 \(\E X=\E[X_1]\)、\(\var X=\var(X_1)\)。
+<p>當所有 \(X_i\) 都離散時，這可以直接由<a class="refx" data-u="u4" data-r="x4-40" href="#u4">單元 4 定理 4.40</a> 證明（把 PMF 乘積按兩群分開求和）。</p>
+<div class="box thm" id="x6-34"><span class="hd">定理 6.34</span>在<a class="refx" data-r="x6-32" href="#u6">建模假設 6.32</a> 下，記 \(\E X=\E[X_1]\)、\(\var X=\var(X_1)\)。
 (a) 若 \(\E N,\E|X_1|\lt \infty\)，則 \(\E[Y]=\E[N]\,\E[X]\)。
 (b) 若 \(\E[N^2],\E[X_1^2]\lt \infty\)，則 \(\var(Y)=\E[N]\var(X)+(\E X)^2\var(N)\)。
 (c) \(M_Y(s)=\sum_np_N(n)M_X(s)^n=M_N\big(\log M_X(s)\big)\)（在 \(M_X(s)\lt \infty\) 且右邊級數收斂處）。</div>
-<div class="proof"><span class="hd">證明.</span> 令 \(S_n=X_1+\cdots+X_n\)。對 \(p_N(n)\gt 0\) 與 Borel 集 \(B\)，\(\{Y\in B\}\cap\{N=n\}=\{S_n\in B\}\cap\{N=n\}\)。由引用結果 6.33，\(S_n\) 與 \(N\) 獨立，故 \(\P(Y\in B\mid N=n)=\P(S_n\in B)\)：給定 \(N=n\)，\(Y\) 的條件分布就是 \(S_n\) 的分布。因此
+<div class="proof"><span class="hd">證明.</span> 令 \(S_n=X_1+\cdots+X_n\)。對 \(p_N(n)\gt 0\) 與 Borel 集 \(B\)，\(\{Y\in B\}\cap\{N=n\}=\{S_n\in B\}\cap\{N=n\}\)。由<a class="refx" data-r="x6-33" href="#u6">引用結果 6.33</a>，\(S_n\) 與 \(N\) 獨立，故 \(\P(Y\in B\mid N=n)=\P(S_n\in B)\)：給定 \(N=n\)，\(Y\) 的條件分布就是 \(S_n\) 的分布。因此
 \[\E[Y\mid N=n]=n\E X,\qquad \var(Y\mid N=n)=n\var X,\qquad \E[e^{sY}\mid N=n]=M_X(s)^n,\]
-後兩式用到 \(X_i\) 獨立（單元 4 系 4.44、定理 6.26(b)）。即 \(\E[Y\mid N]=N\E X\)、\(\var(Y\mid N)=N\var X\)。(a) 由重複期望值定律。（可積性：\(\E|Y|\le\sum_np_N(n)\,n\E|X_1|=\E N\,\E|X_1|\)。）(b) 由全變異數定律：\(\var Y=\E[N\var X]+\var(N\E X)=\E[N]\var X+(\E X)^2\var N\)（\(\var X\) 與 \(\E X\) 都是常數）。(c) 由全期望值定理，\(M_Y(s)=\sum_np_N(n)M_X(s)^n\)；而 \(M_N(t)=\sum_np_N(n)e^{tn}\)，以 \(e^t=M_X(s)\) 代入。</div>
+後兩式用到 \(X_i\) 獨立（<a class="refx" data-u="u4" data-r="x4-44" href="#u4">單元 4 系 4.44</a>、<a class="refx" data-r="x6-26" href="#u6">定理 6.26</a>(b)）。即 \(\E[Y\mid N]=N\E X\)、\(\var(Y\mid N)=N\var X\)。(a) 由重複期望值定律。（可積性：\(\E|Y|\le\sum_np_N(n)\,n\E|X_1|=\E N\,\E|X_1|\)。）(b) 由全變異數定律：\(\var Y=\E[N\var X]+\var(N\E X)=\E[N]\var X+(\E X)^2\var N\)（\(\var X\) 與 \(\E X\) 都是常數）。(c) 由全期望值定理，\(M_Y(s)=\sum_np_N(n)M_X(s)^n\)；而 \(M_N(t)=\sum_np_N(n)e^{tn}\)，以 \(e^t=M_X(s)\) 代入。</div>
 <div class="box ex" id="x6-35"><span class="hd">例 6.35</span>某店每天的顧客數 \(N\sim\mathrm{Poisson}(50)\)，每位顧客消費的平均是 200 元、標準差 100 元。一天營業額 \(Y\) 的期望值是 \(50\times200=10{,}000\) 元，變異數是 \(50\times100^2+200^2\times50=2{,}500{,}000\)，標準差約 1,581 元。變異數的第二項來自顧客數本身的波動：若誤把顧客數當成固定的 50，會得到標準差 \(\sqrt{50}\times100\approx707\) 元，低估了一半以上。</div>
-<div class="box ex" id="x6-36"><span class="hd">例 6.36<span class="ttl">（幾何個數的指數和）</span></span>\(N\sim\mathrm{Geom}(p)\)、\(X_i\sim\mathrm{Exp}(\lambda)\)。由定理 6.34(c) 與例 6.25，對 \(s\lt p\lambda\)，
+<div class="box ex" id="x6-36"><span class="hd">例 6.36<span class="ttl">（幾何個數的指數和）</span></span>\(N\sim\mathrm{Geom}(p)\)、\(X_i\sim\mathrm{Exp}(\lambda)\)。由<a class="refx" data-r="x6-34" href="#u6">定理 6.34</a>(c) 與<a class="refx" data-r="x6-25" href="#u6">例 6.25</a>，對 \(s\lt p\lambda\)，
 \[M_Y(s)=\frac{p\cdot\frac\lambda{\lambda-s}}{1-(1-p)\frac\lambda{\lambda-s}}=\frac{p\lambda}{p\lambda-s}.\]
-由引用結果 6.28，\(Y\sim\mathrm{Exp}(p\lambda)\)。固定個數的指數和不是指數分布（例 6.8(ii)），隨機的幾何個數卻是。同理，幾何個數的 Geom(\(q\)) 之和是 Geom(\(pq\))。</div>
+由<a class="refx" data-r="x6-28" href="#u6">引用結果 6.28</a>，\(Y\sim\mathrm{Exp}(p\lambda)\)。固定個數的指數和不是指數分布（<a class="refx" data-r="x6-8" href="#u6">例 6.8</a>(ii)），隨機的幾何個數卻是。同理，幾何個數的 Geom(\(q\)) 之和是 Geom(\(pq\))。</div>
 
 <h2 id="s6-6"><span class="num">6.6</span>二元常態分布</h2>
 <p>B&amp;T 只在習題（Problem 4.28*）中處理二元常態分布，但它在統計、訊號處理與估計理論中無所不在。全節的計算都建立在一個「配方」引理上：邊際分布、條件分布、相關係數、最佳預測，以及「不相關即獨立」，都由它推出。</p>
@@ -142,52 +142,52 @@
 \[f(x,y)=\frac1{2\pi\sigma_x\sigma_y\sqrt{1-\rho^2}}\exp\big(-q(x,y)\big),\qquad q(x,y)=\frac1{2(1-\rho^2)}\Big(\frac{x^2}{\sigma_x^2}-2\rho\frac{xy}{\sigma_x\sigma_y}+\frac{y^2}{\sigma_y^2}\Big).\]
 若 \((X,Y)\) 是零平均二元常態，則稱 \((X+\mu_x,Y+\mu_y)\) 為平均 \((\mu_x,\mu_y)\) 的二元常態。</div>
 <p>讀這個公式的方法：\(\rho=0\) 時 \(q(x,y)=\frac{x^2}{2\sigma_x^2}+\frac{y^2}{2\sigma_y^2}\)，\(f\) 就是兩個常態密度的乘積（獨立的情形）。\(\rho\ne0\) 時多了交叉項 \(xy\)：密度的等高線 \(\{q=\text{常數}\}\) 從正的橢圓變成斜的橢圓，\(\rho\gt 0\) 時沿著「\(x,y\) 同號」的方向拉長，也就是 \(X\) 大時 \(Y\) 也傾向於大。</p>
-<div class="box note" id="x6-38"><span class="hd">注意 6.38</span>在這個定義中，\(\sigma_x,\sigma_y,\rho\) 只是密度公式裡的參數。它們恰好是 \(X,Y\) 的標準差與相關係數，這是要證明的定理（系 6.41），不是定義的一部分。同樣地，\(f\) 的積分為 1 也需要驗證（定理 6.40 的證明）。</div>
+<div class="box note" id="x6-38"><span class="hd">注意 6.38</span>在這個定義中，\(\sigma_x,\sigma_y,\rho\) 只是密度公式裡的參數。它們恰好是 \(X,Y\) 的標準差與相關係數，這是要證明的定理（<a class="refx" data-r="x6-41" href="#u6">系 6.41</a>），不是定義的一部分。同樣地，\(f\) 的積分為 1 也需要驗證（<a class="refx" data-r="x6-40" href="#u6">定理 6.40</a> 的證明）。</div>
 <div class="box thm" id="x6-39"><span class="hd">引理 6.39<span class="ttl">（配方）</span></span>令 \(\beta=\rho\,\sigma_x/\sigma_y\)。則
 \[q(x,y)=\frac{(x-\beta y)^2}{2\sigma_x^2(1-\rho^2)}+\frac{y^2}{2\sigma_y^2}.\]
 對調 \(x,y\) 的角色亦有對稱的公式：\(q(x,y)=\dfrac{(y-\rho\frac{\sigma_y}{\sigma_x}x)^2}{2\sigma_y^2(1-\rho^2)}+\dfrac{x^2}{2\sigma_x^2}\)。</div>
 <div class="proof"><span class="hd">證明.</span> 對含 \(x\) 的項配方：\(\frac{x^2}{\sigma_x^2}-2\rho\frac{xy}{\sigma_x\sigma_y}=\big(\frac x{\sigma_x}-\rho\frac y{\sigma_y}\big)^2-\rho^2\frac{y^2}{\sigma_y^2}\)，所以括號內等於 \(\big(\frac x{\sigma_x}-\rho\frac y{\sigma_y}\big)^2+(1-\rho^2)\frac{y^2}{\sigma_y^2}\)。除以 \(2(1-\rho^2)\)，並用 \(\frac x{\sigma_x}-\rho\frac y{\sigma_y}=\frac{x-\beta y}{\sigma_x}\)。第二式同理。</div>
-<p>記 \(\varphi_s(u)=\frac1{\sqrt{2\pi}\,s}e^{-u^2/(2s^2)}\) 為 \(N(0,s^2)\) 的密度。注意常數可以拆開：\(\frac1{2\pi\sigma_x\sigma_y\sqrt{1-\rho^2}}=\frac1{\sqrt{2\pi}\sigma_x\sqrt{1-\rho^2}}\cdot\frac1{\sqrt{2\pi}\sigma_y}\)。於是引理 6.39 可以寫成
+<p>記 \(\varphi_s(u)=\frac1{\sqrt{2\pi}\,s}e^{-u^2/(2s^2)}\) 為 \(N(0,s^2)\) 的密度。注意常數可以拆開：\(\frac1{2\pi\sigma_x\sigma_y\sqrt{1-\rho^2}}=\frac1{\sqrt{2\pi}\sigma_x\sqrt{1-\rho^2}}\cdot\frac1{\sqrt{2\pi}\sigma_y}\)。於是<a class="refx" data-r="x6-39" href="#u6">引理 6.39</a> 可以寫成
 \[f(x,y)=\varphi_\tau(x-\beta y)\,\varphi_{\sigma_y}(y),\qquad\tau=\sigma_x\sqrt{1-\rho^2}.\qquad(6.1)\]</p>
 <div class="box thm" id="x6-40"><span class="hd">定理 6.40<span class="ttl">（線性分解）</span></span>設 \((X,Y)\) 為零平均二元常態，\(\beta=\rho\sigma_x/\sigma_y\)，令 \(R=X-\beta Y\)。則
 (a) \(Y\sim N(0,\sigma_y^2)\)，\(R\sim N\big(0,\sigma_x^2(1-\rho^2)\big)\)；(b) \(R\) 與 \(Y\) 獨立。
 因此 \(X=\beta Y+R\)：\(X\) 等於 \(Y\) 的一個線性函數，加上一個與 \(Y\) 獨立的常態誤差。</div>
-<div class="proof"><span class="hd">證明.</span> 由單元 4 命題 4.9，\(R\) 是隨機變數。對 \(r,y\in\R\)，事件 \(\{R\le r,Y\le y\}\) 對應平面上由兩條直線圍成的區域 \(\{(x,t):x-\beta t\le r,\ t\le y\}\)。由單元 5 引用結果 5.25 與 Fubini 定理，
+<div class="proof"><span class="hd">證明.</span> 由<a class="refx" data-u="u4" data-r="x4-9" href="#u4">單元 4 命題 4.9</a>，\(R\) 是隨機變數。對 \(r,y\in\R\)，事件 \(\{R\le r,Y\le y\}\) 對應平面上由兩條直線圍成的區域 \(\{(x,t):x-\beta t\le r,\ t\le y\}\)。由<a class="refx" data-u="u5" data-r="x5-25" href="#u5">單元 5 引用結果 5.25</a> 與 Fubini 定理，
 \[\P(R\le r,Y\le y)=\int_{-\infty}^y\!\!\int_{-\infty}^{r+\beta t}f(x,t)\,dx\,dt=\int_{-\infty}^y\!\!\int_{-\infty}^rf(u+\beta t,t)\,du\,dt,\]
 其中內層積分代換 \(x=u+\beta t\)。由式 (6.1)，\(f(u+\beta t,t)=\varphi_\tau(u)\varphi_{\sigma_y}(t)\)，故
 \[\P(R\le r,Y\le y)=\int_{-\infty}^r\varphi_\tau(u)\,du\cdot\int_{-\infty}^y\varphi_{\sigma_y}(t)\,dt.\]
-令 \(r\to\infty\)（機率的連續性，與單元 5 定理 5.26 相同），並用 \(\int\varphi_\tau=1\)（單元 5 定理 5.20 加上代換），得 \(F_Y(y)=\int_{-\infty}^y\varphi_{\sigma_y}\)，即 \(Y\sim N(0,\sigma_y^2)\)。同理令 \(y\to\infty\) 得 \(R\sim N(0,\tau^2)\)；兩者都令趨於無窮則得 \(\iint f=1\)。於是 \(F_{R,Y}(r,y)=F_R(r)F_Y(y)\)，由單元 5 定理 5.34，\(R\) 與 \(Y\) 獨立。</div>
+令 \(r\to\infty\)（機率的連續性，與<a class="refx" data-u="u5" data-r="x5-26" href="#u5">單元 5 定理 5.26</a> 相同），並用 \(\int\varphi_\tau=1\)（<a class="refx" data-u="u5" data-r="x5-20" href="#u5">單元 5 定理 5.20</a> 加上代換），得 \(F_Y(y)=\int_{-\infty}^y\varphi_{\sigma_y}\)，即 \(Y\sim N(0,\sigma_y^2)\)。同理令 \(y\to\infty\) 得 \(R\sim N(0,\tau^2)\)；兩者都令趨於無窮則得 \(\iint f=1\)。於是 \(F_{R,Y}(r,y)=F_R(r)F_Y(y)\)，由<a class="refx" data-u="u5" data-r="x5-34" href="#u5">單元 5 定理 5.34</a>，\(R\) 與 \(Y\) 獨立。</div>
 <div class="box thm" id="x6-41"><span class="hd">系 6.41<span class="ttl">（參數的意義）</span></span>若 \((X,Y)\) 為零平均二元常態，則 \(X\sim N(0,\sigma_x^2)\)、\(Y\sim N(0,\sigma_y^2)\)，且 \(\cov(X,Y)=\rho\sigma_x\sigma_y\)。因此 \(\sigma_x,\sigma_y\) 是標準差，\(\rho=\rho(X,Y)\) 是相關係數。</div>
-<div class="proof"><span class="hd">證明.</span> \(X=\beta Y+R\)，其中 \(\beta Y\sim N(0,\beta^2\sigma_y^2)\)（例 6.3；\(\beta=0\) 時為常數 0）與 \(R\) 獨立（單元 4 定理 4.41）。由系 6.30，\(X\) 為常態，變異數 \(\beta^2\sigma_y^2+\sigma_x^2(1-\rho^2)=\rho^2\sigma_x^2+\sigma_x^2-\rho^2\sigma_x^2=\sigma_x^2\)。又由定理 6.10，\(\cov(X,Y)=\beta\var(Y)+\cov(R,Y)=\beta\sigma_y^2+0=\rho\sigma_x\sigma_y\)。</div>
+<div class="proof"><span class="hd">證明.</span> \(X=\beta Y+R\)，其中 \(\beta Y\sim N(0,\beta^2\sigma_y^2)\)（<a class="refx" data-r="x6-3" href="#u6">例 6.3</a>；\(\beta=0\) 時為常數 0）與 \(R\) 獨立（<a class="refx" data-u="u4" data-r="x4-41" href="#u4">單元 4 定理 4.41</a>）。由<a class="refx" data-r="x6-30" href="#u6">系 6.30</a>，\(X\) 為常態，變異數 \(\beta^2\sigma_y^2+\sigma_x^2(1-\rho^2)=\rho^2\sigma_x^2+\sigma_x^2-\rho^2\sigma_x^2=\sigma_x^2\)。又由<a class="refx" data-r="x6-10" href="#u6">定理 6.10</a>，\(\cov(X,Y)=\beta\var(Y)+\cov(R,Y)=\beta\sigma_y^2+0=\rho\sigma_x\sigma_y\)。</div>
 <div class="box thm" id="x6-42"><span class="hd">系 6.42<span class="ttl">（條件分布）</span></span>對每個 \(y\)，給定 \(Y=y\)，\(X\) 的條件密度是 \(N\big(\beta y,\sigma_x^2(1-\rho^2)\big)\) 的密度。因此
 \[\E[X\mid Y]=\rho\frac{\sigma_x}{\sigma_y}Y,\qquad \var(X\mid Y)=\sigma_x^2(1-\rho^2).\]</div>
-<div class="proof"><span class="hd">證明.</span> 由單元 5 定義 5.29、式 (6.1) 與 \(f_Y=\varphi_{\sigma_y}\)，\(f_{X\mid Y}(x\mid y)=\varphi_\tau(x-\beta y)\varphi_{\sigma_y}(y)/\varphi_{\sigma_y}(y)=\varphi_\tau(x-\beta y)\)。</div>
+<div class="proof"><span class="hd">證明.</span> 由<a class="refx" data-u="u5" data-r="x5-29" href="#u5">單元 5 定義 5.29</a>、式 (6.1) 與 \(f_Y=\varphi_{\sigma_y}\)，\(f_{X\mid Y}(x\mid y)=\varphi_\tau(x-\beta y)\varphi_{\sigma_y}(y)/\varphi_{\sigma_y}(y)=\varphi_\tau(x-\beta y)\)。</div>
 <p>條件變異數與 \(y\) 無關。\(|\rho|\) 越接近 1，觀察 \(Y\) 之後剩下的不確定性 \(\sigma_x^2(1-\rho^2)\) 越小；\(\rho=0\) 時觀察 \(Y\) 完全不減少 \(X\) 的不確定性。</p>
 <div class="box thm" id="x6-43"><span class="hd">系 6.43<span class="ttl">（最佳預測是線性的）</span></span>在所有「\(Y\) 的函數」中，均方誤差最小的預測是 \(\E[X\mid Y]=\beta Y\)，最小均方誤差為 \(\sigma_x^2(1-\rho^2)\)。預測誤差 \(X-\E[X\mid Y]=R\) 不只與 \(Y\) 不相關，而且與 \(Y\) 獨立。</div>
-<div class="proof"><span class="hd">證明.</span> 系 6.21、系 6.42 與定理 6.40；\(\E[R^2]=\var R=\sigma_x^2(1-\rho^2)\)。</div>
-<p>一般而言 \(\E[X\mid Y]\) 是 \(Y\) 的非線性函數，系 6.22 也只保證誤差與預測不相關。最佳預測恰好是線性、誤差恰好獨立，是二元常態特有的性質；這也是線性估計理論（B&amp;T 第 8 章）在常態模型中最有效的原因。</p>
-<div class="box ex" id="x6-44"><span class="hd">例 6.44<span class="ttl">（回到貫穿問題：回歸平均）</span></span>把期中考與期末考成績各自標準化（減去平均、除以標準差），記為 \(Y\) 與 \(X\)，並採用建模假設：\((X,Y)\) 是零平均、\(\sigma_x=\sigma_y=1\)、相關係數 \(\rho\) 的二元常態，\(0\lt \rho\lt 1\)。由系 6.42，
+<div class="proof"><span class="hd">證明.</span> <a class="refx" data-r="x6-21" href="#u6">系 6.21</a>、<a class="refx" data-r="x6-42" href="#u6">系 6.42</a> 與<a class="refx" data-r="x6-40" href="#u6">定理 6.40</a>；\(\E[R^2]=\var R=\sigma_x^2(1-\rho^2)\)。</div>
+<p>一般而言 \(\E[X\mid Y]\) 是 \(Y\) 的非線性函數，<a class="refx" data-r="x6-22" href="#u6">系 6.22</a> 也只保證誤差與預測不相關。最佳預測恰好是線性、誤差恰好獨立，是二元常態特有的性質；這也是線性估計理論（B&amp;T 第 8 章）在常態模型中最有效的原因。</p>
+<div class="box ex" id="x6-44"><span class="hd">例 6.44<span class="ttl">（回到貫穿問題：回歸平均）</span></span>把期中考與期末考成績各自標準化（減去平均、除以標準差），記為 \(Y\) 與 \(X\)，並採用建模假設：\((X,Y)\) 是零平均、\(\sigma_x=\sigma_y=1\)、相關係數 \(\rho\) 的二元常態，\(0\lt \rho\lt 1\)。由<a class="refx" data-r="x6-42" href="#u6">系 6.42</a>，
 \[\E[X\mid Y=y]=\rho y,\qquad |\rho y|\lt |y|\quad(y\ne0).\]
 期中考高於平均 \(y\) 個標準差的人，期末考的最佳預測只高於平均 \(\rho y\) 個標準差：比 \(y\) 更接近平均。這就是 Galton 比較父母（取雙親的平均身高）與成年子女的身高時注意到的<b>回歸平均</b>（regression to the mean），也是「回歸」一詞的由來。
 <p>它不需要任何心理或因果的解釋：只要兩次成績的相關係數嚴格小於 1，就必然發生。直觀上，期中考的高分一部分來自能力、一部分來自運氣（\(X=\rho Y+R\) 中的 \(R\) 與 \(Y\) 獨立），而運氣不會延續。注意這是「平均而言」的敘述：給定 \(Y=y\)，\(X\) 的條件分布是 \(N(\rho y,1-\rho^2)\)，個別學生仍可能進步。</p></div>
-<div class="tbox warn"><div class="tt">回歸謬誤：把回歸平均當成因果</div><div class="tb"><p>「上次表現特別差的病人，服藥後平均改善了，所以藥有效」——即使藥完全無效，回歸平均也會讓特別差的那一群下次平均變好。「被罵之後表現變好、被誇之後表現變差」也是同樣的現象。要判斷介入是否有效，必須和沒有接受介入的對照組比較；只看「極端者的下一次」，看到的可能只是例 6.44 的數學。</p></div></div>
+<div class="tbox warn"><div class="tt">回歸謬誤：把回歸平均當成因果</div><div class="tb"><p>「上次表現特別差的病人，服藥後平均改善了，所以藥有效」——即使藥完全無效，回歸平均也會讓特別差的那一群下次平均變好。「被罵之後表現變好、被誇之後表現變差」也是同樣的現象。要判斷介入是否有效，必須和沒有接受介入的對照組比較；只看「極端者的下一次」，看到的可能只是<a class="refx" data-r="x6-44" href="#u6">例 6.44</a> 的數學。</p></div></div>
 <div class="box thm" id="x6-45"><span class="hd">定理 6.45<span class="ttl">（二元常態：不相關當且僅當獨立）</span></span>若 \((X,Y)\) 為二元常態，則 \(X,Y\) 獨立當且僅當 \(\cov(X,Y)=0\)（即 \(\rho=0\)）。</div>
-<div class="proof"><span class="hd">證明.</span> 可設平均為零（平移不影響獨立性與共變異數）。若 \(\rho=0\)，則 \(f(x,y)=\varphi_{\sigma_x}(x)\varphi_{\sigma_y}(y)=f_X(x)f_Y(y)\)（系 6.41），由單元 5 定理 5.36(b) 獨立。反之，獨立蘊含 \(\cov(X,Y)=0\)（定理 6.10(d)），由系 6.41，\(\rho=0\)。</div>
+<div class="proof"><span class="hd">證明.</span> 可設平均為零（平移不影響獨立性與共變異數）。若 \(\rho=0\)，則 \(f(x,y)=\varphi_{\sigma_x}(x)\varphi_{\sigma_y}(y)=f_X(x)f_Y(y)\)（<a class="refx" data-r="x6-41" href="#u6">系 6.41</a>），由<a class="refx" data-u="u5" data-r="x5-36" href="#u5">單元 5 定理 5.36</a>(b) 獨立。反之，獨立蘊含 \(\cov(X,Y)=0\)（<a class="refx" data-r="x6-10" href="#u6">定理 6.10</a>(d)），由<a class="refx" data-r="x6-41" href="#u6">系 6.41</a>，\(\rho=0\)。</div>
 <div class="box note" id="x6-46"><span class="hd">注意 6.46<span class="ttl">（「各自是常態」不等於「二元常態」）</span></span>設 \(X\sim N(0,1)\)，\(S\) 與 \(X\) 獨立且 \(\P(S=1)=\P(S=-1)=\frac12\)，令 \(Y=SX\)。
 <ul><li>\(Y\sim N(0,1)\)：由全機率定理與常態的對稱性，\(\P(Y\le y)=\frac12\P(X\le y)+\frac12\P(-X\le y)=\Phi(y)\)。</li>
 <li>\(\cov(X,Y)=\E[SX^2]=\E[S]\E[X^2]=0\)。</li>
 <li>但 \(X,Y\) 不獨立：\(|Y|=|X|\)，所以 \(\P(|X|\le1,|Y|\gt 1)=0\)，而 \(\P(|X|\le1)\P(|Y|\gt 1)\gt 0\)。</li></ul>
-由定理 6.45，\((X,Y)\) 不可能是二元常態，儘管 \(X\) 與 \(Y\) 各自都是標準常態。另一個看法：\(X+Y=(1+S)X\) 以機率 \(\frac12\) 等於 0，不是常態；而二元常態的線性組合必為常態（命題 6.47）。</div>
+由<a class="refx" data-r="x6-45" href="#u6">定理 6.45</a>，\((X,Y)\) 不可能是二元常態，儘管 \(X\) 與 \(Y\) 各自都是標準常態。另一個看法：\(X+Y=(1+S)X\) 以機率 \(\frac12\) 等於 0，不是常態；而二元常態的線性組合必為常態（<a class="refx" data-r="x6-47" href="#u6">命題 6.47</a>）。</div>
 <div class="box thm" id="x6-47"><span class="hd">命題 6.47<span class="ttl">（線性組合）</span></span>若 \((X,Y)\) 為平均 \((\mu_x,\mu_y)\) 的二元常態，則對所有 \((a,b)\ne(0,0)\)，
 \[aX+bY\sim N\big(a\mu_x+b\mu_y,\ a^2\sigma_x^2+2ab\rho\sigma_x\sigma_y+b^2\sigma_y^2\big).\]</div>
-<div class="proof"><span class="hd">證明.</span> 設平均為零。\(aX+bY=(a\beta+b)Y+aR\)，右邊兩項獨立（單元 4 定理 4.41），各自為常態或常數 0，且不全為常數 0（否則 \(a=0\) 且 \(b=0\)）。由系 6.30，\(aX+bY\) 為常態；其變異數由定理 6.10(c) 與系 6.41 計算：\(\var(aX+bY)=a^2\var X+b^2\var Y+2ab\cov(X,Y)\)。最後加回平均。</div>
+<div class="proof"><span class="hd">證明.</span> 設平均為零。\(aX+bY=(a\beta+b)Y+aR\)，右邊兩項獨立（<a class="refx" data-u="u4" data-r="x4-41" href="#u4">單元 4 定理 4.41</a>），各自為常態或常數 0，且不全為常數 0（否則 \(a=0\) 且 \(b=0\)）。由<a class="refx" data-r="x6-30" href="#u6">系 6.30</a>，\(aX+bY\) 為常態；其變異數由<a class="refx" data-r="x6-10" href="#u6">定理 6.10</a>(c) 與<a class="refx" data-r="x6-41" href="#u6">系 6.41</a> 計算：\(\var(aX+bY)=a^2\var X+b^2\var Y+2ab\cov(X,Y)\)。最後加回平均。</div>
 <div class="box def" id="x6-48"><span class="hd">定義 6.48<span class="ttl">（聯合常態）</span></span>同一機率空間上的隨機變數 \(X,Y\) 稱為<b>聯合常態</b>（jointly Gaussian），若對所有 \(a,b\in\R\)，\(aX+bY\) 是常態隨機變數或常數。</div>
-<p>命題 6.47 說明二元常態一定是聯合常態；注意 6.46 的 \((X,SX)\) 則不是。反方向需要引用：</p>
-<div class="box cite" id="x6-49"><span class="src">〔多元轉換的唯一性；見 [Dur19]〕</span><span class="hd">引用結果 6.49<span class="ttl">（聯合常態的密度）</span></span>若 \(X,Y\) 聯合常態，標準差 \(\sigma_x,\sigma_y\gt 0\)，相關係數 \(|\rho|\lt 1\)，則 \((X,Y)\) 是定義 6.37 意義下的二元常態（參數為 \(\sigma_x,\sigma_y,\rho\)）。</div>
-<div class="box note" id="x6-50"><span class="hd">附註 6.50<span class="ttl">（退化情形 \(|\rho|=1\)）</span></span>若 \(X,Y\) 聯合常態且 \(|\rho(X,Y)|=1\)，由系 6.15，\(Y-\E Y=c(X-\E X)\) 以機率 1 成立，\((X,Y)\) 落在一條直線 \(L\) 上。此時 \((X,Y)\) 沒有聯合密度：若有，由單元 5 引用結果 5.25，\(\P((X,Y)\in L)=\iint_Lf=0\)（直線的面積為零），與 \(\P((X,Y)\in L)=1\) 矛盾。聯合常態的定義 6.48 卻仍然適用，這是它比密度定義更一般的地方。</div>
+<p><a class="refx" data-r="x6-47" href="#u6">命題 6.47</a> 說明二元常態一定是聯合常態；<a class="refx" data-r="x6-46" href="#u6">注意 6.46</a> 的 \((X,SX)\) 則不是。反方向需要引用：</p>
+<div class="box cite" id="x6-49"><span class="src">〔多元轉換的唯一性；見 [<a class="refx" data-u="refs" data-r="ref-Dur19" href="#refs">Dur19</a>]〕</span><span class="hd">引用結果 6.49<span class="ttl">（聯合常態的密度）</span></span>若 \(X,Y\) 聯合常態，標準差 \(\sigma_x,\sigma_y\gt 0\)，相關係數 \(|\rho|\lt 1\)，則 \((X,Y)\) 是<a class="refx" data-r="x6-37" href="#u6">定義 6.37</a> 意義下的二元常態（參數為 \(\sigma_x,\sigma_y,\rho\)）。</div>
+<div class="box note" id="x6-50"><span class="hd">附註 6.50<span class="ttl">（退化情形 \(|\rho|=1\)）</span></span>若 \(X,Y\) 聯合常態且 \(|\rho(X,Y)|=1\)，由<a class="refx" data-r="x6-15" href="#u6">系 6.15</a>，\(Y-\E Y=c(X-\E X)\) 以機率 1 成立，\((X,Y)\) 落在一條直線 \(L\) 上。此時 \((X,Y)\) 沒有聯合密度：若有，由<a class="refx" data-u="u5" data-r="x5-25" href="#u5">單元 5 引用結果 5.25</a>，\(\P((X,Y)\in L)=\iint_Lf=0\)（直線的面積為零），與 \(\P((X,Y)\in L)=1\) 矛盾。聯合常態的<a class="refx" data-r="x6-48" href="#u6">定義 6.48</a> 卻仍然適用，這是它比密度定義更一般的地方。</div>
 <div class="box thm" id="x6-51"><span class="hd">命題 6.51<span class="ttl">（二元轉換）</span></span>若 \((X,Y)\) 為零平均二元常態，則對所有 \(s,t\in\R\)，
 \[M_{X,Y}(s,t)=\E\big[e^{sX+tY}\big]=\exp\Big(\tfrac12\big(\sigma_x^2s^2+2\rho\sigma_x\sigma_yst+\sigma_y^2t^2\big)\Big).\]</div>
-<div class="proof"><span class="hd">證明.</span> 由命題 6.47，\(sX+tY\sim N(0,v)\)，\(v=\sigma_x^2s^2+2\rho\sigma_x\sigma_yst+\sigma_y^2t^2\)（\(s=t=0\) 時兩邊都是 1）。由例 6.25(v)，\(\E[e^{1\cdot(sX+tY)}]=e^{v/2}\)。</div>
+<div class="proof"><span class="hd">證明.</span> 由<a class="refx" data-r="x6-47" href="#u6">命題 6.47</a>，\(sX+tY\sim N(0,v)\)，\(v=\sigma_x^2s^2+2\rho\sigma_x\sigma_yst+\sigma_y^2t^2\)（\(s=t=0\) 時兩邊都是 1）。由<a class="refx" data-r="x6-25" href="#u6">例 6.25</a>(v)，\(\E[e^{1\cdot(sX+tY)}]=e^{v/2}\)。</div>
 <div class="box cite" id="x6-52"><span class="src">〔分析：多元 Laplace／Fourier 轉換的唯一性〕</span><span class="hd">引用結果 6.52<span class="ttl">（多元轉換決定聯合分布）</span></span>若 \(M_{X,Y}(s,t)=M_{X',Y'}(s,t)\lt \infty\) 對 \((0,0)\) 附近所有 \((s,t)\) 成立，則 \((X,Y)\) 與 \((X',Y')\) 有相同的聯合分布。</div>
 <p>這就是「轉換觀點」：聯合常態由平均與共變異數矩陣完全決定，而且這個描述在 \(|\rho|=1\) 的退化情形依然有效。\(d\) 維的情形（共變異數矩陣 \(\Sigma\)、密度 \(\propto\exp(-\frac12x^\top\Sigma^{-1}x)\)）留待延伸閱讀。</p>
 <div class="tbl-wrap"><table>
@@ -197,18 +197,18 @@
 <tr><td>條件分布</td><td>\(X\mid Y=y\sim N\big(\rho\frac{\sigma_x}{\sigma_y}y,\ \sigma_x^2(1-\rho^2)\big)\)</td></tr>
 <tr><td>分解</td><td>\(X=\rho\frac{\sigma_x}{\sigma_y}Y+R\)，\(R\sim N(0,\sigma_x^2(1-\rho^2))\) 與 \(Y\) 獨立</td></tr>
 <tr><td>獨立性</td><td>\(X,Y\) 獨立 \(\iff\rho=0\)（對一般隨機變數不成立）</td></tr></table></div>
-<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb"><p>二元常態的所有性質都來自一個配方引理：它把聯合密度拆成「\(Y\) 的密度」乘上「\(X-\beta Y\) 的密度」，於是 \(X=\beta Y+R\)，\(R\) 與 \(Y\) 獨立。邊際分布、相關係數、條件分布、最佳預測、「不相關即獨立」都是這個分解的直接推論。但這些好性質屬於「二元常態」這個聯合分布，不屬於「各自是常態」的兩個隨機變數（注意 6.46）。</p></div></div>
+<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb"><p>二元常態的所有性質都來自一個配方引理：它把聯合密度拆成「\(Y\) 的密度」乘上「\(X-\beta Y\) 的密度」，於是 \(X=\beta Y+R\)，\(R\) 與 \(Y\) 獨立。邊際分布、相關係數、條件分布、最佳預測、「不相關即獨立」都是這個分解的直接推論。但這些好性質屬於「二元常態」這個聯合分布，不屬於「各自是常態」的兩個隨機變數（<a class="refx" data-r="x6-46" href="#u6">注意 6.46</a>）。</p></div></div>
 
 <h2 id="s6-7"><span class="num">6.7</span>本單元小結：哪些是定義、方法、定理與引用？</h2>
 <div class="tbl-wrap"><table>
 <tr><th>層次</th><th>本單元的內容</th></tr>
-<tr><td><span class="tag def">定義</span></td><td>共變異數、相關係數；\(\E[X\mid Y]\) 與 \(\var(X\mid Y)\)（定義 6.17）；轉換（定義 6.24）；二元常態（定義 6.37）；聯合常態（定義 6.48）</td></tr>
-<tr><td><span class="tag method">方法</span></td><td>CDF 法（方法 6.1）</td></tr>
+<tr><td><span class="tag def">定義</span></td><td>共變異數、相關係數；\(\E[X\mid Y]\) 與 \(\var(X\mid Y)\)（<a class="refx" data-r="x6-17" href="#u6">定義 6.17</a>）；轉換（<a class="refx" data-r="x6-24" href="#u6">定義 6.24</a>）；二元常態（<a class="refx" data-r="x6-37" href="#u6">定義 6.37</a>）；聯合常態（<a class="refx" data-r="x6-48" href="#u6">定義 6.48</a>）</td></tr>
+<tr><td><span class="tag method">方法</span></td><td>CDF 法（<a class="refx" data-r="x6-1" href="#u6">方法 6.1</a>）</td></tr>
 <tr><td><span class="tag thm">由前面推出</span></td><td>線性與單調變換、卷積；共變異數性質、Cauchy–Schwarz；重複期望值、正交性與最佳預測、全變異數；轉換的基本性質；隨機和公式；二元常態的配方引理、線性分解、邊際與條件分布、不相關即獨立、線性組合</td></tr>
-<tr><td><span class="tag model">建模假設</span></td><td>隨機和（建模假設 6.32）；貫穿問題中「兩次成績為二元常態」</td></tr>
+<tr><td><span class="tag model">建模假設</span></td><td>隨機和（<a class="refx" data-r="x6-32" href="#u6">建模假設 6.32</a>）；貫穿問題中「兩次成績為二元常態」</td></tr>
 <tr><td><span class="tag cite">引用結果</span></td><td>由轉換求動差（6.27）；轉換決定分布（6.28）；分組（6.33）；聯合常態的密度（6.49）；多元轉換決定聯合分布（6.52）</td></tr></table></div>
-<p>回到貫穿問題：期中考特別好的人，期末考平均而言會往平均靠近，這不需要「驕傲鬆懈」的解釋。在二元常態模型中，最佳預測 \(\E[X\mid Y]=\rho Y\) 的係數 \(|\rho|\lt 1\)，回歸平均是它的直接推論；更一般地，只要相關係數嚴格小於 1，最佳線性預測就有同樣的性質（習題 A6）。數學給出的是「平均而言」的結論；要說某個介入（獎勵、責備、服藥）造成了改變，需要對照組。</p>
-<p><b>下一步</b>　單元 7 處理「很多個獨立隨機變數」的長期行為。Markov 與 Chebyshev 不等式（本單元引理 6.12 的論證）給出弱大數法則；單元 3 的 Borel–Cantelli 引理給出強大數法則；轉換與常態分布則是中央極限定理的主角。</p>
+<p>回到貫穿問題：期中考特別好的人，期末考平均而言會往平均靠近，這不需要「驕傲鬆懈」的解釋。在二元常態模型中，最佳預測 \(\E[X\mid Y]=\rho Y\) 的係數 \(|\rho|\lt 1\)，回歸平均是它的直接推論；更一般地，只要相關係數嚴格小於 1，最佳線性預測就有同樣的性質（<a class="refx" data-r="e6-6" href="#u6">習題 A6</a>）。數學給出的是「平均而言」的結論；要說某個介入（獎勵、責備、服藥）造成了改變，需要對照組。</p>
+<p><b>下一步</b>　<a class="refx" data-u="u7" href="#u7">單元 7</a> 處理「很多個獨立隨機變數」的長期行為。Markov 與 Chebyshev 不等式（本單元<a class="refx" data-r="x6-12" href="#u6">引理 6.12</a> 的論證）給出弱大數法則；<a class="refx" data-u="u3" href="#u3">單元 3</a> 的 Borel–Cantelli 引理給出強大數法則；轉換與常態分布則是中央極限定理的主角。</p>
 
 <h2 id="s6-8"><span class="num">6.8</span>習題</h2>
 <p>本單元的習題都是 A 類，練習衍生分布、條件期望值、轉換與二元常態的定義與基本計算。建議先遮住詳解，自己寫出理由再對照。標有〔選作〕的題目可以先跳過。</p>
@@ -217,32 +217,32 @@
 判斷下列敘述是否正確，並各用一兩句話說明理由（錯誤的請舉反例）。所有隨機變數都有有限的二階動差。
 <p>(a) 若 \(\cov(X,Y)=0\)，則 \(X,Y\) 獨立。<br>(b) 若 \(X\) 與 \(Y\) 都是常態隨機變數，則 \(X+Y\) 是常態隨機變數。<br>(c) \(\E\big[\E[X\mid Y]\big]=\E[X]\)。<br>(d) \(\E\big[\var(X\mid Y)\big]\le\var(X)\)。<br>(e) 若 \(M_X(s)=M_Y(s)\lt \infty\) 對所有 \(|s|\lt 1\)，則 \(X,Y\) 同分布。<br>(f) 若 \(X,Y\) 獨立且都是 Exp(\(\lambda\))，則 \(X+Y\sim\mathrm{Exp}(2\lambda)\)。</p></div>
 <details class="sol"><summary>詳解｜好性質都附帶條件：獨立、二元常態、轉換在 0 附近有限</summary>
-<p>(a) 錯。§6.2 的「不相關但不獨立」例子；注意 6.46 的 \((X,SX)\) 也是。只有在二元常態之下才等價（定理 6.45）。</p>
-<p>(b) 錯。注意 6.46：\(X+SX\) 以機率 \(\frac12\) 為 0。若 \(X,Y\) 獨立或為二元常態則正確（系 6.30、命題 6.47）。</p>
-<p>(c) 對。重複期望值定律（定理 6.19）。</p>
+<p>(a) 錯。<a class="refx" data-r="s6-2" href="#u6">§6.2</a> 的「不相關但不獨立」例子；<a class="refx" data-r="x6-46" href="#u6">注意 6.46</a> 的 \((X,SX)\) 也是。只有在二元常態之下才等價（<a class="refx" data-r="x6-45" href="#u6">定理 6.45</a>）。</p>
+<p>(b) 錯。<a class="refx" data-r="x6-46" href="#u6">注意 6.46</a>：\(X+SX\) 以機率 \(\frac12\) 為 0。若 \(X,Y\) 獨立或為二元常態則正確（<a class="refx" data-r="x6-30" href="#u6">系 6.30</a>、<a class="refx" data-r="x6-47" href="#u6">命題 6.47</a>）。</p>
+<p>(c) 對。重複期望值定律（<a class="refx" data-r="x6-19" href="#u6">定理 6.19</a>）。</p>
 <p>(d) 對。由全變異數定律，差值是 \(\var(\E[X\mid Y])\ge0\)。</p>
-<p>(e) 對。引用結果 6.28。</p>
-<p>(f) 錯。由卷積，\(X+Y\) 的密度是 \(\lambda^2ze^{-\lambda z}\)（例 6.8(ii)）；而 Exp(\(2\lambda\)) 的密度在 \(z=0\) 處為 \(2\lambda\ne0\)。也可比較轉換：\(\big(\frac\lambda{\lambda-s}\big)^2\ne\frac{2\lambda}{2\lambda-s}\)。</p></details>
+<p>(e) 對。<a class="refx" data-r="x6-28" href="#u6">引用結果 6.28</a>。</p>
+<p>(f) 錯。由卷積，\(X+Y\) 的密度是 \(\lambda^2ze^{-\lambda z}\)（<a class="refx" data-r="x6-8" href="#u6">例 6.8</a>(ii)）；而 Exp(\(2\lambda\)) 的密度在 \(z=0\) 處為 \(2\lambda\ne0\)。也可比較轉換：\(\big(\frac\lambda{\lambda-s}\big)^2\ne\frac{2\lambda}{2\lambda-s}\)。</p></details>
 
 <div class="exercise" id="e6-2"><div class="hd">習題 A2：衍生分布</div>
 <p>(a) 設 \(X\sim\mathrm{Unif}[0,1]\)。求 \(Y=-\ln X\) 的密度，並指出它是哪個分布。<br>(b) 設 \(X\sim\mathrm{Exp}(1)\)。求 \(W=\sqrt X\) 的密度。<br>(c) 設 \(Z\sim N(0,1)\)。求 \(|Z|\) 的密度。</p></div>
 <details class="sol"><summary>詳解｜單調時用 \(f_X(h(y))|h'(y)|\)；不單調時回到 CDF</summary>
-<p>(a) \(g(x)=-\ln x\) 在 \((0,1)\) 上嚴格遞減，值域 \((0,\infty)\)，反函數 \(h(y)=e^{-y}\)，\(|h'(y)|=e^{-y}\)。由定理 6.4，\(f_Y(y)=1\cdot e^{-y}\)（\(y\gt 0\)），即 \(Y\sim\mathrm{Exp}(1)\)。這也是單元 5 習題 A3 逆變換的另一種看法。</p>
+<p>(a) \(g(x)=-\ln x\) 在 \((0,1)\) 上嚴格遞減，值域 \((0,\infty)\)，反函數 \(h(y)=e^{-y}\)，\(|h'(y)|=e^{-y}\)。由<a class="refx" data-r="x6-4" href="#u6">定理 6.4</a>，\(f_Y(y)=1\cdot e^{-y}\)（\(y\gt 0\)），即 \(Y\sim\mathrm{Exp}(1)\)。這也是<a class="refx" data-u="u5" data-r="e5-3" href="#u5">單元 5 習題 A3</a> 逆變換的另一種看法。</p>
 <p>(b) \(g(x)=\sqrt x\) 在 \((0,\infty)\) 上嚴格遞增，\(h(w)=w^2\)，\(h'(w)=2w\)。故 \(f_W(w)=e^{-w^2}\cdot2w\)（\(w\gt 0\)）。</p>
 <p>(c) \(g(z)=|z|\) 不單調，用 CDF 法：對 \(y\gt 0\)，\(F_{|Z|}(y)=\P(-y\le Z\le y)=2\Phi(y)-1\)，微分得 \(f_{|Z|}(y)=2\varphi(y)=\sqrt{2/\pi}\,e^{-y^2/2}\)（\(y\gt 0\)）。</p></details>
 
 <div class="exercise" id="e6-3"><div class="hd">習題 A3：一天的營業額</div>
-某店一天的顧客數 \(N\sim\mathrm{Poisson}(20)\)，每位顧客的消費 \(X_i\) i.i.d.，平均 100 元、標準差 30 元，且顧客數與各人消費互相獨立（建模假設 6.32）。令 \(Y\) 為一天的營業額。
+某店一天的顧客數 \(N\sim\mathrm{Poisson}(20)\)，每位顧客的消費 \(X_i\) i.i.d.，平均 100 元、標準差 30 元，且顧客數與各人消費互相獨立（<a class="refx" data-r="x6-32" href="#u6">建模假設 6.32</a>）。令 \(Y\) 為一天的營業額。
 <p>(a) 求 \(\E[Y]\) 與 \(\var(Y)\)。<br>(b) 在全變異數定律 \(\var(Y)=\E[\var(Y\mid N)]+\var(\E[Y\mid N])\) 中，兩項各是多少？哪一個來源的不確定性比較大？</p></div>
 <details class="sol"><summary>詳解｜顧客數的變動，比每人消費的變動更影響營業額</summary>
-<p>(a) 由定理 6.34，\(\E[Y]=\E[N]\E[X]=20\times100=2000\)；\(\var(Y)=\E[N]\var(X)+(\E X)^2\var(N)=20\times900+10000\times20=218000\)，標準差約 467 元。</p>
+<p>(a) 由<a class="refx" data-r="x6-34" href="#u6">定理 6.34</a>，\(\E[Y]=\E[N]\E[X]=20\times100=2000\)；\(\var(Y)=\E[N]\var(X)+(\E X)^2\var(N)=20\times900+10000\times20=218000\)，標準差約 467 元。</p>
 <p>(b) \(\E[\var(Y\mid N)]=\E[N]\var X=18000\)，\(\var(\E[Y\mid N])=\var(100N)=200000\)。後者大得多：營業額的不確定性主要來自「今天來幾個人」，而不是「每個人花多少」。</p></details>
 
 <div class="exercise" id="e6-4"><div class="hd">習題 A4：期中考與期末考</div>
-沿用例 6.44：標準化成績 \((X,Y)\) 為零平均二元常態，\(\sigma_x=\sigma_y=1\)，\(\rho=0.6\)。某生期中考 \(Y=2\)（高於平均兩個標準差）。
+沿用<a class="refx" data-r="x6-44" href="#u6">例 6.44</a>：標準化成績 \((X,Y)\) 為零平均二元常態，\(\sigma_x=\sigma_y=1\)，\(\rho=0.6\)。某生期中考 \(Y=2\)（高於平均兩個標準差）。
 <p>(a) 求他期末考成績的最佳預測與條件變異數。(b) 求 \(\P(X\gt 1\mid Y=2)\)。(c) 求 \(\P(X\lt Y\mid Y=2)\)，也就是期末考「相對退步」的機率。</p></div>
 <details class="sol"><summary>詳解｜高分者大多相對退步，但仍有不小的機會維持高分</summary>
-<p>(a) 由系 6.42，給定 \(Y=2\)，\(X\sim N(1.2,0.64)\)。最佳預測 1.2，條件標準差 0.8。</p>
+<p>(a) 由<a class="refx" data-r="x6-42" href="#u6">系 6.42</a>，給定 \(Y=2\)，\(X\sim N(1.2,0.64)\)。最佳預測 1.2，條件標準差 0.8。</p>
 <p>(b) \(\P(X\gt 1\mid Y=2)=\P\big(Z\gt \frac{1-1.2}{0.8}\big)=\P(Z\gt -0.25)\approx0.599\)。</p>
 <p>(c) \(\P(X\lt 2\mid Y=2)=\P\big(Z\lt \frac{2-1.2}{0.8}\big)=\Phi(1)\approx0.841\)。約 84% 的機率相對退步；但由 (b)，仍有約 60% 的機率期末考高於平均一個標準差以上。回歸平均描述的是條件分布的中心，不是每個人的命運。</p></details>
 
@@ -250,16 +250,16 @@
 把下列各項歸入「定義」「方法」「由前面推出的定理」「建模假設」「引用結果」之一，並各用一句話說明。
 <p>(i) 求 \(g(X)\) 的分布時，先寫出 \(F_{g(X)}(y)=\P(g(X)\le y)\) 再微分。<br>(ii) \(\E[X\mid Y]\) 是所有 \(Y\) 的函數中均方誤差最小的預測。<br>(iii) 若 \(M_X=M_Y\) 在 0 的某個鄰域內有限且相等，則 \(X,Y\) 同分布。<br>(iv) 一天的顧客數與每位顧客的消費互相獨立。<br>(v) 二元常態的 \(X,Y\) 獨立當且僅當不相關。<br>(vi) 二元常態密度公式中的 \(\rho\) 等於 \(X,Y\) 的相關係數。<br>(vii) \(X,Y\) 聯合常態，指所有 \(aX+bY\) 都是常態或常數。<br>(viii) 兩次考試的標準化成績服從二元常態分布。</p></div>
 <details class="sol"><summary>詳解｜\(\rho\) 在定義裡只是參數，它是相關係數這件事要證明</summary>
-<p>(i) 方法（方法 6.1）。(ii) 定理（系 6.21）。(iii) 引用結果（引用結果 6.28）。(iv) 建模假設（建模假設 6.32）。(v) 定理（定理 6.45）。(vi) 定理（系 6.41）；在定義 6.37 中，\(\rho\) 只是密度公式的參數。(vii) 定義（定義 6.48）。(viii) 建模假設；真實成績有上下限，不可能精確是常態，這只是近似。</p></details>
+<p>(i) 方法（<a class="refx" data-r="x6-1" href="#u6">方法 6.1</a>）。(ii) 定理（<a class="refx" data-r="x6-21" href="#u6">系 6.21</a>）。(iii) 引用結果（<a class="refx" data-r="x6-28" href="#u6">引用結果 6.28</a>）。(iv) 建模假設（<a class="refx" data-r="x6-32" href="#u6">建模假設 6.32</a>）。(v) 定理（<a class="refx" data-r="x6-45" href="#u6">定理 6.45</a>）。(vi) 定理（<a class="refx" data-r="x6-41" href="#u6">系 6.41</a>）；在<a class="refx" data-r="x6-37" href="#u6">定義 6.37</a> 中，\(\rho\) 只是密度公式的參數。(vii) 定義（<a class="refx" data-r="x6-48" href="#u6">定義 6.48</a>）。(viii) 建模假設；真實成績有上下限，不可能精確是常態，這只是近似。</p></details>
 
 <div class="exercise optional" id="e6-6"><div class="hd">習題 A6：〔選作〕最佳線性預測與一般的回歸平均</div>
 設 \(X,Y\) 有有限的二階動差，\(\var(Y)\gt 0\)。
-<p>(a) 證明 \(\E[(X-a-bY)^2]\) 在 \(b^*=\cov(X,Y)/\var(Y)\)、\(a^*=\E X-b^*\E Y\) 時最小，最小值為 \(\var(X)(1-\rho^2)\)。<br>(b) 設 \(X,Y\) 已標準化（平均 0、變異數 1）。說明不論 \((X,Y)\) 是否為二元常態，最佳線性預測都是 \(\rho Y\)，並解釋這和例 6.44 的關係。</p></div>
+<p>(a) 證明 \(\E[(X-a-bY)^2]\) 在 \(b^*=\cov(X,Y)/\var(Y)\)、\(a^*=\E X-b^*\E Y\) 時最小，最小值為 \(\var(X)(1-\rho^2)\)。<br>(b) 設 \(X,Y\) 已標準化（平均 0、變異數 1）。說明不論 \((X,Y)\) 是否為二元常態，最佳線性預測都是 \(\rho Y\)，並解釋這和<a class="refx" data-r="x6-44" href="#u6">例 6.44</a> 的關係。</p></div>
 <details class="sol"><summary>詳解｜回歸平均是線性預測的普遍性質；二元常態只是讓它同時成為最佳預測</summary>
 <p>(a) 固定 \(b\)，\(\E[(X-bY-a)^2]\) 是 \(a\) 的二次式，在 \(a=\E[X-bY]\) 時最小，最小值為 \(\var(X-bY)=\var X-2b\cov(X,Y)+b^2\var Y\)。這是 \(b\) 的二次式，在 \(b^*=\cov(X,Y)/\var Y\) 時最小，代入得 \(\var X-\cov(X,Y)^2/\var Y=\var X(1-\rho^2)\)。</p>
-<p>(b) 標準化時 \(b^*=\rho\)、\(a^*=0\)，最佳線性預測是 \(\rho Y\)，且 \(|\rho|\le1\)（系 6.15）；\(|\rho|\lt 1\) 時就有回歸平均。所以回歸平均不是二元常態特有的。二元常態多給的是：\(\rho Y\) 不只是最佳線性預測，而是所有 \(Y\) 的函數中的最佳預測（系 6.43），並且誤差與 \(Y\) 獨立。</p></details>
+<p>(b) 標準化時 \(b^*=\rho\)、\(a^*=0\)，最佳線性預測是 \(\rho Y\)，且 \(|\rho|\le1\)（<a class="refx" data-r="x6-15" href="#u6">系 6.15</a>）；\(|\rho|\lt 1\) 時就有回歸平均。所以回歸平均不是二元常態特有的。二元常態多給的是：\(\rho Y\) 不只是最佳線性預測，而是所有 \(Y\) 的函數中的最佳預測（<a class="refx" data-r="x6-43" href="#u6">系 6.43</a>），並且誤差與 \(Y\) 獨立。</p></details>
 
 <h2 id="s6-src">符號與閱讀來源</h2>
 <p><b>符號</b>　\(\cov\)、\(\rho\) 為共變異數與相關係數；\(\E[X\mid Y]\)、\(\var(X\mid Y)\) 為條件期望值與條件變異數（隨機變數）；\(M_X\) 為轉換，\(M_{X,Y}\) 為二元轉換；\(\varphi_s\) 為 \(N(0,s^2)\) 的密度。B&amp;T 稱 \(M_X\) 為 transform，本講義沿用「轉換」。</p>
-<p><b>與主教科書的對照</b>　[BT08] 第 4 章涵蓋本單元前五節；轉換的唯一性與由轉換求動差，在 B&amp;T 中以敘述給出（推導中交換微分與積分的步驟在註腳帶過），本講義列為引用結果。正交性、最佳預測與全變異數定律在本講義都有證明。二元常態在 B&amp;T 只出現在 Problem 4.28*，本講義放入正文，並以配方引理與線性分解統一推導所有性質。</p>
-<p><b>延伸閱讀</b>　[Gha18] 第 8 章（二元分布）與第 10 章（更多期望值與變異數）例題豐富，第 10 章也以四個性質刻畫二元常態，可與本講義的配方方法對照。[BH19] 第 7、9 章對共變異數、條件期望值與多元常態有很好的處理。特徵函數與多元常態的嚴格理論見 [Dur19] 第 3 章。</p>
+<p><b>與主教科書的對照</b>　[<a class="refx" data-u="refs" data-r="ref-BT08" href="#refs">BT08</a>] 第 4 章涵蓋本單元前五節；轉換的唯一性與由轉換求動差，在 B&amp;T 中以敘述給出（推導中交換微分與積分的步驟在註腳帶過），本講義列為引用結果。正交性、最佳預測與全變異數定律在本講義都有證明。二元常態在 B&amp;T 只出現在 Problem 4.28*，本講義放入正文，並以配方引理與線性分解統一推導所有性質。</p>
+<p><b>延伸閱讀</b>　[<a class="refx" data-u="refs" data-r="ref-Gha18" href="#refs">Gha18</a>] 第 8 章（二元分布）與第 10 章（更多期望值與變異數）例題豐富，第 10 章也以四個性質刻畫二元常態，可與本講義的配方方法對照。[<a class="refx" data-u="refs" data-r="ref-BH19" href="#refs">BH19</a>] 第 7、9 章對共變異數、條件期望值與多元常態有很好的處理。特徵函數與多元常態的嚴格理論見 [<a class="refx" data-u="refs" data-r="ref-Dur19" href="#refs">Dur19</a>] 第 3 章。</p>

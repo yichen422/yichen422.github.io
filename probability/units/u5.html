@@ -2,8 +2,8 @@
 <h1 class="unit">單元 5　一般隨機變數</h1>
 <div class="unit-tag">從對所有隨機變數都有定義的 CDF，到密度、一般期望值與聯合分布</div>
 
-<p class="lead">單元 4 的隨機變數只取可數多個值，分布完全由 PMF 記錄。但在 \([0,1]\) 中均勻取一點時，每一點的機率都是 0，PMF 處處為零，什麼也沒記錄。我們需要一個對所有隨機變數都有定義的描述方式：累積分布函數 \(F_X(x)=\P(X\le x)\)。它的三個基本性質都直接來自單元 1 機率的連續性（§5.1）。</p>
-<p>接著定義連續型隨機變數（§5.2）。B&amp;T 寫「對實數線的每個子集 \(B\)，\(\P(X\in B)=\int_Bf_X\)」，並在註腳說明積分以 Riemann 意義理解；但 Riemann 積分無法對任意子集定義，而且並非每個子集都能談機率（<a class="refx" data-u="u1" data-r="x1-17">單元 1 引用結果 1.17</a>）。本講義改用 CDF 定義密度：定義中只出現高微裡熟悉的瑕積分，需要測度論的地方則明確標為引用結果。</p>
+<p class="lead"><a class="refx" data-u="u4" href="#u4">單元 4</a> 的隨機變數只取可數多個值，分布完全由 PMF 記錄。但在 \([0,1]\) 中均勻取一點時，每一點的機率都是 0，PMF 處處為零，什麼也沒記錄。我們需要一個對所有隨機變數都有定義的描述方式：累積分布函數 \(F_X(x)=\P(X\le x)\)。它的三個基本性質都直接來自<a class="refx" data-u="u1" href="#u1">單元 1</a> 機率的連續性（<a class="refx" data-r="s5-1" href="#u5">§5.1</a>）。</p>
+<p>接著定義連續型隨機變數（<a class="refx" data-r="s5-2" href="#u5">§5.2</a>）。B&amp;T 寫「對實數線的每個子集 \(B\)，\(\P(X\in B)=\int_Bf_X\)」，並在註腳說明積分以 Riemann 意義理解；但 Riemann 積分無法對任意子集定義，而且並非每個子集都能談機率（<a class="refx" data-u="u1" data-r="x1-17">單元 1 引用結果 1.17</a>）。本講義改用 CDF 定義密度：定義中只出現高微裡熟悉的瑕積分，需要測度論的地方則明確標為引用結果。</p>
 
 <div class="tbox q"><div class="tt">貫穿本單元的問題</div><div class="tb">
 <p>把長度為 1 的木棍隨機折成三段。三段能圍成三角形的機率是多少？</p>
@@ -11,17 +11,17 @@
 </div></div>
 <div data-sim="stick"></div>
 
-<p>兩種讀法都需要兩個連續隨機變數的聯合分布。§5.5 與 §5.7 建立工具，<a class="refx" data-r="x5-38">例 5.38</a> 把兩個答案並列。</p>
-<p><b>閱讀起點</b>　單元 1 機率的連續性與均勻機率的存在（引用結果 1.30）；單元 4 的隨機變數、期望值與獨立性。高微：瑕積分、重積分與 Fubini 定理、極座標變換。</p>
+<p>兩種讀法都需要兩個連續隨機變數的聯合分布。<a class="refx" data-r="s5-5" href="#u5">§5.5</a> 與 <a class="refx" data-r="s5-7" href="#u5">§5.7</a> 建立工具，<a class="refx" data-r="x5-38">例 5.38</a> 把兩個答案並列。</p>
+<p><b>閱讀起點</b>　<a class="refx" data-u="u1" href="#u1">單元 1</a> 機率的連續性與均勻機率的存在（<a class="refx" data-u="u1" data-r="x1-30" href="#u1">引用結果 1.30</a>）；<a class="refx" data-u="u4" href="#u4">單元 4</a> 的隨機變數、期望值與獨立性。高微：瑕積分、重積分與 Fubini 定理、極座標變換。</p>
 <p><b>如何讀本單元</b>　本單元的引用結果比前幾個單元多，因為一般隨機變數的完整理論需要 Lebesgue 積分；請留意每個引用結果在哪裡被用到，以及哪些結論仍然可以在本講義中完整證明（例如 CDF 的性質、逆變換構造、邊際密度）。</p>
-<p><b>本單元與下一單元</b>　本單元對應 B&amp;T 第 3 章。單元 6 處理隨機變數的函數的分布（變數變換）、共變異數與相關係數、條件期望值作為隨機變數、轉換（transform），以及二元常態分布。</p>
+<p><b>本單元與下一單元</b>　本單元對應 B&amp;T 第 3 章。<a class="refx" data-u="u6" href="#u6">單元 6</a> 處理隨機變數的函數的分布（變數變換）、共變異數與相關係數、條件期望值作為隨機變數、轉換（transform），以及二元常態分布。</p>
 
 <h2 id="s5-1"><span class="num">5.1</span>什麼量對所有隨機變數都有定義？分布函數</h2>
 <div class="box def" id="x5-1"><span class="hd">定義 5.1<span class="ttl">（分布函數）</span></span>隨機變數 \(X\) 的<b>累積分布函數</b>（CDF）為 \(F_X(x)=\P(X\le x)\)，\(x\in\R\)。</div>
 <p>由<a class="refx" data-u="u4" data-r="x4-1">單元 4 定義 4.1</a>，\(\{X\le x\}\) 是事件，所以 \(F_X\) 對每個隨機變數都有定義，不論它是離散、連續或兩者皆非。</p>
 <div class="box ex" id="x5-2"><span class="hd">例 5.2<span class="ttl">（三個 CDF）</span></span>
-(i) 擲兩枚公正硬幣的正面數 \(X\)（單元 4 例 4.14）：\(F_X(x)=0\)（\(x\lt 0\)）、\(\frac14\)（\(0\le x\lt 1\)）、\(\frac34\)（\(1\le x\lt 2\)）、1（\(x\ge2\)）。這是階梯函數，在 0, 1, 2 的跳躍高度就是 \(p_X(0),p_X(1),p_X(2)\)。
-<br>(ii) \(U\) 是 \([0,1]\) 上的均勻取點（單元 1 例 1.31）：\(F_U(x)=0\)（\(x\lt 0\)）、\(x\)（\(0\le x\le1\)）、1（\(x\gt 1\)），沒有跳躍。
+(i) 擲兩枚公正硬幣的正面數 \(X\)（<a class="refx" data-u="u4" data-r="x4-14" href="#u4">單元 4 例 4.14</a>）：\(F_X(x)=0\)（\(x\lt 0\)）、\(\frac14\)（\(0\le x\lt 1\)）、\(\frac34\)（\(1\le x\lt 2\)）、1（\(x\ge2\)）。這是階梯函數，在 0, 1, 2 的跳躍高度就是 \(p_X(0),p_X(1),p_X(2)\)。
+<br>(ii) \(U\) 是 \([0,1]\) 上的均勻取點（<a class="refx" data-u="u1" data-r="x1-31" href="#u1">單元 1 例 1.31</a>）：\(F_U(x)=0\)（\(x\lt 0\)）、\(x\)（\(0\le x\le1\)）、1（\(x\gt 1\)），沒有跳躍。
 <br>(iii) \(W=\max(U,\frac12)\)：\(W\) 不會小於 \(\frac12\)，而對 \(\frac12\le x\le1\)，\(\{W\le x\}=\{U\le x\}\)。所以 \(F_W(x)=0\)（\(x\lt \frac12\)）、\(x\)（\(\frac12\le x\le1\)）、1（\(x\gt 1\)）：在 \(\frac12\) 跳了 \(\frac12\)，之後連續上升。</div>
 <div data-sim="cdf3"></div>
 <p>三個函數都是非遞減的，左端趨於 0、右端趨於 1，而且在跳躍點取的是上面的值。下面的定理說明這不是巧合。</p>
@@ -33,13 +33,13 @@
 <div class="box thm" id="x5-4"><span class="hd">命題 5.4</span>記 \(F(x-)=\lim_{h\downarrow0}F(x-h)\)。則
 (a) \(\P(X\lt x)=F(x-)\)，因此 \(\P(X=x)=F(x)-F(x-)\)；(b) \(\P(a\lt X\le b)=F(b)-F(a)\)；(c) \(F\) 的不連續點至多可數。</div>
 <div class="proof"><span class="hd">證明.</span> (a) \(\{X\le x-\frac1n\}\uparrow\{X\lt x\}\)，由連續性。再由 \(\{X\le x\}=\{X\lt x\}\dcup\{X=x\}\)。(b) \(\{X\le b\}=\{X\le a\}\dcup\{a\lt X\le b\}\)。(c) 由 (a)，不連續點就是 \(\P(X=x)\gt 0\) 的點。滿足 \(\P(X=x)\gt 1/n\) 的 \(x\) 至多 \(n-1\) 個；取 \(n=1,2,\dots\) 的聯集。</div>
-<div class="box cite" id="x5-5"><span class="src">〔測度論：π-λ 定理；見 [Bil12]〕</span><span class="hd">引用結果 5.5<span class="ttl">（CDF 決定分布）</span></span>若兩個隨機變數 \(X,Y\) 滿足 \(F_X=F_Y\)，則 \(\P_X=\P_Y\)，即對所有 Borel 集 \(B\)，\(\P(X\in B)=\P(Y\in B)\)。</div>
-<p>所以研究分布時，只要研究 CDF。反過來，每個滿足定理 5.3 三個性質的函數都是某個隨機變數的 CDF；這可以由單元 1 引用結果 1.30 構造出來：</p>
-<div class="box thm" id="x5-6"><span class="hd">定理 5.6<span class="ttl">（逆變換構造）</span></span>設 \(F:\R\to[0,1]\) 滿足定理 5.3 的 (a)(b)(c)。在 \(([0,1],\B([0,1]),\lambda)\) 上令 \(U(u)=u\)，並定義
+<div class="box cite" id="x5-5"><span class="src">〔測度論：π-λ 定理；見 [<a class="refx" data-u="refs" data-r="ref-Bil12" href="#refs">Bil12</a>]〕</span><span class="hd">引用結果 5.5<span class="ttl">（CDF 決定分布）</span></span>若兩個隨機變數 \(X,Y\) 滿足 \(F_X=F_Y\)，則 \(\P_X=\P_Y\)，即對所有 Borel 集 \(B\)，\(\P(X\in B)=\P(Y\in B)\)。</div>
+<p>所以研究分布時，只要研究 CDF。反過來，每個滿足<a class="refx" data-r="x5-3" href="#u5">定理 5.3</a> 三個性質的函數都是某個隨機變數的 CDF；這可以由<a class="refx" data-u="u1" data-r="x1-30" href="#u1">單元 1 引用結果 1.30</a> 構造出來：</p>
+<div class="box thm" id="x5-6"><span class="hd">定理 5.6<span class="ttl">（逆變換構造）</span></span>設 \(F:\R\to[0,1]\) 滿足<a class="refx" data-r="x5-3" href="#u5">定理 5.3</a> 的 (a)(b)(c)。在 \(([0,1],\B([0,1]),\lambda)\) 上令 \(U(u)=u\)，並定義
 \[G(u)=\inf\{x\in\R:F(x)\ge u\},\qquad u\in(0,1),\]
 （在 \(u=0,1\) 隨意取值，例如 0）。則 \(X=G(U)\) 是隨機變數，且 \(F_X=F\)。</div>
 <div class="proof"><span class="hd">證明.</span> 由 (b)，對 \(u\in(0,1)\)，集合 \(\{x:F(x)\ge u\}\) 非空且有下界，故 \(G(u)\in\R\)。關鍵等價：對 \(u\in(0,1)\) 與 \(x\in\R\)，\(G(u)\le x\iff u\le F(x)\)。若 \(u\le F(x)\)，則 \(x\) 屬於定義 \(G(u)\) 的集合，故 \(G(u)\le x\)。反之，若 \(G(u)\le x\)，則對每個 \(n\) 存在 \(x_n\lt G(u)+\frac1n\) 且 \(F(x_n)\ge u\)；由單調性 \(F(G(u)+\frac1n)\ge u\)，再由右連續 \(F(G(u))\ge u\)，於是 \(F(x)\ge F(G(u))\ge u\)。因此 \(\{X\le x\}\) 與 \(\{u\le F(x)\}=[0,F(x)]\) 只差端點 \(\{0,1\}\)，是 Borel 集，故 \(X\) 是隨機變數，且 \(F_X(x)=\lambda([0,F(x)])=F(x)\)。</div>
-<p>讀法：若 \(F\) 連續且嚴格遞增，\(G\) 就是反函數 \(F^{-1}\)，而 \(\P(F^{-1}(U)\le x)=\P(U\le F(x))=F(x)\)。一般的 \(F\) 可能有跳躍（有些 \(u\) 沒有對應的 \(x\)）或水平段（有些 \(u\) 對應一整段 \(x\)），定義中 inf 的作用，就是在這兩種情形下仍然選出一個確定的值；「關鍵等價」則說明這個選法保住了我們唯一需要的性質。例如 \(F(x)=1-e^{-\lambda x}\)（\(x\ge0\)）時，解 \(F(x)=u\) 得 \(G(u)=-\frac1\lambda\ln(1-u)\)，所以 \(-\frac1\lambda\ln(1-U)\) 的 CDF 就是 \(1-e^{-\lambda x}\)（§5.4 的指數分布）。</p>
+<p>讀法：若 \(F\) 連續且嚴格遞增，\(G\) 就是反函數 \(F^{-1}\)，而 \(\P(F^{-1}(U)\le x)=\P(U\le F(x))=F(x)\)。一般的 \(F\) 可能有跳躍（有些 \(u\) 沒有對應的 \(x\)）或水平段（有些 \(u\) 對應一整段 \(x\)），定義中 inf 的作用，就是在這兩種情形下仍然選出一個確定的值；「關鍵等價」則說明這個選法保住了我們唯一需要的性質。例如 \(F(x)=1-e^{-\lambda x}\)（\(x\ge0\)）時，解 \(F(x)=u\) 得 \(G(u)=-\frac1\lambda\ln(1-u)\)，所以 \(-\frac1\lambda\ln(1-U)\) 的 CDF 就是 \(1-e^{-\lambda x}\)（<a class="refx" data-r="s5-4" href="#u5">§5.4</a> 的指數分布）。</p>
 <div class="box note" id="x5-7"><span class="hd">附註 5.7</span>這個定理也是電腦模擬的基礎（B&amp;T Problem 3.10*）：只要能產生均勻隨機數 \(U\)，就能產生任意分布的隨機數 \(G(U)\)。</div>
 <div data-sim="invtrans"></div>
 
@@ -47,44 +47,44 @@
 <div class="box def" id="x5-8"><span class="hd">定義 5.8<span class="ttl">（密度）</span></span>隨機變數 \(X\) 稱為<b>連續型</b>（continuous），若存在函數 \(f:\R\to[0,\infty)\)，在每個有界區間上只有有限多個不連續點（在這些點附近可以無界），使得對所有 \(x\in\R\)，
 \[F_X(x)=\int_{-\infty}^xf(t)\,dt\]
 （右邊是收斂的瑕積分）。\(f\) 稱為 \(X\) 的<b>機率密度函數</b>（PDF），記為 \(f_X\)。</div>
-<p>由定理 5.3(b)，必有 \(\int_{-\infty}^\infty f_X=1\)。</p>
+<p>由<a class="refx" data-r="x5-3" href="#u5">定理 5.3</a>(b)，必有 \(\int_{-\infty}^\infty f_X=1\)。</p>
 <div class="box thm" id="x5-9"><span class="hd">定理 5.9<span class="ttl">（密度的基本性質）</span></span>設 \(X\) 有密度 \(f\)。
 (a) \(F_X\) 連續，且對每個 \(x\)，\(\P(X=x)=0\)。
 (b) 對 \(a\le b\)，\(\P(a\lt X\le b)=\P(a\le X\le b)=\P(a\lt X\lt b)=\P(a\le X\lt b)=\int_a^bf(t)\,dt\)。
 (c) 若 \(f\) 在 \(x\) 連續，則 \(F_X\) 在 \(x\) 可微且 \(F_X'(x)=f(x)\)。</div>
-<div class="proof"><span class="hd">證明.</span> (a) 固定 \(x_0\)。對 \(|x-x_0|\lt \delta\)，\(|F_X(x)-F_X(x_0)|\le\int_{x_0-\delta}^{x_0+\delta}f\)，只需證明右邊在 \(\delta\downarrow0\) 時趨於 0。若 \(f\) 在 \(x_0\) 附近有界，設 \(0\le f\le M\)，則右邊 \(\le2M\delta\)。若 \(f\) 在 \(x_0\) 附近無界，以右半為例：瑕積分 \(\int_{x_0}^{x_0+1}f\) 收斂，意思正是 \(H(\delta)=\int_{x_0+\delta}^{x_0+1}f\) 在 \(\delta\downarrow0\) 時有有限極限 \(H(0+)\)，於是 \(\int_{x_0}^{x_0+\delta}f=H(0+)-H(\delta)\to0\)；左半同理。故 \(F_X\) 在 \(x_0\) 連續，再由命題 5.4(a)，\(\P(X=x_0)=F_X(x_0)-F_X(x_0-)=0\)。(b) 由命題 5.4(b)，\(\P(a\lt X\le b)=F_X(b)-F_X(a)=\int_a^bf\)；其餘三者與它只差端點，端點機率為 0。(c) 微積分基本定理。</div>
-<p>(a) 的證明中，「小區間內的機率可以任意小」正是需要證明的一步，上面用瑕積分收斂的定義補上。定義允許密度在個別點附近無界，是因為像單元 6 會遇到的卡方密度 \(\frac1{\sqrt{2\pi y}}e^{-y/2}\) 在 0 附近無界。</p>
+<div class="proof"><span class="hd">證明.</span> (a) 固定 \(x_0\)。對 \(|x-x_0|\lt \delta\)，\(|F_X(x)-F_X(x_0)|\le\int_{x_0-\delta}^{x_0+\delta}f\)，只需證明右邊在 \(\delta\downarrow0\) 時趨於 0。若 \(f\) 在 \(x_0\) 附近有界，設 \(0\le f\le M\)，則右邊 \(\le2M\delta\)。若 \(f\) 在 \(x_0\) 附近無界，以右半為例：瑕積分 \(\int_{x_0}^{x_0+1}f\) 收斂，意思正是 \(H(\delta)=\int_{x_0+\delta}^{x_0+1}f\) 在 \(\delta\downarrow0\) 時有有限極限 \(H(0+)\)，於是 \(\int_{x_0}^{x_0+\delta}f=H(0+)-H(\delta)\to0\)；左半同理。故 \(F_X\) 在 \(x_0\) 連續，再由<a class="refx" data-r="x5-4" href="#u5">命題 5.4</a>(a)，\(\P(X=x_0)=F_X(x_0)-F_X(x_0-)=0\)。(b) 由<a class="refx" data-r="x5-4" href="#u5">命題 5.4</a>(b)，\(\P(a\lt X\le b)=F_X(b)-F_X(a)=\int_a^bf\)；其餘三者與它只差端點，端點機率為 0。(c) 微積分基本定理。</div>
+<p>(a) 的證明中，「小區間內的機率可以任意小」正是需要證明的一步，上面用瑕積分收斂的定義補上。定義允許密度在個別點附近無界，是因為像<a class="refx" data-u="u6" href="#u6">單元 6</a> 會遇到的卡方密度 \(\frac1{\sqrt{2\pi y}}e^{-y/2}\) 在 0 附近無界。</p>
 <p>由 (b) 與有限可加性，對有限多個區間的聯集 \(B\)，\(\P(X\in B)=\int_Bf\)。對一般 Borel 集，需要引用：</p>
 <div class="box cite" id="x5-10"><span class="src">〔測度論〕</span><span class="hd">引用結果 5.10<span class="ttl">（密度對 Borel 集的積分）</span></span>若 \(X\) 有密度 \(f\)，則對每個 Borel 集 \(B\)，\(\P(X\in B)=\int_Bf\)，其中右邊是 Lebesgue 積分；當 \(B\) 是有限多個區間的聯集時，它等於 Riemann 積分。</div>
 <div class="box note" id="x5-11"><span class="hd">注意 5.11</span>(i) \(f(x)\) 不是機率，可以大於 1。例如 \([0,\frac12]\) 上的均勻密度等於 2。正確的解讀是：若 \(f\) 在 \(x\) 連續，則 \(\delta\) 很小時 \(\P(x\lt X\le x+\delta)=\int_x^{x+\delta}f(t)\,dt\approx f(x)\,\delta\)（精確地說，兩邊的差除以 \(\delta\) 之後趨於 0）。\(f(x)\) 是「每單位長度的機率」，就像線密度是每單位長度的質量。
 <br>(ii) 密度不唯一：在有限多點改變 \(f\) 的值，不影響任何積分。因此「\(f_X(x_0)\) 的值」本身沒有意義，除非 \(f_X\) 在 \(x_0\) 連續。
 <br>(iii) 並非每個隨機變數都是離散或連續的。例如 \(U\) 在 \([0,1]\) 均勻、\(X=\max(U,\frac12)\)，則 \(\P(X=\frac12)=\frac12\)，而 \(F_X\) 在 \((\frac12,1)\) 上又是連續遞增的。CDF 對這類混合型隨機變數仍然適用。</div>
-<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb"><p>CDF 對每個隨機變數都有定義，它的三個性質（非遞減、兩端極限、右連續）都來自機率的連續性；反過來，任何具有這三個性質的函數都是某個隨機變數的 CDF（逆變換構造），而 CDF 決定整個分布（引用結果 5.5）。所以「分布」與「滿足三性質的函數」是同一件事。密度則是 CDF 可以寫成積分時的特例：有密度的隨機變數，CDF 連續，單點機率為零。</p></div></div>
+<div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb"><p>CDF 對每個隨機變數都有定義，它的三個性質（非遞減、兩端極限、右連續）都來自機率的連續性；反過來，任何具有這三個性質的函數都是某個隨機變數的 CDF（逆變換構造），而 CDF 決定整個分布（<a class="refx" data-r="x5-5" href="#u5">引用結果 5.5</a>）。所以「分布」與「滿足三性質的函數」是同一件事。密度則是 CDF 可以寫成積分時的特例：有密度的隨機變數，CDF 連續，單點機率為零。</p></div></div>
 <div class="tbox ext"><div class="tt">延伸閱讀｜連續卻沒有密度：Cantor 分布（可略讀）</div><div class="tb">
-<p>令 \(\varepsilon_1,\varepsilon_2,\dots\) 為 i.i.d. 的 Bernoulli(\(\frac12\))（單元 4 引用結果 4.46），\(X=\sum_{k\ge1}2\varepsilon_k/3^k\)。\(X\) 的三進位展開只用數字 0 與 2。</p>
-<ul><li><b>沒有原子</b>：固定 \(x\)，「\(X=x\)」要求前 \(n\) 位數字都與 \(x\) 的（只用 0 與 2 的）展開相同，機率至多 \(2^{-n}\)。令 \(n\to\infty\)，\(\P(X=x)=0\)。所以 \(F_X\) 連續（命題 5.4），\(X\) 不是離散的，也不是混合型。</li>
+<p>令 \(\varepsilon_1,\varepsilon_2,\dots\) 為 i.i.d. 的 Bernoulli(\(\frac12\))（<a class="refx" data-u="u4" data-r="x4-46" href="#u4">單元 4 引用結果 4.46</a>），\(X=\sum_{k\ge1}2\varepsilon_k/3^k\)。\(X\) 的三進位展開只用數字 0 與 2。</p>
+<ul><li><b>沒有原子</b>：固定 \(x\)，「\(X=x\)」要求前 \(n\) 位數字都與 \(x\) 的（只用 0 與 2 的）展開相同，機率至多 \(2^{-n}\)。令 \(n\to\infty\)，\(\P(X=x)=0\)。所以 \(F_X\) 連續（<a class="refx" data-r="x5-4" href="#u5">命題 5.4</a>），\(X\) 不是離散的，也不是混合型。</li>
 <li><b>沒有密度</b>：\(X\) 必落在 \(C_n\) 中，\(C_n\) 是 Cantor 集構造第 \(n\) 步留下的 \(2^n\) 個長度 \(3^{-n}\) 的區間，總長度 \((2/3)^n\to0\)。若 \(X\) 有密度 \(f\)，則 \(1=\P(X\in C_n)=\int_{C_n}f\)；但可積函數在總長度趨於零的集合上的積分必趨於零（積分的絕對連續性，測度論），矛盾。</li></ul>
 <p>所以「離散、連續、兩者混合」並沒有窮盡所有可能。CDF 卻仍然對它適用，這正是用 CDF 作為統一描述的理由。</p></div></div>
 
 <h2 id="s5-3"><span class="num">5.3</span>期望值怎麼推廣到一般隨機變數？</h2>
 <div class="box def" id="x5-12"><span class="hd">定義 5.12<span class="ttl">（連續型的期望值）</span></span>設 \(X\) 有密度 \(f\)。若 \(\int_{-\infty}^\infty|x|f(x)\,dx\lt \infty\)，稱 \(X\) 可積，定義 \(\E[X]=\int_{-\infty}^\infty xf(x)\,dx\)。</div>
-<p>可積條件在離散情形下是必要的（單元 4 §4.3 的注意），在連續情形下同樣必要：</p>
+<p>可積條件在離散情形下是必要的（<a class="refx" data-u="u4" href="#u4">單元 4</a> <a class="refx" data-u="u4" data-r="s4-3" href="#u4">§4.3</a> 的注意），在連續情形下同樣必要：</p>
 <div class="box ex" id="x5-13"><span class="hd">例 5.13<span class="ttl">（Cauchy 分布沒有期望值）</span></span>\(f(x)=\dfrac1{\pi(1+x^2)}\) 是密度（\(\int f=\frac1\pi[\arctan x]_{-\infty}^\infty=1\)）。但 \(\int_0^R\frac{x}{\pi(1+x^2)}dx=\frac1{2\pi}\ln(1+R^2)\to\infty\)，所以 \(\int|x|f=\infty\)。注意對稱積分 \(\int_{-R}^Rxf(x)\,dx=0\) 對每個 \(R\) 成立，但這不是期望值：若改用 \(\int_{-R}^{2R}\)，極限是 \(\frac1{2\pi}\ln4\ne0\)。</div>
-<p>離散與連續兩個期望值的定義看起來不同。下面的引用結果說明它們是同一個概念（對 \(\P\) 的 Lebesgue 積分）的兩種計算公式，並且單元 4 對離散隨機變數證明過的性質都推廣到一般情形。</p>
-<div class="box cite" id="x5-14"><span class="src">〔測度論：Lebesgue 積分；見 [Ros06, Dur19]〕</span><span class="hd">引用結果 5.14<span class="ttl">（一般期望值理論）</span></span>對任意機率空間上的隨機變數，可以定義期望值 \(\E[X]\)（對 \(\P\) 的 Lebesgue 積分），使得：
-<br>(i) 對離散 \(X\) 它等於單元 4 定義 4.15，對有密度的 \(X\) 它等於定義 5.12；
-<br>(ii) 線性與單調性（單元 4 定理 4.24）對所有可積隨機變數成立；
+<p>離散與連續兩個期望值的定義看起來不同。下面的引用結果說明它們是同一個概念（對 \(\P\) 的 Lebesgue 積分）的兩種計算公式，並且<a class="refx" data-u="u4" href="#u4">單元 4</a> 對離散隨機變數證明過的性質都推廣到一般情形。</p>
+<div class="box cite" id="x5-14"><span class="src">〔測度論：Lebesgue 積分；見 [<a class="refx" data-u="refs" data-r="ref-Ros06" href="#refs">Ros06</a>, <a class="refx" data-u="refs" data-r="ref-Dur19" href="#refs">Dur19</a>]〕</span><span class="hd">引用結果 5.14<span class="ttl">（一般期望值理論）</span></span>對任意機率空間上的隨機變數，可以定義期望值 \(\E[X]\)（對 \(\P\) 的 Lebesgue 積分），使得：
+<br>(i) 對離散 \(X\) 它等於<a class="refx" data-u="u4" data-r="x4-15" href="#u4">單元 4 定義 4.15</a>，對有密度的 \(X\) 它等於<a class="refx" data-r="x5-12" href="#u5">定義 5.12</a>；
+<br>(ii) 線性與單調性（<a class="refx" data-u="u4" data-r="x4-24" href="#u4">單元 4 定理 4.24</a>）對所有可積隨機變數成立；
 <br>(iii) 期望值規則：若 \(X\) 有密度 \(f\)、\(g\) 為 Borel 函數，則 \(\E[g(X)]=\int g(x)f(x)\,dx\)（只要 \(\int|g|f\lt \infty\)）；若 \((X,Y)\) 有聯合密度 \(f_{X,Y}\)，則 \(\E[g(X,Y)]=\iint g\,f_{X,Y}\)；
 <br>(iv) 若 \(X_1,\dots,X_n\) 獨立且可積，則 \(\E[X_1\cdots X_n]=\prod\E[X_i]\)。</div>
-<p>例如 \(U\) 是 \([0,1]\) 上的均勻取點（密度是 \([0,1]\) 上的 1）。由 (iii)，\(\E[U^2]=\int_0^1u^2\,du=\frac13\)，不必先求 \(U^2\) 的密度。單元 6 會算出 \(U^2\) 的密度是 \(\frac1{2\sqrt y}\)（\(0\lt y\lt 1\)）；用它依定義計算，\(\int_0^1y\cdot\frac1{2\sqrt y}dy=\frac13\)，兩條路一致，和離散情形的期望值規則（單元 4 例 4.18）完全平行。</p>
-<p>由 (ii) 與 (iv)，單元 4 定理 4.29(a)(b)、命題 4.28 與系 4.44 對一般隨機變數成立：證明中的求和只需換成期望值的線性與單調性。單元 4 定理 4.29(c) 的一般情形要用到 Markov 型的論證，留到單元 6。(iii) 在 \(g\) 嚴格單調且可微時，可由單元 6 的變數變換定理直接證明。</p>
+<p>例如 \(U\) 是 \([0,1]\) 上的均勻取點（密度是 \([0,1]\) 上的 1）。由 (iii)，\(\E[U^2]=\int_0^1u^2\,du=\frac13\)，不必先求 \(U^2\) 的密度。<a class="refx" data-u="u6" href="#u6">單元 6</a> 會算出 \(U^2\) 的密度是 \(\frac1{2\sqrt y}\)（\(0\lt y\lt 1\)）；用它依定義計算，\(\int_0^1y\cdot\frac1{2\sqrt y}dy=\frac13\)，兩條路一致，和離散情形的期望值規則（<a class="refx" data-u="u4" data-r="x4-18" href="#u4">單元 4 例 4.18</a>）完全平行。</p>
+<p>由 (ii) 與 (iv)，<a class="refx" data-u="u4" data-r="x4-29" href="#u4">單元 4 定理 4.29</a>(a)(b)、<a class="refx" data-u="u4" data-r="x4-28" href="#u4">命題 4.28</a> 與<a class="refx" data-u="u4" data-r="x4-44" href="#u4">系 4.44</a> 對一般隨機變數成立：證明中的求和只需換成期望值的線性與單調性。<a class="refx" data-u="u4" data-r="x4-29" href="#u4">單元 4 定理 4.29</a>(c) 的一般情形要用到 Markov 型的論證，留到<a class="refx" data-u="u6" href="#u6">單元 6</a>。(iii) 在 \(g\) 嚴格單調且可微時，可由<a class="refx" data-u="u6" href="#u6">單元 6</a> 的變數變換定理直接證明。</p>
 
 <h2 id="s5-4"><span class="num">5.4</span>常見的連續分布</h2>
 <div class="box def" id="x5-15"><span class="hd">定義 5.15<span class="ttl">（均勻分布）</span></span>\(X\sim\mathrm{Unif}[a,b]\)（\(a\lt b\)）：\(f_X=\frac1{b-a}\one_{[a,b]}\)。則 \(\E[X]=\frac{a+b}2\)，\(\var(X)=\frac{(b-a)^2}{12}\)。</div>
 <p>計算：\(\E[X]=\int_a^b\frac x{b-a}dx=\frac{b^2-a^2}{2(b-a)}=\frac{a+b}2\)；\(\E[X^2]=\int_a^b\frac{x^2}{b-a}dx=\frac{b^3-a^3}{3(b-a)}=\frac{a^2+ab+b^2}3\)，故 \(\var(X)=\frac{a^2+ab+b^2}3-\frac{(a+b)^2}4=\frac{(b-a)^2}{12}\)。</p>
-<p>單元 1 引用結果 1.30 中的 \(U(u)=u\) 就是 Unif[0,1]，而 \(a+(b-a)U\sim\mathrm{Unif}[a,b]\)：對 \(a\le x\le b\)，\(\P\big(a+(b-a)U\le x\big)=\P\big(U\le\frac{x-a}{b-a}\big)=\frac{x-a}{b-a}\)，它正是密度 \(\frac1{b-a}\one_{[a,b]}\) 的積分。</p>
+<p><a class="refx" data-u="u1" data-r="x1-30" href="#u1">單元 1 引用結果 1.30</a> 中的 \(U(u)=u\) 就是 Unif[0,1]，而 \(a+(b-a)U\sim\mathrm{Unif}[a,b]\)：對 \(a\le x\le b\)，\(\P\big(a+(b-a)U\le x\big)=\P\big(U\le\frac{x-a}{b-a}\big)=\frac{x-a}{b-a}\)，它正是密度 \(\frac1{b-a}\one_{[a,b]}\) 的積分。</p>
 <div class="box def" id="x5-16"><span class="hd">定義 5.16<span class="ttl">（指數分布）</span></span>\(X\sim\mathrm{Exp}(\lambda)\)（\(\lambda\gt 0\)）：\(f_X(x)=\lambda e^{-\lambda x}\one_{[0,\infty)}(x)\)，\(F_X(x)=1-e^{-\lambda x}\)（\(x\ge0\)）。</div>
-<p>其中 \(F_X\) 由積分得到：\(\int_0^x\lambda e^{-\lambda t}dt=1-e^{-\lambda x}\)，所以 \(\P(X\gt x)=e^{-\lambda x}\)。指數分布常用來描述「等待時間」：下一通電話打進來、零件失效、放射性原子衰變之前經過的時間。它是幾何分布的連續對應，兩者都有下面的無記憶性（幾何分布的版本見單元 4 習題 A4）。</p>
+<p>其中 \(F_X\) 由積分得到：\(\int_0^x\lambda e^{-\lambda t}dt=1-e^{-\lambda x}\)，所以 \(\P(X\gt x)=e^{-\lambda x}\)。指數分布常用來描述「等待時間」：下一通電話打進來、零件失效、放射性原子衰變之前經過的時間。它是幾何分布的連續對應，兩者都有下面的無記憶性（幾何分布的版本見<a class="refx" data-u="u4" data-r="e4-4" href="#u4">單元 4 習題 A4</a>）。</p>
 <div class="box thm" id="x5-17"><span class="hd">命題 5.17</span>若 \(X\sim\mathrm{Exp}(\lambda)\)，則 \(\E[X]=1/\lambda\)，\(\var(X)=1/\lambda^2\)。</div>
 <div class="proof"><span class="hd">證明.</span> 分部積分：\(\int_0^\infty x\lambda e^{-\lambda x}dx=\int_0^\infty e^{-\lambda x}dx=1/\lambda\)，\(\int_0^\infty x^2\lambda e^{-\lambda x}dx=\frac2\lambda\int_0^\infty x\lambda e^{-\lambda x}dx=2/\lambda^2\)。</div>
 <div class="box thm" id="x5-18"><span class="hd">定理 5.18<span class="ttl">（無記憶性）</span></span>若 \(X\sim\mathrm{Exp}(\lambda)\)，則對 \(s,t\ge0\)，\(\P(X\gt s+t\mid X\gt s)=\P(X\gt t)\)。</div>
@@ -97,79 +97,79 @@
 <p>所以標準常態密度 \(\frac1{\sqrt{2\pi}}e^{-z^2/2}\) 的積分是 1。一般的 \(N(\mu,\sigma^2)\) 密度用變數代換 \(z=(x-\mu)/\sigma\)（\(dx=\sigma\,dz\)）化為標準情形：
 \[\int_{-\infty}^\infty\frac1{\sqrt{2\pi}\,\sigma}\exp\Big(-\frac{(x-\mu)^2}{2\sigma^2}\Big)dx=\int_{-\infty}^\infty\frac1{\sqrt{2\pi}}e^{-z^2/2}\,dz=1.\]</p>
 <div class="box thm" id="x5-21"><span class="hd">命題 5.21</span>若 \(Z\sim N(0,1)\)，則 \(\E[Z]=0\)，\(\var(Z)=1\)。若 \(X=\mu+\sigma Z\)，則 \(X\sim N(\mu,\sigma^2)\)，\(\E[X]=\mu\)，\(\var(X)=\sigma^2\)。</div>
-<div class="proof"><span class="hd">證明.</span> \(\int|x|e^{-x^2/2}\lt \infty\)，且被積函數 \(xe^{-x^2/2}\) 為奇函數，故 \(\E[Z]=0\)。分部積分：\(\int x^2e^{-x^2/2}dx=\big[-xe^{-x^2/2}\big]_{-\infty}^\infty+\int e^{-x^2/2}dx=\sqrt{2\pi}\)，故 \(\E[Z^2]=1\)。對 \(X=\mu+\sigma Z\)：\(F_X(x)=\P(Z\le\frac{x-\mu}\sigma)=\Phi(\frac{x-\mu}\sigma)\)，微分得 \(f_X\) 為 \(N(\mu,\sigma^2)\) 的密度。期望值與變異數由單元 4 定理 4.29（及引用結果 5.14）。</div>
+<div class="proof"><span class="hd">證明.</span> \(\int|x|e^{-x^2/2}\lt \infty\)，且被積函數 \(xe^{-x^2/2}\) 為奇函數，故 \(\E[Z]=0\)。分部積分：\(\int x^2e^{-x^2/2}dx=\big[-xe^{-x^2/2}\big]_{-\infty}^\infty+\int e^{-x^2/2}dx=\sqrt{2\pi}\)，故 \(\E[Z^2]=1\)。對 \(X=\mu+\sigma Z\)：\(F_X(x)=\P(Z\le\frac{x-\mu}\sigma)=\Phi(\frac{x-\mu}\sigma)\)，微分得 \(f_X\) 為 \(N(\mu,\sigma^2)\) 的密度。期望值與變異數由<a class="refx" data-u="u4" data-r="x4-29" href="#u4">單元 4 定理 4.29</a>（及<a class="refx" data-r="x5-14" href="#u5">引用結果 5.14</a>）。</div>
 <div class="box thm" id="x5-22"><span class="hd">系 5.22<span class="ttl">（標準化）</span></span>若 \(X\sim N(\mu,\sigma^2)\)，則 \(\P(X\le x)=\Phi\big(\frac{x-\mu}\sigma\big)\)。更一般地，若 \(a\ne0\)，則 \(aX+b\sim N(a\mu+b,a^2\sigma^2)\)。</div>
-<div class="proof"><span class="hd">證明.</span> 第一式是命題 5.21 的證明中已算出的 \(F_X\)。對第二式，令 \(\nu=a\mu+b\)。若 \(a\gt 0\)，\(\P(aX+b\le y)=\P\big(X\le\frac{y-b}a\big)=\Phi\big(\frac{y-\nu}{a\sigma}\big)\)。若 \(a\lt 0\)，由 \(\P(X=x)=0\) 與標準常態密度的對稱性 \(\Phi(-z)=1-\Phi(z)\)，\(\P(aX+b\le y)=\P\big(X\ge\frac{y-b}a\big)=1-\Phi\big(\frac{y-\nu}{a\sigma}\big)=\Phi\big(\frac{y-\nu}{|a|\sigma}\big)\)。兩者都是 \(N(\nu,a^2\sigma^2)\) 的 CDF；由引用結果 5.5，分布相同。</div>
+<div class="proof"><span class="hd">證明.</span> 第一式是<a class="refx" data-r="x5-21" href="#u5">命題 5.21</a> 的證明中已算出的 \(F_X\)。對第二式，令 \(\nu=a\mu+b\)。若 \(a\gt 0\)，\(\P(aX+b\le y)=\P\big(X\le\frac{y-b}a\big)=\Phi\big(\frac{y-\nu}{a\sigma}\big)\)。若 \(a\lt 0\)，由 \(\P(X=x)=0\) 與標準常態密度的對稱性 \(\Phi(-z)=1-\Phi(z)\)，\(\P(aX+b\le y)=\P\big(X\ge\frac{y-b}a\big)=1-\Phi\big(\frac{y-\nu}{a\sigma}\big)=\Phi\big(\frac{y-\nu}{|a|\sigma}\big)\)。兩者都是 \(N(\nu,a^2\sigma^2)\) 的 CDF；由<a class="refx" data-r="x5-5" href="#u5">引用結果 5.5</a>，分布相同。</div>
 <p>\(\Phi\) 沒有初等函數的表示式，實際計算時查表或使用軟體。下表列出本講義會用到的值；\(z\lt 0\) 時用對稱性 \(\Phi(-z)=1-\Phi(z)\)。</p>
 <div class="tbl-wrap"><table style="text-align:center">
 <tr><th>\(z\)</th><td>0</td><td>0.5</td><td>1</td><td>1.1</td><td>1.5</td><td>1.645</td><td>1.96</td><td>2</td><td>2.14</td><td>2.5</td><td>2.576</td><td>3</td></tr>
 <tr><th>\(\Phi(z)\)</th><td>0.5000</td><td>0.6915</td><td>0.8413</td><td>0.8643</td><td>0.9332</td><td>0.9500</td><td>0.9750</td><td>0.9772</td><td>0.9838</td><td>0.9938</td><td>0.9950</td><td>0.9987</td></tr></table></div>
 <div data-sim="normal"></div>
-<div class="box ex" id="x5-23"><span class="hd">例 5.23<span class="ttl">（標準化的用法）</span></span>設 \(X\sim N(100,15^2)\)。則 \(\P(X\le130)=\Phi\big(\frac{130-100}{15}\big)=\Phi(2)\approx0.9772\)，而 \(\P(85\le X\le115)=\Phi(1)-\Phi(-1)=2\Phi(1)-1\approx0.6827\)。一般地，常態隨機變數落在平均值上下 1、2、3 個標準差之內的機率，分別約為 68.3%、95.4%、99.7%，與 \(\mu,\sigma\) 無關。另外 \(\P(|X-\mu|\le1.96\sigma)=2\Phi(1.96)-1\approx0.95\)，這是單元 7 民調問題中 1.96 的來源。</div>
+<div class="box ex" id="x5-23"><span class="hd">例 5.23<span class="ttl">（標準化的用法）</span></span>設 \(X\sim N(100,15^2)\)。則 \(\P(X\le130)=\Phi\big(\frac{130-100}{15}\big)=\Phi(2)\approx0.9772\)，而 \(\P(85\le X\le115)=\Phi(1)-\Phi(-1)=2\Phi(1)-1\approx0.6827\)。一般地，常態隨機變數落在平均值上下 1、2、3 個標準差之內的機率，分別約為 68.3%、95.4%、99.7%，與 \(\mu,\sigma\) 無關。另外 \(\P(|X-\mu|\le1.96\sigma)=2\Phi(1.96)-1\approx0.95\)，這是<a class="refx" data-u="u7" href="#u7">單元 7</a> 民調問題中 1.96 的來源。</div>
 
 <h2 id="s5-5"><span class="num">5.5</span>兩個隨機變數一起看：聯合分布</h2>
 <div class="box def" id="x5-24"><span class="hd">定義 5.24<span class="ttl">（聯合 CDF 與聯合密度）</span></span>同一機率空間上的隨機變數 \(X,Y\) 的<b>聯合 CDF</b> 為 \(F_{X,Y}(x,y)=\P(X\le x,Y\le y)\)。若存在非負、分段連續的函數 \(f\) 使得對所有 \(x,y\)，
 \[F_{X,Y}(x,y)=\int_{-\infty}^x\!\!\int_{-\infty}^yf(s,t)\,dt\,ds,\]
 稱 \(X,Y\) <b>聯合連續</b>，\(f=f_{X,Y}\) 為其<b>聯合密度</b>。</div>
-<p>這裡的次序是先有聯合 CDF（對所有隨機變數都有定義），再用它定義聯合密度；與單變數的密度（定義 5.8）相同。</p>
+<p>這裡的次序是先有聯合 CDF（對所有隨機變數都有定義），再用它定義聯合密度；與單變數的密度（<a class="refx" data-r="x5-8" href="#u5">定義 5.8</a>）相同。</p>
 <div class="box cite" id="x5-25"><span class="src">〔測度論；高微：重積分〕</span><span class="hd">引用結果 5.25<span class="ttl">（聯合密度的積分）</span></span>若 \(X,Y\) 有聯合密度 \(f\)，則對每個 Borel 集 \(B\subseteq\R^2\)，\(\P((X,Y)\in B)=\iint_Bf\)（Lebesgue 積分）；當 \(B\) 是由有限多條連續曲線圍成的區域時，它等於 Riemann 重積分。在 \(f\) 連續的點，\(f=\partial^2F_{X,Y}/\partial x\,\partial y\)。</div>
 <div class="box thm" id="x5-26"><span class="hd">定理 5.26<span class="ttl">（邊際密度）</span></span>若 \(X,Y\) 有聯合密度 \(f\)，且 \(g(x)=\int_{-\infty}^\infty f(x,y)\,dy\) 分段連續，則 \(X\) 是連續型，且 \(f_X=g\)。</div>
-<div class="proof"><span class="hd">證明.</span> \(\{X\le x,Y\le n\}\uparrow\{X\le x\}\)，由機率的連續性（單元 1 定理 1.24），
+<div class="proof"><span class="hd">證明.</span> \(\{X\le x,Y\le n\}\uparrow\{X\le x\}\)，由機率的連續性（<a class="refx" data-u="u1" data-r="x1-24" href="#u1">單元 1 定理 1.24</a>），
 \[F_X(x)=\lim_{n\to\infty}F_{X,Y}(x,n)=\lim_{n\to\infty}\int_{-\infty}^x\!\!\int_{-\infty}^nf(s,t)\,dt\,ds=\int_{-\infty}^xg(s)\,ds,\]
-最後一步是非負函數的 Fubini 定理（高微）。由定義 5.8，\(g\) 是 \(X\) 的密度。</div>
+最後一步是非負函數的 Fubini 定理（高微）。由<a class="refx" data-r="x5-8" href="#u5">定義 5.8</a>，\(g\) 是 \(X\) 的密度。</div>
 <p>這是機率的連續性在本單元的第二次回報：從聯合分布取邊際，本質上是讓 \(y\to\infty\) 的單調極限。</p>
 <div class="box ex" id="x5-27"><span class="hd">例 5.27<span class="ttl">（三角形上的均勻分布）</span></span>設 \((X,Y)\) 的聯合密度為 \(f(x,y)=2\)（\(0\lt x\lt y\lt 1\)），其餘為 0；也就是 \((X,Y)\) 在三角形 \(\{0\lt x\lt y\lt 1\}\)（面積 \(\frac12\)）上均勻。求邊際密度是把另一個變數積掉，要注意積分範圍：固定 \(x\in(0,1)\)，\(f(x,y)\ne0\) 只發生在 \(y\in(x,1)\)，所以
 \[f_X(x)=\int_x^12\,dy=2(1-x),\qquad\text{同理}\quad f_Y(y)=\int_0^y2\,dx=2y\qquad(0\lt x,y\lt 1).\]
-兩者都不是均勻的：\(X\) 是較小的座標，偏向 0；\(Y\) 偏向 1。由引用結果 5.25，\(\P(Y\gt 2X)\) 是 \(f\) 在區域 \(\{y\gt 2x\}\) 上的積分，即密度 2 乘以頂點為 \((0,0),(0,1),(\frac12,1)\) 的三角形面積 \(\frac14\)，等於 \(\frac12\)。</div>
-<p>由引用結果 5.14(iii)，\(\E[g(X,Y)]=\iint g\,f_{X,Y}\)，特別地 \(\E[aX+bY+c]=a\E X+b\E Y+c\)。</p>
-<div class="tbox warn"><div class="tt">邊際密度不決定聯合分布</div><div class="tb"><p>從聯合密度可以算出邊際密度（定理 5.26），反過來卻不行。設 \(U\sim\mathrm{Unif}[0,1]\)，比較 \((U,U)\) 與 \((U,V)\)，其中 \(V\) 與 \(U\) 獨立同分布。兩者的兩個邊際都是 Unif[0,1]，聯合分布卻完全不同：\((U,V)\) 的聯合密度是單位正方形上的 1；\((U,U)\) 以機率 1 落在對角線上，而對角線的面積是 0，所以它沒有聯合密度（若有，由引用結果 5.25，\(\P(\text{落在對角線})=\iint_{\text{對角線}}f=0\)）。各自有密度，不保證聯合有密度；知道邊際，也不知道兩者如何相依。唯一的例外是獨立的情形（§5.7）。</p></div></div>
+兩者都不是均勻的：\(X\) 是較小的座標，偏向 0；\(Y\) 偏向 1。由<a class="refx" data-r="x5-25" href="#u5">引用結果 5.25</a>，\(\P(Y\gt 2X)\) 是 \(f\) 在區域 \(\{y\gt 2x\}\) 上的積分，即密度 2 乘以頂點為 \((0,0),(0,1),(\frac12,1)\) 的三角形面積 \(\frac14\)，等於 \(\frac12\)。</div>
+<p>由<a class="refx" data-r="x5-14" href="#u5">引用結果 5.14</a>(iii)，\(\E[g(X,Y)]=\iint g\,f_{X,Y}\)，特別地 \(\E[aX+bY+c]=a\E X+b\E Y+c\)。</p>
+<div class="tbox warn"><div class="tt">邊際密度不決定聯合分布</div><div class="tb"><p>從聯合密度可以算出邊際密度（<a class="refx" data-r="x5-26" href="#u5">定理 5.26</a>），反過來卻不行。設 \(U\sim\mathrm{Unif}[0,1]\)，比較 \((U,U)\) 與 \((U,V)\)，其中 \(V\) 與 \(U\) 獨立同分布。兩者的兩個邊際都是 Unif[0,1]，聯合分布卻完全不同：\((U,V)\) 的聯合密度是單位正方形上的 1；\((U,U)\) 以機率 1 落在對角線上，而對角線的面積是 0，所以它沒有聯合密度（若有，由<a class="refx" data-r="x5-25" href="#u5">引用結果 5.25</a>，\(\P(\text{落在對角線})=\iint_{\text{對角線}}f=0\)）。各自有密度，不保證聯合有密度；知道邊際，也不知道兩者如何相依。唯一的例外是獨立的情形（<a class="refx" data-r="s5-7" href="#u5">§5.7</a>）。</p></div></div>
 
 <h2 id="s5-6"><span class="num">5.6</span>對連續隨機變數取條件</h2>
 <div class="box thm" id="x5-28"><span class="hd">命題 5.28<span class="ttl">（給定事件的條件密度）</span></span>設 \(X\) 有密度 \(f_X\)，\(C\) 為區間（或有限多個區間的聯集）且 \(\P(X\in C)\gt 0\)。則給定 \(A=\{X\in C\}\)，\(X\) 有條件密度
 \[f_{X\mid A}(x)=\frac{f_X(x)}{\P(X\in C)}\one_C(x),\]
 意思是對每個區間 \(B\)，\(\P(X\in B\mid A)=\int_Bf_{X\mid A}\)。</div>
 <div class="proof"><span class="hd">證明.</span> \(\P(X\in B\mid A)=\P(X\in B\cap C)/\P(X\in C)=\int_{B\cap C}f_X/\P(X\in C)\)。</div>
-<p>給定 \(Y=y\) 的條件化不同：若 \(Y\) 是連續型，\(\P(Y=y)=0\)，單元 3 的條件機率定義 3.1 不適用。</p>
+<p>給定 \(Y=y\) 的條件化不同：若 \(Y\) 是連續型，\(\P(Y=y)=0\)，<a class="refx" data-u="u3" href="#u3">單元 3</a> 的條件機率<a class="refx" data-u="u3" data-r="x3-1" href="#u3">定義 3.1</a> 不適用。</p>
 <div class="box def" id="x5-29"><span class="hd">定義 5.29<span class="ttl">（給定 \(Y=y\) 的條件密度）</span></span>設 \(X,Y\) 有聯合密度 \(f_{X,Y}\)。對 \(f_Y(y)\gt 0\)，定義
 \[f_{X\mid Y}(x\mid y)=\frac{f_{X,Y}(x,y)}{f_Y(y)},\qquad \E[X\mid Y=y]=\int_{-\infty}^\infty x\,f_{X\mid Y}(x\mid y)\,dx\]
 （後者在積分絕對收斂時）。</div>
-<div class="box note" id="x5-30"><span class="hd">注意 5.30<span class="ttl">（這是定義，不是定理）</span></span>\(f_{X\mid Y}\) 不能由條件機率的定義推出，因為條件事件的機率為零。它的動機是：在適當的連續性條件下，\(\P(X\le x\mid y\le Y\le y+\delta)\to\int_{-\infty}^xf_{X\mid Y}(t\mid y)\,dt\)（\(\delta\downarrow0\)）。但以不同方式逼近同一個零機率事件，可能得到不同的「條件分布」（Borel 悖論，見單元 3 §3.5 末的延伸閱讀框）。嚴格的理論要用條件期望值 \(\E[X\mid\sigma(Y)]\) 處理，超出本講義範圍。</div>
+<div class="box note" id="x5-30"><span class="hd">注意 5.30<span class="ttl">（這是定義，不是定理）</span></span>\(f_{X\mid Y}\) 不能由條件機率的定義推出，因為條件事件的機率為零。它的動機是：在適當的連續性條件下，\(\P(X\le x\mid y\le Y\le y+\delta)\to\int_{-\infty}^xf_{X\mid Y}(t\mid y)\,dt\)（\(\delta\downarrow0\)）。但以不同方式逼近同一個零機率事件，可能得到不同的「條件分布」（Borel 悖論，見<a class="refx" data-u="u3" href="#u3">單元 3</a> <a class="refx" data-u="u3" data-r="s3-5" href="#u3">§3.5</a> 末的延伸閱讀框）。嚴格的理論要用條件期望值 \(\E[X\mid\sigma(Y)]\) 處理，超出本講義範圍。</div>
 <div class="box thm" id="x5-31"><span class="hd">定理 5.31<span class="ttl">（連續型的全機率與全期望值）</span></span>設 \(X,Y\) 有聯合密度。則
 (a) \(f_{X,Y}(x,y)=f_Y(y)f_{X\mid Y}(x\mid y)\)（\(f_Y(y)\gt 0\)）；(b) \(f_X(x)=\int f_Y(y)f_{X\mid Y}(x\mid y)\,dy\)；(c) 若 \(X\) 可積，\(\E[X]=\int\E[X\mid Y=y]\,f_Y(y)\,dy\)。（積分範圍為 \(\{y:f_Y(y)\gt 0\}\)。）</div>
-<div class="proof"><span class="hd">證明.</span> (a) 即定義。(b) 由 (a) 與定理 5.26（\(f_Y(y)=0\) 處的 \(y\) 對積分無貢獻）。(c) 由 (a) 與 Fubini 定理：\(\int\big(\int xf_{X\mid Y}(x\mid y)\,dx\big)f_Y(y)\,dy=\iint xf_{X,Y}(x,y)\,dx\,dy=\E[X]\)；絕對可積性由 \(\E|X|\lt \infty\) 保證。</div>
-<div class="box ex" id="x5-32"><span class="hd">例 5.32</span>沿用例 5.27。對 \(0\lt y\lt 1\)，\(f_{X\mid Y}(x\mid y)=\frac2{2y}=\frac1y\)（\(0\lt x\lt y\)）：給定 \(Y=y\)，\(X\) 在 \((0,y)\) 上均勻，所以 \(\E[X\mid Y=y]=\frac y2\)。全期望值公式 (c) 給出 \(\E[X]=\int_0^1\frac y2\cdot2y\,dy=\frac13\)，與直接計算 \(\int_0^1x\cdot2(1-x)\,dx=\frac13\) 相符。另外注意 \(f_X(x)f_Y(y)=4y(1-x)\) 不等於聯合密度 2；§5.7 會說明，這表示 \(X,Y\) 不獨立。</div>
+<div class="proof"><span class="hd">證明.</span> (a) 即定義。(b) 由 (a) 與<a class="refx" data-r="x5-26" href="#u5">定理 5.26</a>（\(f_Y(y)=0\) 處的 \(y\) 對積分無貢獻）。(c) 由 (a) 與 Fubini 定理：\(\int\big(\int xf_{X\mid Y}(x\mid y)\,dx\big)f_Y(y)\,dy=\iint xf_{X,Y}(x,y)\,dx\,dy=\E[X]\)；絕對可積性由 \(\E|X|\lt \infty\) 保證。</div>
+<div class="box ex" id="x5-32"><span class="hd">例 5.32</span>沿用<a class="refx" data-r="x5-27" href="#u5">例 5.27</a>。對 \(0\lt y\lt 1\)，\(f_{X\mid Y}(x\mid y)=\frac2{2y}=\frac1y\)（\(0\lt x\lt y\)）：給定 \(Y=y\)，\(X\) 在 \((0,y)\) 上均勻，所以 \(\E[X\mid Y=y]=\frac y2\)。全期望值公式 (c) 給出 \(\E[X]=\int_0^1\frac y2\cdot2y\,dy=\frac13\)，與直接計算 \(\int_0^1x\cdot2(1-x)\,dx=\frac13\) 相符。另外注意 \(f_X(x)f_Y(y)=4y(1-x)\) 不等於聯合密度 2；<a class="refx" data-r="s5-7" href="#u5">§5.7</a> 會說明，這表示 \(X,Y\) 不獨立。</div>
 <div class="box thm" id="x5-33"><span class="hd">定理 5.33<span class="ttl">（Bayes 公式的統一形式）</span></span>對 \(X\) 與 \(Y\) 各自為離散或連續的四種組合，以 \(\pi_X\) 表示 \(X\) 的 PMF 或 PDF、\(\pi_{Y\mid X}\) 表示 \(Y\) 給定 \(X\) 的條件 PMF 或 PDF，則在 \(\pi_Y(y)\gt 0\) 處，
 \[\pi_{X\mid Y}(x\mid y)=\frac{\pi_X(x)\,\pi_{Y\mid X}(y\mid x)}{\pi_Y(y)},\qquad \pi_Y(y)=\sum_{x'}\ \text{或}\ \int\ \pi_X(x')\,\pi_{Y\mid X}(y\mid x').\]</div>
-<div class="proof"><span class="hd">證明.</span> 兩個都離散時是單元 3 定理 3.8；兩個都連續時由定理 5.31(a) 對調 \(X,Y\) 即得。混合情形中，\(\pi_{Y\mid X}\) 或 \(\pi_{X\mid Y}\) 依同樣的公式定義（與定義 5.29 相同的理由），公式隨之成立。</div>
+<div class="proof"><span class="hd">證明.</span> 兩個都離散時是<a class="refx" data-u="u3" data-r="x3-8" href="#u3">單元 3 定理 3.8</a>；兩個都連續時由<a class="refx" data-r="x5-31" href="#u5">定理 5.31</a>(a) 對調 \(X,Y\) 即得。混合情形中，\(\pi_{Y\mid X}\) 或 \(\pi_{X\mid Y}\) 依同樣的公式定義（與<a class="refx" data-r="x5-29" href="#u5">定義 5.29</a> 相同的理由），公式隨之成立。</div>
 
 <h2 id="s5-7"><span class="num">5.7</span>獨立性的 CDF 與密度刻畫</h2>
 <p>獨立的定義已在<a class="refx" data-u="u4" data-r="x4-38">單元 4 定義 4.38</a> 給出，對所有隨機變數適用。本節給出 CDF 與密度的刻畫。</p>
 <div class="box thm" id="x5-34"><span class="hd">定理 5.34<span class="ttl">（CDF 分解）</span></span>\(X,Y\) 獨立當且僅當對所有 \(x,y\)，\(F_{X,Y}(x,y)=F_X(x)F_Y(y)\)。\(n\) 個隨機變數亦同。</div>
 <div class="proof"><span class="hd">證明.</span> (⇒) 取 \(B_1=(-\infty,x]\)、\(B_2=(-\infty,y]\)。(⇐) 見下面的引用結果。</div>
-<div class="box cite" id="x5-35"><span class="src">〔測度論：π-λ 定理；見 [Bil12]〕</span><span class="hd">引用結果 5.35<span class="ttl">（CDF 分解推出獨立）</span></span>若對所有 \(x,y\) 都有 \(F_{X,Y}(x,y)=F_X(x)F_Y(y)\)，則對所有 Borel 集 \(B_1,B_2\)，\(\P(X\in B_1,Y\in B_2)=\P(X\in B_1)\P(Y\in B_2)\)。</div>
+<div class="box cite" id="x5-35"><span class="src">〔測度論：π-λ 定理；見 [<a class="refx" data-u="refs" data-r="ref-Bil12" href="#refs">Bil12</a>]〕</span><span class="hd">引用結果 5.35<span class="ttl">（CDF 分解推出獨立）</span></span>若對所有 \(x,y\) 都有 \(F_{X,Y}(x,y)=F_X(x)F_Y(y)\)，則對所有 Borel 集 \(B_1,B_2\)，\(\P(X\in B_1,Y\in B_2)=\P(X\in B_1)\P(Y\in B_2)\)。</div>
 <div class="box thm" id="x5-36"><span class="hd">定理 5.36<span class="ttl">（密度分解）</span></span>(a) 若 \(X,Y\) 獨立且分別有密度 \(f_X,f_Y\)，則 \(X,Y\) 聯合連續，聯合密度為 \(f_X(x)f_Y(y)\)。
 (b) 反之，若 \(X,Y\) 有聯合密度 \(f_{X,Y}=f_X(x)f_Y(y)\)，則 \(X,Y\) 獨立。</div>
-<div class="proof"><span class="hd">證明.</span> (a) 由定理 5.34，
+<div class="proof"><span class="hd">證明.</span> (a) 由<a class="refx" data-r="x5-34" href="#u5">定理 5.34</a>，
 \[F_{X,Y}(x,y)=F_X(x)F_Y(y)=\int_{-\infty}^xf_X\cdot\int_{-\infty}^yf_Y=\int_{-\infty}^x\!\!\int_{-\infty}^yf_X(s)f_Y(t)\,dt\,ds.\]
-依定義 5.24，\(X,Y\) 聯合連續，聯合密度為 \(f_X(x)f_Y(y)\)。(b) 對 \(f_X(s)f_Y(t)\) 在 \((-\infty,x]\times(-\infty,y]\) 上積分得 \(F_X(x)F_Y(y)\)，再用定理 5.34。</div>
-<p>由單元 4 定理 4.41（證明對一般隨機變數一字不改）與引用結果 5.14(iv)，獨立隨機變數的函數仍獨立，且 \(\E[XY]=\E X\,\E Y\)、\(\var(X+Y)=\var X+\var Y\)。</p>
-<div class="box ex" id="x5-37"><span class="hd">例 5.37</span>設 \(X,Y\) 獨立且都是 Unif[0,1]。由定理 5.36，聯合密度是單位正方形上的 1。由引用結果 5.25，\(\P(X+Y\le1)\) 是三角形 \(\{x,y\ge0,x+y\le1\}\) 的面積 \(1/2\)；\(\P(\max(X,Y)\le t)=\P(X\le t)\P(Y\le t)=t^2\)（\(0\le t\le1\)），所以 \(\max(X,Y)\) 的密度是 \(2t\one_{[0,1]}(t)\)。</div>
+依<a class="refx" data-r="x5-24" href="#u5">定義 5.24</a>，\(X,Y\) 聯合連續，聯合密度為 \(f_X(x)f_Y(y)\)。(b) 對 \(f_X(s)f_Y(t)\) 在 \((-\infty,x]\times(-\infty,y]\) 上積分得 \(F_X(x)F_Y(y)\)，再用<a class="refx" data-r="x5-34" href="#u5">定理 5.34</a>。</div>
+<p>由<a class="refx" data-u="u4" data-r="x4-41" href="#u4">單元 4 定理 4.41</a>（證明對一般隨機變數一字不改）與<a class="refx" data-r="x5-14" href="#u5">引用結果 5.14</a>(iv)，獨立隨機變數的函數仍獨立，且 \(\E[XY]=\E X\,\E Y\)、\(\var(X+Y)=\var X+\var Y\)。</p>
+<div class="box ex" id="x5-37"><span class="hd">例 5.37</span>設 \(X,Y\) 獨立且都是 Unif[0,1]。由<a class="refx" data-r="x5-36" href="#u5">定理 5.36</a>，聯合密度是單位正方形上的 1。由<a class="refx" data-r="x5-25" href="#u5">引用結果 5.25</a>，\(\P(X+Y\le1)\) 是三角形 \(\{x,y\ge0,x+y\le1\}\) 的面積 \(1/2\)；\(\P(\max(X,Y)\le t)=\P(X\le t)\P(Y\le t)=t^2\)（\(0\le t\le1\)），所以 \(\max(X,Y)\) 的密度是 \(2t\one_{[0,1]}(t)\)。</div>
 <div class="box ex" id="x5-38"><span class="hd">例 5.38<span class="ttl">（回到貫穿問題：兩種折法）</span></span>三段能圍成三角形，當且僅當每一段都短於 \(\frac12\)（三角不等式）。
-<ul><li><b>讀法 (i)</b>：折點 \(X,Y\) 獨立、皆為 Unif[0,1]，聯合密度是單位正方形上的 1（定理 5.36）。在 \(X\lt Y\) 的部分，三段為 \(X\)、\(Y-X\)、\(1-Y\)，條件是 \(X\lt \frac12\lt Y\) 且 \(Y-X\lt \frac12\)，這是頂點為 \((0,\frac12),(\frac12,\frac12),(\frac12,1)\) 的三角形，面積 \(\frac18\)。由對稱性，\(X\gt Y\) 的部分也是 \(\frac18\)。由引用結果 5.25，所求為 \(\frac14\)。</li>
-<li><b>讀法 (ii)</b>：第一個折點 \(U\sim\mathrm{Unif}[0,1]\)，較長段長度 \(L=\max(U,1-U)\)。\(F_L(\ell)=\P(1-\ell\le U\le\ell)=2\ell-1\)（\(\frac12\le\ell\le1\)），故 \(L\) 的密度是 \([\frac12,1]\) 上的 2。再取 \(V\sim\mathrm{Unif}[0,1]\) 與 \(U\) 獨立，把較長段折成 \(VL\) 與 \((1-V)L\)。由單元 4 定理 4.41，\(L\) 與 \(V\) 獨立，聯合密度是 \([\frac12,1]\times[0,1]\) 上的 2。短段 \(1-L\lt \frac12\) 自動成立；其餘兩段都短於 \(\frac12\)，即 \(VL\lt \frac12\) 且 \((1-V)L\lt \frac12\)，當且僅當 \(1-\frac1{2L}\lt V\lt \frac1{2L}\)，這個區間長度為 \(\frac1L-1\)。所以
+<ul><li><b>讀法 (i)</b>：折點 \(X,Y\) 獨立、皆為 Unif[0,1]，聯合密度是單位正方形上的 1（<a class="refx" data-r="x5-36" href="#u5">定理 5.36</a>）。在 \(X\lt Y\) 的部分，三段為 \(X\)、\(Y-X\)、\(1-Y\)，條件是 \(X\lt \frac12\lt Y\) 且 \(Y-X\lt \frac12\)，這是頂點為 \((0,\frac12),(\frac12,\frac12),(\frac12,1)\) 的三角形，面積 \(\frac18\)。由對稱性，\(X\gt Y\) 的部分也是 \(\frac18\)。由<a class="refx" data-r="x5-25" href="#u5">引用結果 5.25</a>，所求為 \(\frac14\)。</li>
+<li><b>讀法 (ii)</b>：第一個折點 \(U\sim\mathrm{Unif}[0,1]\)，較長段長度 \(L=\max(U,1-U)\)。\(F_L(\ell)=\P(1-\ell\le U\le\ell)=2\ell-1\)（\(\frac12\le\ell\le1\)），故 \(L\) 的密度是 \([\frac12,1]\) 上的 2。再取 \(V\sim\mathrm{Unif}[0,1]\) 與 \(U\) 獨立，把較長段折成 \(VL\) 與 \((1-V)L\)。由<a class="refx" data-u="u4" data-r="x4-41" href="#u4">單元 4 定理 4.41</a>，\(L\) 與 \(V\) 獨立，聯合密度是 \([\frac12,1]\times[0,1]\) 上的 2。短段 \(1-L\lt \frac12\) 自動成立；其餘兩段都短於 \(\frac12\)，即 \(VL\lt \frac12\) 且 \((1-V)L\lt \frac12\)，當且僅當 \(1-\frac1{2L}\lt V\lt \frac1{2L}\)，這個區間長度為 \(\frac1L-1\)。所以
 \[\P(\text{三角形})=\int_{1/2}^1\Big(\frac1\ell-1\Big)\cdot2\,d\ell=2\ln2-1\approx0.386.\]</li></ul>
-兩個答案不同（0.25 與 0.386）。和單元 1 的 Bertrand 問題一樣，「隨機折成三段」這句話沒有指定模型；選定模型（兩個獨立均勻折點，或先折一次再折長段）之後，計算才有唯一的答案。</div>
+兩個答案不同（0.25 與 0.386）。和<a class="refx" data-u="u1" href="#u1">單元 1</a> 的 Bertrand 問題一樣，「隨機折成三段」這句話沒有指定模型；選定模型（兩個獨立均勻折點，或先折一次再折長段）之後，計算才有唯一的答案。</div>
 <div class="tbox ms"><div class="tt">現在建立了什麼？</div><div class="tb"><p>連續情形的工具和離散情形一一對應：PMF 換成密度，求和換成積分，聯合 PMF 換成聯合密度。差別在於理由：離散情形的每一步都能用可數可加性證明，連續情形則有幾步要依靠引用結果（密度對 Borel 集的積分、一般期望值理論、CDF 分解推出獨立）。給定 \(Y=y\) 的條件密度是一個定義，不是條件機率定義的推論；這一點要等到研究所的條件期望值理論才完全解決。</p></div></div>
 
 <h2 id="s5-8"><span class="num">5.8</span>本單元小結：哪些可以證明，哪些需要引用？</h2>
 <div class="tbl-wrap"><table>
 <tr><th>層次</th><th>本單元的內容</th></tr>
-<tr><td><span class="tag def">定義</span></td><td>CDF（定義 5.1）；密度（以 CDF 與瑕積分定義，定義 5.8）；連續型的期望值；聯合 CDF 與聯合密度；給定 \(Y=y\) 的條件密度（定義 5.29）</td></tr>
-<tr><td><span class="tag thm">由前面推出</span></td><td>CDF 三性質與跳躍公式（由機率的連續性）；逆變換構造（定理 5.6）；密度的基本性質；Gauss 積分；常態的標準化；指數分布的無記憶性；邊際密度（由機率的連續性）；連續型的全機率與全期望值；獨立的 CDF 與密度刻畫（必要性）</td></tr>
+<tr><td><span class="tag def">定義</span></td><td>CDF（<a class="refx" data-r="x5-1" href="#u5">定義 5.1</a>）；密度（以 CDF 與瑕積分定義，<a class="refx" data-r="x5-8" href="#u5">定義 5.8</a>）；連續型的期望值；聯合 CDF 與聯合密度；給定 \(Y=y\) 的條件密度（<a class="refx" data-r="x5-29" href="#u5">定義 5.29</a>）</td></tr>
+<tr><td><span class="tag thm">由前面推出</span></td><td>CDF 三性質與跳躍公式（由機率的連續性）；逆變換構造（<a class="refx" data-r="x5-6" href="#u5">定理 5.6</a>）；密度的基本性質；Gauss 積分；常態的標準化；指數分布的無記憶性；邊際密度（由機率的連續性）；連續型的全機率與全期望值；獨立的 CDF 與密度刻畫（必要性）</td></tr>
 <tr><td><span class="tag model">建模假設</span></td><td>選用哪一個分布描述實驗（均勻、指數、常態等）；貫穿問題中「隨機折斷」的兩種讀法</td></tr>
 <tr><td><span class="tag cite">引用結果</span></td><td>CDF 決定分布（5.5）；密度對 Borel 集的積分（5.10）；一般期望值理論（5.14）；聯合密度的積分（5.25）；CDF 分解推出獨立（5.35）</td></tr></table></div>
 <p>回到貫穿問題：兩個獨立均勻的折點給出 \(\frac14\)，先折一次再折長段給出 \(2\ln2-1\approx0.386\)。兩種答案都對，各自屬於一個模型。計算的工具都是本單元的：把兩個折點寫成聯合密度，把「能圍成三角形」寫成平面上的一個區域，再積分。</p>
-<p><b>下一步</b>　本單元建立了描述一般隨機變數的語言。單元 6 用這套語言回答更進一步的問題：已知 \(X\) 的分布，\(g(X)\) 的分布是什麼（變數變換）？兩個隨機變數的線性相關程度如何度量（共變異數、相關係數）？\(\E[X\mid Y]\) 作為一個隨機變數有什麼性質？以及二元常態分布。</p>
+<p><b>下一步</b>　本單元建立了描述一般隨機變數的語言。<a class="refx" data-u="u6" href="#u6">單元 6</a> 用這套語言回答更進一步的問題：已知 \(X\) 的分布，\(g(X)\) 的分布是什麼（變數變換）？兩個隨機變數的線性相關程度如何度量（共變異數、相關係數）？\(\E[X\mid Y]\) 作為一個隨機變數有什麼性質？以及二元常態分布。</p>
 
 <h2 id="s5-9"><span class="num">5.9</span>習題</h2>
 <p>本單元的習題都是 A 類，練習 CDF、密度與聯合分布的定義，以及哪些結論需要引用結果。建議先遮住詳解，自己寫出理由再對照。標有〔選作〕的題目可以先跳過。</p>
@@ -178,42 +178,42 @@
 判斷下列敘述是否正確，並各用一兩句話說明理由（錯誤的請舉反例）。
 <p>(a) 若 \(X\) 有密度 \(f\)，則對所有 \(x\)，\(f(x)\le1\)。<br>(b) 若 \(F_X\) 連續，則 \(X\) 有密度。<br>(c) 對任意隨機變數，\(\P(X=x)=F_X(x)-F_X(x-)\)。<br>(d) 若 \(X\) 與 \(Y\) 各自有密度，則 \((X,Y)\) 有聯合密度。<br>(e) 若 \(X\sim\mathrm{Exp}(\lambda)\)，則 \(\P(X\gt s+t\mid X\gt s)=\P(X\gt t)\)。<br>(f) 若 \(X\) 的密度對 0 對稱（\(f(-x)=f(x)\)），則 \(\E[X]=0\)。</p></div>
 <details class="sol"><summary>詳解｜密度是變化率，不是機率；對稱也不保證期望值存在</summary>
-<p>(a) 錯。Unif\([0,\frac12]\) 的密度是 2（§5.2 的注意 (i)）。</p>
-<p>(b) 錯。Cantor 分布的 CDF 連續，卻沒有密度（§5.3 前的延伸閱讀框）。</p>
-<p>(c) 對。命題 5.4(a)。</p>
+<p>(a) 錯。Unif\([0,\frac12]\) 的密度是 2（<a class="refx" data-r="s5-2" href="#u5">§5.2</a> 的注意 (i)）。</p>
+<p>(b) 錯。Cantor 分布的 CDF 連續，卻沒有密度（<a class="refx" data-r="s5-3" href="#u5">§5.3</a> 前的延伸閱讀框）。</p>
+<p>(c) 對。<a class="refx" data-r="x5-4" href="#u5">命題 5.4</a>(a)。</p>
 <p>(d) 錯。\((U,U)\) 沒有聯合密度（易錯框「邊際密度不決定聯合分布」）。</p>
-<p>(e) 對。定理 5.18。</p>
-<p>(f) 錯。Cauchy 密度對稱，但期望值不存在（例 5.13）。正確的敘述要加上「\(X\) 可積」。</p></details>
+<p>(e) 對。<a class="refx" data-r="x5-18" href="#u5">定理 5.18</a>。</p>
+<p>(f) 錯。Cauchy 密度對稱，但期望值不存在（<a class="refx" data-r="x5-13" href="#u5">例 5.13</a>）。正確的敘述要加上「\(X\) 可積」。</p></details>
 
 <div class="exercise" id="e5-2"><div class="hd">習題 A2：既不離散也不連續</div>
 設 \(U\sim\mathrm{Unif}[0,1]\)，\(X=\max(U,\frac12)\)。
 <p>(a) 寫出 \(F_X\)，並畫出它的圖形。(b) 求 \(\P(X=\frac12)\)。說明 \(X\) 既不是離散型，也不是連續型。(c) 求 \(\E[X]\)。</p></div>
 <details class="sol"><summary>詳解｜CDF 對混合型照樣適用</summary>
 <p>(a) \(x\lt \frac12\) 時 \(\{X\le x\}=\varnothing\)，\(F_X(x)=0\)；\(\frac12\le x\lt 1\) 時 \(\{X\le x\}=\{U\le x\}\)，\(F_X(x)=x\)；\(x\ge1\) 時 \(F_X(x)=1\)。圖形在 \(\frac12\) 從 0 跳到 \(\frac12\)，之後沿直線上升到 1。三個性質都成立，右連續在跳躍點處成立。</p>
-<p>(b) 由命題 5.4(a)，\(\P(X=\frac12)=F_X(\frac12)-F_X(\frac12-)=\frac12\)。有正機率的點，所以 \(X\) 沒有密度（定理 5.9(a)）；但 \(F_X\) 在 \((\frac12,1)\) 上連續遞增，任何可數集合 \(S\) 都只有 \(\P(X\in S)\le\frac12\)，所以 \(X\) 也不是離散的。</p>
-<p>(c) \(X=g(U)\)，\(g(u)=\max(u,\frac12)\)。由引用結果 5.14(iii)，\(\E[X]=\int_0^1\max(u,\frac12)\,du=\frac12\cdot\frac12+\int_{1/2}^1u\,du=\frac14+\frac38=\frac58\)。</p></details>
+<p>(b) 由<a class="refx" data-r="x5-4" href="#u5">命題 5.4</a>(a)，\(\P(X=\frac12)=F_X(\frac12)-F_X(\frac12-)=\frac12\)。有正機率的點，所以 \(X\) 沒有密度（<a class="refx" data-r="x5-9" href="#u5">定理 5.9</a>(a)）；但 \(F_X\) 在 \((\frac12,1)\) 上連續遞增，任何可數集合 \(S\) 都只有 \(\P(X\in S)\le\frac12\)，所以 \(X\) 也不是離散的。</p>
+<p>(c) \(X=g(U)\)，\(g(u)=\max(u,\frac12)\)。由<a class="refx" data-r="x5-14" href="#u5">引用結果 5.14</a>(iii)，\(\E[X]=\int_0^1\max(u,\frac12)\,du=\frac12\cdot\frac12+\int_{1/2}^1u\,du=\frac14+\frac38=\frac58\)。</p></details>
 
 <div class="exercise" id="e5-3"><div class="hd">習題 A3：逆變換的具體例子</div>
-<p>(a) 對 Exp(\(\lambda\)) 的 CDF 求定理 5.6 中的 \(G\)，並說明 \(-\frac1\lambda\ln(1-U)\sim\mathrm{Exp}(\lambda)\)。為什麼 \(-\frac1\lambda\ln U\) 也服從 Exp(\(\lambda\))？<br>
+<p>(a) 對 Exp(\(\lambda\)) 的 CDF 求<a class="refx" data-r="x5-6" href="#u5">定理 5.6</a> 中的 \(G\)，並說明 \(-\frac1\lambda\ln(1-U)\sim\mathrm{Exp}(\lambda)\)。為什麼 \(-\frac1\lambda\ln U\) 也服從 Exp(\(\lambda\))？<br>
 (b) 對 Bernoulli(\(p\)) 的 CDF 求 \(G\)，並說明 \(G(U)\) 確實服從 Bernoulli(\(p\))。</p></div>
 <details class="sol"><summary>詳解｜逆變換對離散與連續一視同仁</summary>
-<p>(a) \(F(x)=1-e^{-\lambda x}\)（\(x\ge0\)），在 \((0,\infty)\) 上連續嚴格遞增，所以 \(G\) 就是反函數：解 \(1-e^{-\lambda x}=u\) 得 \(G(u)=-\frac1\lambda\ln(1-u)\)。由定理 5.6，\(G(U)\sim\mathrm{Exp}(\lambda)\)。又 \(1-U\) 也是 Unif[0,1]（\(\P(1-U\le x)=\P(U\ge1-x)=x\)），把 \(U\) 換成 \(1-U\) 不改變分布。</p>
+<p>(a) \(F(x)=1-e^{-\lambda x}\)（\(x\ge0\)），在 \((0,\infty)\) 上連續嚴格遞增，所以 \(G\) 就是反函數：解 \(1-e^{-\lambda x}=u\) 得 \(G(u)=-\frac1\lambda\ln(1-u)\)。由<a class="refx" data-r="x5-6" href="#u5">定理 5.6</a>，\(G(U)\sim\mathrm{Exp}(\lambda)\)。又 \(1-U\) 也是 Unif[0,1]（\(\P(1-U\le x)=\P(U\ge1-x)=x\)），把 \(U\) 換成 \(1-U\) 不改變分布。</p>
 <p>(b) \(F(x)=0\)（\(x\lt 0\)），\(1-p\)（\(0\le x\lt 1\)），1（\(x\ge1\)）。對 \(u\in(0,1)\)，\(G(u)=\inf\{x:F(x)\ge u\}\) 等於 0（\(u\le1-p\)）或 1（\(u\gt 1-p\)）。所以 \(\P(G(U)=1)=\P(U\gt 1-p)=p\)。這正是「若 \(U\gt 1-p\) 就算成功」的模擬方法。</p></details>
 
 <div class="exercise" id="e5-4"><div class="hd">習題 A4：兩個指數分布的競賽</div>
 設 \(X\sim\mathrm{Exp}(\lambda)\)、\(Y\sim\mathrm{Exp}(\mu)\) 獨立。
 <p>(a) 證明 \(\min(X,Y)\sim\mathrm{Exp}(\lambda+\mu)\)。(b) 求 \(\P(X\lt Y)\)。(c) 若兩個燈泡的壽命分別是 \(X\) 與 \(Y\)，用 (a)(b) 與無記憶性解釋：第一個燈泡壞掉之後，另一個燈泡還能用多久？</p></div>
 <details class="sol"><summary>詳解｜獨立讓尾機率相乘；指數分布讓「重新開始」成立</summary>
-<p>(a) 對 \(t\ge0\)，由獨立性（取 \(B_1=(t,\infty)\)、\(B_2=(t,\infty)\)），\(\P(\min(X,Y)\gt t)=\P(X\gt t)\P(Y\gt t)=e^{-(\lambda+\mu)t}\)。所以 \(F_{\min}(t)=1-e^{-(\lambda+\mu)t}\)，這是 Exp(\(\lambda+\mu\)) 的 CDF，由引用結果 5.5 得證。</p>
-<p>(b) 聯合密度為 \(\lambda e^{-\lambda x}\mu e^{-\mu y}\)（定理 5.36）。由引用結果 5.25，
+<p>(a) 對 \(t\ge0\)，由獨立性（取 \(B_1=(t,\infty)\)、\(B_2=(t,\infty)\)），\(\P(\min(X,Y)\gt t)=\P(X\gt t)\P(Y\gt t)=e^{-(\lambda+\mu)t}\)。所以 \(F_{\min}(t)=1-e^{-(\lambda+\mu)t}\)，這是 Exp(\(\lambda+\mu\)) 的 CDF，由<a class="refx" data-r="x5-5" href="#u5">引用結果 5.5</a> 得證。</p>
+<p>(b) 聯合密度為 \(\lambda e^{-\lambda x}\mu e^{-\mu y}\)（<a class="refx" data-r="x5-36" href="#u5">定理 5.36</a>）。由<a class="refx" data-r="x5-25" href="#u5">引用結果 5.25</a>，
 \[\P(X\lt Y)=\int_0^\infty\lambda e^{-\lambda x}\int_x^\infty\mu e^{-\mu y}\,dy\,dx=\int_0^\infty\lambda e^{-(\lambda+\mu)x}\,dx=\frac\lambda{\lambda+\mu}.\]</p>
-<p>(c) 第一個燈泡壞掉的時刻是 \(\min(X,Y)\)，平均 \(\frac1{\lambda+\mu}\)；先壞的是 \(X\) 的機率為 \(\frac\lambda{\lambda+\mu}\)。由無記憶性，剩下的那個燈泡「已經用了一段時間」這件事不影響它的剩餘壽命分布：若先壞的是 \(X\)，\(Y\) 的剩餘壽命仍是 Exp(\(\mu\))。（嚴格的證明需要給定 \(X\lt Y\) 與 \(X\) 的條件化，作為選作練習；直觀上就是定理 5.18。）這是指數分布作為「壽命」建模假設時最重要、也最該懷疑的性質：真實的燈泡會老化。</p></details>
+<p>(c) 第一個燈泡壞掉的時刻是 \(\min(X,Y)\)，平均 \(\frac1{\lambda+\mu}\)；先壞的是 \(X\) 的機率為 \(\frac\lambda{\lambda+\mu}\)。由無記憶性，剩下的那個燈泡「已經用了一段時間」這件事不影響它的剩餘壽命分布：若先壞的是 \(X\)，\(Y\) 的剩餘壽命仍是 Exp(\(\mu\))。（嚴格的證明需要給定 \(X\lt Y\) 與 \(X\) 的條件化，作為選作練習；直觀上就是<a class="refx" data-r="x5-18" href="#u5">定理 5.18</a>。）這是指數分布作為「壽命」建模假設時最重要、也最該懷疑的性質：真實的燈泡會老化。</p></details>
 
 <div class="exercise" id="e5-5"><div class="hd">習題 A5：定義、定理、建模假設，還是引用結果？</div>
 把下列各項歸入「定義」「由前面推出的定理」「建模假設」「引用結果」之一，並各用一句話說明。
 <p>(i) \(F_X\) 是右連續的。<br>(ii) 若 \(F_X=F_Y\)，則對所有 Borel 集 \(B\)，\(\P(X\in B)=\P(Y\in B)\)。<br>(iii) \(X\) 有密度 \(f\)，指 \(F_X(x)=\int_{-\infty}^xf\) 對所有 \(x\) 成立。<br>(iv) 某型燈泡的壽命服從指數分布。<br>(v) \(\int_{-\infty}^\infty e^{-x^2/2}dx=\sqrt{2\pi}\)。<br>(vi) 若 \(X\) 有密度 \(f\)，則對每個 Borel 集 \(B\)，\(\P(X\in B)=\int_Bf\)。<br>(vii) \(f_{X\mid Y}(x\mid y)=f_{X,Y}(x,y)/f_Y(y)\)。<br>(viii) 若 \(F_{X,Y}=F_XF_Y\)，則 \(X,Y\) 獨立。</p></div>
 <details class="sol"><summary>詳解｜一般隨機變數的理論，有幾塊基石要向測度論借</summary>
-<p>(i) 定理（定理 5.3，由機率的連續性）。(ii) 引用結果（引用結果 5.5，π-λ 定理）。(iii) 定義（定義 5.8）。(iv) 建模假設；無記憶性是它的關鍵後果，也是它可能不合適的理由。(v) 定理（定理 5.20，高微的重積分）。(vi) 引用結果（引用結果 5.10）；對有限多個區間的聯集則可由定理 5.9 證明。(vii) 定義（定義 5.29）；它不能由條件機率的定義推出。(viii) 必要性是定理，充分性是引用結果（定理 5.34 與引用結果 5.35）。</p></details>
+<p>(i) 定理（<a class="refx" data-r="x5-3" href="#u5">定理 5.3</a>，由機率的連續性）。(ii) 引用結果（<a class="refx" data-r="x5-5" href="#u5">引用結果 5.5</a>，π-λ 定理）。(iii) 定義（<a class="refx" data-r="x5-8" href="#u5">定義 5.8</a>）。(iv) 建模假設；無記憶性是它的關鍵後果，也是它可能不合適的理由。(v) 定理（<a class="refx" data-r="x5-20" href="#u5">定理 5.20</a>，高微的重積分）。(vi) 引用結果（<a class="refx" data-r="x5-10" href="#u5">引用結果 5.10</a>）；對有限多個區間的聯集則可由<a class="refx" data-r="x5-9" href="#u5">定理 5.9</a> 證明。(vii) 定義（<a class="refx" data-r="x5-29" href="#u5">定義 5.29</a>）；它不能由條件機率的定義推出。(viii) 必要性是定理，充分性是引用結果（<a class="refx" data-r="x5-34" href="#u5">定理 5.34</a> 與<a class="refx" data-r="x5-35" href="#u5">引用結果 5.35</a>）。</p></details>
 
 <div class="exercise optional" id="e5-6"><div class="hd">習題 A6：〔選作〕標準常態的尾機率</div>
 令 \(\varphi(x)=\frac1{\sqrt{2\pi}}e^{-x^2/2}\)。證明對 \(x\gt 0\)，
@@ -222,9 +222,9 @@
 <details class="sol"><summary>詳解｜尾機率大約是 \(\varphi(x)/x\)，比 \(e^{-x^2/2}\) 還小一個因子 \(x\)</summary>
 <ul><li>上界：在 \(t\ge x\) 上 \(t/x\ge1\)，故 \(1-\Phi(x)=\int_x^\infty\varphi(t)\,dt\le\int_x^\infty\frac tx\varphi(t)\,dt=\frac1x\big[-\varphi(t)\big]_x^\infty=\frac{\varphi(x)}x\)（用 \(\varphi'(t)=-t\varphi(t)\)）。</li>
 <li>下界：直接微分可驗證 \(\frac d{dt}\Big[-\big(\frac1t-\frac1{t^3}\big)\varphi(t)\Big]=\big(1-\frac3{t^4}\big)\varphi(t)\)。故 \(\big(\frac1x-\frac1{x^3}\big)\varphi(x)=\int_x^\infty\big(1-\frac3{t^4}\big)\varphi(t)\,dt\le\int_x^\infty\varphi(t)\,dt=1-\Phi(x)\)。</li>
-<li>檢驗：\(\varphi(2)\approx0.05399\)，下界 \(\approx0.02025\)，上界 \(\approx0.02700\)，真值 0.02275 介於兩者之間。\(x\) 越大，兩個界越接近；單元 7 估計大偏差時會用到這類不等式。</li></ul></details>
+<li>檢驗：\(\varphi(2)\approx0.05399\)，下界 \(\approx0.02025\)，上界 \(\approx0.02700\)，真值 0.02275 介於兩者之間。\(x\) 越大，兩個界越接近；<a class="refx" data-u="u7" href="#u7">單元 7</a> 估計大偏差時會用到這類不等式。</li></ul></details>
 
 <h2 id="s5-src">符號與閱讀來源</h2>
 <p><b>符號</b>　\(F_X\) 為 CDF，\(F(x-)\) 為左極限；\(f_X\) 為密度，\(f_{X,Y}\) 為聯合密度，\(f_{X\mid Y}\) 為條件密度；Unif\([a,b]\)、Exp(\(\lambda\))、\(N(\mu,\sigma^2)\) 為常見分布，\(\Phi\) 與 \(\varphi\) 為標準常態的 CDF 與密度。記號與 B&amp;T 相同。</p>
-<p><b>與主教科書的對照</b>　[BT08] 第 3 章以「對每個子集 \(B\)，\(\P(X\in B)=\int_Bf_X\)」定義密度，積分以 Riemann 意義理解；本單元改以 CDF 與瑕積分定義密度，對一般 Borel 集的積分列為引用結果。CDF 的三個性質、逆變換（B&amp;T Problem 3.10*）與邊際密度在本單元都由機率的連續性證明。B&amp;T 以密度分解定義連續隨機變數的獨立；本單元沿用單元 4 的單一定義，CDF 與密度分解是刻畫。</p>
-<p><b>延伸閱讀</b>　[Gha18] 第 6、7 章（連續隨機變數與特殊連續分布）與第 8 章（二元分布）例題豐富。[BH19] 第 5 章對逆變換（該書稱為 universality of the uniform）有很好的討論。Lebesgue 積分與一般期望值理論見 [Ros06] 與 [Dur19]；CDF 唯一性與 π-λ 定理見 [Bil12]。</p>
+<p><b>與主教科書的對照</b>　[<a class="refx" data-u="refs" data-r="ref-BT08" href="#refs">BT08</a>] 第 3 章以「對每個子集 \(B\)，\(\P(X\in B)=\int_Bf_X\)」定義密度，積分以 Riemann 意義理解；本單元改以 CDF 與瑕積分定義密度，對一般 Borel 集的積分列為引用結果。CDF 的三個性質、逆變換（B&amp;T Problem 3.10*）與邊際密度在本單元都由機率的連續性證明。B&amp;T 以密度分解定義連續隨機變數的獨立；本單元沿用<a class="refx" data-u="u4" href="#u4">單元 4</a> 的單一定義，CDF 與密度分解是刻畫。</p>
+<p><b>延伸閱讀</b>　[<a class="refx" data-u="refs" data-r="ref-Gha18" href="#refs">Gha18</a>] 第 6、7 章（連續隨機變數與特殊連續分布）與第 8 章（二元分布）例題豐富。[<a class="refx" data-u="refs" data-r="ref-BH19" href="#refs">BH19</a>] 第 5 章對逆變換（該書稱為 universality of the uniform）有很好的討論。Lebesgue 積分與一般期望值理論見 [<a class="refx" data-u="refs" data-r="ref-Ros06" href="#refs">Ros06</a>] 與 [<a class="refx" data-u="refs" data-r="ref-Dur19" href="#refs">Dur19</a>]；CDF 唯一性與 π-λ 定理見 [<a class="refx" data-u="refs" data-r="ref-Bil12" href="#refs">Bil12</a>]。</p>

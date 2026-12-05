@@ -35,6 +35,21 @@ h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14
 .social a:hover,.social a:focus-visible{border-color:var(--blue);color:var(--blue)}
 .about{margin:22px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 14px}
 .about>h2{font-size:18px;font-weight:500;margin:0 0 12px}
+.goals{margin:16px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 16px}
+.goals .gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 4px}
+.goals h2{font-size:18px;font-weight:500;margin:0}
+.goals .upd{font-size:13px;color:var(--mute)}
+.goals h3{font-size:13px;font-weight:500;color:var(--mute);letter-spacing:.04em;margin:14px 0 8px}
+.goals ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.goals ol{grid-template-columns:minmax(0,1fr)}}
+.goals li{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.goals .ic{font-size:22px;line-height:1.2;width:28px;flex:none;text-align:center}
+.goals b{display:block;font-weight:500;font-size:16px}
+.goals .d{display:block;color:var(--mute);font-size:14px;line-height:1.55;margin-top:2px}
+.goals .d a{color:var(--blue)}
+.goals li.done{opacity:.75}
+.goals li.done b::after{content:" ✓";color:#7fd6a4}
+.goals li.now{border-color:rgba(143,180,255,.55)}
 .play{margin:32px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 18px}
 .play>h2{font-size:18px;font-weight:500;margin:0 0 12px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line);padding-bottom:12px}
@@ -267,6 +282,25 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     <button type="button" class="lb-btn lb-next" aria-label="下一張">›</button>
     <button type="button" class="lb-btn lb-close" aria-label="關閉">×</button>
   </dialog>
+  <div class="goals" role="region" aria-labelledby="goals-h">
+    <div class="gh"><h2 id="goals-h">我的目標</h2><span class="upd">更新於 2026/12/5</span></div>
+    <h3>正在做</h3>
+    <ol>
+      <li class="now"><span class="ic" aria-hidden="true">🎉</span><div><b>讓系學會活起來</b><span class="d">擔任數學系學會會長，辦新生週、耶誕晚會、電競比賽和交換禮物，讓大家願意回到系上。<a href="sa/">看系學會 →</a></span></div></li>
+    </ol>
+    <h3>接下來</h3>
+    <ol>
+      <li class=""><span class="ic" aria-hidden="true">💼</span><div><b>拿到量化或金融業的實習</b><span class="d">看看數學在業界真正怎麼用。</span></div></li>
+      <li class=""><span class="ic" aria-hidden="true">📈</span><div><b>做出自己相信的量化策略</b><span class="d">經得起回測，也經得起真金白銀。</span></div></li>
+      <li class=""><span class="ic" aria-hidden="true">🎳</span><div><b>保齡球平均 200 分</b><span class="d">雙手打法，一局一局慢慢往上推。</span></div></li>
+      <li class=""><span class="ic" aria-hidden="true">💰</span><div><b>存到 1,000 萬</b><span class="d">讓錢自己長大，而不只是靠薪水。</span></div></li>
+    </ol>
+    <h3>已完成</h3>
+    <ol>
+      <li class="done"><span class="ic" aria-hidden="true">📜</span><div><b>書卷獎</b><span class="d"></span></div></li>
+      <li class="done"><span class="ic" aria-hidden="true">🏦</span><div><b>申請上財金雙主修</b><span class="d"></span></div></li>
+    </ol>
+  </div>
 </header>
 
 <main>
@@ -657,11 +691,11 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261206c"></script>
-<script src="bowling-physics.js?v=20261206c"></script>
-<script src="games.js?v=20261206c"></script>
-<script src="taiex-daily.js?v=20261206c"></script>
-<script src="lab.js?v=20261206c"></script>
+<script src="games-data.js?v=20261206d"></script>
+<script src="bowling-physics.js?v=20261206d"></script>
+<script src="games.js?v=20261206d"></script>
+<script src="taiex-daily.js?v=20261206d"></script>
+<script src="lab.js?v=20261206d"></script>
 <script>
 // 瀏覽統計：只送「哪一頁」和「今天是不是第一次來」，不記錄任何個人資料。網址加上 ?nostat 可以讓這個瀏覽器以後都不被計入
 (() => {

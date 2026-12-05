@@ -35,16 +35,6 @@ h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14
 .social a:hover,.social a:focus-visible{border-color:var(--blue);color:var(--blue)}
 .about{margin:22px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 14px}
 .about>h2{font-size:18px;font-weight:500;margin:0 0 12px}
-.goals{margin:16px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 16px}
-.goals .gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 12px}
-.goals h2{font-size:18px;font-weight:500;margin:0}
-.goals .upd{font-size:13px;color:var(--mute)}
-.goals ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(max-width:640px){.goals ol{grid-template-columns:minmax(0,1fr)}}
-.goals li{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.goals .ic{font-size:22px;line-height:1.2;width:28px;flex:none;text-align:center}
-.goals b{display:block;font-weight:500;font-size:16px}
-.goals li span.d{display:block;color:var(--mute);font-size:14px;line-height:1.55;margin-top:2px}
 .play{margin:32px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 18px}
 .play>h2{font-size:18px;font-weight:500;margin:0 0 12px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line);padding-bottom:12px}
@@ -277,16 +267,6 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     <button type="button" class="lb-btn lb-next" aria-label="下一張">›</button>
     <button type="button" class="lb-btn lb-close" aria-label="關閉">×</button>
   </dialog>
-  <div class="goals" role="region" aria-labelledby="goals-h">
-    <div class="gh"><h2 id="goals-h">近期想完成的事</h2><span class="upd">更新於 2026/12/5</span></div>
-    <ol>
-      <li><span class="ic" aria-hidden="true">📜</span><div><b>書卷獎</b><span class="d">把每一科都顧好，拿到書卷獎。</span></div></li>
-      <li><span class="ic" aria-hidden="true">💰</span><div><b>雙主修財金</b><span class="d">把財金雙主修修完，讓數學能用在真實的市場上。</span></div></li>
-      <li><span class="ic" aria-hidden="true">🎉</span><div><b>讓系學會活起來</b><span class="d">多辦大家真的想參加的活動，讓系上更有凝聚力。</span></div></li>
-      <li><span class="ic" aria-hidden="true">🧠</span><div><b>神經網路教具</b><span class="d">做一套給國小生的電路板教具，用滑桿自己調權重，摸得到神經網路怎麼運作。</span></div></li>
-      <li><span class="ic" aria-hidden="true">📈</span><div><b>研究量化交易</b><span class="d">用數學和程式找交易策略，下面的策略回測和機器學習預測就是練習成果。</span></div></li>
-    </ol>
-  </div>
 </header>
 
 <main>
@@ -677,11 +657,11 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261206d"></script>
-<script src="bowling-physics.js?v=20261206d"></script>
-<script src="games.js?v=20261206d"></script>
-<script src="taiex-daily.js?v=20261206d"></script>
-<script src="lab.js?v=20261206d"></script>
+<script src="games-data.js?v=20261206c"></script>
+<script src="bowling-physics.js?v=20261206c"></script>
+<script src="games.js?v=20261206c"></script>
+<script src="taiex-daily.js?v=20261206c"></script>
+<script src="lab.js?v=20261206c"></script>
 <script>
 // 瀏覽統計：只送「哪一頁」和「今天是不是第一次來」，不記錄任何個人資料。網址加上 ?nostat 可以讓這個瀏覽器以後都不被計入
 (() => {

@@ -504,6 +504,198 @@
     }
   }
 
+  /* ---------- 4. AI 學打保齡球：交叉熵法（cross-entropy method） ---------- */
+  {
+    const B = window.Bowling, cvL = $('ai-curve'), cvS = $('ai-cloud');
+    if (B && cvL) {
+      const P = [{ k: 'board', name: '站位', lo: 3, hi: 36, step: 1, unit: ' 板' }, { k: 'angle', name: '角度', lo: -6, hi: 6, step: 0.25, unit: '°' },
+        { k: 'speed', name: '球速', lo: 22, hi: 34, step: 1, unit: ' km/h' }, { k: 'spin', name: '旋轉', lo: 0, hi: 15, step: 1, unit: '' }];
+      const N = 20, ELITE = 5, GENS = 20;
+      let mu, sd, gen, hist, cur, running = false, timer = 0;
+      const reset = () => {
+        mu = P.map(p => (p.lo + p.hi) / 2); sd = P.map(p => (p.hi - p.lo) / 4);
+        gen = 0; hist = []; cur = []; running = false; clearTimeout(timer); ui();
+      };
+      const clamp = (v, p) => Math.min(p.hi, Math.max(p.lo, v));
+      // 一代：從目前的常態分布抽 N 組參數各丟一球，挑最好的 ELITE 組，用它們的平均和標準差當下一代的分布
+      const step = () => {
+        if (!running) return;
+        const x = P.map((p, j) => clamp(mu[j] + sd[j] * randn(), p));
+        const r = B.simulate({ board: x[0], angle: x[1], speed: x[2], spin: x[3] }, Array(10).fill(true));
+        cur.push({ x, pins: r.count });
+        if (cur.length < N) { if (cur.length % 4 === 0) ui(); timer = setTimeout(step, 0); return; }
+        const el = [...cur].sort((a, b) => b.pins - a.pins).slice(0, ELITE);
+        const avg = cur.reduce((a, c) => a + c.pins, 0) / N, strikes = cur.filter(c => c.pins === 10).length;
+        hist.push({ avg, strikes, mu: [...mu], sd: [...sd], pts: cur });
+        mu = P.map((_, j) => el.reduce((a, c) => a + c.x[j], 0) / ELITE);
+        sd = P.map((p, j) => Math.max((p.hi - p.lo) * 0.01, Math.sqrt(el.reduce((a, c) => a + (c.x[j] - mu[j]) ** 2, 0) / ELITE)));
+        gen++; cur = [];
+        if (gen >= GENS) running = false;
+        ui();
+        if (running) timer = setTimeout(step, 30);
+      };
+      const ui = () => {
+        $('ai-run').textContent = running ? '暫停' : gen >= GENS ? '再練 20 代' : gen ? '繼續練習' : '開始讓 AI 練習';
+        $('ai-gen').textContent = `${gen} / ${GENS}${running ? `（這一代丟了 ${cur.length} 球）` : ''}`;
+        const h = hist[hist.length - 1];
+        $('ai-avg').textContent = h ? h.avg.toFixed(1) + ' 支' : '—';
+        $('ai-str').textContent = h ? `${h.strikes} / ${N}` : '—';
+        $('ai-par').innerHTML = P.map((p, j) => `<tr><td>${p.name}</td><td class="n">${(+mu[j].toFixed(2))}${p.unit}</td><td class="n">± ${sd[j].toFixed(2)}</td></tr>`).join('');
+        $('ai-use').disabled = !gen;
+        cH.redraw(); drawCloud();
+      };
+      const cH = hoverable(cvL, h => {
+        const n = Math.max(GENS, hist.length) + 1, v = [NaN, ...hist.map(x => x.avg)], s = [NaN, ...hist.map(x => x.strikes / N * 10)];
+        while (v.length < n) { v.push(NaN); s.push(NaN); }
+        return lineChart(cvL, { n, yMin: 0, yMax: 10, hover: h != null && !isNaN(v[h]) ? h : null, xTicks: [0, 5, 10, 15, 20].map(i => ({ i, label: i ? `第 ${i} 代` : '' })),
+          series: [{ name: '平均擊倒瓶數', color: C.s1, v }, { name: '全倒率', color: C.s2, v: s }] });
+      }, k => [`第 ${k} 代`, hist[k - 1] ? [[C.s1, '平均擊倒', hist[k - 1].avg.toFixed(1) + ' 支'], [C.s2, '全倒', `${hist[k - 1].strikes} / ${N}（${(hist[k - 1].strikes / N * 100).toFixed(0)}%）`]] : []]);
+      // 參數雲：這一代每一球的站位（橫軸）和角度（縱軸），看分布怎麼慢慢縮小
+      const drawCloud = () => {
+        const { g, W, H } = setupCanvas(cvS); if (!W) return;
+        const pl = 46, pr = 12, pt = 10, pb = 34, iw = W - pl - pr, ih = H - pt - pb;
+        const X = v => pl + (v - 3) / 33 * iw, Y = v => pt + (1 - (v + 6) / 12) * ih;
+        g.clearRect(0, 0, W, H); g.font = FONT;
+        g.strokeStyle = C.grid; g.fillStyle = C.mute; g.lineWidth = 1; g.textAlign = 'right'; g.textBaseline = 'middle';
+        [-6, -3, 0, 3, 6].forEach(t => { const y = Math.round(Y(t)) + 0.5; g.beginPath(); g.moveTo(pl, y); g.lineTo(pl + iw, y); g.stroke(); g.fillText(t + '°', pl - 6, y); });
+        g.textAlign = 'center'; g.textBaseline = 'top';
+        [5, 10, 15, 20, 25, 30, 35].forEach(t => g.fillText(t, X(t), pt + ih + 6));
+        g.fillText('站位（由右數第幾板）', pl + iw / 2, pt + ih + 20);
+        // 分布：平均 ± 1 個標準差的橢圓
+        g.strokeStyle = 'rgba(236,235,240,.5)'; g.lineWidth = 1.5; g.beginPath();
+        g.ellipse(X(mu[0]), Y(mu[1]), Math.max(2, sd[0] / 33 * iw), Math.max(2, sd[1] / 12 * ih), 0, 0, 7); g.stroke();
+        const pts = cur.length ? cur : hist.length ? hist[hist.length - 1].pts : [];
+        pts.forEach(c => { g.fillStyle = C.card; g.beginPath(); g.arc(X(c.x[0]), Y(c.x[1]), 6, 0, 7); g.fill();
+          g.fillStyle = c.pins === 10 ? C.s1 : C.s2; g.beginPath(); g.arc(X(c.x[0]), Y(c.x[1]), 4, 0, 7); g.fill(); });
+      };
+      $('ai-run').addEventListener('click', () => { if (running) { running = false; clearTimeout(timer); ui(); return; } if (gen >= GENS) { hist = []; gen = 0; sd = P.map(p => (p.hi - p.lo) / 4); } running = true; ui(); step(); });
+      $('ai-reset').addEventListener('click', reset);
+      $('ai-use').addEventListener('click', () => {
+        const ids = ['b-board', 'b-angle', 'b-speed', 'b-spin'];
+        P.forEach((p, j) => { const el = $(ids[j]); el.value = Math.round(mu[j] / p.step) * p.step; el.dispatchEvent(new Event('input', { bubbles: true })); });
+        $('t-bowl').click(); $('t-bowl').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      });
+      new ResizeObserver(() => { cH.redraw(); drawCloud(); }).observe(cvL);
+      $('t-ai').addEventListener('click', () => requestAnimationFrame(() => { cH.redraw(); drawCloud(); }));
+      reset();
+    }
+  }
+
+  /* ---------- 5. 機器學習能預測台股嗎？ ---------- */
+  {
+    const cvC = $('ml-cx'), cvE = $('ml-eq');
+    if (TX && cvC) {
+      const ctl = { model: $('ml-model'), depth: $('ml-depth'), k: $('ml-k') };
+      let D = null, R = null;
+      // 特徵：過去 1–5 天的報酬、20 日動能、離 20／60 日線多遠、20 日波動度；目標：明天收盤比今天高嗎？
+      const FEAT = ['前 1 天報酬', '前 2 天報酬', '前 3 天報酬', '前 4 天報酬', '前 5 天報酬', '20 日動能', '離 20 日線', '離 60 日線', '20 日波動度'];
+      const build = () => {
+        const c = TX.close, n = TX.n, lr = i => Math.log(c[i] / c[i - 1]), sma = (i, k) => { let s = 0; for (let j = i - k + 1; j <= i; j++) s += c[j]; return s / k; };
+        const rows = [];
+        for (let i = 60; i < n - 1; i++) {
+          let m = 0, m2 = 0; for (let j = i - 19; j <= i; j++) { const r = lr(j); m += r; m2 += r * r; }
+          const v = Math.sqrt(Math.max(0, m2 / 20 - (m / 20) ** 2));
+          rows.push({ i, x: [lr(i), lr(i - 1), lr(i - 2), lr(i - 3), lr(i - 4), Math.log(c[i] / c[i - 20]), c[i] / sma(i, 20) - 1, c[i] / sma(i, 60) - 1, v], y: c[i + 1] > c[i] ? 1 : 0 });
+        }
+        const cut = TX.time.findIndex(t => new Date(t).getUTCFullYear() >= 2021);
+        const tr = rows.filter(r => r.i < cut - 1), te = rows.filter(r => r.i >= cut - 1);
+        const d = FEAT.length, mean = Array(d).fill(0), sdv = Array(d).fill(0);
+        tr.forEach(r => r.x.forEach((v, j) => mean[j] += v / tr.length));
+        tr.forEach(r => r.x.forEach((v, j) => sdv[j] += (v - mean[j]) ** 2 / tr.length));
+        const z = r => ({ ...r, z: r.x.map((v, j) => (v - mean[j]) / (Math.sqrt(sdv[j]) || 1)) });
+        D = { tr: tr.map(z), te: te.map(z), d };
+        D.base = D.te.filter(r => r.y).length / D.te.length; D.baseTr = D.tr.filter(r => r.y).length / D.tr.length;
+        // k-NN：先把每個點到所有訓練點的距離排好，之後換 k 不用重算
+        const nb = set => set.map(a => D.tr.map((b, j) => { let s = 0; for (let q = 0; q < d; q++) s += (a.z[q] - b.z[q]) ** 2; return [s, j]; }).sort((p, q) => p[0] - q[0]).slice(0, 151).map(p => D.tr[p[1]].y));
+        D.nbTr = nb(D.tr); D.nbTe = nb(D.te);
+      };
+      // 決策樹（CART，用 Gini 不純度挑切點）
+      const tree = (set, depth) => {
+        const n = set.length, p = set.reduce((a, r) => a + r.y, 0) / n;
+        if (depth === 0 || n < 10 || p === 0 || p === 1) return { leaf: p > 0.5 ? 1 : 0 };
+        let best = null;
+        for (let q = 0; q < D.d; q++) {
+          const s = [...set].sort((a, b) => a.z[q] - b.z[q]); let l1 = 0, ln = 0; const tot1 = p * n;
+          for (let k = 0; k < n - 1; k++) {
+            l1 += s[k].y; ln++; if (s[k].z[q] === s[k + 1].z[q] || ln < 5 || n - ln < 5) continue;
+            const r1 = tot1 - l1, rn = n - ln, gl = 1 - (l1 / ln) ** 2 - (1 - l1 / ln) ** 2, gr = 1 - (r1 / rn) ** 2 - (1 - r1 / rn) ** 2, g = (ln * gl + rn * gr) / n;
+            if (!best || g < best.g) best = { g, q, t: (s[k].z[q] + s[k + 1].z[q]) / 2 };
+          }
+        }
+        if (!best) return { leaf: p > 0.5 ? 1 : 0 };
+        return { q: best.q, t: best.t, l: tree(set.filter(r => r.z[best.q] <= best.t), depth - 1), r: tree(set.filter(r => r.z[best.q] > best.t), depth - 1) };
+      };
+      const predTree = (t, r) => { while (t.leaf == null) t = r.z[t.q] <= t.t ? t.l : t.r; return t.leaf; };
+      // 邏輯迴歸：梯度下降，加一點 L2 正則化
+      const logit = () => {
+        const w = Array(D.d + 1).fill(0), lr = 0.1;
+        for (let it = 0; it < 400; it++) {
+          const g = Array(D.d + 1).fill(0);
+          D.tr.forEach(r => { let s = w[D.d]; for (let q = 0; q < D.d; q++) s += w[q] * r.z[q]; const e = 1 / (1 + Math.exp(-s)) - r.y; for (let q = 0; q < D.d; q++) g[q] += e * r.z[q]; g[D.d] += e; });
+          for (let q = 0; q <= D.d; q++) w[q] -= lr * (g[q] / D.tr.length + (q < D.d ? 1e-3 * w[q] : 0));
+        }
+        return r => { let s = w[D.d]; for (let q = 0; q < D.d; q++) s += w[q] * r.z[q]; return s > 0 ? 1 : 0; };
+      };
+      const knn = (nbs, k) => nbs.map(l => { let s = 0; for (let j = 0; j < k; j++) s += l[j]; return s * 2 > k ? 1 : 0; });
+      const acc = (pred, set) => pred.reduce((a, p, i) => a + (p === set[i].y ? 1 : 0), 0) / set.length;
+      const fit = (model, prm) => {
+        if (model === 'tree') { const t = tree(D.tr, prm); return { tr: D.tr.map(r => predTree(t, r)), te: D.te.map(r => predTree(t, r)) }; }
+        if (model === 'knn') return { tr: knn(D.nbTr, prm), te: knn(D.nbTe, prm) };
+        const f = logit(); return { tr: D.tr.map(f), te: D.te.map(f) };
+      };
+      const run = () => {
+        if (!D) build();
+        const model = ctl.model.value, prm = model === 'tree' ? +ctl.depth.value : model === 'knn' ? +ctl.k.value : 0;
+        document.querySelectorAll('[data-ml]').forEach(e => e.hidden = e.dataset.ml !== model);
+        $('ml-depth-v').textContent = ctl.depth.value + ' 層'; $('ml-k-v').textContent = ctl.k.value + ' 個鄰居';
+        const p = fit(model, prm), aTr = acc(p.tr, D.tr), aTe = acc(p.te, D.te);
+        // 回測：模型猜漲就持有到明天收盤，猜跌就空手（計入 ETF 交易成本）
+        const te = D.te, E = [100], Bh = [100]; let e = 100, prev = 0;
+        te.forEach((r, k) => {
+          const pos = p.te[k]; if (pos !== prev) { e *= 1 - (pos ? 0.001425 : 0.002425); prev = pos; }
+          const ret = TX.close[r.i + 1] / TX.close[r.i] - 1; e *= 1 + pos * ret; E.push(e); Bh.push(Bh[Bh.length - 1] * (1 + ret));
+        });
+        // 複雜度曲線：同一個模型換不同參數，訓練和測試準確率怎麼變
+        let cx = null;
+        if (model === 'tree') cx = { xs: Array.from({ length: 12 }, (_, i) => i + 1), name: '樹的深度' };
+        if (model === 'knn') cx = { xs: [151, 101, 75, 51, 35, 25, 15, 9, 5, 3, 1], name: '鄰居數 k（越右越複雜）' };
+        if (cx && (!R || R.model !== model)) { cx.tr = []; cx.te = []; cx.xs.forEach(v => { const q = fit(model, v); cx.tr.push(acc(q.tr, D.tr)); cx.te.push(acc(q.te, D.te)); }); }
+        else if (cx) { cx.tr = R.cx.tr; cx.te = R.cx.te; }
+        R = { model, prm, aTr, aTe, E, Bh, cx, ups: p.te.reduce((a, b) => a + b, 0) / p.te.length };
+        const se = Math.sqrt(0.25 / D.te.length);
+        $('ml-stats').innerHTML = `<table class="mini"><tbody>
+          <tr><td>訓練資料準確率（2015–2020，${nf(D.tr.length)} 天）</td><td class="n">${(aTr * 100).toFixed(1)}%</td></tr>
+          <tr><td>測試資料準確率（2021 以後，${nf(D.te.length)} 天）</td><td class="n"><b>${(aTe * 100).toFixed(1)}%</b></td></tr>
+          <tr><td>對照：每天都猜「漲」</td><td class="n">${(D.base * 100).toFixed(1)}%</td></tr>
+          <tr><td>對照：擲硬幣（±2 個標準誤差）</td><td class="n">50% ± ${(2 * se * 100).toFixed(1)}%</td></tr>
+          <tr><td>測試期間猜「漲」的比例</td><td class="n">${(R.ups * 100).toFixed(0)}%</td></tr>
+          <tr><td>照模型進出場的報酬（測試期間）</td><td class="n">${pct(E[E.length - 1] / 100 - 1)}</td></tr>
+          <tr><td>同期間一直抱著</td><td class="n">${pct(Bh[Bh.length - 1] / 100 - 1)}</td></tr></tbody></table>`;
+        const gap = aTr - aTe;
+        $('ml-sum').textContent = `訓練資料上答對 ${(aTr * 100).toFixed(1)}%，換到沒看過的測試資料${aTe < aTr ? '只剩' : '是'} ${(aTe * 100).toFixed(1)}%` +
+          (gap > 0.08 ? '，落差很大：模型把訓練資料的雜訊背起來了（過度擬合）。' : '。') +
+          (aTe < D.base ? `還不如每天都猜「漲」（${(D.base * 100).toFixed(1)}%）——這段期間台股上漲的日子本來就比較多。` : `比每天都猜「漲」（${(D.base * 100).toFixed(1)}%）高一點，但差距在隨機誤差範圍內很難說是真的學到東西。`);
+        $('ml-cx-box').hidden = !cx;
+        if (cx) $('ml-cx-x').textContent = `（橫軸：${cx.name}）`;
+        eH.redraw(); if (cx) cH.redraw();
+      };
+      const cH = hoverable(cvC, h => R && R.cx ? lineChart(cvC, { n: R.cx.xs.length, yMin: 0.4, yMax: 1, hover: h, ref: 0.5, yPct: true,
+        xTicks: R.cx.xs.map((v, i) => ({ i, label: String(v) })).filter((_, i) => R.cx.xs.length < 12 || i % 2 === 0),
+        series: [{ name: '訓練', color: C.s2, v: R.cx.tr }, { name: '測試', color: C.s1, v: R.cx.te }] }) : null,
+        k => [`${R.cx.name}：${R.cx.xs[k]}`, [[C.s2, '訓練準確率', (R.cx.tr[k] * 100).toFixed(1) + '%'], [C.s1, '測試準確率', (R.cx.te[k] * 100).toFixed(1) + '%']]]);
+      const eH = hoverable(cvE, h => {
+        if (!R) return null; const all = [...R.E, ...R.Bh], lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.06;
+        return lineChart(cvE, { n: R.E.length, yMin: lo - pad, yMax: hi + pad, ref: 100, hover: h, endLabels: true, xTicks: yearTicks(D.te[0].i, D.te[D.te.length - 1].i + 1),
+          series: [{ name: '買進持有', color: C.s2, v: R.Bh, label: '買進持有', labelValue: nf(R.Bh[R.Bh.length - 1]) }, { name: '照模型', color: C.s1, v: R.E, label: '照模型', labelValue: nf(R.E[R.E.length - 1]) }] });
+      }, k => [TX.label(D.te[Math.min(k, D.te.length - 1)].i + (k ? 1 : 0)), [[C.s1, '照模型進出場', nf(R.E[k], 1)], [C.s2, '買進持有', nf(R.Bh[k], 1)]]]);
+      const go = () => { $('ml-sum').textContent = '計算中⋯⋯'; setTimeout(run, 20); };
+      ctl.model.addEventListener('input', go); ctl.depth.addEventListener('input', run); ctl.k.addEventListener('input', run);
+      new ResizeObserver(() => { if (R) { eH.redraw(); if (R.cx) cH.redraw(); } }).observe(cvE);
+      $('t-ml').addEventListener('click', () => { if (!R) go(); else requestAnimationFrame(() => { eH.redraw(); if (R.cx) cH.redraw(); }); });
+      addEventListener('taiex-updated', () => { D = null; R = null; if (shown(cvE)) go(); });
+    }
+  }
+
   /* ---------- 自動補上最新的台股資料 ---------- */
   // 網站內建資料只到 2026/12/4；之後的交易日由後端向證交所抓（同一小時內最多抓一次），這裡接上去
   if (TX && window.SCORE_API) {

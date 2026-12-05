@@ -178,6 +178,10 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 .mini .n{text-align:right}
 .mini i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 .sliders[hidden]{display:none}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0}
+.kpi div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kpi dt{font-size:12px;color:var(--mute)}
+.kpi dd{margin:2px 0 0;font-size:18px;font-weight:600;color:var(--ink)}
 .of{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
 .plot-c.map{height:230px}
 .of-maps{margin-top:6px}
@@ -283,7 +287,9 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     <h2 id="play-h">來玩一下</h2>
     <div class="tabs cards" role="tablist" aria-label="小遊戲">
       <button role="tab" id="t-bowl" aria-controls="p-bowl" aria-selected="false"><span class="ic" aria-hidden="true">🎳</span><span class="tt">保齡球曲球</span><span class="ds">用微分方程算出來的曲球，你打得出全倒嗎？</span><span class="st" id="st-bowl">照真實比賽的油圖，滿分 300</span></button>
+      <button role="tab" id="t-ai" aria-controls="p-ai" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">🤖</span><span class="tt">AI 學打保齡球</span><span class="ds">從亂丟開始，看 AI 要練幾球才會打出全倒。</span><span class="st" id="st-ai">交叉熵法，每代 20 球</span></button>
       <button role="tab" id="t-stock" aria-controls="p-stock" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">📈</span><span class="tt">哪條是真股價？</span><span class="ds">一條是真的台股，一條是亂數，你分得出來嗎？</span><span class="st" id="st-stock">猜猜看你能連對幾題</span></button>
+      <button role="tab" id="t-ml" aria-controls="p-ml" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">🧠</span><span class="tt">AI 能預測台股嗎？</span><span class="ds">用三種機器學習模型猜明天漲跌，準確率會有多少？</span><span class="st" id="st-ml">訓練 2015–2020，測試 2021 以後</span></button>
       <button role="tab" id="t-bt" aria-controls="p-bt" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">💰</span><span class="tt">策略回測</span><span class="ds">開 2.5 倍融資能打敗大盤嗎？會不會被斷頭？</span><span class="st" id="st-bt">台股 2015 年到現在的每日資料</span></button>
       <button role="tab" id="t-gbm" aria-controls="p-gbm" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">🎲</span><span class="tt">幾何布朗運動</span><span class="ds">模擬幾百種未來的股價，順便算算該不該買正 2。</span><span class="st" id="st-gbm">附凱利公式和數學推導</span></button>
     </div>
@@ -398,6 +404,28 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
       </details>
     </div>
 
+    <div class="panel" id="p-ai" role="tabpanel" aria-labelledby="t-ai" hidden>
+      <p class="sub">讓電腦用跟你一樣的保齡球物理模擬自己練習。它一開始完全亂丟，每一代丟 20 球，留下打得最好的 5 球，照它們的參數調整下一代要怎麼丟。這個方法叫交叉熵法（cross-entropy method），是強化學習和最佳化裡很常用的技巧。</p>
+      <div class="row" style="margin-top:0"><button type="button" class="btn pri" id="ai-run">開始讓 AI 練習</button><button type="button" class="btn" id="ai-reset">從頭開始</button><button type="button" class="btn" id="ai-use" disabled>用 AI 學到的參數去打保齡球 →</button></div>
+      <dl class="kpi"><div><dt>第幾代</dt><dd id="ai-gen">0</dd></div><div><dt>這一代平均擊倒</dt><dd id="ai-avg">—</dd></div><div><dt>這一代全倒</dt><dd id="ai-str">—</dd></div></dl>
+      <div class="charts of-maps">
+        <div class="plot"><p class="plot-t">學習曲線<span class="legend"><span><i class="ln" style="background:#338ced"></i>平均擊倒瓶數</span><span><i class="ln" style="background:#e76624"></i>全倒率（× 10）</span></span></p><div class="plot-c"><canvas id="ai-curve" tabindex="0" aria-label="每一代的平均擊倒瓶數和全倒率"></canvas></div></div>
+        <div class="plot"><p class="plot-t">這一代的 20 球<span class="legend"><span><i style="background:#338ced;border-radius:50%"></i>全倒</span><span><i style="background:#e76624;border-radius:50%"></i>沒全倒</span><span><i class="ring" style="border-radius:50%"></i>目前的分布（平均 ± 1 個標準差）</span></span></p><div class="plot-c"><canvas id="ai-cloud" aria-label="這一代每一球的站位和出手角度"></canvas></div></div>
+      </div>
+      <div class="scroll"><table class="mini"><thead><tr><th>AI 目前學到的參數</th><th class="n">平均</th><th class="n">標準差</th></tr></thead><tbody id="ai-par"></tbody></table></div>
+      <details class="model">
+        <summary>交叉熵法是怎麼運作的？<span class="hint">點開看演算法</span></summary>
+        <p>把出手的四個參數（站位、角度、球速、旋轉）寫成向量 <b>θ</b>。AI 心裡有一個常態分布 N(<b>μ</b>, diag(<b>σ</b>²))，代表「它覺得好的參數大概在哪裡、有多不確定」。每一代：</p>
+        <ol>
+          <li>從分布裡抽 20 組 <b>θ</b>，每組丟一球，記下擊倒幾支。</li>
+          <li>挑出最好的 5 組，叫作菁英（elite）。</li>
+          <li>把 <b>μ</b> 換成菁英的平均、<b>σ</b> 換成菁英的標準差。</li>
+        </ol>
+        <p>一開始 <b>σ</b> 很大，AI 到處亂試；越練越知道好球長什麼樣子，<b>σ</b> 越縮越小，右邊的點雲也會越來越集中。它完全不需要知道物理公式或微分，只看結果好壞，所以叫黑箱最佳化（black-box optimization）。</p>
+        <p>因為每一球都有隨機誤差，AI 學到的是「平均來說最穩」的參數，而不是某一次運氣好的球。每次重新開始，它找到的打法也可能不一樣，有時候會卡在還不錯、但不是最好的地方（局部最佳解）。</p>
+      </details>
+    </div>
+
     <div class="panel" id="p-stock" role="tabpanel" aria-labelledby="t-stock" hidden>
       <p class="sub">下面兩條線，一條是台股加權指數（TAIEX）某 60 個交易日的真實走勢，另一條是電腦用隨機漫步（random walk）產生的假資料，波動大小跟真的一樣。你分得出來嗎？</p>
       <div class="charts">
@@ -414,6 +442,30 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
       <div class="row" id="s-submit" hidden></div>
       <div class="lb-wrap"><p class="small" id="s-global">全站累計：載入中⋯⋯</p><h3 class="lb-h">連續猜中排行榜（前 10 名）</h3><div class="scroll" id="s-lb"><p class="small">載入中⋯⋯</p></div></div>
       <p class="note">大部分人的答對率都在 50% 附近，跟丟銅板差不多。如果光看圖分不出真假，靠圖形「預測」股價也就很難。這正是量化交易要用統計方法找規律的原因。資料來源：臺灣證券交易所「發行量加權股價指數歷史資料」每日收盤指數，起點標準化為 100。</p>
+    </div>
+
+    <div class="panel" id="p-ml" role="tabpanel" aria-labelledby="t-ml" hidden>
+      <p class="sub">用台股加權指數過去的走勢，訓練機器學習模型預測「明天收盤會比今天高嗎？」。模型只用 2015–2020 年學，再拿從沒看過的 2021 年以後檢驗。每天的線索有 9 個：前 1–5 天的報酬、20 日動能、離 20 日線和 60 日線多遠、20 日波動度。</p>
+      <div class="row" style="margin-top:0">
+        <label class="sel">模型<select id="ml-model"><option value="tree" selected>決策樹（decision tree）</option><option value="knn">k 近鄰（k-NN）</option><option value="logit">邏輯迴歸（logistic regression）</option></select></label>
+      </div>
+      <div class="sliders" data-ml="tree"><label for="ml-depth">樹的深度<output id="ml-depth-v"></output><input type="range" id="ml-depth" min="1" max="12" step="1" value="3"></label></div>
+      <div class="sliders" data-ml="knn" hidden><label for="ml-k">參考幾個最像的日子<output id="ml-k-v"></output><input type="range" id="ml-k" min="1" max="151" step="2" value="25"></label></div>
+      <p class="result bt-sum" id="ml-sum" aria-live="polite"></p>
+      <div class="scroll" id="ml-stats"></div>
+      <div class="plot" id="ml-cx-box"><p class="plot-t"><span>模型越複雜，會越準嗎？<span class="small" id="ml-cx-x" style="color:var(--mute)"></span></span><span class="legend"><span><i class="ln" style="background:#e76624"></i>訓練準確率</span><span><i class="ln" style="background:#338ced"></i>測試準確率</span><span><i class="ln" style="background:rgba(236,235,240,.4)"></i>50%（擲硬幣）</span></span></p><div class="plot-c"><canvas id="ml-cx" tabindex="0" aria-label="不同模型複雜度下的訓練和測試準確率"></canvas></div></div>
+      <div class="plot"><p class="plot-t">照模型進出場（測試期間，起點 = 100）<span class="legend"><span><i style="background:#338ced"></i>照模型</span><span><i style="background:#e76624"></i>買進持有</span></span></p><div class="plot-c"><canvas id="ml-eq" tabindex="0" aria-label="照模型預測進出場和買進持有的資產走勢"></canvas></div></div>
+      <details class="model">
+        <summary>為什麼這麼難？三個模型在做什麼<span class="hint">點開看說明</span></summary>
+        <ul>
+          <li><b>決策樹</b>：一直問是非題切資料，例如「昨天跌超過 1% 嗎？」「在 60 日線上面嗎？」，切到最後一格就投票。樹越深問得越細，越能把訓練資料全部背起來。</li>
+          <li><b>k 近鄰</b>：找過去最像今天的 k 個日子，看它們隔天大多漲還是跌。k = 1 時只看最像的那一天，等於把訓練資料原封不動背下來，訓練準確率會是 100%。</li>
+          <li><b>邏輯迴歸</b>：把 9 個線索加權相加，再用 sigmoid 函數變成「上漲的機率」。它是線性模型，不太會過度擬合，但也很難抓到複雜的關係。</li>
+        </ul>
+        <p>上面那張圖就是過度擬合（overfitting）的樣子：模型越複雜，訓練準確率一路往上衝，測試準確率卻一直黏在 50% 附近，甚至往下掉。</p>
+        <p>市場上大家都在找同樣的規律，一旦有簡單的線索能穩定預測明天，很快就會被交易掉，所以日報酬非常接近隨機（效率市場假說，efficient market hypothesis）。用 1,400 多天測試，準確率要超過約 53% 才稱得上「不太像運氣」。這不代表機器學習在金融完全沒用，真正的量化研究會用更多種資料、更嚴格的驗證，而且通常只追求很小的優勢。</p>
+        <p class="small">回測規則：模型猜漲就用當天收盤價買進、持有到隔天收盤；猜跌就空手。交易成本同策略回測（買進 0.1425%、賣出 0.2425%），不含股息。這不是投資建議。</p>
+      </details>
     </div>
 
     <div class="panel" id="p-bt" role="tabpanel" aria-labelledby="t-bt" hidden>
@@ -585,11 +637,11 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261205v"></script>
-<script src="bowling-physics.js?v=20261205v"></script>
-<script src="games.js?v=20261205v"></script>
-<script src="taiex-daily.js?v=20261205v"></script>
-<script src="lab.js?v=20261205v"></script>
+<script src="games-data.js?v=20261205x"></script>
+<script src="bowling-physics.js?v=20261205x"></script>
+<script src="games.js?v=20261205x"></script>
+<script src="taiex-daily.js?v=20261205x"></script>
+<script src="lab.js?v=20261205x"></script>
 <script>
 // 瀏覽統計：只送「哪一頁」和「今天是不是第一次來」，不記錄任何個人資料。網址加上 ?nostat 可以讓這個瀏覽器以後都不被計入
 (() => {

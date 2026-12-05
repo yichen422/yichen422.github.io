@@ -52,6 +52,7 @@ h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14
 .goals li.now{border-color:rgba(143,180,255,.55)}
 .play{margin:32px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 18px}
 .play>h2{font-size:18px;font-weight:500;margin:0 0 12px}
+.play>h2 .en{font-size:14px;font-weight:400;color:var(--mute);margin-left:10px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line);padding-bottom:12px}
 .tabs button{font:14px "Inter","Noto Sans TC",sans-serif;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mute);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .tabs button .ds,.tabs button .st{display:none}
@@ -123,7 +124,6 @@ h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14
 .model ol{padding-left:1.4em;margin:6px 0}
 .model ol li{margin-bottom:6px}
 .code{background:var(--bg);border-radius:8px;padding:12px 14px;margin:10px 0;overflow-x:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink)}
-.model summary{cursor:pointer;color:var(--ink);font-weight:500;min-height:28px;display:list-item}
 .model p,.model li{line-height:1.7}
 .model ul{padding-left:1.2em;margin:6px 0}
 .model i{font-family:"Spectral",Georgia,serif;font-size:1.08em;color:var(--ink)}
@@ -243,6 +243,13 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 .gallery figcaption b{display:block;font-size:14px;font-weight:500;color:var(--ink)}
 .gallery figcaption span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 #lightbox{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100vw;height:100vh;color:var(--ink)}
+body:has(#lightbox[open]){overflow:hidden}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px;padding:0;list-style:none}
+.jump a{display:inline-flex;align-items:center;min-height:34px;padding:4px 14px;border:1px solid var(--line);border-radius:999px;color:var(--mute);font-size:14px;text-decoration:none}
+.jump a:hover,.jump a:focus-visible{border-color:var(--blue);color:var(--blue)}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#goals,#play,#modeling,#guestbook{scroll-margin-top:16px}
 #lightbox::backdrop{background:rgba(8,9,12,.9)}
 #lightbox[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 #lb-img{max-width:min(92vw,1200px);max-height:82vh;border-radius:10px;object-fit:contain}
@@ -258,6 +265,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 <div class="wrap">
 <header>
   <h1>奕辰的角落</h1>
+  <nav aria-label="跳到"><ul class="jump"><li><a href="#modeling">講義</a></li><li><a href="#play">互動實驗室</a></li><li><a href="#goals">我的目標</a></li><li><a href="#guestbook">留言板</a></li></ul></nav>
   <div class="about" role="region" aria-labelledby="about-h">
     <h2 id="about-h">關於我</h2>
     <div class="lede">
@@ -269,8 +277,8 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     <div class="gallery" aria-label="照片">
       <figure><button type="button" class="ph" data-i="0" aria-label="放大看：優秀學生獎學金"><img src="photos/scholarship-s.jpg" alt="在中央大學獎學金頒獎典禮領獎" loading="lazy" decoding="async" style="object-position:48% 50%"></button><figcaption><b>優秀學生獎學金</b><span>中央大學獎學金頒獎典禮。</span></figcaption></figure>
       <figure><button type="button" class="ph" data-i="1" aria-label="放大看：耶誕晚會"><img src="photos/xmas-s.jpg" alt="耶誕晚會和朋友在聖誕樹前合照" loading="lazy" decoding="async"></button><figcaption><b>耶誕晚會</b><span>數學、理院、工院三系聯合耶誕晚會。</span></figcaption></figure>
-      <figure><button type="button" class="ph" data-i="2" aria-label="放大看：很喜歡這張，單純想分享"><img src="photos/campus-s.jpg" alt="坐在校園松樹步道上的我" loading="lazy" decoding="async" style="object-position:50% 75%"></button><figcaption><b>很喜歡這張，單純想分享</b><span>沒有特別的原因，就是自己很滿意的一張。</span></figcaption></figure>
-      <figure><button type="button" class="ph" data-i="3" aria-label="放大看：香港科技大學 G2T2"><img src="photos/g2t2-s.jpg" alt="在香港科技大學 G2T2 會場和大家合照" loading="lazy" decoding="async"></button><figcaption><b>香港科技大學 G2T2</b><span>教授帶我到香港科技大學參加 G2T2 的會議。</span></figcaption></figure>
+      <figure><button type="button" class="ph" data-i="2" aria-label="放大看：香港科技大學 G2T2"><img src="photos/g2t2-s.jpg" alt="在香港科技大學 G2T2 會場和大家合照" loading="lazy" decoding="async"></button><figcaption><b>香港科技大學 G2T2</b><span>教授帶我到香港科技大學參加 G2T2 的會議。</span></figcaption></figure>
+      <figure><button type="button" class="ph" data-i="3" aria-label="放大看：很喜歡這張，單純想分享"><img src="photos/campus-s.jpg" alt="坐在校園松樹步道上的我" loading="lazy" decoding="async" style="object-position:50% 75%"></button><figcaption><b>很喜歡這張，單純想分享</b><span>沒有特別的原因，就是自己很滿意的一張。</span></figcaption></figure>
       <figure><button type="button" class="ph" data-i="4" aria-label="放大看：Pi Day 志工"><img src="photos/piday-s.jpg" alt="Pi Day 活動當志工，帶小朋友做數學手作（小朋友的臉已模糊）" loading="lazy" decoding="async"></button><figcaption><b>Pi Day 志工</b><span>陪小朋友動手做。</span></figcaption></figure>
       <figure><button type="button" class="ph" data-i="5" aria-label="放大看：萬聖節發糖果"><img src="photos/halloween-s.jpg" alt="穿南瓜裝發糖果的自拍" loading="lazy" decoding="async"></button><figcaption><b>萬聖節發糖果</b><span>換上南瓜裝出門發糖果。</span></figcaption></figure>
     </div>
@@ -310,7 +318,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     </div>
   </section>
   <section class="play" id="play" aria-labelledby="play-h">
-    <h2 id="play-h">來玩一下</h2>
+    <h2 id="play-h">互動實驗室<span class="en">來玩一下</span></h2>
     <div class="tabs cards" role="tablist" aria-label="小遊戲">
       <button role="tab" id="t-bowl" aria-controls="p-bowl" aria-selected="false"><span class="ic" aria-hidden="true">🎳</span><span class="tt">保齡球曲球</span><span class="ds">用微分方程算出來的曲球，你打得出全倒嗎？</span><span class="st" id="st-bowl">照真實比賽的油圖，滿分 300</span></button>
       <button role="tab" id="t-ai" aria-controls="p-ai" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">🤖</span><span class="tt">機器學習打保齡球</span><span class="ds">電腦從亂丟開始自己練，看它要練幾球才會打出全倒。</span><span class="st" id="st-ai">交叉熵法</span></button>
@@ -628,7 +636,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 
   </section>
 
-  <div class="goals" role="region" aria-labelledby="goals-h">
+  <div class="goals" id="goals" role="region" aria-labelledby="goals-h">
     <div class="gh"><h2 id="goals-h">我的目標</h2><span class="upd">更新於 2026/12/5</span></div>
     <h3>正在做</h3>
     <ol>
@@ -691,11 +699,11 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261206e"></script>
-<script src="bowling-physics.js?v=20261206e"></script>
-<script src="games.js?v=20261206e"></script>
-<script src="taiex-daily.js?v=20261206e"></script>
-<script src="lab.js?v=20261206e"></script>
+<script src="games-data.js?v=20261206f"></script>
+<script src="bowling-physics.js?v=20261206f"></script>
+<script src="games.js?v=20261206f"></script>
+<script src="taiex-daily.js?v=20261206f"></script>
+<script src="lab.js?v=20261206f"></script>
 <script>
 // 瀏覽統計：只送「哪一頁」和「今天是不是第一次來」，不記錄任何個人資料。網址加上 ?nostat 可以讓這個瀏覽器以後都不被計入
 (() => {

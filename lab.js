@@ -649,8 +649,8 @@
     if (TX && cvC) {
       const ctl = { model: $('ml-model'), depth: $('ml-depth'), k: $('ml-k') };
       let D = null, R = null;
-      // 特徵：過去 1–5 天的報酬、20 日動能、離 20／60 日線多遠、20 日波動度；目標：明天收盤比今天高嗎？
-      const FEAT = ['前 1 天報酬', '前 2 天報酬', '前 3 天報酬', '前 4 天報酬', '前 5 天報酬', '20 日動能', '離 20 日線', '離 60 日線', '20 日波動度'];
+      // 特徵：最近 5 天每天的報酬、20 日動能、離 20／60 日線多遠、20 日波動度；目標：明天收盤比今天高嗎？
+      const FEAT = ['今天的報酬', '昨天的報酬', '前天的報酬', '3 天前的報酬', '4 天前的報酬', '20 日動能', '離 20 日線', '離 60 日線', '20 日波動度'];
       const build = () => {
         const c = TX.close, n = TX.n, lr = i => Math.log(c[i] / c[i - 1]), sma = (i, k) => { let s = 0; for (let j = i - k + 1; j <= i; j++) s += c[j]; return s / k; };
         const rows = [];
@@ -665,7 +665,7 @@
         tr.forEach(r => r.x.forEach((v, j) => mean[j] += v / tr.length));
         tr.forEach(r => r.x.forEach((v, j) => sdv[j] += (v - mean[j]) ** 2 / tr.length));
         const z = r => ({ ...r, z: r.x.map((v, j) => (v - mean[j]) / (Math.sqrt(sdv[j]) || 1)) });
-        D = { tr: tr.map(z), te: te.map(z), d };
+        D = { tr: tr.map(z), te: te.map(z), d, mean, sd: sdv.map(v => Math.sqrt(v) || 1) };
         D.base = D.te.filter(r => r.y).length / D.te.length; D.baseTr = D.tr.filter(r => r.y).length / D.tr.length;
         // k-NN：先把每個點到所有訓練點的距離排好，之後換 k 不用重算
         const nb = set => set.map(a => D.tr.map((b, j) => { let s = 0; for (let q = 0; q < d; q++) s += (a.z[q] - b.z[q]) ** 2; return [s, j]; }).sort((p, q) => p[0] - q[0]).slice(0, 151).map(p => D.tr[p[1]].y));
@@ -674,7 +674,7 @@
       // 決策樹（CART，用 Gini 不純度挑切點）
       const tree = (set, depth) => {
         const n = set.length, p = set.reduce((a, r) => a + r.y, 0) / n;
-        if (depth === 0 || n < 10 || p === 0 || p === 1) return { leaf: p > 0.5 ? 1 : 0 };
+        if (depth === 0 || n < 10 || p === 0 || p === 1) return { leaf: p > 0.5 ? 1 : 0, n, p };
         let best = null;
         for (let q = 0; q < D.d; q++) {
           const s = [...set].sort((a, b) => a.z[q] - b.z[q]); let l1 = 0, ln = 0; const tot1 = p * n;
@@ -684,8 +684,8 @@
             if (!best || g < best.g) best = { g, q, t: (s[k].z[q] + s[k + 1].z[q]) / 2 };
           }
         }
-        if (!best) return { leaf: p > 0.5 ? 1 : 0 };
-        return { q: best.q, t: best.t, l: tree(set.filter(r => r.z[best.q] <= best.t), depth - 1), r: tree(set.filter(r => r.z[best.q] > best.t), depth - 1) };
+        if (!best) return { leaf: p > 0.5 ? 1 : 0, n, p };
+        return { q: best.q, t: best.t, n, p, l: tree(set.filter(r => r.z[best.q] <= best.t), depth - 1), r: tree(set.filter(r => r.z[best.q] > best.t), depth - 1) };
       };
       const predTree = (t, r) => { while (t.leaf == null) t = r.z[t.q] <= t.t ? t.l : t.r; return t.leaf; };
       // 邏輯迴歸：梯度下降，加一點 L2 正則化
@@ -696,14 +696,39 @@
           D.tr.forEach(r => { let s = w[D.d]; for (let q = 0; q < D.d; q++) s += w[q] * r.z[q]; const e = 1 / (1 + Math.exp(-s)) - r.y; for (let q = 0; q < D.d; q++) g[q] += e * r.z[q]; g[D.d] += e; });
           for (let q = 0; q <= D.d; q++) w[q] -= lr * (g[q] / D.tr.length + (q < D.d ? 1e-3 * w[q] : 0));
         }
-        return r => { let s = w[D.d]; for (let q = 0; q < D.d; q++) s += w[q] * r.z[q]; return s > 0 ? 1 : 0; };
+        const f = r => { let s = w[D.d]; for (let q = 0; q < D.d; q++) s += w[q] * r.z[q]; return s > 0 ? 1 : 0; }; f.w = w; return f;
+      };
+      // 把模型實際學到的東西寫成人看得懂的樣子
+      const raw = (q, t) => t * D.sd[q] + D.mean[q];
+      const fmtF = (q, v) => q === 8 ? (v * 100).toFixed(2) + '%' : (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(2) + '%';
+      const QTXT = ['今天的漲跌幅', '昨天的漲跌幅', '前天的漲跌幅', '3 天前的漲跌幅', '4 天前的漲跌幅', '最近 20 個交易日的漲跌幅', '收盤價離 20 日均線', '收盤價離 60 日均線', '最近 20 天每日報酬的標準差'];
+      const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+      const explain = (model, p, prm) => {
+        const box = $('ml-explain');
+        if (model === 'tree') {
+          const node = (t, lvl) => {
+            if (t.leaf != null) return `<li class="leaf ${t.leaf ? 'up' : 'dn'}">猜<b>${t.leaf ? '漲' : '跌'}</b><span>（訓練資料裡有 ${t.n} 天落在這裡，其中 ${(t.p * 100).toFixed(0)}% 隔天上漲）</span></li>`;
+            if (lvl >= 4) return `<li class="more">⋯⋯ 下面還有 ${prm - lvl} 層，越問越細</li>`;
+            const th = fmtF(t.q, raw(t.q, t.t));
+            return `<li><span class="qq">${esc(QTXT[t.q])} ≤ ${th}？</span><ul><li class="br">是 →</li>${node(t.l, lvl + 1)}<li class="br">否 →</li>${node(t.r, lvl + 1)}</ul></li>`;
+          };
+          box.innerHTML = `<p class="ex-h">這棵 ${prm} 層的樹實際在問的問題${prm > 4 ? '（只顯示前 4 層）' : ''}：</p><ul class="tree">${node(p.tree, 0)}</ul>`;
+        } else if (model === 'logit') {
+          const rows = FEAT.map((f, q) => [f, p.w[q], QTXT[q]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+          const mx = Math.max(...rows.map(r => Math.abs(r[1])));
+          box.innerHTML = `<p class="ex-h">邏輯迴歸學到的權重（每個線索先標準化，權重越大代表影響越大）：</p><table class="mini wt"><thead><tr><th>線索</th><th>權重</th><th>意思</th></tr></thead><tbody>` +
+            rows.map(([f, w, t]) => `<tr><td>${f}</td><td class="n"><span class="bar" style="--w:${(Math.abs(w) / mx * 60).toFixed(0)}px;--c:${w > 0 ? C.s1 : C.s2}"></span>${w > 0 ? '+' : '−'}${Math.abs(w).toFixed(3)}</td><td class="small">${esc(t)}越大，越傾向猜${w > 0 ? '漲' : '跌'}</td></tr>`).join('') +
+            `</tbody></table><p class="small">權重都很小，代表這 9 個線索跟明天漲跌的關係都很弱，加起來大多數時候還是猜「漲」。</p>`;
+        } else {
+          box.innerHTML = `<p class="ex-h">k 近鄰怎麼判斷「哪些日子最像今天」：</p><p class="small">把 9 個線索都標準化（減掉平均、除以標準差，讓單位不同的線索可以放在一起比），當成 9 維空間裡的一個點，用歐氏距離找出訓練資料裡最近的 ${prm} 天，再看那 ${prm} 天隔天是漲多還是跌多。</p>`;
+        }
       };
       const knn = (nbs, k) => nbs.map(l => { let s = 0; for (let j = 0; j < k; j++) s += l[j]; return s * 2 > k ? 1 : 0; });
       const acc = (pred, set) => pred.reduce((a, p, i) => a + (p === set[i].y ? 1 : 0), 0) / set.length;
       const fit = (model, prm) => {
-        if (model === 'tree') { const t = tree(D.tr, prm); return { tr: D.tr.map(r => predTree(t, r)), te: D.te.map(r => predTree(t, r)) }; }
+        if (model === 'tree') { const t = tree(D.tr, prm); return { tr: D.tr.map(r => predTree(t, r)), te: D.te.map(r => predTree(t, r)), tree: t }; }
         if (model === 'knn') return { tr: knn(D.nbTr, prm), te: knn(D.nbTe, prm) };
-        const f = logit(); return { tr: D.tr.map(f), te: D.te.map(f) };
+        const f = logit(); return { tr: D.tr.map(f), te: D.te.map(f), w: f.w };
       };
       const run = () => {
         if (!D) build();
@@ -738,6 +763,7 @@
           (gap > 0.08 ? '，落差很大：模型把訓練資料的雜訊背起來了（過度擬合）。' : '。') +
           (aTe < D.base ? `還不如每天都猜「漲」（${(D.base * 100).toFixed(1)}%）——這段期間台股上漲的日子本來就比較多。` : `比每天都猜「漲」（${(D.base * 100).toFixed(1)}%）高一點，但差距在隨機誤差範圍內很難說是真的學到東西。`);
         $('ml-cx-box').hidden = !cx;
+        explain(model, p, prm);
         if (cx) $('ml-cx-x').textContent = `（橫軸：${cx.name}）`;
         eH.redraw(); if (cx) cH.redraw();
       };

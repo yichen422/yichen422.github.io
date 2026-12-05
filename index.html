@@ -182,6 +182,17 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 .kpi div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .kpi dt{font-size:12px;color:var(--mute)}
 .kpi dd{margin:2px 0 0;font-size:18px;font-weight:600;color:var(--ink)}
+.ml-explain{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14px}
+.ml-explain .ex-h{margin:0 0 8px;color:var(--ink)}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{padding-left:18px;border-left:1px solid var(--line);margin:4px 0 4px 6px}
+.tree li{margin:3px 0;line-height:1.5}
+.tree .qq{color:var(--ink)}
+.tree .br{color:var(--mute);font-size:12px;margin-top:6px}
+.tree .leaf b{font-weight:600}
+.tree .leaf.up b{color:#338ced}.tree .leaf.dn b{color:#e76624}
+.tree .leaf span,.tree .more{color:var(--mute);font-size:13px}
+.wt .bar{display:inline-block;width:var(--w);height:8px;border-radius:0 4px 4px 0;background:var(--c);margin-right:8px;vertical-align:middle}
 .of{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
 .plot-c.map{height:230px}
 .of-maps{margin-top:6px}
@@ -452,7 +463,7 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
     </div>
 
     <div class="panel" id="p-ml" role="tabpanel" aria-labelledby="t-ml" hidden>
-      <p class="sub">用台股加權指數過去的走勢，訓練機器學習模型預測「明天收盤會比今天高嗎？」。模型只用 2015–2020 年學，再拿從沒看過的 2021 年以後檢驗。每天的線索有 9 個：前 1–5 天的報酬、20 日動能、離 20 日線和 60 日線多遠、20 日波動度。</p>
+      <p class="sub">用台股加權指數過去的走勢，訓練機器學習模型預測「明天收盤會比今天高嗎？」。模型只用 2015–2020 年學，再拿從沒看過的 2021 年以後檢驗。每天的線索有 9 個：最近 5 天每天的報酬、20 日動能、離 20 日線和 60 日線多遠、20 日波動度。</p>
       <div class="row" style="margin-top:0">
         <label class="sel">模型<select id="ml-model"><option value="tree" selected>決策樹（decision tree）</option><option value="knn">k 近鄰（k-NN）</option><option value="logit">邏輯迴歸（logistic regression）</option></select></label>
       </div>
@@ -460,14 +471,25 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
       <div class="sliders" data-ml="knn" hidden><label for="ml-k">參考幾個最像的日子<output id="ml-k-v"></output><input type="range" id="ml-k" min="1" max="151" step="2" value="25"></label></div>
       <p class="result bt-sum" id="ml-sum" aria-live="polite"></p>
       <div class="scroll" id="ml-stats"></div>
+      <div class="ml-explain" id="ml-explain"></div>
       <div class="plot" id="ml-cx-box"><p class="plot-t"><span>模型越複雜，會越準嗎？<span class="small" id="ml-cx-x" style="color:var(--mute)"></span></span><span class="legend"><span><i class="ln" style="background:#e76624"></i>訓練準確率</span><span><i class="ln" style="background:#338ced"></i>測試準確率</span><span><i class="ln" style="background:rgba(236,235,240,.4)"></i>50%（擲硬幣）</span></span></p><div class="plot-c"><canvas id="ml-cx" tabindex="0" aria-label="不同模型複雜度下的訓練和測試準確率"></canvas></div></div>
       <div class="plot"><p class="plot-t">照模型進出場（測試期間，起點 = 100）<span class="legend"><span><i style="background:#338ced"></i>照模型</span><span><i style="background:#e76624"></i>買進持有</span></span></p><div class="plot-c"><canvas id="ml-eq" tabindex="0" aria-label="照模型預測進出場和買進持有的資產走勢"></canvas></div></div>
       <details class="model">
-        <summary>為什麼這麼難？三個模型在做什麼<span class="hint">點開看說明</span></summary>
+        <summary>9 個線索是什麼？三個模型怎麼用它們？<span class="hint">點開看說明</span></summary>
+        <p>每一個交易日 <i>t</i>，用當天收盤時已經知道的資料算出 9 個數字（<i>P</i> 是收盤指數）：</p>
+        <table class="mini"><thead><tr><th>線索</th><th>算法</th><th>想抓的東西</th></tr></thead><tbody>
+          <tr><td>今天的報酬</td><td>log(<i>P<sub>t</sub></i> / <i>P<sub>t−1</sub></i>)</td><td>今天漲跌多少</td></tr>
+          <tr><td>昨天、前天、3 天前、4 天前的報酬</td><td>log(<i>P<sub>t−k</sub></i> / <i>P<sub>t−k−1</sub></i>)，<i>k</i> = 1…4</td><td>前幾天的漲跌，看有沒有「連漲會回檔」這種規律</td></tr>
+          <tr><td>20 日動能</td><td>log(<i>P<sub>t</sub></i> / <i>P<sub>t−20</sub></i>)</td><td>最近一個月的趨勢</td></tr>
+          <tr><td>離 20 日線</td><td><i>P<sub>t</sub></i> / MA<sub>20</sub> − 1</td><td>短期漲過頭還是跌過頭</td></tr>
+          <tr><td>離 60 日線</td><td><i>P<sub>t</sub></i> / MA<sub>60</sub> − 1</td><td>中期的位置</td></tr>
+          <tr><td>20 日波動度</td><td>最近 20 天每日 log 報酬的標準差</td><td>市場現在緊不緊張</td></tr>
+        </tbody></table>
+        <p>要預測的是：明天收盤 <i>P<sub>t+1</sub></i> 有沒有比今天 <i>P<sub>t</sub></i> 高（有 = 1，沒有 = 0）。三個模型都只看這 9 個線索：</p>
         <ul>
-          <li><b>決策樹</b>：一直問是非題切資料，例如「昨天跌超過 1% 嗎？」「在 60 日線上面嗎？」，切到最後一格就投票。樹越深問得越細，越能把訓練資料全部背起來。</li>
-          <li><b>k 近鄰</b>：找過去最像今天的 k 個日子，看它們隔天大多漲還是跌。k = 1 時只看最像的那一天，等於把訓練資料原封不動背下來，訓練準確率會是 100%。</li>
-          <li><b>邏輯迴歸</b>：把 9 個線索加權相加，再用 sigmoid 函數變成「上漲的機率」。它是線性模型，不太會過度擬合，但也很難抓到複雜的關係。</li>
+          <li><b>決策樹</b>：每一層從 9 個線索裡挑一個、再挑一個切點問是非題，例如「今天的漲跌幅 ≤ −0.83%？」。挑法是看哪個問題能把「隔天漲」和「隔天跌」的日子分得最乾淨（用 Gini 不純度衡量）。問到最後一格，就看那格裡的日子隔天大多漲還是跌。上面會直接列出目前這棵樹問的問題。</li>
+          <li><b>k 近鄰</b>：把 9 個線索當成 9 維空間的座標，找出過去跟今天距離最近的 k 天，看它們隔天大多漲還是跌。k = 1 時只看最像的那一天，等於把訓練資料原封不動背下來，訓練準確率會是 100%。</li>
+          <li><b>邏輯迴歸</b>：把 9 個線索各乘一個權重加起來，再用 sigmoid 函數 σ(<i>z</i>) = 1/(1 + e<sup>−<i>z</i></sup>) 變成「上漲的機率」，大於 0.5 就猜漲。上面會列出它學到的 9 個權重。它是線性模型，不太會過度擬合，但也很難抓到複雜的關係。</li>
         </ul>
         <p>上面那張圖就是過度擬合（overfitting）的樣子：模型越複雜，訓練準確率一路往上衝，測試準確率卻一直黏在 50% 附近，甚至往下掉。</p>
         <p>市場上大家都在找同樣的規律，一旦有簡單的線索能穩定預測明天，很快就會被交易掉，所以日報酬非常接近隨機（效率市場假說，efficient market hypothesis）。用 1,400 多天測試，準確率要超過約 53% 才稱得上「不太像運氣」。這不代表機器學習在金融完全沒用，真正的量化研究會用更多種資料、更嚴格的驗證，而且通常只追求很小的優勢。</p>
@@ -644,11 +666,11 @@ footer{color:var(--mute);font-size:13px;padding:56px 0 48px;border-top:1px solid
 }
 </script>
 <script>window.SCORE_API = "https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec";  // Apps Script 網頁應用程式網址</script>
-<script src="games-data.js?v=20261206a"></script>
-<script src="bowling-physics.js?v=20261206a"></script>
-<script src="games.js?v=20261206a"></script>
-<script src="taiex-daily.js?v=20261206a"></script>
-<script src="lab.js?v=20261206a"></script>
+<script src="games-data.js?v=20261206b"></script>
+<script src="bowling-physics.js?v=20261206b"></script>
+<script src="games.js?v=20261206b"></script>
+<script src="taiex-daily.js?v=20261206b"></script>
+<script src="lab.js?v=20261206b"></script>
 <script>
 // 瀏覽統計：只送「哪一頁」和「今天是不是第一次來」，不記錄任何個人資料。網址加上 ?nostat 可以讓這個瀏覽器以後都不被計入
 (() => {

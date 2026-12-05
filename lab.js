@@ -506,37 +506,85 @@
 
   /* ---------- 4. AI 學打保齡球：交叉熵法（cross-entropy method） ---------- */
   {
-    const B = window.Bowling, cvL = $('ai-curve'), cvS = $('ai-cloud');
+    const B = window.Bowling, cvL = $('ai-curve'), cvS = $('ai-cloud'), cvT = $('ai-lane');
     if (B && cvL) {
       const P = [{ k: 'board', name: '站位', lo: 3, hi: 36, step: 1, unit: ' 板' }, { k: 'angle', name: '角度', lo: -6, hi: 6, step: 0.25, unit: '°' },
         { k: 'speed', name: '球速', lo: 22, hi: 34, step: 1, unit: ' km/h' }, { k: 'spin', name: '旋轉', lo: 0, hi: 15, step: 1, unit: '' }];
-      const N = 20, ELITE = 5, GENS = 20;
-      let mu, sd, gen, hist, cur, running = false, timer = 0;
-      const reset = () => {
-        mu = P.map(p => (p.lo + p.hi) / 2); sd = P.map(p => (p.hi - p.lo) / 4);
-        gen = 0; hist = []; cur = []; running = false; clearTimeout(timer); ui();
-      };
+      const N = 20, ELITE = 5;
+      let mu, sd, gen, hist, cur, running = false, oneGen = false, timer = 0, token = 0, last = null;
       const clamp = (v, p) => Math.min(p.hi, Math.max(p.lo, v));
-      // 一代：從目前的常態分布抽 N 組參數各丟一球，挑最好的 ELITE 組，用它們的平均和標準差當下一代的分布
+      const reset = () => {
+        token++; clearTimeout(timer); running = false; oneGen = false;
+        mu = P.map(p => (p.lo + p.hi) / 2); sd = P.map(p => (p.hi - p.lo) / 4);
+        gen = 0; hist = []; cur = []; last = null; ui(); drawLane(null, 1);
+      };
+      // 球道動畫：左邊是整條球道，右邊放大球瓶區
+      const drawLane = (r, t) => {
+        const { g, W, H } = setupCanvas(cvT); if (!W) return;
+        g.clearRect(0, 0, W, H);
+        const split = Math.round(W * 0.68), gap = 12;
+        const views = [{ x0: 0, x1: B.PIT_X + 0.05, px: 0, pw: split - gap }, { x0: B.DECK_START - 0.15, x1: B.PIT_X + 0.05, px: split, pw: W - split }];
+        const fi = r ? Math.min(r.frames.length - 1, Math.floor(t * (r.frames.length - 1))) : 0;
+        views.forEach((v, vi) => {
+          const fitY = (H - 8) / (2 * B.WALL), sx = vi ? Math.min(v.pw / (v.x1 - v.x0), fitY) : v.pw / (v.x1 - v.x0), sy = vi ? sx : fitY, cy = H / 2;
+          const ox = vi ? v.px + (v.pw - (v.x1 - v.x0) * sx) / 2 : v.px;
+          const X = x => ox + (x - v.x0) * sx, Y = y => cy + y * sy;
+          g.save(); g.beginPath(); g.rect(X(v.x0), cy - B.WALL * sy, (v.x1 - v.x0) * sx, 2 * B.WALL * sy); g.clip();
+          g.fillStyle = '#1b1c23'; g.fillRect(v.px, 0, v.pw, H);                                    // 溝
+          g.fillStyle = '#6b4a2b'; g.fillRect(X(Math.max(v.x0, 0)), Y(-B.LANE_HALF), X(B.DECK_START) - X(Math.max(v.x0, 0)), 2 * B.LANE_HALF * sy);
+          g.fillStyle = '#7a5733'; g.fillRect(X(B.DECK_START), Y(-B.WALL), X(B.PIT_X) - X(B.DECK_START), 2 * B.WALL * sy);   // 瓶區
+          g.fillStyle = 'rgba(160,190,255,.18)'; g.fillRect(X(Math.max(v.x0, 0)), Y(-B.LANE_HALF), Math.max(0, X(B.OIL_END || 11.9) - X(Math.max(v.x0, 0))), 2 * B.LANE_HALF * sy);   // 油
+          if (r) {
+            g.strokeStyle = 'rgba(143,180,255,.9)'; g.lineWidth = vi ? 2 : 1.5; g.beginPath();
+            for (let k = 0; k <= fi; k++) { const [x, y] = r.frames[k].b; if (x >= v.x0 - 0.2) g.lineTo(X(x), Y(y)); }
+            g.stroke();
+          }
+          const f = r ? r.frames[fi] : null, pr = Math.max(2.5, B.PR * sx * (vi ? 1 : 0)), rr = vi ? Math.max(3, B.PR * sx) : 2;
+          B.PIN0.forEach((p0, k) => {
+            const q = f ? f.p[k] : [p0.x, p0.y, 0]; if (!q) return;
+            g.globalAlpha = q[2] ? 0.3 : 1; g.fillStyle = '#f4f1ea'; g.beginPath(); g.arc(X(q[0]), Y(q[1]), rr, 0, 7); g.fill();
+            if (vi) { g.strokeStyle = '#d64545'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(q[0]), Y(q[1]), rr * 0.55, 0, 7); g.stroke(); }
+            g.globalAlpha = 1;
+          });
+          if (f) { g.fillStyle = '#338ced'; g.beginPath(); g.arc(X(f.b[0]), Y(f.b[1]), vi ? Math.max(4, B.BR * sx) : 3.5, 0, 7); g.fill(); }
+          g.restore();
+        });
+      };
+      const animate = (r, done) => {
+        const my = token, dur = reduce ? 0 : 550, t0 = performance.now();
+        const fr = () => { if (my !== token) return; const t = dur ? Math.min(1, (performance.now() - t0) / dur) : 1; drawLane(r, t);
+          if (t < 1) requestAnimationFrame(fr); else timer = setTimeout(done, reduce ? 120 : 200); };
+        fr();
+      };
+      // 一球：從目前的常態分布抽一組參數丟出去；湊滿 N 球就挑最好的 ELITE 球，用它們的平均和標準差當下一代的分布
       const step = () => {
         if (!running) return;
+        const my = token;
         const x = P.map((p, j) => clamp(mu[j] + sd[j] * randn(), p));
         const r = B.simulate({ board: x[0], angle: x[1], speed: x[2], spin: x[3] }, Array(10).fill(true));
-        cur.push({ x, pins: r.count });
-        if (cur.length < N) { if (cur.length % 4 === 0) ui(); timer = setTimeout(step, 0); return; }
-        const el = [...cur].sort((a, b) => b.pins - a.pins).slice(0, ELITE);
-        const avg = cur.reduce((a, c) => a + c.pins, 0) / N, strikes = cur.filter(c => c.pins === 10).length;
-        hist.push({ avg, strikes, mu: [...mu], sd: [...sd], pts: cur });
-        mu = P.map((_, j) => el.reduce((a, c) => a + c.x[j], 0) / ELITE);
-        sd = P.map((p, j) => Math.max((p.hi - p.lo) * 0.01, Math.sqrt(el.reduce((a, c) => a + (c.x[j] - mu[j]) ** 2, 0) / ELITE)));
-        gen++; cur = [];
-        if (gen >= GENS) running = false;
+        cur.push({ x, pins: r.count }); last = { r, n: cur.length };
+        const after = () => {
+          if (my !== token) return;
+          if (cur.length >= N) {
+            const el = [...cur].sort((a, b) => b.pins - a.pins).slice(0, ELITE);
+            const avg = cur.reduce((a, c) => a + c.pins, 0) / N, strikes = cur.filter(c => c.pins === 10).length;
+            hist.push({ avg, strikes, pts: cur });
+            mu = P.map((_, j) => el.reduce((a, c) => a + c.x[j], 0) / ELITE);
+            sd = P.map((p, j) => Math.max((p.hi - p.lo) * 0.01, Math.sqrt(el.reduce((a, c) => a + (c.x[j] - mu[j]) ** 2, 0) / ELITE)));
+            gen++; cur = [];
+            if (oneGen) { running = false; oneGen = false; }
+          }
+          ui();
+          if (running) timer = setTimeout(step, 0);
+        };
         ui();
-        if (running) timer = setTimeout(step, 30);
+        if ($('ai-watch').checked) animate(r, after); else { if (cur.length % 5 === 0 || cur.length >= N) drawLane(r, 1); after(); }
       };
       const ui = () => {
-        $('ai-run').textContent = running ? '暫停' : gen >= GENS ? '再練 20 代' : gen ? '繼續練習' : '開始讓 AI 練習';
-        $('ai-gen').textContent = `${gen} / ${GENS}${running ? `（這一代丟了 ${cur.length} 球）` : ''}`;
+        $('ai-run').textContent = running && !oneGen ? '暫停' : gen ? '繼續連續訓練' : '開始連續訓練';
+        $('ai-one').disabled = running;
+        $('ai-gen').textContent = String(gen);
+        $('ai-now').textContent = last ? `第 ${gen + (cur.length ? 1 : 0) || 1} 代・第 ${cur.length || N} 球：擊倒 ${last.r.count} 支${last.r.count === 10 ? '，全倒！' : ''}` : '還沒開始練習';
         const h = hist[hist.length - 1];
         $('ai-avg').textContent = h ? h.avg.toFixed(1) + ' 支' : '—';
         $('ai-str').textContent = h ? `${h.strikes} / ${N}` : '—';
@@ -545,9 +593,10 @@
         cH.redraw(); drawCloud();
       };
       const cH = hoverable(cvL, h => {
-        const n = Math.max(GENS, hist.length) + 1, v = [NaN, ...hist.map(x => x.avg)], s = [NaN, ...hist.map(x => x.strikes / N * 10)];
+        const n = Math.max(20, hist.length) + 1, v = [NaN, ...hist.map(x => x.avg)], s = [NaN, ...hist.map(x => x.strikes / N * 10)];
         while (v.length < n) { v.push(NaN); s.push(NaN); }
-        return lineChart(cvL, { n, yMin: 0, yMax: 10, hover: h != null && !isNaN(v[h]) ? h : null, xTicks: [0, 5, 10, 15, 20].map(i => ({ i, label: i ? `第 ${i} 代` : '' })),
+        const ticks = niceTicks(0, n - 1, 4).filter(t => t > 0 && t <= n - 1 && t % 1 === 0);
+        return lineChart(cvL, { n, yMin: 0, yMax: 10, hover: h != null && !isNaN(v[h]) ? h : null, xTicks: ticks.map(i => ({ i, label: `第 ${i} 代` })),
           series: [{ name: '平均擊倒瓶數', color: C.s1, v }, { name: '全倒率', color: C.s2, v: s }] });
       }, k => [`第 ${k} 代`, hist[k - 1] ? [[C.s1, '平均擊倒', hist[k - 1].avg.toFixed(1) + ' 支'], [C.s2, '全倒', `${hist[k - 1].strikes} / ${N}（${(hist[k - 1].strikes / N * 100).toFixed(0)}%）`]] : []]);
       // 參數雲：這一代每一球的站位（橫軸）和角度（縱軸），看分布怎麼慢慢縮小
@@ -561,22 +610,22 @@
         g.textAlign = 'center'; g.textBaseline = 'top';
         [5, 10, 15, 20, 25, 30, 35].forEach(t => g.fillText(t, X(t), pt + ih + 6));
         g.fillText('站位（由右數第幾板）', pl + iw / 2, pt + ih + 20);
-        // 分布：平均 ± 1 個標準差的橢圓
         g.strokeStyle = 'rgba(236,235,240,.5)'; g.lineWidth = 1.5; g.beginPath();
         g.ellipse(X(mu[0]), Y(mu[1]), Math.max(2, sd[0] / 33 * iw), Math.max(2, sd[1] / 12 * ih), 0, 0, 7); g.stroke();
         const pts = cur.length ? cur : hist.length ? hist[hist.length - 1].pts : [];
         pts.forEach(c => { g.fillStyle = C.card; g.beginPath(); g.arc(X(c.x[0]), Y(c.x[1]), 6, 0, 7); g.fill();
           g.fillStyle = c.pins === 10 ? C.s1 : C.s2; g.beginPath(); g.arc(X(c.x[0]), Y(c.x[1]), 4, 0, 7); g.fill(); });
       };
-      $('ai-run').addEventListener('click', () => { if (running) { running = false; clearTimeout(timer); ui(); return; } if (gen >= GENS) { hist = []; gen = 0; sd = P.map(p => (p.hi - p.lo) / 4); } running = true; ui(); step(); });
+      $('ai-run').addEventListener('click', () => { if (running) { running = false; oneGen = false; token++; clearTimeout(timer); ui(); if (last) drawLane(last.r, 1); return; } running = true; oneGen = false; ui(); step(); });
+      $('ai-one').addEventListener('click', () => { if (running) return; running = true; oneGen = true; ui(); step(); });
       $('ai-reset').addEventListener('click', reset);
       $('ai-use').addEventListener('click', () => {
         const ids = ['b-board', 'b-angle', 'b-speed', 'b-spin'];
         P.forEach((p, j) => { const el = $(ids[j]); el.value = Math.round(mu[j] / p.step) * p.step; el.dispatchEvent(new Event('input', { bubbles: true })); });
         $('t-bowl').click(); $('t-bowl').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       });
-      new ResizeObserver(() => { cH.redraw(); drawCloud(); }).observe(cvL);
-      $('t-ai').addEventListener('click', () => requestAnimationFrame(() => { cH.redraw(); drawCloud(); }));
+      new ResizeObserver(() => { cH.redraw(); drawCloud(); drawLane(last && last.r, 1); }).observe(cvL);
+      $('t-ai').addEventListener('click', () => requestAnimationFrame(() => { cH.redraw(); drawCloud(); drawLane(last && last.r, 1); }));
       reset();
     }
   }

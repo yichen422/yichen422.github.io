@@ -260,14 +260,87 @@ html{scroll-behavior:smooth}
 .lb-prev{left:16px;top:50%;transform:translateY(-50%)}
 .lb-next{right:16px;top:50%;transform:translateY(-50%)}
 .lb-close{right:16px;top:16px}
+
+/* ===== 改版：參考台積電官網的版面（白底＋深色資訊帶＋深藍重點色） ===== */
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c2430;--mute:#5a6575;--line:#e2e6eb;--card:#f5f7fa;--blue:#0f4c9e;--warm:#a8561a;--navy:#0a1c3d;--slate:#2e3a4b}
+.band-dark{--bg:#0e0f13;--ink:#ecebf0;--mute:#9a99a6;--line:#24252d;--card:#15161c;--blue:#8fb4ff;--warm:#f2b880;color-scheme:dark;background:#0e0f13;color:var(--ink)}
+body{background:var(--bg);color:var(--ink)}
+.bleed{margin-inline:calc(50% - 50vw);padding-inline:max(5vw,18px)}
+.bleed>.in{max-width:960px;margin:0 auto}
+/* 頂部導覽列 */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+.topbar .in{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+.topbar .brand{font-weight:600;font-size:18px;color:var(--ink);text-decoration:none;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.topbar .brand i{display:inline-block;width:10px;height:22px;background:var(--blue);border-radius:2px}
+.topbar ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;flex-wrap:wrap;justify-content:flex-end}
+.topbar ul a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;color:var(--ink);text-decoration:none;font-size:15px;border-radius:6px}
+.topbar ul a:hover,.topbar ul a:focus-visible{color:var(--blue);background:var(--card)}
+@media(max-width:640px){.topbar .in{flex-direction:column;align-items:flex-start;gap:0;padding:8px 0 2px}.topbar ul{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin-left:-10px;max-width:calc(100% + 10px);scrollbar-width:none}.topbar ul a{min-height:36px;font-size:14px;padding:0 10px;white-space:nowrap}}
+#about,#modeling,#probability,#play,#goals,#guestbook{scroll-margin-top:76px}
+/* 主視覺 */
+.hero{position:relative;background:radial-gradient(120% 90% at 50% 110%,#123a7a 0%,#0a1c3d 45%,#050b18 100%);color:#fff;overflow:hidden;min-height:clamp(420px,72vh,640px);display:flex;align-items:center}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;text-align:center;padding:72px 0;width:100%}
+.hero .kicker{font-size:14px;letter-spacing:.24em;color:#9fc0f5;margin:0 0 14px}
+.hero h1{color:#fff;font-weight:600;font-size:clamp(40px,7vw,68px);margin:0 0 14px;letter-spacing:.04em}
+.hero .sub{font-size:clamp(17px,2.4vw,22px);color:#dbe6f7;margin:0 0 30px}
+.hero .cta{display:inline-flex;align-items:center;min-height:46px;padding:0 28px;border:1px solid rgba(255,255,255,.85);border-radius:999px;color:#fff;text-decoration:none;font-size:16px}
+.hero .cta:hover,.hero .cta:focus-visible{background:#fff;color:var(--navy)}
+/* 資訊帶 */
+.infoband{background:var(--slate);color:#e9eef5;padding-block:36px}
+.infoband .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+@media(max-width:760px){.infoband .cols{grid-template-columns:minmax(0,1fr);gap:24px}}
+.infoband h2{font-size:16px;font-weight:500;margin:0 0 10px;color:#fff}
+.infoband h2 a{color:#fff;text-decoration:none}
+.infoband h2 a::after{content:" ›";color:#9fc0f5}
+.infoband ul{list-style:none;margin:0;padding:0 0 14px;border-bottom:1px solid rgba(255,255,255,.25)}
+.infoband li{margin:0 0 8px;font-size:15px;line-height:1.5}
+.infoband li a{color:#e9eef5;text-decoration:none}
+.infoband li a:hover,.infoband li a:focus-visible{text-decoration:underline}
+.infoband li span{color:#a9b6c8;font-size:13px;margin-left:6px}
+/* 白色區塊 */
+header{padding:48px 0 8px}
+.about{background:var(--bg);border:0;padding:0}
+.about>h2,.goals h2{font-size:clamp(24px,3vw,30px);font-weight:600;color:var(--ink)}
+.about>h2::before,.goals h2::before{content:"";display:inline-block;width:6px;height:.9em;background:var(--blue);margin-right:12px;vertical-align:-.08em;border-radius:1px}
+main>section{border-top:1px solid var(--line)}
+.card{background:var(--card);border-color:var(--line)}
+.goals{background:var(--bg);border:0;padding:0}
+.goals li{background:var(--card)}
+.goals li.now{border-color:var(--blue)}
+.goals li.done b::after{color:#1f8a52}
+/* 互動實驗室：深色滿版帶 */
+section.play.band-dark{margin-inline:calc(50% - 50vw);padding:48px max(5vw,18px);border:0;border-radius:0;margin-top:40px;margin-bottom:0}
+section.play.band-dark>*{max-width:960px;margin-left:auto;margin-right:auto}
+section.play.band-dark>h2{font-size:clamp(24px,3vw,30px);font-weight:600}
+/* 頁尾 */
+footer.contact{margin-inline:calc(50% - 50vw);padding:48px max(5vw,18px);background:var(--navy);color:#dbe6f7;border-top:0}
+footer.contact>*{max-width:960px;margin-left:auto;margin-right:auto}
+footer.contact h2{color:#fff}
+footer.contact a{color:#fff}
+footer.contact .fine{color:#9fb0c8;margin:28px auto 0}
+.sh h2{font-weight:600}
+.sh .dot{width:6px;height:.9em;border-radius:1px;background:var(--blue)!important;top:0;margin-right:12px}
+.hero .in::before{content:"";position:absolute;left:50%;top:50%;width:min(760px,96vw);height:360px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(5,11,24,.82),rgba(5,11,24,0));z-index:-1}
+.hero .in{z-index:0}
 </style>
 </head>
 <body>
+<nav class="topbar bleed" aria-label="主選單"><div class="in"><a class="brand" href="#top"><i aria-hidden="true"></i>奕辰的角落</a><ul><li><a href="#about">關於我</a></li><li><a href="#modeling">講義</a></li><li><a href="#play">互動實驗室</a></li><li><a href="#goals">我的目標</a></li><li><a href="#guestbook">留言板</a></li></ul></div></nav>
+<div class="hero bleed" id="top"><canvas id="hero-cv" aria-hidden="true"></canvas><div class="in">
+  <p class="kicker">MATHEMATICS × FINANCE</p>
+  <h1>葉奕辰</h1>
+  <p class="sub">中央大學數學系二年級・雙主修財金<br>用數學找答案，現在的答案是量化交易</p>
+  <a class="cta" href="#about">認識我</a>
+</div></div>
+<div class="infoband bleed"><div class="in cols">
+  <div><h2><a href="#modeling">講義</a></h2><ul><li><a href="modeling/">數學建模講義</a><span>洪盟凱老師</span></li><li><a href="probability/">機率論講義</a><span>參考李彥奇老師</span></li></ul></div>
+  <div><h2><a href="#play">互動實驗室</a></h2><ul><li><a href="#play" data-tab="t-bt">策略回測：2.5 倍融資會被斷頭嗎？</a></li><li><a href="#play" data-tab="t-ml">機器學習能預測台股嗎？</a></li><li><a href="#play" data-tab="t-bowl">保齡球曲球</a></li></ul></div>
+  <div><h2><a href="#goals">我的目標</a></h2><ul><li><a href="#goals">讓系學會活起來</a><span>進行中</span></li><li><a href="#goals">做出自己相信的量化策略</a></li><li><a href="sa/">數學系學會網頁</a></li></ul></div>
+</div></div>
 <div class="wrap">
 <header>
-  <h1>奕辰的角落</h1>
-  <nav aria-label="跳到"><ul class="jump"><li><a href="#modeling">講義</a></li><li><a href="#play">互動實驗室</a></li><li><a href="#goals">我的目標</a></li><li><a href="#guestbook">留言板</a></li></ul></nav>
-  <div class="about" role="region" aria-labelledby="about-h">
+  <div class="about" id="about" role="region" aria-labelledby="about-h">
     <h2 id="about-h">關於我</h2>
     <div class="lede">
       <p>嗨，我是葉奕辰，中央數學系二年級，雙主修財金。現在也是數學系學會會長和系代。</p>
@@ -307,8 +380,8 @@ html{scroll-behavior:smooth}
     </div>
   </section>
 
-  <section id="probability" style="--c:var(--warm)">
-    <div class="sh"><h2><span class="dot" style="background:var(--warm)"></span>機率論</h2><span class="en">Probability Theory</span></div>
+  <section id="probability" style="--c:var(--blue)">
+    <div class="sh"><h2><span class="dot"></span>機率論</h2><span class="en">Probability Theory</span></div>
     <div class="grid">
       <div class="card wide">
         <h3>機率論講義</h3>
@@ -319,7 +392,7 @@ html{scroll-behavior:smooth}
       </div>
     </div>
   </section>
-  <section class="play" id="play" aria-labelledby="play-h">
+  <section class="play band-dark" id="play" aria-labelledby="play-h">
     <h2 id="play-h">互動實驗室<span class="en">來玩一下</span></h2>
     <div class="tabs cards" role="tablist" aria-label="小遊戲">
       <button role="tab" id="t-stock" aria-controls="p-stock" aria-selected="false"><span class="ic" aria-hidden="true">📈</span><span class="tt">哪條是真股價？</span><span class="ds">一條是真的台股，一條是亂數，你分得出來嗎？</span><span class="st" id="st-stock">猜猜看你能連對幾題</span></button>
@@ -718,6 +791,35 @@ html{scroll-behavior:smooth}
     fetch('https://script.google.com/macros/s/AKfycbwunzOayTuf1Zo7PGJcb4UZ_p7SBkJs6LsbA52wLP80X7aUo8tiSJxAckXvCsfkXlKF/exec', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'visit', page: 'home', uniq }), keepalive: true }).catch(() => {});
   } catch (e) {}
 })();
+</script>
+<script>
+(() => {
+  const cv = document.getElementById('hero-cv'); if (!cv) return;
+  const g = cv.getContext('2d'); const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, paths = [], t = 0;
+  const randn = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
+  function init() {
+    const d = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+    const N = 260; paths = [];
+    for (let k = 0; k < 46; k++) { let x = 0; const p = [0]; for (let i = 1; i <= N; i++) { x += 0.0004 + 0.018 * randn(); p.push(x); } paths.push(p); }
+  }
+  function draw() {
+    g.clearRect(0, 0, W, H); const N = paths[0].length - 1, n = still ? N : Math.min(N, Math.floor(t));
+    g.strokeStyle = 'rgba(120,170,255,.08)'; g.lineWidth = 1;
+    for (let y = 0; y < H; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    for (let x = 0; x < W; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    paths.forEach((p, k) => {
+      g.beginPath(); g.lineWidth = k % 9 === 0 ? 1.8 : 1; g.strokeStyle = k % 9 === 0 ? 'rgba(160,200,255,.75)' : 'rgba(80,140,255,.22)';
+      if (k % 9 === 0) { g.shadowColor = 'rgba(90,160,255,.9)'; g.shadowBlur = 10; } else g.shadowBlur = 0;
+      for (let i = 0; i <= n; i++) { const X = W * i / N, Y = H * 0.62 - p[i] * H * 0.9; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }
+      g.stroke();
+    });
+    g.shadowBlur = 0;
+    if (!still && t < N) { t += 2.2; requestAnimationFrame(draw); }
+  }
+  init(); draw(); addEventListener('resize', () => { init(); t = paths[0].length; draw(); });
+})();
+document.querySelectorAll('.infoband a[data-tab]').forEach(a => a.addEventListener('click', () => { const b = document.getElementById(a.dataset.tab); if (b) setTimeout(() => b.click(), 50); }));
 </script>
 </body>
 </html>

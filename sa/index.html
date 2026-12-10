@@ -6,7 +6,7 @@
 <title>中央大學數學系學會</title>
 <meta name="description" content="數學系學會的資料都整理在這裡：組織章程、新生週、電競比賽、耶誕晚會、交換禮物和經費使用情形。">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="奕辰的角落">
+<meta property="og:site_name" content="中央大學數學系學會">
 <meta property="og:title" content="中央大學數學系學會">
 <meta property="og:description" content="數學系學會的資料都整理在這裡：組織章程、新生週、電競比賽、耶誕晚會、交換禮物和經費使用情形。">
 <meta property="og:url" content="https://yichen422.github.io/sa/">
@@ -18,7 +18,7 @@
    PICTURE: each section a card with what it is, key facts, and the file to open.
    COLOUR and TYPE: same near-black ground, soft white, cool blue, warm accent; Inter + Noto Sans TC.
    LAYOUT: one column up to 960px, a back link, title, section links, then sections stacked. */
-:root{color-scheme:dark;--bg:#0e0f13;--ink:#ecebf0;--mute:#9a99a6;--line:#24252d;--card:#15161c;--blue:#8fb4ff;--warm:#f2b880;--green:#9ad7b0;--violet:#c3a6ff;--pink:#f0a3c0;--cyan:#7fd3e0;--bar:#9478e0;--grid:#2a2b34}
+:root{color-scheme:dark;--bg:#08162e;--ink:#eef3fb;--mute:#a5b4ca;--line:#1d3357;--card:#0e2142;--blue:#8fb4ff;--warm:#f2b880;--green:#9ad7b0;--violet:#c3a6ff;--pink:#f0a3c0;--cyan:#7fd3e0;--bar:#9478e0;--grid:#2a2b34}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
@@ -73,7 +73,7 @@ h2{font-size:26px;font-weight:500;margin:0;line-height:1.2}
 .pie .c2{fill:var(--mute);font-size:12px}
 .legend{list-style:none;margin:0 auto;padding:0;flex:1 1 280px;max-width:420px}
 .legend li{display:grid;grid-template-columns:12px 1fr auto 52px;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;font-size:14px;outline:none;cursor:default}
-.legend li:hover,.legend li.on,.legend li:focus-visible{background:#1d1e26}
+.legend li:hover,.legend li.on,.legend li:focus-visible{background:#16305a}
 .legend li:focus-visible{box-shadow:0 0 0 2px var(--violet)}
 .legend i{width:12px;height:12px;border-radius:3px}
 .legend b{font-weight:400;font-variant-numeric:tabular-nums;text-align:right}
@@ -95,23 +95,45 @@ details.tbl summary{cursor:pointer;padding:12px 0;font-size:15px;min-height:44px
 .tbl tr.in-grp td:nth-child(3){padding-left:22px}
 .tbl tfoot td{font-weight:600}
 footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(--line);margin-top:48px}
+
+/* 獨立網站：系學會自己的導覽列、主視覺與頁尾 */
+html{scroll-padding-top:84px}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(6,17,36,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-inline:calc(50% - 50vw)}
+.topbar .in{max-width:960px;margin:0 auto;padding-inline:max(5vw,18px);display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:600;font-size:17px;letter-spacing:.02em;white-space:nowrap}
+.brand .mk{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#2f6fd6,#163f8c);display:grid;place-items:center;font:600 20px/1 "Inter",serif;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.topbar ul{display:flex;list-style:none;margin:0;padding:0;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+.topbar ul a{display:inline-flex;align-items:center;min-height:38px;padding:0 11px;border-radius:6px;color:#d6e2f3;text-decoration:none;font-size:14.5px}
+.topbar ul a:hover,.topbar ul a:focus-visible{background:#16305a;color:#fff}
+@media(max-width:820px){.topbar .in{flex-direction:column;align-items:flex-start;gap:2px;padding:8px 0 4px}.topbar ul{flex-wrap:nowrap;overflow-x:auto;margin-left:-11px;max-width:calc(100% + 11px);scrollbar-width:none;justify-content:flex-start}.topbar ul a{white-space:nowrap;font-size:14px}}
+.hero{margin-inline:calc(50% - 50vw);padding:clamp(48px,8vw,96px) 0 clamp(40px,6vw,72px);background:radial-gradient(90% 120% at 85% 0%,#1f4f9e 0%,rgba(31,79,158,0) 60%),linear-gradient(180deg,#0b2047,#08162e);position:relative;overflow:hidden}
+.hero::after{content:"∑ ∫ π ∞ ∂";position:absolute;right:4vw;top:50%;transform:translateY(-50%);font:300 clamp(60px,9vw,130px)/1 "Inter",serif;color:rgba(143,180,255,.09);white-space:nowrap;pointer-events:none;letter-spacing:.12em}
+@media(max-width:1400px){.hero::after{display:none}}
+.hero .in{max-width:960px;margin:0 auto;padding-inline:max(5vw,18px);position:relative;z-index:1}
+main>section:first-child{border-top:0;margin-top:8px}
+.hero .kicker{font-size:13px;letter-spacing:.24em;color:#9fc0f5;margin:0 0 12px}
+.hero h1{font-weight:600;font-size:clamp(34px,6vw,56px);margin:0 0 14px;color:#fff}
+.hero .lede{color:#c9d6ea;font-size:clamp(15px,2vw,17px)}
+.sh .dot{width:6px;height:.95em;border-radius:1px;background:var(--blue)!important;top:0;margin-right:12px}
+footer.site{margin-inline:calc(50% - 50vw);padding:40px 0 56px;background:#061124;border-top:1px solid var(--line);margin-top:56px;color:var(--mute);font-size:14px}
+footer.site .in{max-width:960px;margin:0 auto;padding-inline:max(5vw,18px);display:grid;gap:8px}
+footer.site b{color:#fff;font-weight:600;font-size:16px}
+footer.site a{color:#cfe0fb}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="../">← 回到奕辰的角落</a>
-  <header>
+  <nav class="topbar" aria-label="主選單"><div class="in">
+    <a class="brand" href="#top"><span class="mk" aria-hidden="true">∑</span>中央大學數學系學會</a>
+    <ul>
+      <li><a href="#charter">組織章程</a></li><li><a href="#freshman">新生週</a></li><li><a href="#esports">電競比賽</a></li><li><a href="#xmas">耶誕晚會</a></li><li><a href="#gift">交換禮物</a></li><li><a href="#money">經費使用</a></li>
+    </ul>
+  </div></nav>
+  <header class="hero" id="top"><div class="in">
+    <p class="kicker">NCU MATHEMATICS STUDENT ASSOCIATION</p>
     <h1>中央大學數學系學會</h1>
     <p class="lede">數學系學會的資料都整理在這裡：組織章程、新生週、電競比賽、耶誕晚會、交換禮物和經費使用情形，點檔案名稱就能打開 PDF。</p>
-    <nav class="jump" aria-label="本頁目錄">
-      <a href="#charter" style="--c:var(--blue)">組織章程</a>
-      <a href="#freshman" style="--c:var(--green)">新生週</a>
-      <a href="#esports" style="--c:var(--cyan)">電競比賽</a>
-      <a href="#xmas" style="--c:var(--warm)">耶誕晚會</a>
-      <a href="#gift" style="--c:var(--pink)">交換禮物</a>
-      <a href="#money" style="--c:var(--violet)">經費使用</a>
-    </nav>
-  </header>
+  </div></header>
 
   <main>
     <section id="charter" style="--c:var(--blue)">
@@ -240,7 +262,11 @@ footer{color:var(--mute);font-size:13px;padding:48px 0;border-top:1px solid var(
     </section>
   </main>
 
-  <footer>中央大學數學系學會｜網頁由葉奕辰整理，最後更新：2026/12/5。資料有誤或想補充，歡迎寫信到 1020167yahoo@gmail.com。</footer>
+  <footer class="site"><div class="in">
+    <b>中央大學數學系學會</b>
+    <span>最後更新：2026/12/5。資料有誤或想補充，歡迎寫信到 <a href="mailto:1020167yahoo@gmail.com">1020167yahoo@gmail.com</a>。</span>
+    <span>網站製作：<a href="../">葉奕辰（奕辰的角落）</a></span>
+  </div></footer>
 </div>
 <script>
 (function(){

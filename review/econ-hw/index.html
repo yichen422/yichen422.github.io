@@ -209,6 +209,7 @@ details[open] summary::before{content:"－"}
 <h4>(b) 計算（梯形面積 = 價差 × 兩數量平均）</h4>
 <span class="eq">ΔCS = +$100 × (100 萬 + 120 萬) / 2 = +$1.1 億</span>
 <span class="eq">ΔPS = −$100 × (40 萬 + 20 萬) / 2 = −$0.3 億</span>
+<p>注意上底是<b>需求量</b> 100 萬，不是進口量 60 萬：降價後國產電視也只能賣 P<sub>W</sub> − 100，消費者買的每一台都便宜 $100。若用進口量算，100 × (60 萬 + 100 萬) / 2 = $0.8 億，那是圖中藍色那塊，也就是總剩餘的變動。</p>
 <div class="ans">消費者剩餘 +$1.1 億、生產者剩餘 −$0.3 億，總剩餘 <b>+$0.8 億</b>（$8,000 萬）。</div>
 <h4>(c) $100 關稅</h4>
 <p>國內價格回到 P<sub>W</sub>，數量回到 (a) 之前：消費 100 萬台、國內生產 40 萬台、進口 60 萬台。</p>
@@ -475,10 +476,10 @@ function tv(m){const k=$('#k99');
     a.tp(a.X(0)-5,a.Y(hi)+4,m==='a'?'Pw':'Pw + 關稅','var(--ink)','end',11);a.tp(a.X(0)-5,a.Y(lo)+4,m==='a'?'Pw−100':'Pw−100','var(--ink)','end',11);
     for(const q of[200,400,1000,1200])a.guide(q,q<=400?(q===200?lo:hi):(q===1000?hi:lo),q,null);
     a.t(1440,190,'D',C.d);a.t(1000,690,'S',C.s);
-    if(m==='a'){a.tp(a.X(700),a.Y(350)+4,'ΔCS = +1.1 億');a.tp(a.X(130),a.Y(350)+4,'ΔPS','var(--ink)','middle',11)}
+    if(m==='a'){a.tp(a.X(700),a.Y(350)+4,'藍：淨增加 0.8 億（ΔTS）');a.tp(a.X(130),a.Y(350)+4,'黃：0.3 億','var(--ink)','middle',11);a.line([[0,445],[0,455],[1000,455],[1000,445]],C.red);a.tp(a.X(500),a.Y(455)-6,'ΔCS = 黃 + 藍 = 1.1 億',C.red,'middle',13)}
     else{a.tp(a.X(700),a.Y(350)+4,'關稅收入 6,000 萬');a.tp(a.X(330),a.Y(250),'DWL',C.red,'middle',11);a.tp(a.X(1110),a.Y(250),'DWL',C.red,'middle',11)}
   });
-  k.innerHTML=m==='a'?'<span><i style="background:var(--cs)"></i>消費者剩餘增加</span><span><i style="background:var(--ps)"></i>生產者剩餘減少（也是消費者增加的一部分）</span>'
+  k.innerHTML=m==='a'?'<span><i style="background:var(--ps)"></i>黃：生產者剩餘減少 0.3 億，轉給消費者</span><span><i style="background:var(--cs)"></i>藍：總剩餘淨增加 0.8 億</span><span style="color:var(--red)">消費者剩餘增加 = 黃 + 藍 = 1.1 億</span>'
     :'<span><i style="background:var(--tax)"></i>關稅收入</span><span><i style="background:var(--dwl)"></i>無謂損失</span>'}
 tv('a');toggle($('#t99'),tv);
 

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>經濟學作業詳解</title>
+<meta name="claude:search" content="Mankiw 經濟學原理第 10 版的作業詳解頁，收錄第 3、8、9、10、11、14 章共 13 題 Problems and Applications。每題有中英文題目、可展開的逐步詳解、計算表格與標好面積的供需圖。像一本批改過的作業本，可依章節跳讀。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 冷靜、清楚，像助教批改過的作業本
+   IDEA: A4 作業紙：題號在左邊欄、紅筆框答案
+   PICTURE: 每題一張自繪供需／成本圖，面積上色（藍＝消費者剩餘、黃＝生產者剩餘、灰＝稅收、紅＝無謂損失）
+   COLOUR and TYPE: 白紙、墨色、深青色導覽、紅筆強調；Noto Sans TC + Inter
+   LAYOUT: 頂部標題與章節列，下方題目卡依序排列 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#12161a);--card:light-dark(#fff,#1a2026);--ink:light-dark(#16191d,#e8eaec);--mute:light-dark(#5d6670,#9aa4ae);--line:light-dark(#e3e1da,#2c343c);--teal:light-dark(#0b5d63,#5cc2c9);--red:light-dark(#c62f2f,#ff7b72);--cs:light-dark(#9fcdfb,#2f6aa3);--ps:light-dark(#ffd76a,#a3801c);--tax:light-dark(#c9c9c9,#5b6168);--dwl:light-dark(#ff9c94,#a83c36);--d:light-dark(#1f5fbf,#79b0ff);--s:light-dark(#d9661a,#ffa560)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Inter","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:900px;margin:0 auto}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:right;white-space:nowrap}th{font-weight:600}th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--teal);color:#fff}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:700}
+header p{margin:.6em 0 0;max-width:62ch;opacity:.92}
+.due{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.due div{background:rgba(255,255,255,.14);border-radius:10px;padding:10px 14px;font-size:15px}
+.due b{display:block;font-size:17px}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);max-width:none}
+nav a,nav button{flex:none;font:inherit;font-size:15px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+nav a:hover,nav button:hover{border-color:var(--teal);color:var(--teal)}
+nav button{margin-inline-start:auto;background:var(--teal);color:#fff;border-color:var(--teal)}
+@media(max-width:900px){nav{position:static}}
+</style>
+<header class="band"><div class="wrap">
+  <a href="../../#review" style="display:inline-block;color:#fff;opacity:.85;font-size:14px;margin-bottom:14px;text-decoration:none">← 回到奕辰的角落・複習網頁</a>
+  <h1>經濟學作業詳解</h1>
+  <p>Mankiw《經濟學原理》第 10 版 Problems and Applications（問題與應用），依 eeclass 公告整理，共 13 題。每題附中文題意與英文題目，按「看詳解」展開完整算式與圖。</p>
+  <div class="due">
+    <div><b>全部 13 題</b>12/14（一）第一節下課 09:50–10:00 繳交</div>
+    <div><b>規範</b>手寫、A4、標題號、不抄題、圖表用尺畫</div>
+  </div>
+</div></header>
+<nav><div class="wrap">
+  <a href="#ch3">Ch 3</a><a href="#ch8">Ch 8</a><a href="#ch9">Ch 9</a><a href="#ch10">Ch 10</a><a href="#ch11">Ch 11</a><a href="#ch14">Ch 14</a>
+  <button type="button" id="all">全部展開</button>
+</div></nav>
+
+<style>
+main{padding-top:8px}
+.ch{margin-top:clamp(28px,4vw,44px)}
+.ch>h2{font-size:clamp(24px,3.4vw,32px);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ch>h2 small{font-size:15px;font-weight:400;color:var(--mute)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:16px;padding:clamp(16px,3vw,26px);display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 16px}
+.q>.no{font:700 28px/1 "Inter",sans-serif;color:var(--red);border-inline-end:2px solid var(--line);padding-top:4px}
+.q h3{font-size:19px;margin-bottom:6px}
+.q .pg{font-size:13px;color:var(--mute)}
+.prob{margin:.4em 0 0}.prob li{margin:.2em 0}
+.en{margin-top:12px;padding:10px 14px;border-inline-start:3px solid var(--teal);background:light-dark(#f2f7f7,#18282a);border-radius:0 8px 8px 0;font:15px/1.6 "Inter",sans-serif}.en span{display:block;font-size:12px;font-weight:600;color:var(--teal);margin-bottom:2px}.en ol{margin:.3em 0 0;padding-inline-start:1.4em}
+details{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;color:var(--teal);min-height:40px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋";display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-size:14px}
+details[open] summary::before{content:"－"}
+.sol h4{font-size:16px;margin:1.1em 0 .3em}
+.sol p{margin:.4em 0}
+.ans{border:2px solid var(--red);border-radius:8px;padding:8px 12px;margin:.6em 0;background:light-dark(#fff6f5,#2a1b1b)}
+.eq{font-family:"Inter",sans-serif;background:light-dark(#f3f4f1,#222a31);border-radius:6px;padding:6px 10px;display:block;margin:.4em 0;overflow-x:auto;white-space:nowrap}
+.g{width:100%;max-width:540px;height:auto;display:block;margin:10px 0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute)}.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-inline-end:5px}
+.tg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tg button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.tg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:14px;color:var(--mute)}
+.xline{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;text-align:center;font-size:14px;margin:10px 0}
+.xline div{padding:10px 6px;border-radius:8px}
+@media(max-width:600px){.q{grid-template-columns:minmax(0,1fr)}.q>.no{border:0;font-size:22px;padding:0 0 6px}table{font-size:13px}th,td{padding:5px 6px}}
+</style>
+<main class="band" style="padding-top:0"><div class="wrap">
+
+<!-- ================= CH 3 ================= -->
+<section class="ch" id="ch3"><h2>Ch 3　相互依存與貿易利得<small>Interdependence and the Gains from Trade · p.59</small></h2>
+
+<article class="q"><div class="no">7</div><div>
+<h3>德國與法國：汽車與葡萄酒</h3>
+<p class="prob">德國工人生產一輛汽車要 400 小時、一箱葡萄酒要 2 小時；法國工人生產一輛汽車要 600 小時、一箱葡萄酒要 X 小時。</p>
+<ol class="prob" type="a"><li>X 為多少時，兩國可以從貿易中獲利？</li><li>X 為多少時，德國會出口汽車、進口葡萄酒？</li></ol>
+<div class="en" lang="en"><span>English</span>A worker in Germany needs 400 hours to build a car and 2 hours to make a case of wine; a worker in France needs 600 hours per car and X hours per case of wine.<ol type='a'><li>For which values of X can the two countries gain from trading? Explain.</li><li>For which values of X will Germany export cars and import wine? Explain.</li></ol></div>
+<details><summary>看詳解</summary><div class="sol">
+<h4>先算機會成本（opportunity cost）</h4>
+<p>以「生產一輛車要放棄幾箱酒」比較：</p>
+<span class="eq">德國：1 輛車 = 400 ÷ 2 = 200 箱酒　｜　法國：1 輛車 = 600 ÷ X 箱酒</span>
+<span class="eq">反過來，1 箱酒：德國 = 2/400 = 1/200 輛車　｜　法國 = X/600 輛車</span>
+<h4>(a) 貿易利得的條件</h4>
+<p>只要兩國的機會成本<b>不同</b>，就各有比較利益（comparative advantage），貿易就有利得；與誰有絕對利益（absolute advantage）無關。</p>
+<span class="eq">600 / X ≠ 200　⇔　X ≠ 3</span>
+<div class="ans">X ≠ 3 時有貿易利得。X = 3 時兩國機會成本相同（都是 1 車 = 200 箱酒），沒有比較利益，貿易無利可圖。</div>
+<h4>(b) 德國出口汽車</h4>
+<p>德國出口汽車 ⇔ 德國生產汽車的機會成本較低：</p>
+<span class="eq">200 &lt; 600 / X　⇔　X &lt; 3</span>
+<p>此時法國做酒的機會成本 X/600 &lt; 1/200，法國在葡萄酒有比較利益，出口酒給德國。</p>
+<div class="ans">X &lt; 3 時，德國出口汽車、進口葡萄酒。（X &gt; 3 則相反：德國出口酒、進口車。）</div>
+<div class="xline"><div style="background:var(--cs)">X &lt; 3<br>德國出口車</div><div style="background:var(--tax)">X = 3<br>不貿易</div><div style="background:var(--ps)">X &gt; 3<br>德國出口酒</div></div>
+</div></details></div></article>
+
+<article class="q"><div class="no">8</div><div>
+<h3>美國與中國：襯衫與電腦</h3>
+<p class="prob">一年內，美國工人可生產 100 件襯衫或 20 台電腦；中國工人可生產 100 件襯衫或 10 台電腦。</p>
+<ol class="prob" type="a"><li>畫出兩國的生產可能線（production possibilities frontier, PPF）。若無貿易時，工人各花一半時間生產兩種商品，在圖上標出此點。</li><li>若開放貿易，哪國會出口襯衫？舉具體數字並畫在圖上。哪國會從貿易中獲益？</li><li>兩國可能以什麼價格（以襯衫計的電腦價格）交易？</li><li>若中國追上美國的生產力，一名中國工人可生產 100 件襯衫或 20 台電腦，貿易型態會如何？對兩國人民的經濟福祉有何影響？</li></ol>
+<div class="en" lang="en"><span>English</span>In one year, a U.S. worker can make either 100 shirts or 20 computers, while a Chinese worker can make either 100 shirts or 10 computers.<ol type='a'><li>Draw each country's production possibilities frontier. Mark the no-trade point where workers split their time equally between the two goods.</li><li>If the countries open to trade, which one exports shirts? Give a numerical example, show it on your graphs, and say which country benefits.</li><li>Within what range of computer prices (measured in shirts) could the two countries trade?</li><li>Suppose Chinese productivity catches up, so a Chinese worker can make 100 shirts or 20 computers. What trade pattern do you now expect, and how does this affect the economic well-being of each country's citizens?</li></ol></div>
+<details><summary>看詳解</summary><div class="sol">
+<h4>(a) 生產可能線（以一名工人計）</h4>
+<p>兩國 PPF 都是直線（機會成本固定）。美國：截距 100 件襯衫、20 台電腦；中國：截距 100 件襯衫、10 台電腦。各花一半時間：美國在 A 點（50 件, 10 台），中國在 A 點（50 件, 5 台）。</p>
+<div class="pair"><svg class="g" id="f3a" viewBox="0 0 300 250"></svg><svg class="g" id="f3b" viewBox="0 0 300 250"></svg></div>
+<div class="key"><span>● A＝無貿易（自給自足）</span><span>○ B＝生產點（完全專業化）</span><span>★ C＝貿易後消費</span></div>
+<h4>(b) 比較利益與數字例子</h4>
+<div class="scroll"><table><tr><th>機會成本</th><th>1 台電腦</th><th>1 件襯衫</th></tr><tr><td>美國</td><td>5 件襯衫</td><td>1/5 台電腦</td></tr><tr><td>中國</td><td>10 件襯衫</td><td>1/10 台電腦</td></tr></table></div>
+<p>中國生產襯衫的機會成本較低（1/10 &lt; 1/5）→ <b>中國出口襯衫</b>；美國生產電腦的機會成本較低（5 &lt; 10）→ 美國出口電腦。</p>
+<p>例子（各一名工人）：中國工人全做襯衫（100 件），美國工人全做電腦（20 台）。中國拿 50 件襯衫換美國 8 台電腦（1 台電腦 = 6.25 件襯衫）。</p>
+<div class="scroll"><table><tr><th></th><th>無貿易消費</th><th>貿易後消費</th><th>增加</th></tr><tr><td>美國</td><td>50 件, 10 台</td><td>50 件, 12 台</td><td>＋2 台電腦</td></tr><tr><td>中國</td><td>50 件, 5 台</td><td>50 件, 8 台</td><td>＋3 台電腦</td></tr></table></div>
+<div class="ans">中國出口襯衫、美國出口電腦，<b>兩國都獲益</b>：貿易後的消費點 C 落在各自 PPF 之外。</div>
+<h4>(c) 交易價格範圍</h4>
+<p>美國賣電腦，至少要換到 5 件襯衫（否則自己做襯衫更划算）；中國買電腦，最多只肯付 10 件襯衫（否則自己做電腦更划算）。</p>
+<div class="ans">1 台電腦的價格介於 5 到 10 件襯衫之間。</div>
+<h4>(d) 中國生產力追上</h4>
+<p>中國工人變成 100 件襯衫或 20 台電腦，機會成本與美國完全相同（1 台電腦 = 5 件襯衫），兩國都沒有比較利益。</p>
+<div class="ans">預測不再貿易（貿易沒有利得）。中國人民因生產力提高，產出與生活水準上升；美國人民失去原本的貿易利得，回到自給自足的消費水準，比有貿易時差一點，但不會比從未貿易更差。</div>
+</div></details></div></article>
+</section>
+
+<!-- ================= CH 8 ================= -->
+<section class="ch" id="ch8"><h2>Ch 8　應用：租稅的成本<small>Application: The Costs of Taxation · p.167–168</small></h2>
+
+<article class="q"><div class="no">9</div><div>
+<h3>Smalltown 的旅館稅</h3>
+<p class="prob">Smalltown 的旅館房價 $100，平常每天租出 1,000 間。</p>
+<ol class="prob" type="a"><li>市長向旅館每租出一間房課 $10 稅。課稅後房價升到 $108，租出間數降到 900 間。算出稅收與無謂損失（deadweight loss）。（三角形面積 = ½ × 底 × 高）</li><li>市長把稅加倍成 $20，房價升到 $116，租出間數降到 800 間。算出稅收與無謂損失。是原來的兩倍、多於兩倍還是少於兩倍？</li></ol>
+<div class="en" lang="en"><span>English</span>In Smalltown a hotel room rents for $100, and 1,000 rooms are rented on a typical day.<ol type='a'><li>The mayor taxes hotels $10 per rented room. Afterward the rate rises to $108 and rentals fall to 900. Find the tax revenue and the deadweight loss. (Triangle area = ½ × base × height.)</li><li>The mayor doubles the tax to $20. The rate rises to $116 and rentals fall to 800. Find the revenue and deadweight loss now. Did each double, more than double, or less than double?</li></ol></div>
+<details><summary>看詳解</summary><div class="sol">
+<p>房價 $108 是房客付的價格（buyers' price），旅館實拿 108 − 10 = $98（sellers' price）。題目三組數據剛好落在兩條直線上：需求 P = 180 − 0.08Q，供給 P = 80 + 0.02Q，下圖依此畫出。</p>
+<div class="tg" id="t89"><button type="button" aria-pressed="true" data-v="10">稅 $10</button><button type="button" aria-pressed="false" data-v="20">稅 $20</button></div>
+<svg class="g" id="f89" viewBox="0 0 420 290"></svg>
+<div class="key"><span><i style="background:var(--tax)"></i>稅收</span><span><i style="background:var(--dwl)"></i>無謂損失</span></div>
+<h4>(a) 稅 $10</h4>
+<span class="eq">稅收 = T × Q = $10 × 900 = $9,000</span>
+<span class="eq">無謂損失 = ½ × $10 × (1,000 − 900) = $500</span>
+<p class="note">租稅歸宿（tax incidence）：房客多付 $8，旅館少拿 $2，需求較有彈性的一方負擔較少。</p>
+<h4>(b) 稅 $20</h4>
+<span class="eq">稅收 = $20 × 800 = $16,000</span>
+<span class="eq">無謂損失 = ½ × $20 × (1,000 − 800) = $2,000</span>
+<div class="ans">稅收 $9,000 → $16,000，<b>少於兩倍</b>（約 1.78 倍）；無謂損失 $500 → $2,000，<b>多於兩倍</b>（4 倍）。稅率加倍時，三角形的底與高都加倍，所以無謂損失變為 2² = 4 倍；稅收則因數量減少而增加不到兩倍。</div>
+</div></details></div></article>
+
+<article class="q"><div class="no">10</div><div>
+<h3>線性供需下的稅收與無謂損失</h3>
+<p class="prob">市場供需為 Q<sup>S</sup> = 2P，Q<sup>D</sup> = 300 − P。</p>
+<ol class="prob" type="a"><li>求均衡價格與數量。</li><li>對買方課每單位 T 的稅，新需求為 Q<sup>D</sup> = 300 − (P + T)。求新均衡。賣方收到的價格、買方支付的價格與成交量如何變化？</li><li>稅收 = T × Q。寫出稅收對 T 的函數，畫出 T 從 0 到 300 的圖形。</li><li>無謂損失是供需之間的三角形面積。寫出無謂損失對 T 的函數並畫圖（0 ≤ T ≤ 300）。（提示：把圖側過來看，三角形底為 T，高為課稅前後成交量的差。）</li><li>政府對此商品課每單位 $200 的稅，這是好政策嗎？你能提出更好的政策嗎？</li></ol>
+<div class="en" lang="en"><span>English</span>A market has supply Q<sup>S</sup> = 2P and demand Q<sup>D</sup> = 300 − P.<ol type='a'><li>Find the equilibrium price and quantity.</li><li>A per-unit tax T is levied on buyers, so demand becomes Q<sup>D</sup> = 300 − (P + T). Find the new equilibrium. What happens to the price sellers receive, the price buyers pay, and the quantity sold?</li><li>Using revenue = T × Q, write tax revenue as a function of T and graph it for T from 0 to 300.</li><li>The deadweight loss is the triangle between the supply and demand curves. Write it as a function of T and graph it for T from 0 to 300. (Hint: seen sideways, the triangle's base is T and its height is the fall in quantity caused by the tax.)</li><li>The government now taxes the good $200 per unit. Is this a good policy? Can you propose a better one?</li></ol></div>
+<details><summary>看詳解</summary><div class="sol">
+<h4>(a) 均衡</h4>
+<span class="eq">2P = 300 − P　⇒　P* = 100，Q* = 200</span>
+<h4>(b) 課稅後</h4>
+<p>這裡的 P 是賣方收到的價格：</p>
+<span class="eq">2P = 300 − P − T　⇒　P<sub>賣方</sub> = 100 − T/3</span>
+<span class="eq">P<sub>買方</sub> = P<sub>賣方</sub> + T = 100 + 2T/3　　Q = 2P<sub>賣方</sub> = 200 − 2T/3</span>
+<div class="ans">賣方收到的價格下降 T/3、買方付的價格上升 2T/3、成交量減少 2T/3。買方負擔 2/3 的稅，因為供給（斜率較平）比需求更有彈性。</div>
+<h4>(c)(d) 稅收與無謂損失函數</h4>
+<span class="eq">稅收 R(T) = T × (200 − 2T/3) = 200T − (2/3)T²</span>
+<span class="eq">無謂損失 DWL(T) = ½ × T × (200 − Q) = ½ × T × (2T/3) = T²/3</span>
+<svg class="g" id="f810" viewBox="0 0 420 290"></svg>
+<div class="key"><span style="color:var(--d)">━ 稅收 R(T)</span><span style="color:var(--red)">━ 無謂損失 DWL(T)</span></div>
+<p>R(T) 是開口向下的拋物線（拉弗曲線 Laffer curve 的形狀）：T = 0 與 T = 300 時稅收都是 0，T = 150 時最大，R = $15,000。DWL(T) 隨 T 平方成長，T = 300 時等於原本全部總剩餘 $30,000（市場消失）。</p>
+<div class="scroll"><table><tr><th>T</th><th>Q</th><th>P<sub>買方</sub></th><th>P<sub>賣方</sub></th><th>稅收</th><th>無謂損失</th></tr>
+<tr><td>0</td><td>200</td><td>100</td><td>100</td><td>0</td><td>0</td></tr>
+<tr><td>100</td><td>133.3</td><td>166.7</td><td>66.7</td><td>13,333</td><td>3,333</td></tr>
+<tr><td>150</td><td>100</td><td>200</td><td>50</td><td>15,000</td><td>7,500</td></tr>
+<tr><td>200</td><td>66.7</td><td>233.3</td><td>33.3</td><td>13,333</td><td>13,333</td></tr>
+<tr><td>300</td><td>0</td><td>300</td><td>0</td><td>0</td><td>30,000</td></tr></table></div>
+<h4>(e) T = $200 好嗎？</h4>
+<span class="eq">R(200) = 40,000 − 26,667 = $13,333　　DWL(200) = 40,000/3 ≈ $13,333</span>
+<div class="ans">不是好政策。T = 200 已超過稅收最大的 T = 150，位在拉弗曲線的下降段：再加稅反而收得更少。更好的做法是降到 <b>T = $100</b>：稅收同樣是 $13,333，無謂損失只有 $3,333（原本的 1/4）。</div>
+</div></details></div></article>
+</section>
+
+<!-- ================= CH 9 ================= -->
+<section class="ch" id="ch9"><h2>Ch 9　應用：國際貿易<small>Application: International Trade · p.188</small></h2>
+
+<article class="q"><div class="no">9</div><div>
+<h3>美國電視機進口</h3>
+<p class="prob">美國是電視機進口國且無貿易限制。美國消費者每年買 100 萬台，其中 40 萬台國內生產、60 萬台進口。</p>
+<ol class="prob" type="a"><li>中國廠商技術進步，使電視機世界價格下降 $100。畫圖說明這對美國消費者、美國生產者及美國總剩餘的影響。</li><li>降價後，消費者買 120 萬台，國內生產 20 萬台、進口 100 萬台。計算消費者剩餘、生產者剩餘與總剩餘的變動。</li><li>若政府對進口電視課 $100 關稅（tariff），會有什麼影響？算出關稅收入與無謂損失。從美國福利的角度是好政策嗎？誰可能支持？</li><li>若降價不是技術進步，而是中國政府每台補貼 $100 給廠商，你的分析會改變嗎？</li></ol>
+<div class="en" lang="en"><span>English</span>The United States imports televisions with no trade restrictions. Of the 1 million TVs bought each year, 400,000 are made domestically and 600,000 are imported.<ol type='a'><li>A technological advance by Chinese producers lowers the world price of TVs by $100. Use a graph to show the effect on U.S. consumers, U.S. producers, and U.S. total surplus.</li><li>After the price drop, consumers buy 1.2 million TVs: 200,000 domestic and 1 million imported. Compute the changes in consumer, producer, and total surplus.</li><li>If the government responded with a $100 tariff on imported TVs, what would happen? Compute the revenue raised and the deadweight loss. Is it a good policy for U.S. welfare? Who might support it?</li><li>Suppose instead the price fell because the Chinese government subsidized its producers $100 per TV. How would that change your analysis?</li></ol></div>
+<details><summary>看詳解</summary><div class="sol">
+<div class="tg" id="t99"><button type="button" aria-pressed="true" data-v="a">(a)(b) 世界價格下降</button><button type="button" aria-pressed="false" data-v="c">(c) 課 $100 關稅</button></div>
+<svg class="g" id="f99" viewBox="0 0 420 300"></svg>
+<div class="key" id="k99"></div>
+<p class="note">示意：數量為題目數字；價格只知道差 $100，圖中價格高度為自設。</p>
+<h4>(a) 圖形分析</h4>
+<p>世界價格從 P<sub>W</sub> 降到 P<sub>W</sub> − 100：國內需求量增加、國內供給量減少、進口增加。消費者剩餘（consumer surplus）增加，生產者剩餘（producer surplus）減少，增加的比減少的多，所以總剩餘（total surplus）上升。</p>
+<h4>(b) 計算（梯形面積 = 價差 × 兩數量平均）</h4>
+<span class="eq">ΔCS = +$100 × (100 萬 + 120 萬) / 2 = +$1.1 億</span>
+<span class="eq">ΔPS = −$100 × (40 萬 + 20 萬) / 2 = −$0.3 億</span>
+<div class="ans">消費者剩餘 +$1.1 億、生產者剩餘 −$0.3 億，總剩餘 <b>+$0.8 億</b>（$8,000 萬）。</div>
+<h4>(c) $100 關稅</h4>
+<p>國內價格回到 P<sub>W</sub>，數量回到 (a) 之前：消費 100 萬台、國內生產 40 萬台、進口 60 萬台。</p>
+<span class="eq">關稅收入 = $100 × 60 萬 = $6,000 萬</span>
+<span class="eq">無謂損失 = ½ × 100 × (40 萬 − 20 萬) + ½ × 100 × (120 萬 − 100 萬) = $1,000 萬 + $1,000 萬 = $2,000 萬</span>
+<p>驗算：消費者損失 $1.1 億 = 生產者增加 $0.3 億 + 關稅收入 $0.6 億 + 無謂損失 $0.2 億。</p>
+<div class="ans">以美國總福利而言<b>不是好政策</b>，造成 $2,000 萬無謂損失（生產過多＋消費過少兩個三角形）。會支持的是國內電視製造商及其員工（多得 $3,000 萬生產者剩餘）。</div>
+<h4>(d) 若原因是中國補貼</h4>
+<div class="ans">分析<b>不變</b>。對美國而言，只要世界價格降 $100，不論原因，美國消費者得 $1.1 億、生產者失 $0.3 億、總剩餘增加 $0.8 億；補貼成本由中國納稅人負擔。課關稅仍會讓美國總剩餘減少 $2,000 萬，「不公平競爭」不構成提高美國福利的理由。</div>
+</div></details></div></article>
+
+<article class="q"><div class="no">10</div><div>
+<h3>小型鋼鐵出口國的出口補貼</h3>
+<p class="prob">一個出口鋼鐵的小國，「支持貿易」的政府決定補貼出口：每賣到國外一噸就付一筆固定金額。這項出口補貼（export subsidy）對國內鋼價、國內生產量、國內消費量、出口量有何影響？對消費者剩餘、生產者剩餘、政府收入與總剩餘有何影響？從經濟效率來看是好政策嗎？（提示：分析方式類似關稅。）</p>
+<div class="en" lang="en"><span>English</span>A small country exports steel. A “pro-trade” government decides to pay a fixed subsidy for every ton sold abroad. How does this export subsidy affect the domestic price of steel, domestic production, domestic consumption, and exports? How does it affect consumer surplus, producer surplus, government revenue, and total surplus? Is it a good policy in terms of economic efficiency? (Hint: analyze it the way you would a tariff.)</div>
+<details><summary>看詳解</summary><div class="sol">
+<p>設每噸補貼 s。賣到國外每噸實拿 P<sub>W</sub> + s，國內廠商不肯以低於這個價格賣給國人，所以<b>國內價格上升到 P<sub>W</sub> + s</b>（小國是價格接受者，世界價格不變）。</p>
+<svg class="g" id="f910" viewBox="0 0 420 300"></svg>
+<p class="note">示意：曲線與價格高度為自設。</p>
+<div class="scroll"><table><tr><th>項目</th><th>補貼前</th><th>補貼後</th><th>變動</th></tr>
+<tr><td>國內價格</td><td>P<sub>W</sub></td><td>P<sub>W</sub> + s</td><td>上升</td></tr>
+<tr><td>國內生產量</td><td>Q<sub>1</sub><sup>S</sup></td><td>Q<sub>2</sub><sup>S</sup></td><td>增加</td></tr>
+<tr><td>國內消費量</td><td>Q<sub>1</sub><sup>D</sup></td><td>Q<sub>2</sub><sup>D</sup></td><td>減少</td></tr>
+<tr><td>出口量</td><td>Q<sub>1</sub><sup>S</sup> − Q<sub>1</sub><sup>D</sup></td><td>Q<sub>2</sub><sup>S</sup> − Q<sub>2</sub><sup>D</sup></td><td>增加</td></tr>
+<tr><td>消費者剩餘</td><td colspan="2"></td><td>−(A + B)</td></tr>
+<tr><td>生產者剩餘</td><td colspan="2"></td><td>+(A + B + C + D + E)</td></tr>
+<tr><td>政府收入（補貼支出）</td><td colspan="2"></td><td>−(B + C + D + E + F)</td></tr>
+<tr><td><b>總剩餘</b></td><td colspan="2"></td><td><b>−(B + F)</b></td></tr></table></div>
+<p>補貼支出 = s × 出口量，就是兩個價格之間、Q<sub>2</sub><sup>D</sup> 到 Q<sub>2</sub><sup>S</sup> 的長方形 B + C + D + E + F。</p>
+<div class="ans">國內價格上升、生產增加、消費減少、出口增加；生產者得利，消費者與納稅人受損，總剩餘減少 B + F 兩個無謂損失三角形（B：國人少買了價值高於世界價格的鋼；F：多生產了成本高於世界價格的鋼）。從經濟效率看<b>不是好政策</b>，它和關稅一樣扭曲價格，只是方向相反。</div>
+</div></details></div></article>
+</section>
+
+<!-- ================= CH 10 ================= -->
+<section class="ch" id="ch10"><h2>Ch 10　外部性<small>Externalities · p.209–210</small></h2>
+
+<article class="q"><div class="no">5</div><div>
+<h3>Whoville 的 Zlurp 飲料</h3>
+<p class="prob">Whoville 的許多相同居民都愛喝 Zlurp，每人的願付價格（willingness to pay）：第 1 瓶 $5、第 2 瓶 $4、第 3 瓶 $3、第 4 瓶 $2、第 5 瓶 $1、之後 $0。</p>
+<ol class="prob" type="a"><li>Zlurp 生產成本 $1.50，競爭的供給者以此價格出售（供給線水平）。每人喝幾瓶？每人消費者剩餘多少？</li><li>生產 Zlurp 造成污染，每瓶有 $1 的外部成本（external cost）。把它算進去，(a) 的配置下每人總剩餘是多少？</li><li>居民 Cindy Lou Who 自己決定少喝一瓶。她的福利（消費者剩餘減掉她承受的污染成本）如何變化？她的決定如何影響 Whoville 的總剩餘？</li><li>Grinch 市長對 Zlurp 課 $1 稅。每人現在喝幾瓶？算出每人的消費者剩餘、外部成本、政府收入與總剩餘。</li><li>依你的計算，你會支持市長的政策嗎？</li></ol>
+<div class="en" lang="en"><span>English</span>Each of Whoville's many identical residents values bottles of Zlurp at $5 for the first, $4 for the second, $3 for the third, $2 for the fourth, $1 for the fifth, and $0 beyond that.<ol type='a'><li>Zlurp costs $1.50 to produce, and competitive sellers charge that price (supply is horizontal). How many bottles does each resident drink, and what is each resident's consumer surplus?</li><li>Each bottle also creates $1 of pollution cost. Counting it, what is total surplus per person at the outcome in (a)?</li><li>One resident, Cindy Lou Who, chooses on her own to drink one bottle less. What happens to her welfare (consumer surplus minus the pollution cost she bears)? How does her choice affect Whoville's total surplus?</li><li>Mayor Grinch imposes a $1 tax per bottle. What is consumption per person now? Compute consumer surplus, external cost, government revenue, and total surplus per person.</li><li>Based on your results, would you support the mayor's policy? Why or why not?</li></ol></div>
+<details><summary>看詳解</summary><div class="sol">
+<svg class="g" id="f105" viewBox="0 0 420 260"></svg>
+<div class="key"><span><i style="background:var(--cs)"></i>無稅時的消費者剩餘</span><span style="color:var(--s)">━ 私人成本 $1.50</span><span style="color:var(--red)">┅ 社會成本 $2.50</span></div>
+<h4>(a) 無外部性考量</h4>
+<p>只要願付價格 ≥ $1.50 就買：第 1–4 瓶。</p>
+<span class="eq">CS = (5 − 1.5) + (4 − 1.5) + (3 − 1.5) + (2 − 1.5) = 3.5 + 2.5 + 1.5 + 0.5 = $8</span>
+<div class="ans">每人喝 4 瓶，消費者剩餘 $8。</div>
+<h4>(b) 扣除外部成本</h4>
+<span class="eq">總剩餘 = CS − 外部成本 = 8 − 4 × $1 = $4</span>
+<div class="ans">每人總剩餘 $4（亦即總價值 $14 − 社會成本 4 × $2.50 = $4）。</div>
+<h4>(c) Cindy 少喝一瓶</h4>
+<p>她放棄第 4 瓶，消費者剩餘少 $0.50。那瓶的 $1 污染由全鎮 N 位居民分攤，她自己只少承受 $1/N，居民很多所以幾乎是 0。</p>
+<div class="ans">Cindy 的福利<b>下降約 $0.50</b>（精確為 0.50 − 1/N）。全鎮總剩餘<b>增加 $0.50</b>：第 4 瓶的價值 $2 低於社會成本 $2.50。這說明為何個人不會自願減少有負外部性的消費。</div>
+<h4>(d) 課 $1 稅</h4>
+<p>價格變 $2.50，只買願付價格 ≥ $2.50 的第 1–3 瓶。</p>
+<div class="scroll"><table><tr><th>每人</th><th>無稅</th><th>課 $1 稅</th></tr>
+<tr><td>消費量</td><td>4 瓶</td><td>3 瓶</td></tr>
+<tr><td>消費者剩餘</td><td>$8.00</td><td>2.5 + 1.5 + 0.5 = $4.50</td></tr>
+<tr><td>外部成本</td><td>−$4.00</td><td>−$3.00</td></tr>
+<tr><td>政府收入</td><td>$0</td><td>+$3.00</td></tr>
+<tr><td><b>總剩餘</b></td><td><b>$4.00</b></td><td><b>$4.50</b></td></tr></table></div>
+<h4>(e) 支持嗎？</h4>
+<div class="ans">支持。$1 的矯正稅（corrective tax / Pigovian tax）剛好等於外部成本，讓價格反映社會成本，把外部性內部化（internalize），每人總剩餘從 $4 升到 $4.50，達到效率數量（3 瓶）。若稅收平均退還給居民，每人福利 4.5 + 3 − 3 = $4.50，仍比 $4 好。</div>
+</div></details></div></article>
+
+<article class="q"><div class="no">9</div><div>
+<h3>Happy Valley 的可交易污染許可證</h3>
+<p class="prob">Happy Valley 有三家工廠：</p>
+<div class="scroll"><table><tr><th>工廠</th><th>初始污染量</th><th>每減少 1 單位污染的成本</th></tr><tr><td>A</td><td>30 單位</td><td>$20</td></tr><tr><td>B</td><td>40 單位</td><td>$30</td></tr><tr><td>C</td><td>20 單位</td><td>$10</td></tr></table></div>
+<p class="prob">政府要把污染降到 60 單位，發給每家工廠 20 張可交易的污染許可證（tradable pollution permits）。</p>
+<ol class="prob" type="a"><li>誰賣許可證、賣幾張？誰買、買幾張？簡述買賣雙方為何願意交易。此時減污總成本是多少？</li><li>若許可證不能交易，減污成本會高多少？</li></ol>
+<div class="en" lang="en"><span>English</span>Three factories in Happy Valley have the pollution levels and abatement costs shown in the table (A: 30 units, $20 per unit reduced; B: 40 units, $30; C: 20 units, $10). The government wants total pollution cut to 60 units and gives each firm 20 tradable pollution permits.<ol type='a'><li>Who sells permits and how many? Who buys and how many? Briefly explain why sellers and buyers are each willing to trade. What is the total cost of pollution reduction?</li><li>How much higher would the cost of pollution reduction be if the permits could not be traded?</li></ol></div>
+<details><summary>看詳解</summary><div class="sol">
+<p>總污染 30 + 40 + 20 = 90，要降到 60，共需減少 30 單位。效率的做法是讓減污成本最低的工廠先減。</p>
+<h4>(a) 可交易</h4>
+<p>依成本由低到高：C（$10）先把 20 單位全減掉，再由 A（$20）減 10 單位，B（$30）完全不減。</p>
+<div class="scroll"><table><tr><th>工廠</th><th>持有許可證</th><th>實際污染</th><th>減污量</th><th>減污成本</th></tr>
+<tr><td>A</td><td>20（不買不賣）</td><td>20</td><td>10</td><td>$200</td></tr>
+<tr><td>B</td><td>20 + 20 = 40</td><td>40</td><td>0</td><td>$0</td></tr>
+<tr><td>C</td><td>20 − 20 = 0</td><td>0</td><td>20</td><td>$200</td></tr>
+<tr><td><b>合計</b></td><td>60</td><td>60</td><td>30</td><td><b>$400</b></td></tr></table></div>
+<div class="ans"><b>C 賣出 20 張</b>給 <b>B</b>，B 買 20 張；A 不交易。價格只要介於 $10 到 $30 之間，雙方都划算：C 減一單位只花 $10，賣一張卻收到更多；B 自己減一單位要 $30，買一張比較便宜。減污總成本 = 20 × $10 + 10 × $20 = <b>$400</b>。</div>
+<h4>(b) 不能交易</h4>
+<p>每家只能排放 20 單位：A 減 10（10 × $20 = $200），B 減 20（20 × $30 = $600），C 減 0。</p>
+<span class="eq">總成本 = 200 + 600 + 0 = $800</span>
+<div class="ans">不能交易時成本 $800，比可交易時<b>高 $400</b>（變成兩倍）。</div>
+</div></details></div></article>
+</section>
+
+<!-- ================= CH 11 ================= -->
+<section class="ch" id="ch11"><h2>Ch 11　公共財與共有資源<small>Public Goods and Common Resources · p.226</small></h2>
+
+<article class="q"><div class="no">5</div><div>
+<h3>四位室友看電影</h3>
+<p class="prob">四位室友週末要在宿舍看老電影，討論要看幾部。每人每部片的願付價格：</p>
+<div class="scroll"><table><tr><th></th><th>Dwayne</th><th>Javier</th><th>Salman</th><th>Chris</th></tr>
+<tr><td>第 1 部</td><td>$7</td><td>$5</td><td>$3</td><td>$2</td></tr><tr><td>第 2 部</td><td>6</td><td>4</td><td>2</td><td>1</td></tr><tr><td>第 3 部</td><td>5</td><td>3</td><td>1</td><td>0</td></tr><tr><td>第 4 部</td><td>4</td><td>2</td><td>0</td><td>0</td></tr><tr><td>第 5 部</td><td>3</td><td>1</td><td>0</td><td>0</td></tr></table></div>
+<ol class="prob" type="a"><li>在宿舍房間內，播放電影是公共財（public good）嗎？為什麼？</li><li>串流一部電影要 $8，要看幾部才能讓總剩餘最大？</li><li>若選 (b) 的最適部數並平分費用，每人得到多少剩餘？</li><li>有沒有分攤費用的方法能讓每個人都受益？這種方法有什麼實際問題？</li><li>若事先約定選效率部數並平分費用，問 Dwayne 願付價格時，他有誘因說實話嗎？若沒有，他會想怎麼說？</li><li>這個例子告訴你公共財最適供給的什麼道理？</li></ol>
+<div class="en" lang="en"><span>English</span>Four roommates plan to spend the weekend streaming old movies in their dorm room and must decide how many to watch. Their willingness to pay for each film is shown in the table.<ol type='a'><li>Within the dorm room, is showing a movie a public good? Why or why not?</li><li>If each movie costs $8 to stream, how many should they stream to maximize total surplus?</li><li>If they stream the number from (b) and share the cost equally, how much surplus does each person get?</li><li>Is there a way to split the cost so that everyone benefits? What practical problems does this raise?</li><li>Suppose they agree in advance to choose the efficient number and share the cost equally. When asked his willingness to pay, does Dwayne have an incentive to be truthful? If not, what will he be tempted to report?</li><li>What does this example teach about the optimal provision of public goods?</li></ol></div>
+<details><summary>看詳解</summary><div class="sol">
+<h4>(a) 是公共財</h4>
+<div class="ans">是。在房間裡放電影，一人觀看不會減少別人能看的（<b>非敵對性</b> nonrival），也很難不讓同房的室友看（<b>非排他性</b> nonexcludable）。</div>
+<h4>(b) 效率部數</h4>
+<p>公共財的社會價值是所有人願付價格的<b>垂直加總</b>。只要加總 ≥ 成本 $8 就該看：</p>
+<div class="scroll"><table><tr><th></th><th>願付價格加總</th><th>成本</th><th>是否值得</th></tr>
+<tr><td>第 1 部</td><td>7+5+3+2 = 17</td><td>8</td><td>✓（+9）</td></tr><tr><td>第 2 部</td><td>6+4+2+1 = 13</td><td>8</td><td>✓（+5）</td></tr><tr><td>第 3 部</td><td>5+3+1+0 = 9</td><td>8</td><td>✓（+1）</td></tr><tr><td>第 4 部</td><td>4+2+0+0 = 6</td><td>8</td><td>✗（−2）</td></tr><tr><td>第 5 部</td><td>3+1+0+0 = 4</td><td>8</td><td>✗（−4）</td></tr></table></div>
+<div class="ans">看 <b>3 部</b>，總剩餘 = (17 + 13 + 9) − 3 × 8 = 39 − 24 = <b>$15</b>。</div>
+<h4>(c) 平分費用</h4>
+<p>總費用 $24，每人付 $6。</p>
+<div class="scroll"><table><tr><th></th><th>3 部價值</th><th>付費</th><th>剩餘</th></tr>
+<tr><td>Dwayne</td><td>7+6+5 = 18</td><td>6</td><td>$12</td></tr><tr><td>Javier</td><td>5+4+3 = 12</td><td>6</td><td>$6</td></tr><tr><td>Salman</td><td>3+2+1 = 6</td><td>6</td><td>$0</td></tr><tr><td>Chris</td><td>2+1+0 = 3</td><td>6</td><td>−$3</td></tr><tr><td><b>合計</b></td><td>39</td><td>24</td><td><b>$15</b></td></tr></table></div>
+<h4>(d) 讓每個人都受益的分攤</h4>
+<p>依各人受益程度分攤，例如 Dwayne 付 $12、Javier $7、Salman $3、Chris $2（合計 $24），剩餘分別為 $6、$5、$3、$1，人人為正。</p>
+<div class="ans">可以，按各自價值的高低分攤即可。實際問題：要知道每個人真正的願付價格，但大家有誘因<b>少報</b>以少付錢（搭便車 free rider），所以這種分攤方式很難執行。</div>
+<h4>(e) Dwayne 會說實話嗎？</h4>
+<p>平分費用時，多看一部 Dwayne 只多付 $8 ÷ 4 = $2。他第 4 部價值 $4、第 5 部 $3，都大於 $2，所以他希望看 5 部。他的申報只影響「看幾部」，不影響他付的比例。</p>
+<div class="ans">沒有誘因說實話。他會<b>誇大</b>願付價格，好讓大家選更多部（要讓第 4 部的加總到 $8，他得把第 4 部報成 $6；要讓第 5 部也通過，得報成 $7）。反過來，Chris 會想少報。</div>
+<h4>(f) 啟示</h4>
+<div class="ans">公共財的最適數量要比較「所有人的價值加總」和成本，但個人的真實價值很難觀察，大家又有誘因誤報（少報以搭便車，或在費用平攤時多報），所以市場與決策者都難以達到最適供給；成本效益分析（cost–benefit analysis）因此很困難。</div>
+</div></details></div></article>
+
+<article class="q"><div class="no">7</div><div>
+<h3>兩個小鎮的新年煙火</h3>
+<p class="prob">兩個小鎮各有三位居民，要決定是否放新年煙火，煙火花費 $360。</p>
+<ol class="prob" type="a"><li>Bayport 鎮居民的評價：Frank $50、Joe $100、Callie $300。煙火能通過成本效益分析嗎？</li><li>Bayport 鎮長提議以多數決決定，若通過則費用三人平分。誰贊成、誰反對？投票結果與成本效益分析一致嗎？</li><li>River Heights 鎮居民的評價：Nancy $20、Bess $140、Ned $160。煙火能通過成本效益分析嗎？</li><li>River Heights 鎮長也用多數決、平分費用。誰贊成、誰反對？結果與成本效益分析一致嗎？</li><li>這些例子對公共財的最適供給有什麼啟示？</li></ol>
+<div class="en" lang="en"><span>English</span>Two towns, each with three residents, are deciding whether to put on a $360 fireworks show for New Year.<ol type='a'><li>In Bayport, Frank values the show at $50, Joe at $100, and Callie at $300. Would it pass a cost–benefit analysis? Explain.</li><li>Bayport's mayor proposes deciding by majority vote and, if it passes, splitting the cost equally. Who votes for and who votes against? Does the vote match the cost–benefit analysis?</li><li>In River Heights, Nancy values the show at $20, Bess at $140, and Ned at $160. Would it pass a cost–benefit analysis? Explain.</li><li>River Heights' mayor also uses majority vote with equal cost sharing. Who votes for and who votes against? Does the vote match the cost–benefit analysis?</li><li>What do these examples suggest about the optimal provision of public goods?</li></ol></div>
+<details><summary>看詳解</summary><div class="sol">
+<p>平分費用時每人付 $360 ÷ 3 = $120。個人評價 &gt; $120 才會投贊成。</p>
+<div class="scroll"><table><tr><th>小鎮</th><th>評價加總</th><th>成本效益</th><th>贊成</th><th>反對</th><th>投票結果</th><th>一致？</th></tr>
+<tr><td>Bayport</td><td>50+100+300 = 450</td><td>450 &gt; 360 通過</td><td>Callie</td><td>Frank、Joe</td><td>1 : 2 否決</td><td>✗</td></tr>
+<tr><td>River Heights</td><td>20+140+160 = 320</td><td>320 &lt; 360 不通過</td><td>Bess、Ned</td><td>Nancy</td><td>2 : 1 通過</td><td>✗</td></tr></table></div>
+<div class="ans">(a) 通過：總效益 $450 &gt; $360。<br>(b) Callie（300 &gt; 120）贊成；Frank（50）、Joe（100）反對，煙火被否決，與成本效益分析<b>不一致</b>。<br>(c) 不通過：總效益 $320 &lt; $360。<br>(d) Bess（140）、Ned（160）贊成；Nancy（20）反對，煙火通過，又與成本效益分析<b>不一致</b>。<br>(e) 多數決只算「人頭」，不衡量偏好的<b>強度</b>，所以可能否決值得的公共財、也可能通過不值得的。最適供給要比較總效益與總成本，但真實評價難以得知，這是公共財供給的根本困難。</div>
+</div></details></div></article>
+</section>
+
+<!-- ================= CH 14 ================= -->
+<section class="ch" id="ch14"><h2>Ch 14　生產成本<small>The Costs of Production · p.284–285</small></h2>
+
+<article class="q"><div class="no">5</div><div>
+<h3>遊戲主機公司的額外訂單</h3>
+<p class="prob">你是遊戲主機公司的財務長，平均總成本（average total cost）表：生產 600 台時 ATC = $300；601 台時 ATC = $301。目前生產 600 台且全部賣出。有人急著想買一台，出價 $550。你該接受嗎？</p>
+<div class="en" lang="en"><span>English</span>You are the CFO of a company that sells gaming consoles. Average total cost is $300 at 600 consoles and $301 at 601 consoles. You currently produce 600 consoles and have sold them all. A caller desperately wants one more console and offers $550 for it. Should you accept? Why or why not?</div>
+<details><summary>看詳解</summary><div class="sol">
+<p>決策要看<b>邊際成本</b>（marginal cost），不是平均成本。先由 ATC 算總成本（total cost）：</p>
+<span class="eq">TC(600) = 600 × 300 = $180,000　　TC(601) = 601 × 301 = $180,901</span>
+<span class="eq">MC = 180,901 − 180,000 = $901</span>
+<div class="ans"><b>不接受</b>。多生產第 601 台的成本是 $901，高於出價 $550，接受會讓利潤減少 $351。雖然 $550 高於平均成本 $300，但平均成本包含了已發生的成本，與這筆新決策無關。</div>
+</div></details></div></article>
+
+<article class="q"><div class="no">7</div><div>
+<h3>Vinnie 的油漆公司</h3>
+<p class="prob">表哥 Vinnie 的油漆公司固定成本 $200，每月油漆房屋數量與變動成本如下：</p>
+<div class="scroll"><table><tr><th>房屋數 Q</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><td>變動成本</td><td>$10</td><td>$20</td><td>$40</td><td>$80</td><td>$160</td><td>$320</td><td>$640</td></tr></table></div>
+<p class="prob">算出每個數量的平均固定成本、平均變動成本與平均總成本。油漆公司的效率規模（efficient scale）是多少？</p>
+<div class="en" lang="en"><span>English</span>Your cousin Vinnie runs a painting company with fixed costs of $200. His variable costs for painting 1 through 7 houses per month are $10, $20, $40, $80, $160, $320, and $640. Compute average fixed cost, average variable cost, and average total cost at each quantity. What is the company's efficient scale?</div>
+<details><summary>看詳解</summary><div class="sol">
+<span class="eq">AFC = FC / Q = 200 / Q　　AVC = VC / Q　　ATC = AFC + AVC = (200 + VC) / Q</span>
+<div class="scroll"><table><tr><th>Q</th><th>FC</th><th>VC</th><th>TC</th><th>AFC</th><th>AVC</th><th>ATC</th></tr>
+<tr><td>1</td><td>200</td><td>10</td><td>210</td><td>200.00</td><td>10.00</td><td>210.00</td></tr>
+<tr><td>2</td><td>200</td><td>20</td><td>220</td><td>100.00</td><td>10.00</td><td>110.00</td></tr>
+<tr><td>3</td><td>200</td><td>40</td><td>240</td><td>66.67</td><td>13.33</td><td>80.00</td></tr>
+<tr style="background:light-dark(#fff6f5,#2a1b1b)"><td><b>4</b></td><td>200</td><td>80</td><td>280</td><td>50.00</td><td>20.00</td><td><b>70.00</b></td></tr>
+<tr><td>5</td><td>200</td><td>160</td><td>360</td><td>40.00</td><td>32.00</td><td>72.00</td></tr>
+<tr><td>6</td><td>200</td><td>320</td><td>520</td><td>33.33</td><td>53.33</td><td>86.67</td></tr>
+<tr><td>7</td><td>200</td><td>640</td><td>840</td><td>28.57</td><td>91.43</td><td>120.00</td></tr></table></div>
+<svg class="g" id="f147" viewBox="0 0 420 290"></svg>
+<div class="key"><span style="color:var(--mute)">━ AFC</span><span style="color:var(--s)">━ AVC</span><span style="color:var(--d)">━ ATC</span></div>
+<div class="ans">效率規模是<b>每月 4 間房屋</b>：ATC 在 Q = 4 時最低（$70）。驗證：第 4 間的邊際成本 80 − 40 = $40 &lt; 70，ATC 仍下降；第 5 間的邊際成本 160 − 80 = $80 &gt; 70，ATC 開始上升。</div>
+<p class="note">AFC 隨 Q 一直下降（固定成本被攤薄）；AVC 先持平後上升（邊際產量遞減 diminishing marginal product）；ATC 呈 U 形。</p>
+</div></details></div></article>
+
+<article class="q"><div class="no">8</div><div>
+<h3>漢堡業者的兩種稅</h3>
+<p class="prob">市政府考慮兩種稅：(1) 對每家漢堡業者課一次總額稅（lump-sum tax）$300；(2) 對漢堡業者每賣一個漢堡課 $1。</p>
+<ol class="prob" type="a"><li>平均固定成本、平均變動成本、平均總成本、邊際成本這四條曲線，哪些會因一次總額稅而移動？為什麼？畫圖並盡量精確標示。</li><li>哪些曲線會因每個漢堡 $1 的稅而移動？為什麼？另畫一張圖並盡量精確標示。</li></ol>
+<div class="en" lang="en"><span>English</span>The city is considering two taxes on hamburger producers: a lump-sum tax of $300 on each producer, or a tax of $1 per burger paid by producers.<ol type='a'><li>Which of the average-fixed-cost, average-variable-cost, average-total-cost, and marginal-cost curves would shift because of the lump-sum tax? Why? Show this in a graph, labeled as precisely as possible.</li><li>Which of the same four curves would shift because of the per-burger tax? Why? Show this in a new graph, labeled as precisely as possible.</li></ol></div>
+<details><summary>看詳解</summary><div class="sol">
+<div class="pair"><svg class="g" id="f148a" viewBox="0 0 320 270"></svg><svg class="g" id="f148b" viewBox="0 0 320 270"></svg></div>
+<div class="key"><span>虛線＝課稅前</span><span>實線＝課稅後</span><span style="color:var(--mute)">━ AFC</span><span style="color:var(--s)">━ AVC</span><span style="color:var(--d)">━ ATC</span><span style="color:var(--red)">━ MC</span></div>
+<p class="note">示意：成本函數為自設，只用來呈現曲線如何移動。</p>
+<h4>(a) 一次總額稅 $300</h4>
+<p>$300 不隨產量變動，是<b>固定成本</b>：FC 增加 $300。</p>
+<span class="eq">新 AFC = (FC + 300) / Q　　新 ATC = 原 ATC + 300 / Q</span>
+<div class="ans"><b>AFC 與 ATC 上移</b>，上移幅度 300/Q：產量小時移很多，產量越大差距越小。<b>AVC 與 MC 不動</b>，因為變動成本不變。ATC 的最低點（與 MC 的交點）沿著 MC 往右上方移，效率規模變大。</div>
+<h4>(b) 每個漢堡課 $1</h4>
+<p>每多做一個就多付 $1，是<b>變動成本</b>：VC 增加 $1 × Q。</p>
+<span class="eq">新 AVC = 原 AVC + 1　　新 ATC = 原 ATC + 1　　新 MC = 原 MC + 1</span>
+<div class="ans"><b>AVC、ATC、MC 都平行上移 $1</b>；<b>AFC 不動</b>。三條線同時上移 $1，所以 ATC 最低點的產量不變（效率規模不變），只是成本高了 $1。</div>
+</div></details></div></article>
+</section>
+
+<p class="note" style="margin-top:32px">英文題目為重新措辭的版本，題意與數字和課本相同，原文措辭請對照課本頁碼。圖中顏色：藍＝消費者剩餘、黃＝生產者剩餘、灰＝稅收／政府支出、紅＝無謂損失。交作業時記得手寫、圖表用尺畫。</p>
+</div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const C={d:'var(--d)',s:'var(--s)',cs:'var(--cs)',ps:'var(--ps)',tax:'var(--tax)',dwl:'var(--dwl)',ink:'var(--ink)',mute:'var(--mute)',red:'var(--red)'};
+let uid=0;
+function plot(svg,o,fn){
+  const vb=svg.viewBox.baseVal,w=vb.width,h=vb.height,L=o.L||46,R=o.R||14,T=14,B=34,id='c'+(uid++);
+  const X=v=>L+(v-o.x[0])/(o.x[1]-o.x[0])*(w-L-R),Y=v=>h-B-(v-o.y[0])/(o.y[1]-o.y[0])*(h-T-B);
+  const P=pts=>pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
+  let bg='',fg='';
+  const a={X,Y,
+    area:(pts,f)=>bg+=`<polygon points="${P(pts)}" style="fill:${f}" opacity=".85" clip-path="url(#${id})"/>`,
+    line:(pts,c,d)=>fg+=`<polyline points="${P(pts)}" fill="none" style="stroke:${c}" stroke-width="2.2" ${d?'stroke-dasharray="6 4"':''} clip-path="url(#${id})"/>`,
+    fn:(f,x0,x1,c,d)=>{const p=[];for(let i=0;i<=80;i++){const x=x0+(x1-x0)*i/80;p.push([x,f(x)])}a.line(p,c,d)},
+    t:(x,y,s,c=C.ink,an='start',sz=12)=>fg+=`<text x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" text-anchor="${an}" font-size="${sz}" style="fill:${c}" font-weight="600">${s}</text>`,
+    tp:(px,py,s,c=C.ink,an='middle',sz=12)=>fg+=`<text x="${px}" y="${py}" text-anchor="${an}" font-size="${sz}" style="fill:${c}" font-weight="600">${s}</text>`,
+    guide:(x,y,lx,ly)=>{fg+=`<polyline points="${X(o.x[0])},${Y(y)} ${X(x)},${Y(y)} ${X(x)},${Y(o.y[0])}" fill="none" style="stroke:var(--mute)" stroke-dasharray="3 3" stroke-width="1"/>`;
+      if(ly!=null)fg+=`<text x="${L-5}" y="${Y(y)+4}" text-anchor="end" font-size="11" style="fill:var(--mute)">${ly}</text>`;
+      if(lx!=null)fg+=`<text x="${X(x)}" y="${h-B+15}" text-anchor="middle" font-size="11" style="fill:var(--mute)">${lx}</text>`},
+    dot:(x,y,c=C.ink,hollow)=>fg+=`<circle cx="${X(x)}" cy="${Y(y)}" r="4.5" style="fill:${hollow?'var(--card)':c};stroke:${c}" stroke-width="2"/>`
+  };
+  fn(a);
+  const ax=`<line x1="${L}" y1="${h-B}" x2="${w-R}" y2="${h-B}" style="stroke:var(--ink)"/><line x1="${L}" y1="${T}" x2="${L}" y2="${h-B}" style="stroke:var(--ink)"/>
+  <text x="${w-R}" y="${h-6}" text-anchor="end" font-size="12" style="fill:var(--mute)">${o.xl}</text><text x="${L+6}" y="${T+4}" font-size="12" style="fill:var(--mute)">${o.yl}</text>`;
+  svg.innerHTML=`<defs><clipPath id="${id}"><rect x="${L}" y="${T}" width="${w-L-R}" height="${h-T-B}"/></clipPath></defs>${bg}${ax}${fg}`;
+}
+function toggle(box,cb){box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})}
+
+/* Ch3 Q8 PPFs */
+function ppf(svg,name,cmax,A,Bp,Cc){plot(svg,{x:[0,115],y:[0,23],xl:'襯衫',yl:'電腦',L:34},a=>{
+  a.line([[0,cmax],[100,0]],C.d);a.guide(A[0],A[1],50,A[1]);
+  a.guide(Cc[0],Cc[1],null,Cc[1]);
+  a.dot(...A);a.t(A[0]+3,A[1]+0.8,'A');a.dot(...Bp,C.d,true);a.t(Bp[0]+(Bp[0]?-8:3),Bp[1]+1,'B',C.d);
+  a.tp(a.X(Cc[0])+14,a.Y(Cc[1])+5,'★ C',C.red,'start',13);
+  a.t(100,1,'100',C.mute,'middle',11);a.tp(a.X(0)-5,a.Y(cmax)+4,cmax,C.mute,'end',11);
+  a.tp(a.X(70),a.Y(21),name,C.ink,'middle',14)})}
+ppf($('#f3a'),'美國（一名工人）',20,[50,10],[0,20],[50,12]);
+ppf($('#f3b'),'中國（一名工人）',10,[50,5],[100,0],[50,8]);
+
+/* Ch8 Q9 hotel */
+function hotel(T){const Q=1000-10*T,pb=180-0.08*Q,ps=80+0.02*Q;
+  plot($('#f89'),{x:[600,1180],y:[86,126],xl:'房間數 Q（座標軸未從 0 開始）',yl:'價格 P'},a=>{
+    a.area([[600,ps],[Q,ps],[Q,pb],[600,pb]],C.tax);a.area([[Q,ps],[1000,100],[Q,pb]],C.dwl);
+    a.fn(q=>180-0.08*q,600,1180,C.d);a.fn(q=>80+0.02*q,600,1180,C.s);
+    a.guide(1000,100,'1,000',null);a.guide(Q,pb,Q.toLocaleString(),'$'+pb);a.guide(Q,ps,null,'$'+ps);
+    a.guide(1000,100,null,'$100');
+    a.t(1150,180-0.08*1150+1.2,'D',C.d);a.t(1150,80+0.02*1150+1.2,'S',C.s);
+    a.tp(a.X((600+Q)/2),a.Y((pb+ps)/2)+4,'稅收 $'+(T*Q).toLocaleString());
+    a.tp(a.X(1060),a.Y(pb+3),'無謂損失 $'+(T*(1000-Q)/2).toLocaleString(),C.red,'middle',12)})}
+hotel(10);toggle($('#t89'),v=>hotel(+v));
+
+/* Ch8 Q10 R(T), DWL(T) */
+plot($('#f810'),{x:[0,320],y:[0,32000],xl:'稅額 T',yl:'$',L:52},a=>{
+  a.fn(T=>200*T-2*T*T/3,0,300,C.d);a.fn(T=>T*T/3,0,300,C.red);
+  a.guide(150,15000,'150','15,000');a.guide(100,13333.3,'100','13,333');a.guide(200,13333.3,'200',null);a.guide(300,30000,'300','30,000');
+  a.dot(150,15000,C.d);a.dot(100,13333.3,C.d);a.dot(200,13333.3,C.d);a.dot(100,3333.3,C.red);
+  a.t(158,16300,'R 最大',C.d);a.t(206,10500,'T=200',C.ink);a.t(240,6200,'R(T)',C.d);a.t(240,21000,'DWL(T)',C.red)});
+
+/* Ch9 Q9 TV imports (schematic prices: Pw=400) */
+const D9=p=>1800-2*p,S9=p=>2*p-400; /* thousands */
+function tv(m){const k=$('#k99');
+  plot($('#f99'),{x:[0,1500],y:[150,720],xl:'電視機（千台）',yl:'價格',L:78},a=>{
+    const hi=400,lo=300;
+    if(m==='a'){a.area([[0,lo],[1200,lo],[1000,hi],[0,hi]],C.cs);
+      a.area([[200,lo],[400,hi],[0,hi],[0,lo]],C.ps);}
+    else{a.area([[400,lo],[1000,lo],[1000,hi],[400,hi]],C.tax);a.area([[200,lo],[400,lo],[400,hi]],C.dwl);a.area([[1000,lo],[1200,lo],[1000,hi]],C.dwl);}
+    a.line([[0,900],[1500,150]],C.d);a.line([[0,200],[1040,720]],C.s);
+    a.line([[0,hi],[1500,hi]],m==='a'?C.mute:C.ink,m==='a');a.line([[0,lo],[1500,lo]],C.ink,m!=='a');
+    a.tp(a.X(0)-5,a.Y(hi)+4,m==='a'?'Pw':'Pw + 關稅','var(--ink)','end',11);a.tp(a.X(0)-5,a.Y(lo)+4,m==='a'?'Pw−100':'Pw−100','var(--ink)','end',11);
+    for(const q of[200,400,1000,1200])a.guide(q,q<=400?(q===200?lo:hi):(q===1000?hi:lo),q,null);
+    a.t(1440,190,'D',C.d);a.t(1000,690,'S',C.s);
+    if(m==='a'){a.tp(a.X(700),a.Y(350)+4,'ΔCS = +1.1 億');a.tp(a.X(130),a.Y(350)+4,'ΔPS','var(--ink)','middle',11)}
+    else{a.tp(a.X(700),a.Y(350)+4,'關稅收入 6,000 萬');a.tp(a.X(330),a.Y(250),'DWL',C.red,'middle',11);a.tp(a.X(1110),a.Y(250),'DWL',C.red,'middle',11)}
+  });
+  k.innerHTML=m==='a'?'<span><i style="background:var(--cs)"></i>消費者剩餘增加</span><span><i style="background:var(--ps)"></i>生產者剩餘減少（也是消費者增加的一部分）</span>'
+    :'<span><i style="background:var(--tax)"></i>關稅收入</span><span><i style="background:var(--dwl)"></i>無謂損失</span>'}
+tv('a');toggle($('#t99'),tv);
+
+/* Ch9 Q10 export subsidy: D P=10-0.1Q, S P=0.1Q, Pw=7, Pw+s=8 */
+plot($('#f910'),{x:[0,110],y:[0,11],xl:'鋼鐵數量',yl:'價格',L:60},a=>{
+  const w=7,s=8;
+  a.area([[0,w],[20,w],[20,s],[0,s]],C.cs);a.area([[20,w],[30,w],[20,s]],C.dwl);a.area([[20,s],[30,w],[30,s]],C.ps);
+  a.area([[30,w],[70,w],[70,s],[30,s]],C.ps);a.area([[70,w],[80,s],[70,s]],C.ps);a.area([[70,w],[80,w],[80,s]],C.dwl);
+  a.line([[0,10],[100,0]],C.d);a.line([[0,0],[105,10.5]],C.s);
+  a.line([[0,w],[110,w]],C.ink,true);a.line([[0,s],[110,s]],C.ink);
+  a.tp(a.X(0)-5,a.Y(w)+4,'Pw','var(--ink)','end',11);a.tp(a.X(0)-5,a.Y(s)+4,'Pw + s','var(--ink)','end',11);
+  a.guide(20,s,'Q₂ᴰ',null);a.guide(30,w,'Q₁ᴰ',null);a.guide(70,w,'Q₁ˢ',null);a.guide(80,s,'Q₂ˢ',null);
+  for(const[x,y,l]of[[10,7.5,'A'],[23.3,7.3,'B'],[26.7,7.7,'C'],[50,7.5,'D'],[73.3,7.7,'E'],[76.7,7.3,'F']])a.tp(a.X(x),a.Y(y)+4,l,l==='B'||l==='F'?C.red:C.ink,'middle',12);
+  a.t(96,1.6,'D',C.d);a.t(100,9.4,'S',C.s);
+  a.tp(a.X(50),a.Y(9.5),'出口量（補貼後）','var(--mute)','middle',11);
+  });
+
+/* Ch10 Q5 WTP steps */
+plot($('#f105'),{x:[0,6],y:[0,6],xl:'瓶數',yl:'$',L:36},a=>{
+  [5,4,3,2,1].forEach((v,i)=>{a.area([[i,1.5],[i+1,1.5],[i+1,v],[i,v]].map(p=>[p[0],Math.max(p[1],1.5)]),i<4?C.cs:'transparent');
+    a.line([[i,v],[i+1,v]],C.d);a.tp((a.X(i)+a.X(i+1))/2,a.Y(v)-5,'$'+v,'var(--d)','middle',11);a.tp((a.X(i)+a.X(i+1))/2,a.Y(0)+15,'第'+(i+1)+'瓶','var(--mute)','middle',10)});
+  a.line([[0,1.5],[6,1.5]],C.s);a.line([[0,2.5],[6,2.5]],C.red,true);
+  a.tp(a.X(6)-2,a.Y(1.5)-5,'$1.50','var(--s)','end',11);a.tp(a.X(6)-2,a.Y(2.5)-5,'$2.50','var(--red)','end',11)});
+
+/* Ch14 Q7 */
+const q7=[1,2,3,4,5,6,7],vc=[10,20,40,80,160,320,640];
+plot($('#f147'),{x:[0,7.6],y:[0,225],xl:'房屋數 Q',yl:'$',L:40},a=>{
+  const afc=q7.map(q=>[q,200/q]),avc=q7.map((q,i)=>[q,vc[i]/q]),atc=q7.map((q,i)=>[q,(200+vc[i])/q]);
+  a.line(afc,C.mute);a.line(avc,C.s);a.line(atc,C.d);
+  afc.forEach(p=>a.dot(...p,C.mute));avc.forEach(p=>a.dot(...p,C.s));atc.forEach(p=>a.dot(...p,C.d));
+  q7.forEach(q=>a.tp(a.X(q),a.Y(0)+15,q,'var(--mute)','middle',11));
+  a.guide(4,70,null,'70');a.tp(a.X(4),a.Y(70)-12,'最低 ATC','var(--red)','middle',12);
+  a.t(7.1,120,'ATC',C.d);a.t(7.1,95,'AVC',C.s);a.t(7.1,36,'AFC',C.mute)});
+
+/* Ch14 Q8 schematic: VC=6q-q^2+q^3/12 */
+const MC=q=>6-2*q+q*q/4,AVC=q=>6-q+q*q/12;
+function costfig(svg,lump){plot(svg,{x:[0,12],y:[0,14],xl:'漢堡數量 Q',yl:'成本',L:32},a=>{
+  const F0=10,F1=lump?20:10,t=lump?0:1;
+  a.fn(q=>F0/q,0.7,11.8,C.mute,lump);a.fn(q=>F0/q+AVC(q),0.7,11.8,C.d,true);a.fn(AVC,0.2,11.8,C.s,!lump);a.fn(MC,0.2,11.8,C.red,!lump);
+  if(lump){a.fn(q=>F1/q,1.4,11.8,C.mute);a.fn(q=>F1/q+AVC(q),1.4,11.8,C.d)}
+  else{a.fn(q=>F0/q+AVC(q)+1,0.7,11.8,C.d);a.fn(q=>AVC(q)+1,0.2,11.8,C.s);a.fn(q=>MC(q)+1,0.2,11.8,C.red);a.fn(q=>F0/q,0.7,11.8,C.mute)}
+  a.tp(a.X(6),a.Y(13.2),lump?'(a) 一次總額稅：FC ↑':'(b) 每單位 $1 稅：VC ↑','var(--ink)','middle',13);
+  a.t(11.9,F1/11.9+0.4,'AFC',C.mute,'end',11);
+  a.t(4.6,F1/4.6+AVC(4.6)+t+0.6,'ATC',C.d,'middle',11);a.t(10.2,AVC(10.2)+t-1.0,'AVC',C.s,'middle',11);a.t(9.4,11.4,'MC',C.red,'end',11)})}
+costfig($('#f148a'),true);costfig($('#f148b'),false);
+
+/* expand all */
+const all=$('#all');let open=false;
+all.addEventListener('click',()=>{open=!open;document.querySelectorAll('details').forEach(d=>d.open=open);all.textContent=open?'全部收合':'全部展開'});
+}
+</script>
+</body>
+</html>

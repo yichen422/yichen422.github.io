@@ -79,15 +79,33 @@
 
   /* ---------- 分頁 ---------- */
   const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
+  const tabBox = document.querySelector('.tabs'), hint = $('lab-hint'), more = $('lab-more'), moreList = $('lab-more-list');
+  // 實驗最下面列出其他實驗，看完一個可以直接換下一個
+  const fillMore = id => {
+    moreList.innerHTML = '';
+    tabs.filter(t => t.getAttribute('aria-controls') !== id).forEach(t => {
+      const b = document.createElement('button'); b.type = 'button';
+      ['ic', 'tt', 'ds'].forEach(c => { const e = t.querySelector('.' + c); if (e) b.appendChild(e.cloneNode(true)); });
+      b.addEventListener('click', () => { t.click(); $('play').scrollIntoView(); t.focus({ preventScroll: true }); });
+      moreList.appendChild(b);
+    });
+  };
   const show = id => {
-    document.querySelector('.tabs').classList.remove('cards');   // 選了之後，卡片縮成一排小按鈕
+    tabBox.classList.remove('cards');   // 選了之後，卡片縮成一排小按鈕
     tabs.forEach(t => {
       const on = t.getAttribute('aria-controls') === id;
       t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
       $(t.getAttribute('aria-controls')).hidden = !on;
     });
+    hint.hidden = more.hidden = false; fillMore(id);
     window.dispatchEvent(new Event('resize'));
   };
+  // 回到一開始的六張大卡片
+  $('lab-all').addEventListener('click', () => {
+    tabBox.classList.add('cards');
+    tabs.forEach((t, i) => { t.setAttribute('aria-selected', false); t.tabIndex = i ? -1 : 0; $(t.getAttribute('aria-controls')).hidden = true; });
+    hint.hidden = more.hidden = true; tabs[0].focus();
+  });
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => show(t.getAttribute('aria-controls')));
     t.addEventListener('keydown', e => {

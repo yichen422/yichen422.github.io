@@ -347,6 +347,12 @@ footer.contact .fine{color:#9fb0c8;margin:28px auto 0}
 .lab-more-list button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.lab-more-list button{transition:none}}
 .lab-hint[hidden],.lab-more[hidden]{display:none}
+.rv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.rv a{display:flex;flex-direction:column;gap:2px;height:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none}
+.rv a:hover,.rv a:focus-visible{border-color:var(--blue)}
+.rv b{font-weight:600;font-size:15px}
+.rv span{font-size:13px;color:var(--mute);line-height:1.45}
+.rv small{font-size:12px;color:var(--blue);margin-top:4px}
 </style>
 <script type="application/ld+json">
 [
@@ -804,14 +810,9 @@ footer.contact .fine{color:#9fb0c8;margin:28px auto 0}
   </section>
   <section id="review" style="--c:var(--blue)">
     <div class="sh"><h2><span class="dot"></span>複習網頁</h2><span class="en">Review</span></div>
-    <div class="grid">
-      <div class="card">
-        <h3>經濟學作業詳解</h3>
-        <p>Mankiw《經濟學原理》第 10 版 Problems and Applications，第 3、8、9、10、11、14 章共 13 題。每題有中英文題目、可展開的逐步詳解和供需圖。</p>
-        <div class="tags"><span>經濟學</span><span>13 題</span><span>更新 2026/12/11</span></div>
-        <div class="links"><a class="go" href="review/econ-hw/">打開複習網頁 →</a></div>
-      </div>
-    </div>
+    <ul class="rv">
+      <li><a href="review/econ-hw/"><b>經濟學作業詳解</b><span>Mankiw 第 3、8–11、14 章・13 題</span><small>經濟學・2026/12/11</small></a></li>
+    </ul>
   </section>
 </main>
 

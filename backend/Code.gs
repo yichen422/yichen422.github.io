@@ -28,7 +28,7 @@ const HEAD = {
   bowl: ['時間', '暱稱', '總分', '第1格', '第2格', '第3格', '第4格', '第5格', '第6格', '第7格', '第8格', '第9格', '第10格', 'rolls', 'splits'],
   stat: ['回答過的人數', '累計題數', '答對題數', '更新時間'],
   streak: ['時間', '暱稱', '連續猜中'],
-  msg: ['時間', '暱稱', '留言', '顯示'],
+  msg: ['時間', '暱稱', '留言', '顯示', '奕辰回覆'],
   tx: ['日期', '收盤指數'],
   visit: ['日期', '頁面', '瀏覽次數', '不重複訪客'],
   click: ['日期', '項目', '點擊次數']
@@ -328,7 +328,7 @@ function stats_() {
     .sort((x, y) => y.streak - x.streak || x.t - y.t).slice(0, 10);
   const msgs = rows(sheet_(ss, 'msg'))
     .filter(r => r[3] !== false && String(r[3]).toUpperCase() !== 'FALSE' && String(r[2]).trim())
-    .map(r => ({ t: new Date(r[0]).getTime(), name: String(r[1]), text: String(r[2]) }))
+    .map(r => ({ t: new Date(r[0]).getTime(), name: String(r[1]), text: String(r[2]), reply: String(r[4] == null ? '' : r[4]).trim().slice(0, 500) }))
     .sort((x, y) => y.t - x.t).slice(0, 30);
   return {
     bowl,
@@ -378,7 +378,7 @@ function weeklyReport() {
 
   // 留言
   const msgs = rows(sheet_(ss, 'msg')).filter(r => inWeek(new Date(r[0])));
-  const mHtml = msgs.length ? '<ul>' + msgs.map(r => `<li>${fmt(r[0], 'MM/dd HH:mm')}　<b>${esc(r[1])}</b>：${esc(r[2])}${r[3] === false || String(r[3]).toUpperCase() === 'FALSE' ? '（已隱藏）' : ''}</li>`).join('') + '</ul>' : '<p>這週沒有新留言。</p>';
+  const mHtml = msgs.length ? '<ul>' + msgs.map(r => `<li>${fmt(r[0], 'MM/dd HH:mm')}　<b>${esc(r[1])}</b>：${esc(r[2])}${r[3] === false || String(r[3]).toUpperCase() === 'FALSE' ? '（已隱藏）' : ''}${String(r[4] || '').trim() ? '<br><span style="color:#0f4c9e">↳ 你的回覆：' + esc(r[4]) + '</span>' : ''}</li>`).join('') + '</ul>' : '<p>這週沒有新留言。</p>';
 
   // 遊戲
   const bowl = rows(sheet_(ss, 'bowl')).filter(r => inWeek(new Date(r[0])));
@@ -398,7 +398,7 @@ function weeklyReport() {
 <table cellpadding="6" style="border-collapse:collapse" border="1"><tr><th>頁面</th><th>瀏覽次數</th><th>不重複訪客</th><th>上週瀏覽</th></tr>${vRows}</table>
 <h3>點擊</h3>${cHtml}
 <h3>留言板（${msgs.length} 則新留言）</h3>${mHtml}
-<p style="color:#666;font-size:13px">想隱藏某一則：到試算表「留言板」分頁，把「顯示」改成 FALSE。</p>
+<p style="color:#666;font-size:13px">想回覆某一則：到試算表「留言板」分頁，在那一列的「奕辰回覆」欄打字，網站上就會出現在留言下面。想隱藏某一則：把「顯示」改成 FALSE。</p>
 <h3>遊戲</h3><ul>
 <li>保齡球排行榜這週有 ${bowl.length} 筆登記${bowl.length ? '：' + bowl.map(r => `${esc(r[1])} ${r[2]} 分`).join('、') : ''}</li>
 <li>股價連勝排行榜這週有 ${streak.length} 筆登記${streak.length ? '：' + streak.map(r => `${esc(r[1])} ${r[2]} 次`).join('、') : ''}</li>

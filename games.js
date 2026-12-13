@@ -518,7 +518,9 @@
         ms.forEach(m => {
           const li = document.createElement('li'), who = document.createElement('div'), n = document.createElement('span'), t = document.createElement('time'), p = document.createElement('p');
           who.className = 'who'; n.textContent = m.name; t.textContent = when(m.t); p.textContent = m.text;
-          who.append(n, t); li.append(who, p); list.append(li);
+          who.append(n, t); li.append(who, p);
+          if (m.reply) { const r = document.createElement('div'), h = document.createElement('b'), q = document.createElement('p'); r.className = 'reply'; h.textContent = '奕辰回覆'; q.textContent = m.reply; r.append(h, q); li.append(r); }
+          list.append(li);
         });
       };
       LB.listeners.push(render);

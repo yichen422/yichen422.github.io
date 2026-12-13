@@ -23,14 +23,15 @@
 const SS_ID = '1CknA0zNt6AZhLCbN4ymQt-JQWlfDQ3R6vhSR_rYaqZU';
 const ss_ = () => SpreadsheetApp.openById(SS_ID);
 
-const SHEET = { bowl: '保齡球排行榜', stat: '股價作答統計', streak: '股價連勝排行榜', msg: '留言板', tx: 'TAIEX日資料', visit: '瀏覽統計' };
+const SHEET = { bowl: '保齡球排行榜', stat: '股價作答統計', streak: '股價連勝排行榜', msg: '留言板', tx: 'TAIEX日資料', visit: '瀏覽統計', click: '點擊統計' };
 const HEAD = {
   bowl: ['時間', '暱稱', '總分', '第1格', '第2格', '第3格', '第4格', '第5格', '第6格', '第7格', '第8格', '第9格', '第10格', 'rolls', 'splits'],
   stat: ['回答過的人數', '累計題數', '答對題數', '更新時間'],
   streak: ['時間', '暱稱', '連續猜中'],
   msg: ['時間', '暱稱', '留言', '顯示'],
   tx: ['日期', '收盤指數'],
-  visit: ['日期', '頁面', '瀏覽次數', '不重複訪客']
+  visit: ['日期', '頁面', '瀏覽次數', '不重複訪客'],
+  click: ['日期', '項目', '點擊次數']
 };
 
 function setup() {
@@ -113,6 +114,7 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents || '{}');
     const now = new Date();
     if (d.action === 'visit') return json_(visit_(d));
+    if (d.action === 'click') return json_(click_(d));
     let job, extra = {};
     if (d.action === 'bowl') {
       const g = score_(d.rolls, d.splits);
@@ -201,7 +203,7 @@ function rateLimit_() {
 }
 
 // ---- 瀏覽統計：只記每天每頁的次數，不記任何個人資料 ----
-const PAGES = { home: '首頁', sa: '數學系學會', modeling: '數學建模講義', probability: '機率論講義' };
+const PAGES = { home: '首頁', sa: '數學系學會', modeling: '數學建模講義', probability: '機率論講義', 'review-econ': '經濟學作業詳解' };
 function visit_(d) {
   const page = PAGES[d.page]; if (!page) return { ok: false, error: '未知的頁面' };
   const cache = CacheService.getScriptCache(), k = 'v' + Math.floor(Date.now() / 60000), c = Number(cache.get(k) || 0) + 1;
@@ -211,10 +213,36 @@ function visit_(d) {
   if (!lock.tryLock(10000)) return { ok: false, error: 'busy' };
   try {
     const sh = sheet_(ss_(), 'visit'), day = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd'), n = sh.getLastRow();
-    const from = Math.max(2, n - 9), rows = n >= 2 ? sh.getRange(from, 1, n - from + 1, 4).getDisplayValues() : [];
+    const from = Math.max(2, n - 29), rows = n >= 2 ? sh.getRange(from, 1, n - from + 1, 4).getDisplayValues() : [];
     const i = rows.findIndex(r => r[0] === day && r[1] === page);
     if (i < 0) sh.appendRow(["'" + day, page, 1, d.uniq === true ? 1 : 0]);
     else { const r = from + i, v = sh.getRange(r, 3, 1, 2).getValues()[0]; sh.getRange(r, 3, 1, 2).setValues([[Number(v[0]) + 1, Number(v[1]) + (d.uniq === true ? 1 : 0)]]); }
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
+// 點擊統計：只記「哪個東西被點了幾次」（按日期加總），不記誰點的、也不記輸入的文字
+function click_(d) {
+  const items = (Array.isArray(d.items) ? d.items : []).slice(0, 10)
+    .map(s => String(s).replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60))
+    .filter(s => s && !/https?:|www\./i.test(s));
+  if (!items.length) return { ok: false, error: '沒有項目' };
+  const cache = CacheService.getScriptCache(), k = 'c' + Math.floor(Date.now() / 60000), c = Number(cache.get(k) || 0) + 1;
+  if (c > 300) return { ok: false, error: 'busy' };
+  cache.put(k, String(c), 120);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return { ok: false, error: 'busy' };
+  try {
+    const sh = sheet_(ss_(), 'click'), day = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd'), n = sh.getLastRow();
+    const from = Math.max(2, n - 499), rows = n >= 2 ? sh.getRange(from, 1, n - from + 1, 3).getDisplayValues() : [];
+    const count = {}; items.forEach(s => count[s] = (count[s] || 0) + 1);
+    const add = [];
+    Object.keys(count).forEach(s => {
+      const i = rows.findIndex(r => r[0] === day && r[1] === s);
+      if (i < 0) add.push(["'" + day, safe_(s), count[s]]);
+      else { const cell = sh.getRange(from + i, 3); cell.setValue(Number(cell.getValue()) + count[s]); }
+    });
+    if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 3).setValues(add);
   } finally { lock.releaseLock(); }
   return { ok: true };
 }
@@ -334,11 +362,19 @@ function weeklyReport() {
   const toDate = v => v instanceof Date ? v : new Date(String(v).replace(/^'/, '').replace(/\//g, '-') + 'T00:00:00+08:00');
 
   // 瀏覽統計
-  const vis = rows(sheet_(ss, 'visit')), pages = ['首頁', '數學系學會', '數學建模講義', '機率論講義'];
+  const vis = rows(sheet_(ss, 'visit')), pages = ['首頁', '數學系學會', '數學建模講義', '機率論講義', '經濟學作業詳解'];
   const sum = (f, p, col) => vis.filter(r => f(toDate(r[0])) && r[1] === p).reduce((a, r) => a + Number(r[col] || 0), 0);
   let vt = 0, ut = 0, vp = 0;
   const vRows = pages.map(p => { const v = sum(inWeek, p, 2), u = sum(inWeek, p, 3), pv = sum(inPrev, p, 2); vt += v; ut += u; vp += pv;
     return `<tr><td>${p}</td><td align="right">${v}</td><td align="right">${u}</td><td align="right">${pv}</td></tr>`; }).join('');
+
+  // 點擊
+  const clk = {}, clkPrev = {};
+  rows(sheet_(ss, 'click')).forEach(r => { const t = toDate(r[0]), k = String(r[1]).replace(/^'/, ''), v = Number(r[2] || 0);
+    if (inWeek(t)) clk[k] = (clk[k] || 0) + v; else if (inPrev(t)) clkPrev[k] = (clkPrev[k] || 0) + v; });
+  const clkList = Object.keys(clk).sort((a, b) => clk[b] - clk[a]), clkTotal = clkList.reduce((a, k) => a + clk[k], 0);
+  const cHtml = clkList.length ? `<p>這週一共點了 <b>${clkTotal}</b> 下，下面是前 ${Math.min(40, clkList.length)} 名（完整清單在試算表「點擊統計」分頁）。</p><table cellpadding="5" style="border-collapse:collapse" border="1"><tr><th>項目</th><th>點擊次數</th><th>上週</th></tr>` +
+    clkList.slice(0, 40).map(k => `<tr><td>${esc(k)}</td><td align="right">${clk[k]}</td><td align="right">${clkPrev[k] || 0}</td></tr>`).join('') + '</table>' : '<p>這週還沒有點擊紀錄。</p>';
 
   // 留言
   const msgs = rows(sheet_(ss, 'msg')).filter(r => inWeek(new Date(r[0])));
@@ -360,6 +396,7 @@ function weeklyReport() {
 <h2 style="margin:0 0 4px">奕辰的角落｜每週報告</h2><p style="color:#666;margin:0 0 16px">${range}</p>
 <h3>瀏覽</h3><p>這週一共被打開 <b>${vt}</b> 次，約 <b>${ut}</b> 位不重複訪客（上週 ${vp} 次）。</p>
 <table cellpadding="6" style="border-collapse:collapse" border="1"><tr><th>頁面</th><th>瀏覽次數</th><th>不重複訪客</th><th>上週瀏覽</th></tr>${vRows}</table>
+<h3>點擊</h3>${cHtml}
 <h3>留言板（${msgs.length} 則新留言）</h3>${mHtml}
 <p style="color:#666;font-size:13px">想隱藏某一則：到試算表「留言板」分頁，把「顯示」改成 FALSE。</p>
 <h3>遊戲</h3><ul>

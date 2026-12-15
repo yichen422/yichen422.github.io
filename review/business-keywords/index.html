@@ -63,6 +63,8 @@ html{scroll-padding-top:150px}
 .qnav button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--rose);background:var(--rose);color:#1a0f1f;font-weight:600;cursor:pointer}
 .qnav button.ghost{background:none;color:var(--soft);border-color:var(--line);font-weight:400}
 .zhb{min-height:40px;margin:-4px 0 12px;padding:0 12px;background:none;border:1px dashed var(--dusk);border-radius:8px;color:var(--soft);font-size:14px;cursor:pointer}
+.opts .oz{display:block;margin-top:2px;color:var(--soft);font-size:14px}
+.qcard:not(.zhon) .oz{display:none}
 .qzh{margin:-4px 0 14px;padding:10px 12px;background:var(--bg);border-left:3px solid var(--dusk);border-radius:6px;color:var(--soft);font-size:16px}
 .qs mark{background:linear-gradient(transparent 45%,rgba(255,226,80,.55) 45%);color:inherit;padding:0 2px;border-radius:2px}
 .qtop button.hint{border-style:dashed;border-color:rgba(255,226,80,.6);color:#ffe250}
@@ -237,7 +239,7 @@ footer{color:var(--dusk);font-size:13px;padding:30px 0 50px}
 
 <script src="qs.js?v=2"></script>
 <script src="vocab.js?v=1"></script>
-<script src="zh.js?v=1"></script>
+<script src="zh.js?v=2"></script>
 <script>
 {
 // [英文, 中文, 提示, 是否畫線]
@@ -579,12 +581,12 @@ function show(){
   }
   $("#qnext").hidden=false;
   const k=qs.deck[qs.i],q=QS[k];
-  $("#qzh").hidden=true;$("#qzh").textContent=(window.QZ||[])[k]||"";
+  $("#qzh").hidden=true;$(".qcard").classList.remove("zhon");$("#qzh").textContent=(window.QZ||[])[k]||"";
   $("#qzhb").hidden=!$("#qzh").textContent;$("#qzhb").setAttribute("aria-expanded","false");$("#qzhb").textContent="看中文翻譯";
   $("#qpos").textContent=`第 ${qs.i+1} / ${n} 題 · ${D.find(c=>c.id===q[0]).t}`;
   $("#qtext").textContent=q[1]+(/[?.]$/.test(q[1])?"":" ______.");
   const ord=shuf([0,1,2,3,4]);
-  $("#qopts").innerHTML=ord.map((o,j)=>`<button data-o="${o}"><span>${"ABCDE"[j]}</span>${esc(q[2][o])}</button>`).join("");
+  $("#qopts").innerHTML=ord.map((o,j)=>{const z=(window.QOZ||{})[q[2][o]];return`<button data-o="${o}"><span>${"ABCDE"[j]}</span><div>${esc(q[2][o])}${z?`<small class="oz">${esc(z)}</small>`:""}</div></button>`}).join("");
   if(hintOn)hl(q);
 }
 $("#qopts").addEventListener("click",e=>{
@@ -607,7 +609,7 @@ $("#qhint").addEventListener("click",()=>{hintOn=!hintOn;try{localStorage.setIte
 setHint();
 $("#qnext").addEventListener("click",()=>{if(!qs.answered)qs.done++;qs.i++;show()});
 $("#qreset").addEventListener("click",deal);
-$("#qzhb").addEventListener("click",e=>{const z=$("#qzh"),open=z.hidden;z.hidden=!open;e.currentTarget.setAttribute("aria-expanded",open);e.currentTarget.textContent=open?"收起翻譯":"看中文翻譯"});
+$("#qzhb").addEventListener("click",e=>{const z=$("#qzh"),open=z.hidden;z.hidden=!open;$(".qcard").classList.toggle("zhon",open);e.currentTarget.setAttribute("aria-expanded",open);e.currentTarget.textContent=open?"收起翻譯":"看中文翻譯"});
 const pick=(box,attr,key)=>$(box).addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.dataset[attr])return;qs[key]=b.dataset[attr];for(const x of $(box).children)if(x.dataset[attr])x.setAttribute("aria-pressed",x===b);deal()});
 pick("#qch","c","ch");pick("#qmode","m","mode");
 saveW();deal();

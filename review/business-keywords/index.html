@@ -85,6 +85,40 @@ html{scroll-padding-top:150px}
     <div class="qbar"><i id="qprog"></i></div>
   </div>
 </section>
+<style>
+.voc{padding:4px 0 34px}
+.voc h2{font-size:clamp(24px,4.5vw,32px);font-weight:300;margin-bottom:6px}
+.voc>p{color:var(--soft);margin:0 0 12px}
+.vc{position:relative;display:block;width:100%;min-height:230px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.vc .vw{font:600 clamp(28px,6vw,40px)/1.15 Inter,sans-serif;word-break:break-word}
+.vc .vp{color:var(--dusk);font-size:15px;margin-left:6px;font-weight:400}
+.vc .vz{font-size:22px;margin:14px 0 0;color:#ffe250}
+.vc .vz[hidden]{display:none}
+.vc .ve{margin:16px 0 0;color:var(--soft);font-size:15px;line-height:1.5}
+.vc .ve mark{background:linear-gradient(transparent 45%,rgba(255,226,80,.55) 45%);color:var(--ink);padding:0 2px}
+.vc .vt{position:absolute;right:16px;bottom:12px;color:var(--dusk);font-size:13px}
+.vc .vs{position:absolute;right:16px;top:14px;color:var(--rose);font-size:14px}
+.vnav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.vnav button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
+.vnav button.main{background:var(--rose);border-color:var(--rose);color:#1a0f1f;font-weight:600}
+.vnav button[aria-pressed=true]{border-color:var(--rose);color:var(--rose)}
+</style>
+<section class="wrap voc" id="vocab">
+  <h2>難字單字卡</h2>
+  <p>從選擇題裡挑出的難字，不是課本的專有名詞，而是看不懂就會卡住題目的一般單字。先看英文和例句猜意思，點卡片翻面看中文。不熟的按「不熟」，之後可以只練這些。</p>
+  <div class="qtop" id="vch"></div>
+  <div class="qtop" id="vmode">
+    <button data-m="all" aria-pressed="true">全部單字</button>
+    <button data-m="hard" aria-pressed="false">不熟 <span id="nHard">0</span></button>
+    <button id="vshuf" type="button">洗牌</button>
+  </div>
+  <button class="vc" id="vcard" type="button" aria-live="polite"></button>
+  <div class="vnav">
+    <button id="vprev" type="button">← 上一張</button>
+    <button id="vhard" type="button" aria-pressed="false">不熟</button>
+    <button class="main" id="vnext" type="button">下一張 →</button>
+  </div>
+</section>
 
 <style>
 .scope{padding:6px 0 26px}
@@ -198,6 +232,7 @@ footer{color:var(--dusk);font-size:13px;padding:30px 0 50px}
 <footer class="wrap">內容整理自周恩頤老師「企業概論」講義（組織企業 → 配銷與促銷）。已熟標記只存在這台裝置的瀏覽器裡。</footer>
 
 <script src="qs.js?v=2"></script>
+<script src="vocab.js?v=1"></script>
 <script>
 {
 // [英文, 中文, 提示, 是否畫線]
@@ -568,6 +603,44 @@ $("#qreset").addEventListener("click",deal);
 const pick=(box,attr,key)=>$(box).addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.dataset[attr])return;qs[key]=b.dataset[attr];for(const x of $(box).children)if(x.dataset[attr])x.setAttribute("aria-pressed",x===b);deal()});
 pick("#qch","c","ch");pick("#qmode","m","mode");
 saveW();deal();
+}
+</script>
+<script>
+{
+const $=q=>document.querySelector(q);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const V=window.VOCAB||[];
+const CH=[["all","全部章節"],["org","組織企業"],["ops","作業管理與品質"],["mkt","行銷流程與消費者行為"],["prd","開發產品與定價"],["dis","配銷與促銷"]];
+let hard={};try{hard=JSON.parse(localStorage.getItem("bizHard")||"{}")}catch(e){}
+const vs={ch:"all",mode:"all",deck:[],i:0,flip:false};
+const saveH=()=>{try{localStorage.setItem("bizHard",JSON.stringify(hard))}catch(e){};$("#nHard").textContent=Object.keys(hard).length};
+$("#vch").innerHTML=CH.map(([id,t])=>`<button data-c="${id}" aria-pressed="${id==="all"}">${t}</button>`).join("");
+function deal(shuffle){
+  let d=V.map((v,i)=>i).filter(i=>(vs.ch==="all"||V[i][4]===vs.ch)&&(vs.mode==="all"||hard[V[i][0]]));
+  if(shuffle)for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  Object.assign(vs,{deck:d,i:0,flip:false});show();
+}
+function show(){
+  const n=vs.deck.length,c=$("#vcard");
+  if(!n){c.innerHTML=`<div class="ve">${vs.mode==="hard"?"目前沒有標成不熟的單字。":"沒有單字。"}</div>`;$("#vhard").disabled=true;return}
+  $("#vhard").disabled=false;
+  const v=V[vs.deck[vs.i]],re=new RegExp("\\b"+v[3].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");
+  c.innerHTML=`${hard[v[0]]?'<span class="vs">不熟</span>':""}<div class="vw">${esc(v[0])}<span class="vp">${esc(v[1])}</span></div>`+
+    `<p class="vz"${vs.flip?"":" hidden"}>${esc(v[2])}</p>`+
+    `<p class="ve">${esc(v[5]).replace(re,m=>`<mark>${m}</mark>`)}</p>`+
+    `<span class="vt">${vs.i+1} / ${n}・${vs.flip?"點卡片蓋回去":"點卡片看中文"}</span>`;
+  $("#vhard").setAttribute("aria-pressed",!!hard[v[0]]);
+  $("#vhard").textContent=hard[v[0]]?"已標不熟":"不熟";
+}
+$("#vcard").addEventListener("click",()=>{if(!vs.deck.length)return;vs.flip=!vs.flip;show()});
+const go=d=>{const n=vs.deck.length;if(!n)return;vs.i=(vs.i+d+n)%n;vs.flip=false;show()};
+$("#vprev").addEventListener("click",()=>go(-1));
+$("#vnext").addEventListener("click",()=>go(1));
+$("#vhard").addEventListener("click",()=>{const v=V[vs.deck[vs.i]];if(!v)return;hard[v[0]]?delete hard[v[0]]:hard[v[0]]=1;saveH();show()});
+$("#vshuf").addEventListener("click",()=>deal(true));
+const pick=(box,attr,key)=>$(box).addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.dataset[attr])return;vs[key]=b.dataset[attr];for(const x of $(box).children)if(x.dataset[attr])x.setAttribute("aria-pressed",x===b);deal(false)});
+pick("#vch","c","ch");pick("#vmode","m","mode");
+saveH();deal(false);
 }
 </script>
 <script src="/track.js?v=1" data-page="企業概論段考關鍵字" data-visit="review-business" defer></script>

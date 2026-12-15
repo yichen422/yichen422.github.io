@@ -267,5 +267,7 @@ window.QS=[
 ["dis","An event at which firms rent booths to display products to industrial customers is a",["trade show","focus group","sample","catalog showroom","test market"],"商業展 trade show，用於 B2B。",["rent booths", "industrial customers"]],
 ["dis","One-on-one nonpersonal selling that lets consumers buy at home, at work, or on mobile devices is",["direct (interactive) marketing","personal selling","advertising","publicity","wholesale distribution"],"直接／互動行銷。",["buy at home, at work, or on mobile devices"]],
 ["dis","Information about a company, product, or event transmitted by the general mass media to attract public attention is",["publicity","public relations","advertising","personal selling","sales promotion"],"公共報導 publicity：媒體報導。",["general mass media", "public attention"]],
-["dis","Company-influenced information directed at building goodwill with the public or dealing with unfavorable events is",["public relations","publicity","advertising","missionary selling","sales promotion"],"公共關係 public relations：公司主導。",["Company-influenced", "goodwill"]]
+["dis","Company-influenced information directed at building goodwill with the public or dealing with unfavorable events is",["public relations","publicity","advertising","missionary selling","sales promotion"],"公共關係 public relations：公司主導。",["Company-influenced", "goodwill"]],
+// 彩蛋題：只在「全部章節」出現；最後一個欄位固定選項順序
+["bonus", "Which of the following is NOT the name of the teacher's cat?", ["Chen HaHa", "Chou HiHi", "Chen Tokyo", "Chou OhOh", "All of the above are the teacher's cats"], "老師的貓是 Chou HiHi、Chen Tokyo、Chou OhOh，Chen HaHa 不是老師的貓。", ["NOT", "teacher's cat"], [1, 2, 3, 0, 4]]
 ];

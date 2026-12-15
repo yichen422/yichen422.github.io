@@ -267,7 +267,8 @@ window.QZ=[
 "公司租攤位向工業顧客展示產品的活動是＿＿。",
 "讓消費者在家、在公司或用行動裝置購買的一對一非人員銷售是＿＿。",
 "由大眾媒體傳播、以吸引大眾注意的公司、產品或事件資訊是＿＿。",
-"由公司主導、用來建立大眾好感或處理負面事件的資訊是＿＿。"
+"由公司主導、用來建立大眾好感或處理負面事件的資訊是＿＿。",
+"下列哪一個「不是」老師的貓的名字？"
 ];
 // 選項中文翻譯：英文選項 → 中文
 window.QOZ={
@@ -959,5 +960,6 @@ window.QOZ={
 "trade show":"商展",
 "loyalty program":"會員忠誠計畫",
 "point-of-sale display":"賣場展示（店頭陳列）",
-"direct (interactive) marketing":"直效（互動）行銷"
+"direct (interactive) marketing":"直效（互動）行銷",
+"All of the above are the teacher's cats":"以上都是老師的貓"
 };

@@ -237,9 +237,9 @@ footer{color:var(--dusk);font-size:13px;padding:30px 0 50px}
 </section>
 <footer class="wrap">內容整理自周恩頤老師「企業概論」講義（組織企業 → 配銷與促銷）。已熟標記只存在這台裝置的瀏覽器裡。</footer>
 
-<script src="qs.js?v=2"></script>
+<script src="qs.js?v=3"></script>
 <script src="vocab.js?v=1"></script>
-<script src="zh.js?v=2"></script>
+<script src="zh.js?v=3"></script>
 <script>
 {
 // [英文, 中文, 提示, 是否畫線]
@@ -583,9 +583,9 @@ function show(){
   const k=qs.deck[qs.i],q=QS[k];
   $("#qzh").hidden=true;$(".qcard").classList.remove("zhon");$("#qzh").textContent=(window.QZ||[])[k]||"";
   $("#qzhb").hidden=!$("#qzh").textContent;$("#qzhb").setAttribute("aria-expanded","false");$("#qzhb").textContent="看中文翻譯";
-  $("#qpos").textContent=`第 ${qs.i+1} / ${n} 題 · ${D.find(c=>c.id===q[0]).t}`;
+  $("#qpos").textContent=`第 ${qs.i+1} / ${n} 題 · ${(D.find(c=>c.id===q[0])||{t:"彩蛋題"}).t}`;
   $("#qtext").textContent=q[1]+(/[?.]$/.test(q[1])?"":" ______.");
-  const ord=shuf([0,1,2,3,4]);
+  const ord=q[5]||shuf([0,1,2,3,4]);
   $("#qopts").innerHTML=ord.map((o,j)=>{const z=(window.QOZ||{})[q[2][o]];return`<button data-o="${o}"><span>${"ABCDE"[j]}</span><div>${esc(q[2][o])}${z?`<small class="oz">${esc(z)}</small>`:""}</div></button>`}).join("");
   if(hintOn)hl(q);
 }

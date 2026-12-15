@@ -203,7 +203,7 @@ function rateLimit_() {
 }
 
 // ---- 瀏覽統計：只記每天每頁的次數，不記任何個人資料 ----
-const PAGES = { home: '首頁', sa: '數學系學會', modeling: '數學建模講義', probability: '機率論講義', 'review-econ': '經濟學作業詳解', 'review-econ-final': '經濟學期末複習', 'review-modeling-hw': '數學建模 HW7–8 詳解' };
+const PAGES = { home: '首頁', sa: '數學系學會', modeling: '數學建模講義', probability: '機率論講義', 'review-econ': '經濟學作業詳解', 'review-econ-final': '經濟學期末複習', 'review-modeling-hw': '數學建模 HW7–8 詳解', 'review-business': '企業概論段考關鍵字' };
 function visit_(d) {
   const page = PAGES[d.page]; if (!page) return { ok: false, error: '未知的頁面' };
   const cache = CacheService.getScriptCache(), k = 'v' + Math.floor(Date.now() / 60000), c = Number(cache.get(k) || 0) + 1;
@@ -362,7 +362,7 @@ function weeklyReport() {
   const toDate = v => v instanceof Date ? v : new Date(String(v).replace(/^'/, '').replace(/\//g, '-') + 'T00:00:00+08:00');
 
   // 瀏覽統計
-  const vis = rows(sheet_(ss, 'visit')), pages = ['首頁', '數學系學會', '數學建模講義', '機率論講義', '經濟學作業詳解', '經濟學期末複習', '數學建模 HW7–8 詳解'];
+  const vis = rows(sheet_(ss, 'visit')), pages = ['首頁', '數學系學會', '數學建模講義', '機率論講義', '經濟學作業詳解', '經濟學期末複習', '數學建模 HW7–8 詳解', '企業概論段考關鍵字'];
   const sum = (f, p, col) => vis.filter(r => f(toDate(r[0])) && r[1] === p).reduce((a, r) => a + Number(r[col] || 0), 0);
   let vt = 0, ut = 0, vp = 0;
   const vRows = pages.map(p => { const v = sum(inWeek, p, 2), u = sum(inWeek, p, 3), pv = sum(inPrev, p, 2); vt += v; ut += u; vp += pv;

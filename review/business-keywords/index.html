@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>企業概論段考關鍵字複習</title>
-<meta name="claude:search" content="企業概論段考的關鍵字複習頁，開頭列出老師點名的各章考試範圍，涵蓋組織企業、作業管理與品質、行銷與消費者行為、產品開發與定價、配銷與促銷五章。每個關鍵字以英文術語配中文說明，可切換成自我測驗模式遮住答案、篩選講義畫線重點、標記已熟悉。像一疊可搜尋的單字卡。">
+<meta name="claude:search" content="企業概論段考的關鍵字複習頁，最上方有兩百多題英文五選一練習，可依章節作答、看中文解析、收錯題本；接著列出老師點名的各章考試範圍，涵蓋組織企業、作業管理與品質、行銷與消費者行為、產品開發與定價、配銷與促銷五章。每個關鍵字以英文術語配中文說明，可切換成自我測驗模式遮住答案、篩選講義畫線重點、標記已熟悉。像一疊可搜尋的單字卡。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -32,7 +32,7 @@ html{scroll-padding-top:150px}
 <header class="wrap hero">
   <a href="../../#review" style="display:inline-block;color:inherit;opacity:.75;font-size:14px;margin-bottom:12px;text-decoration:none">← 回到奕辰的角落・複習網頁</a>
   <h1>企業概論<br>段考關鍵字</h1>
-  <p>考題全是英文五選一，所以每張卡片以英文術語為主、中文為輔。先看下面老師點名的範圍，再掃關鍵字，最後開「測驗模式」遮住解釋，看英文說出意思。「考」是老師在錄音裡說會考的，★ 是講義上畫線的地方。</p>
+  <p>考題全是英文五選一，所以每張卡片以英文術語為主、中文為輔。下面先做選擇題，錯的會自動收進錯題本；再對照老師點名的範圍和關鍵字卡片補弱點。「考」是老師在錄音裡說會考的，★ 是講義上畫線的地方。</p>
   <div class="stats">
     <div><b id="nAll"></b><span>個關鍵字</span></div>
     <div><b id="nT"></b><span>個老師點名「考」</span></div>
@@ -40,6 +40,47 @@ html{scroll-padding-top:150px}
     <div><b id="nKnown">0</b><span>個已熟</span></div>
   </div>
 </header>
+
+<style>
+.quiz{padding:4px 0 34px}
+.quiz h2{font-size:clamp(24px,4.5vw,32px);font-weight:300;margin-bottom:12px}
+.qtop{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.qtop button{min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 14px;cursor:pointer;font-size:14px}
+.qtop button[aria-pressed=true]{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.qmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--dusk);font-size:14px;margin-bottom:10px}
+.qmeta b{color:var(--rose)}
+.qs{font:400 clamp(18px,2.6vw,22px)/1.4 Inter,sans-serif;margin:0 0 14px}
+.opts{display:grid;gap:8px}
+.opts button{display:flex;gap:10px;text-align:left;min-height:48px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:16px;line-height:1.4}
+.opts button span{flex:none;width:22px;color:var(--dusk);font-weight:600}
+.opts button.right{border-color:#7ee2a8;background:#173a2a}
+.opts button.wrong{border-color:var(--rose);background:#45182a}
+.opts button:disabled{cursor:default}
+.exp{margin-top:12px;color:var(--soft);font-size:15px}
+.exp b{color:var(--ink)}
+.qnav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.qnav button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--rose);background:var(--rose);color:#1a0f1f;font-weight:600;cursor:pointer}
+.qnav button.ghost{background:none;color:var(--soft);border-color:var(--line);font-weight:400}
+.qbar{height:6px;background:var(--line);border-radius:3px;margin-top:14px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--rose);width:0}
+</style>
+<section class="wrap quiz" id="quiz">
+  <h2>英文選擇題練習</h2>
+  <div class="qtop" id="qch"></div>
+  <div class="qtop" id="qmode">
+    <button data-m="all" aria-pressed="true">全部題目</button>
+    <button data-m="wrong" aria-pressed="false">錯題本 <span id="nWrong">0</span></button>
+  </div>
+  <div class="qcard">
+    <div class="qmeta"><span id="qpos"></span><span>答對 <b id="qok">0</b> / <span id="qdone">0</span></span></div>
+    <p class="qs" id="qtext"></p>
+    <div class="opts" id="qopts"></div>
+    <div class="exp" id="qexp"></div>
+    <div class="qnav"><button id="qnext">下一題</button><button class="ghost" id="qreset">重新洗牌</button></div>
+    <div class="qbar"><i id="qprog"></i></div>
+  </div>
+</section>
 
 <style>
 .scope{padding:6px 0 26px}
@@ -152,6 +193,7 @@ footer{color:var(--dusk);font-size:13px;padding:30px 0 50px}
 </section>
 <footer class="wrap">內容整理自周恩頤老師「企業概論」講義（組織企業 → 配銷與促銷）。已熟標記只存在這台裝置的瀏覽器裡。</footer>
 
+<script src="qs.js"></script>
 <script>
 {
 // [英文, 中文, 提示, 是否畫線]
@@ -469,6 +511,48 @@ tog("#bQuiz","quiz",()=>document.body.classList.toggle("quiz",st.quiz));
 tog("#bStar","star");tog("#bT","t");tog("#bHide","hide");
 $("#q").addEventListener("input",e=>{st.q=e.target.value;render()});
 cnt();render();
+
+// ===== 選擇題 =====
+const QS=window.QS||[];
+let wrong={};try{wrong=JSON.parse(localStorage.getItem("bizWrong")||"{}")}catch(e){}
+const saveW=()=>{try{localStorage.setItem("bizWrong",JSON.stringify(wrong))}catch(e){};$("#nWrong").textContent=Object.keys(wrong).length};
+const qs={ch:"all",mode:"all",deck:[],i:0,ok:0,done:0,answered:false};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$("#qch").innerHTML=[["all","全部章節"],...D.map(c=>[c.id,c.t])].map(([id,t])=>`<button data-c="${id}" aria-pressed="${id==="all"}">${t}</button>`).join("");
+function deal(){
+  const pool=QS.map((q,i)=>i).filter(i=>(qs.ch==="all"||QS[i][0]===qs.ch)&&(qs.mode==="all"||wrong[i]));
+  Object.assign(qs,{deck:shuf(pool),i:0,ok:0,done:0});show();
+}
+function show(){
+  qs.answered=false;$("#qexp").textContent="";
+  const n=qs.deck.length;$("#qprog").style.width=(n?qs.done/n*100:0)+"%";
+  $("#qok").textContent=qs.ok;$("#qdone").textContent=qs.done;
+  if(qs.i>=n){
+    $("#qpos").textContent=n?"這一輪做完了":"";
+    $("#qtext").textContent=n?`這一輪答對 ${qs.ok} / ${n} 題。按「重新洗牌」再練一次，或切到錯題本。`:(qs.mode==="wrong"?"錯題本是空的，太好了。":"沒有題目。");
+    $("#qopts").innerHTML="";$("#qnext").hidden=true;return;
+  }
+  $("#qnext").hidden=false;
+  const k=qs.deck[qs.i],q=QS[k];
+  $("#qpos").textContent=`第 ${qs.i+1} / ${n} 題 · ${D.find(c=>c.id===q[0]).t}`;
+  $("#qtext").textContent=q[1]+(/[?.]$/.test(q[1])?"":" ______.");
+  const ord=shuf([0,1,2,3,4]);
+  $("#qopts").innerHTML=ord.map((o,j)=>`<button data-o="${o}"><span>${"ABCDE"[j]}</span>${esc(q[2][o])}</button>`).join("");
+}
+$("#qopts").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||qs.answered)return;
+  qs.answered=true;const k=qs.deck[qs.i],q=QS[k],right=b.dataset.o==="0";
+  for(const x of $("#qopts").children){x.disabled=true;if(x.dataset.o==="0")x.classList.add("right")}
+  if(right){qs.ok++;if(qs.mode==="wrong")delete wrong[k]}else{b.classList.add("wrong");wrong[k]=1}
+  saveW();qs.done++;
+  $("#qok").textContent=qs.ok;$("#qdone").textContent=qs.done;$("#qprog").style.width=qs.done/qs.deck.length*100+"%";
+  $("#qexp").innerHTML=`<b>${right?"答對了。":"答案："+esc(q[2][0])}</b> ${esc(q[3])}`;
+});
+$("#qnext").addEventListener("click",()=>{if(!qs.answered)qs.done++;qs.i++;show()});
+$("#qreset").addEventListener("click",deal);
+const pick=(box,attr,key)=>$(box).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;qs[key]=b.dataset[attr];for(const x of $(box).children)x.setAttribute("aria-pressed",x===b);deal()});
+pick("#qch","c","ch");pick("#qmode","m","mode");
+saveW();deal();
 }
 </script>
 <script src="/track.js?v=1" data-page="企業概論段考關鍵字" data-visit="review-business" defer></script>

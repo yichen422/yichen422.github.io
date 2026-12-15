@@ -63,6 +63,8 @@ html{scroll-padding-top:150px}
 .qnav button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--rose);background:var(--rose);color:#1a0f1f;font-weight:600;cursor:pointer}
 .qnav button.ghost{background:none;color:var(--soft);border-color:var(--line);font-weight:400}
 .qs mark{background:linear-gradient(transparent 45%,rgba(255,226,80,.55) 45%);color:inherit;padding:0 2px;border-radius:2px}
+.hint{min-height:40px;margin:-4px 0 12px;padding:0 14px;border-radius:999px;border:1px dashed rgba(255,226,80,.6);background:none;color:#ffe250;font-size:14px;cursor:pointer}
+.hint[hidden]{display:none}
 .qbar{height:6px;background:var(--line);border-radius:3px;margin-top:14px;overflow:hidden}
 .qbar i{display:block;height:100%;background:var(--rose);width:0}
 </style>
@@ -76,6 +78,7 @@ html{scroll-padding-top:150px}
   <div class="qcard">
     <div class="qmeta"><span id="qpos"></span><span>答對 <b id="qok">0</b> / <span id="qdone">0</span></span></div>
     <p class="qs" id="qtext"></p>
+    <button class="hint" id="qhint" type="button">標出關鍵字（提示）</button>
     <div class="opts" id="qopts"></div>
     <div class="exp" id="qexp"></div>
     <div class="qnav"><button id="qnext">下一題</button><button class="ghost" id="qreset">重新洗牌</button></div>
@@ -525,7 +528,7 @@ function deal(){
   Object.assign(qs,{deck:shuf(pool),i:0,ok:0,done:0});show();
 }
 function show(){
-  qs.answered=false;$("#qexp").textContent="";
+  qs.answered=false;$("#qexp").textContent="";$("#qhint").hidden=true;
   const n=qs.deck.length;$("#qprog").style.width=(n?qs.done/n*100:0)+"%";
   $("#qok").textContent=qs.ok;$("#qdone").textContent=qs.done;
   if(qs.i>=n){
@@ -533,7 +536,7 @@ function show(){
     $("#qtext").textContent=n?`這一輪答對 ${qs.ok} / ${n} 題。按「重新洗牌」再練一次，或切到錯題本。`:(qs.mode==="wrong"?"錯題本是空的，太好了。":"沒有題目。");
     $("#qopts").innerHTML="";$("#qnext").hidden=true;return;
   }
-  $("#qnext").hidden=false;
+  $("#qnext").hidden=false;$("#qhint").hidden=false;
   const k=qs.deck[qs.i],q=QS[k];
   $("#qpos").textContent=`第 ${qs.i+1} / ${n} 題 · ${D.find(c=>c.id===q[0]).t}`;
   $("#qtext").textContent=q[1]+(/[?.]$/.test(q[1])?"":" ______.");
@@ -548,8 +551,15 @@ $("#qopts").addEventListener("click",e=>{
   saveW();qs.done++;
   $("#qok").textContent=qs.ok;$("#qdone").textContent=qs.done;$("#qprog").style.width=qs.done/qs.deck.length*100+"%";
   $("#qexp").innerHTML=`<b>${right?"答對了。":"答案："+esc(q[2][0])}</b> ${esc(q[3])}`;
-  if(q[4]&&q[4].length){const t=$("#qtext").textContent,re=new RegExp(q[4].map(p=>esc(p).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");$("#qtext").innerHTML=esc(t).replace(re,m=>`<mark>${m}</mark>`)}
+  hl(q);
 });
+function hl(q){
+  $("#qhint").hidden=true;
+  if(!q[4]||!q[4].length||$("#qtext mark"))return;
+  const t=$("#qtext").textContent,re=new RegExp(q[4].map(p=>esc(p).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
+  $("#qtext").innerHTML=esc(t).replace(re,m=>`<mark>${m}</mark>`);
+}
+$("#qhint").addEventListener("click",()=>{const q=QS[qs.deck[qs.i]];if(q)hl(q)});
 $("#qnext").addEventListener("click",()=>{if(!qs.answered)qs.done++;qs.i++;show()});
 $("#qreset").addEventListener("click",deal);
 const pick=(box,attr,key)=>$(box).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;qs[key]=b.dataset[attr];for(const x of $(box).children)x.setAttribute("aria-pressed",x===b);deal()});

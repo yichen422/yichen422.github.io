@@ -63,8 +63,8 @@ html{scroll-padding-top:150px}
 .qnav button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--rose);background:var(--rose);color:#1a0f1f;font-weight:600;cursor:pointer}
 .qnav button.ghost{background:none;color:var(--soft);border-color:var(--line);font-weight:400}
 .qs mark{background:linear-gradient(transparent 45%,rgba(255,226,80,.55) 45%);color:inherit;padding:0 2px;border-radius:2px}
-.hint{min-height:40px;margin:-4px 0 12px;padding:0 14px;border-radius:999px;border:1px dashed rgba(255,226,80,.6);background:none;color:#ffe250;font-size:14px;cursor:pointer}
-.hint[hidden]{display:none}
+.qtop button.hint{border-style:dashed;border-color:rgba(255,226,80,.6);color:#ffe250}
+.qtop button.hint[aria-pressed=true]{background:#ffe250;border-color:#ffe250;color:#1a0f1f;border-style:solid}
 .qbar{height:6px;background:var(--line);border-radius:3px;margin-top:14px;overflow:hidden}
 .qbar i{display:block;height:100%;background:var(--rose);width:0}
 </style>
@@ -74,11 +74,11 @@ html{scroll-padding-top:150px}
   <div class="qtop" id="qmode">
     <button data-m="all" aria-pressed="true">全部題目</button>
     <button data-m="wrong" aria-pressed="false">錯題本 <span id="nWrong">0</span></button>
+    <button class="hint" id="qhint" type="button" aria-pressed="false">先標關鍵字：關</button>
   </div>
   <div class="qcard">
     <div class="qmeta"><span id="qpos"></span><span>答對 <b id="qok">0</b> / <span id="qdone">0</span></span></div>
     <p class="qs" id="qtext"></p>
-    <button class="hint" id="qhint" type="button">標出關鍵字（提示）</button>
     <div class="opts" id="qopts"></div>
     <div class="exp" id="qexp"></div>
     <div class="qnav"><button id="qnext">下一題</button><button class="ghost" id="qreset">重新洗牌</button></div>
@@ -197,7 +197,7 @@ footer{color:var(--dusk);font-size:13px;padding:30px 0 50px}
 </section>
 <footer class="wrap">內容整理自周恩頤老師「企業概論」講義（組織企業 → 配銷與促銷）。已熟標記只存在這台裝置的瀏覽器裡。</footer>
 
-<script src="qs.js"></script>
+<script src="qs.js?v=2"></script>
 <script>
 {
 // [英文, 中文, 提示, 是否畫線]
@@ -520,6 +520,7 @@ cnt();render();
 const QS=window.QS||[];
 let wrong={};try{wrong=JSON.parse(localStorage.getItem("bizWrong")||"{}")}catch(e){}
 const saveW=()=>{try{localStorage.setItem("bizWrong",JSON.stringify(wrong))}catch(e){};$("#nWrong").textContent=Object.keys(wrong).length};
+let hintOn=false;try{hintOn=!!localStorage.getItem("bizHint")}catch(e){}
 const qs={ch:"all",mode:"all",deck:[],i:0,ok:0,done:0,answered:false};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 $("#qch").innerHTML=[["all","全部章節"],...D.map(c=>[c.id,c.t])].map(([id,t])=>`<button data-c="${id}" aria-pressed="${id==="all"}">${t}</button>`).join("");
@@ -528,7 +529,7 @@ function deal(){
   Object.assign(qs,{deck:shuf(pool),i:0,ok:0,done:0});show();
 }
 function show(){
-  qs.answered=false;$("#qexp").textContent="";$("#qhint").hidden=true;
+  qs.answered=false;$("#qexp").textContent="";
   const n=qs.deck.length;$("#qprog").style.width=(n?qs.done/n*100:0)+"%";
   $("#qok").textContent=qs.ok;$("#qdone").textContent=qs.done;
   if(qs.i>=n){
@@ -536,12 +537,13 @@ function show(){
     $("#qtext").textContent=n?`這一輪答對 ${qs.ok} / ${n} 題。按「重新洗牌」再練一次，或切到錯題本。`:(qs.mode==="wrong"?"錯題本是空的，太好了。":"沒有題目。");
     $("#qopts").innerHTML="";$("#qnext").hidden=true;return;
   }
-  $("#qnext").hidden=false;$("#qhint").hidden=false;
+  $("#qnext").hidden=false;
   const k=qs.deck[qs.i],q=QS[k];
   $("#qpos").textContent=`第 ${qs.i+1} / ${n} 題 · ${D.find(c=>c.id===q[0]).t}`;
   $("#qtext").textContent=q[1]+(/[?.]$/.test(q[1])?"":" ______.");
   const ord=shuf([0,1,2,3,4]);
   $("#qopts").innerHTML=ord.map((o,j)=>`<button data-o="${o}"><span>${"ABCDE"[j]}</span>${esc(q[2][o])}</button>`).join("");
+  if(hintOn)hl(q);
 }
 $("#qopts").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||qs.answered)return;
@@ -554,15 +556,16 @@ $("#qopts").addEventListener("click",e=>{
   hl(q);
 });
 function hl(q){
-  $("#qhint").hidden=true;
   if(!q[4]||!q[4].length||$("#qtext mark"))return;
   const t=$("#qtext").textContent,re=new RegExp(q[4].map(p=>esc(p).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
   $("#qtext").innerHTML=esc(t).replace(re,m=>`<mark>${m}</mark>`);
 }
-$("#qhint").addEventListener("click",()=>{const q=QS[qs.deck[qs.i]];if(q)hl(q)});
+const setHint=()=>{const b=$("#qhint");b.setAttribute("aria-pressed",hintOn);b.textContent="先標關鍵字："+(hintOn?"開":"關")};
+$("#qhint").addEventListener("click",()=>{hintOn=!hintOn;try{localStorage.setItem("bizHint",hintOn?"1":"")}catch(e){};setHint();const q=QS[qs.deck[qs.i]];if(hintOn&&q&&qs.i<qs.deck.length)hl(q)});
+setHint();
 $("#qnext").addEventListener("click",()=>{if(!qs.answered)qs.done++;qs.i++;show()});
 $("#qreset").addEventListener("click",deal);
-const pick=(box,attr,key)=>$(box).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;qs[key]=b.dataset[attr];for(const x of $(box).children)x.setAttribute("aria-pressed",x===b);deal()});
+const pick=(box,attr,key)=>$(box).addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.dataset[attr])return;qs[key]=b.dataset[attr];for(const x of $(box).children)if(x.dataset[attr])x.setAttribute("aria-pressed",x===b);deal()});
 pick("#qch","c","ch");pick("#qmode","m","mode");
 saveW();deal();
 }

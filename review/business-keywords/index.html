@@ -62,6 +62,7 @@ html{scroll-padding-top:150px}
 .qnav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .qnav button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--rose);background:var(--rose);color:#1a0f1f;font-weight:600;cursor:pointer}
 .qnav button.ghost{background:none;color:var(--soft);border-color:var(--line);font-weight:400}
+.qs mark{background:linear-gradient(transparent 45%,rgba(255,226,80,.55) 45%);color:inherit;padding:0 2px;border-radius:2px}
 .qbar{height:6px;background:var(--line);border-radius:3px;margin-top:14px;overflow:hidden}
 .qbar i{display:block;height:100%;background:var(--rose);width:0}
 </style>
@@ -547,6 +548,7 @@ $("#qopts").addEventListener("click",e=>{
   saveW();qs.done++;
   $("#qok").textContent=qs.ok;$("#qdone").textContent=qs.done;$("#qprog").style.width=qs.done/qs.deck.length*100+"%";
   $("#qexp").innerHTML=`<b>${right?"答對了。":"答案："+esc(q[2][0])}</b> ${esc(q[3])}`;
+  if(q[4]&&q[4].length){const t=$("#qtext").textContent,re=new RegExp(q[4].map(p=>esc(p).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");$("#qtext").innerHTML=esc(t).replace(re,m=>`<mark>${m}</mark>`)}
 });
 $("#qnext").addEventListener("click",()=>{if(!qs.answered)qs.done++;qs.i++;show()});
 $("#qreset").addEventListener("click",deal);

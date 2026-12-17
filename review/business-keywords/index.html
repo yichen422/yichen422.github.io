@@ -65,6 +65,8 @@ html{scroll-padding-top:150px}
 .zhb{min-height:40px;margin:-4px 0 12px;padding:0 12px;background:none;border:1px dashed var(--dusk);border-radius:8px;color:var(--soft);font-size:14px;cursor:pointer}
 .opts .oz{display:block;margin-top:2px;color:var(--soft);font-size:14px}
 .qcard:not(.zhon) .oz{display:none}
+.qexp .why,#qexp .why{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--soft);line-height:1.6}
+#qexp .why b{color:#ffe250;margin-right:4px}
 .qzh{margin:-4px 0 14px;padding:10px 12px;background:var(--bg);border-left:3px solid var(--dusk);border-radius:6px;color:var(--soft);font-size:16px}
 .qs mark{background:linear-gradient(transparent 45%,rgba(255,226,80,.55) 45%);color:inherit;padding:0 2px;border-radius:2px}
 .qtop button.hint{border-style:dashed;border-color:rgba(255,226,80,.6);color:#ffe250}
@@ -240,6 +242,7 @@ footer{color:var(--dusk);font-size:13px;padding:30px 0 50px}
 <script src="qs.js?v=3"></script>
 <script src="vocab.js?v=1"></script>
 <script src="zh.js?v=3"></script>
+<script src="why.js?v=1"></script>
 <script>
 {
 // [英文, 中文, 提示, 是否畫線]
@@ -596,7 +599,8 @@ $("#qopts").addEventListener("click",e=>{
   if(right){qs.ok++;if(qs.mode==="wrong")delete wrong[k]}else{b.classList.add("wrong");wrong[k]=1}
   saveW();qs.done++;
   $("#qok").textContent=qs.ok;$("#qdone").textContent=qs.done;$("#qprog").style.width=qs.done/qs.deck.length*100+"%";
-  $("#qexp").innerHTML=`<b>${right?"答對了。":"答案："+esc(q[2][0])}</b> ${esc(q[3])}`;
+  const why=(window.QW||[])[k];
+  $("#qexp").innerHTML=`<b>${right?"答對了。":"答案："+esc(q[2][0])}</b> ${esc(q[3])}`+(why?`<span class="why"><b>為什麼？</b>${esc(why)}</span>`:"");
   hl(q);
 });
 function hl(q){

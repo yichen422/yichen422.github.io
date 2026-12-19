@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>數值線性代數期末複習</title>
+<meta name="claude:search" content="數值線性代數（Numerical Linear Algebra）期末考複習網站，涵蓋最小平方法、連續最小平方與正交多項式、Gershgorin 圓盤與冪次法、LU 分解、Thomas 演算法。每個主題先講觀念、定理與推導，再對應 Quiz 7–12，附重點公式、每一題（含加分題）的完整 MATLAB 程式、已驗算的參考答案與常見錯誤，最後有可翻開的自我測驗卡與考前檢查表。像一份互動式的考前筆記。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#111417,#eef1f3);--mute:light-dark(#4d5661,#a9b2bb);--panel:light-dark(#d5dbe0,#22272c);--line:light-dark(#c3cad1,#353c43);--red:#e8251a;--code:light-dark(#f2f4f6,#1d2125)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight","Noto Sans TC",sans-serif;line-height:1.15;margin:0 0 .5em}
+h2{font-size:clamp(26px,4vw,38px)}h3{font-size:19px;margin-top:1.6em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--panel);padding:40px 0 36px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center}
+.hero h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05}
+.hero p{color:var(--mute);max-width:36em}
+.strips{display:grid;gap:6px;margin-top:20px}
+.strips a{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:10px 14px;background:var(--bg);text-decoration:none;border-left:4px solid var(--ink)}
+.strips a:hover,.strips a:focus-visible{border-left-color:var(--red);outline:none}
+.strips b{font-family:"Inter Tight",sans-serif}
+.fig{background:var(--bg);padding:18px}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div>
+   <a href="../../#review" style="display:inline-block;color:inherit;opacity:.75;font-size:14px;margin-bottom:12px;text-decoration:none">← 回到奕辰的角落・複習網頁</a>
+   <h1>數值線性代數<br>期末考複習</h1>
+   <p>涵蓋期中考後的範圍。每個主題先講觀念、定理和推導，再對應到 Quiz 7–12：附 MATLAB 模板與重新驗算過的參考答案。</p>
+   <nav class="strips" aria-label="主題">
+    <a href="#ls"><b>Quiz 7–8</b><span>最小平方法（least squares）與 Runge 現象</span></a>
+    <a href="#cls"><b>Quiz 9</b><span>連續最小平方、Legendre 與 Chebyshev 多項式</span></a>
+    <a href="#eig"><b>Quiz 10–11</b><span>Gershgorin 圓盤、冪次法、反冪次法</span></a>
+    <a href="#lu"><b>Quiz 11–12</b><span>LU 分解、部分選主元（partial pivoting）</span></a>
+    <a href="#thomas"><b>Quiz 12</b><span>Thomas 演算法（三對角系統）</span></a>
+    <a href="#code"><b>程式</b><span>每一題（含加分題）的完整 MATLAB 程式</span></a>
+    <a href="#drill"><b>考前</b><span>自我測驗卡與檢查表</span></a>
+   </nav>
+  </div>
+  <figure class="fig" style="margin:0">
+   <svg viewBox="0 0 600 330" role="img" aria-label="Quiz 10 矩陣的三個 Gershgorin 圓盤與真正的特徵值">
+    <line x1="20" y1="165" x2="585" y2="165" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="60" y1="40" x2="60" y2="290" stroke="currentColor" stroke-width="1" opacity=".4"/>
+    <g fill="none" stroke="currentColor" stroke-width="2">
+     <circle cx="160" cy="165" r="50"/><circle cx="310" cy="165" r="50"/><circle cx="510" cy="165" r="50"/>
+    </g>
+    <g fill="currentColor" font-size="13" font-family="Inter,sans-serif" text-anchor="middle">
+     <text x="60" y="185">0</text><text x="110" y="185">1</text><text x="210" y="185">3</text>
+     <text x="260" y="185">4</text><text x="360" y="185">6</text><text x="460" y="185">8</text><text x="560" y="185">10</text>
+     <text x="160" y="100">D(2, 1)</text><text x="310" y="100">D(5, 1)</text><text x="510" y="100">D(9, 1)</text>
+     <text x="572" y="155">Re</text>
+    </g>
+    <g fill="#e8251a"><circle cx="154.7" cy="165" r="6"/><circle cx="310" cy="165" r="6"/><circle cx="515.3" cy="165" r="6"/></g>
+    <g fill="#e8251a" font-size="13" font-family="Inter,sans-serif" text-anchor="middle">
+     <text x="154.7" y="240">λ ≈ 1.894</text><text x="310" y="240">λ = 5</text><text x="515.3" y="240">λ ≈ 9.106</text>
+    </g>
+    <text x="300" y="300" font-size="14" text-anchor="middle" fill="currentColor" font-family="Inter,sans-serif">三個圓盤互不相交 → 每個圓盤恰好一個特徵值，且全部 &gt; 0</text>
+   </svg>
+   <figcaption>Quiz 10 第 1 題：\(A=\begin{bmatrix}2&.5&.5\\.5&5&.5\\.5&.5&9\end{bmatrix}\) 的 Gershgorin 圓盤（黑）與真正的特徵值（紅）。</figcaption>
+  </figure>
+ </div>
+</header>
+
+<style>
+.jump{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+.jump .wrap{display:flex;gap:4px;white-space:nowrap}
+.jump a{flex:none;padding:12px 12px;text-decoration:none;font-size:15px}
+.jump a:hover,.jump a:focus-visible{background:var(--red);outline:none}
+@media(max-width:900px){.jump{position:static}}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;background:var(--red);color:#fff;font-size:13px;padding:2px 10px;margin-bottom:10px;font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);padding:18px 20px;margin:14px 0}
+.box>:first-child{margin-top:0}.box>:last-child{margin-bottom:0}
+.warn{border-left:4px solid var(--red);padding:12px 16px;background:var(--code);margin:14px 0}
+.warn b{color:var(--red)}
+.code{position:relative;margin:12px 0}
+.code pre{background:var(--code);padding:16px;margin:0;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line)}
+.code button{position:absolute;top:6px;right:6px;font:13px Inter,sans-serif;padding:6px 12px;min-height:32px;background:var(--ink);color:var(--bg);border:0;cursor:pointer}
+.code button:focus-visible{outline:3px solid var(--red)}
+details{background:var(--code);border:1px solid var(--line);margin:14px 0}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px}
+summary:focus-visible{outline:3px solid var(--red)}
+details>div{padding:0 16px 14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+ul,ol{padding-left:1.3em}li{margin:.25em 0}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:2px;background:var(--line);border:2px solid var(--line);margin:20px 0 40px}
+.intro article{background:var(--bg);padding:20px 22px}
+.intro h3{margin-top:0;font-size:18px}
+.intro h3 span{color:var(--red);margin-right:6px}
+.intro p:last-child{margin-bottom:0}
+.lead{font-size:18px;max-width:52em}
+.sub{font-family:"Inter Tight","Noto Sans TC",sans-serif;font-size:22px;margin:8px 0 4px;padding-top:12px;border-top:2px solid var(--ink)}
+</style>
+<nav class="jump" aria-label="章節"><div class="wrap scroll">
+ <a href="#map">總覽</a><a href="#ls">最小平方</a><a href="#cls">連續最小平方</a><a href="#eig">特徵值</a><a href="#lu">LU 分解</a><a href="#thomas">Thomas</a><a href="#code">完整程式</a><a href="#cost">複雜度總表</a><a href="#drill">自我測驗</a>
+</div></nav>
+
+<main>
+<section id="map"><div class="wrap">
+ <h2>期中考後在學什麼：三個核心問題</h2>
+ <p class="lead">數值線性代數幾乎所有內容，都是在穩定且有效率地回答下面三個問題。期中考後的小考，剛好每個問題都碰到了。</p>
+ <div class="intro">
+  <article>
+   <h3><span>1</span>解方程組 \(A\mathbf x=\mathbf b\)</h3>
+   <p>直接法（direct method）：分解成三角矩陣，再前代、回代。重點是運算量，以及怎麼避免捨入誤差被放大。</p>
+   <p>→ LU 分解、部分選主元、Thomas 演算法（Quiz 11–12）</p>
+  </article>
+  <article>
+   <h3><span>2</span>最小平方 \(\min\|A\mathbf x-\mathbf b\|\)</h3>
+   <p>方程比未知數多時，找「最接近的解」。在離散與連續兩種情形下，答案都是正交投影。重點是選好基底，讓問題不病態。</p>
+   <p>→ 資料擬合、多項式內插、正交多項式（Quiz 7–9）</p>
+  </article>
+  <article>
+   <h3><span>3</span>特徵值 \(A\mathbf v=\lambda\mathbf v\)</h3>
+   <p>沒有公式解，只能迭代。先估計範圍，再設計會收斂到目標特徵值的迭代，而收斂速度取決於特徵值之間的比值。</p>
+   <p>→ Gershgorin、冪次法、反冪次法（Quiz 10–11）</p>
+  </article>
+ </div>
+ <p>三者是連在一起的：反冪次法每一步都要解方程組，所以要用到 LU；用單項式做連續最小平方會得到 Hilbert 矩陣，而 Quiz 11 正好用它當 LU 的測試矩陣。</p>
+</div></section>
+
+<!-- ============ LS ============ -->
+<section id="ls"><div class="wrap">
+ <span class="tag">Quiz 7 · Quiz 8</span>
+ <h2>最小平方法：把「過多方程式」變成一個投影</h2>
+ <p class="lead">實驗資料幾乎不會剛好落在模型上，所以 \(A\mathbf c=\mathbf y\)（\(A\in\mathbb R^{m\times n}\)，\(m&gt;n\)）通常沒有解。最小平方法改問：哪個 \(\mathbf c\) 讓 \(A\mathbf c\) 離 \(\mathbf y\) 最近？答案是一個正交投影，這一章所有的公式都從這裡出發。</p>
+ <div class="intro">
+  <article>
+   <h3><span>1</span>幾何意義：正交投影（orthogonal projection）</h3>
+   <p>當 \(\mathbf c\) 跑遍 \(\mathbb R^n\)，\(A\mathbf c\) 跑遍 \(A\) 的欄空間 \(\operatorname{col}(A)\)。離 \(\mathbf y\) 最近的點是 \(\mathbf y\) 在 \(\operatorname{col}(A)\) 上的正交投影，所以殘差 \(\mathbf r=\mathbf y-A\mathbf c^*\) 必須和每一欄正交：</p>
+   $$A^{\mathsf T}(\mathbf y-A\mathbf c^*)=\mathbf 0\iff A^{\mathsf T}A\,\mathbf c^*=A^{\mathsf T}\mathbf y.$$
+   <p>也可以用微積分得到：\(\nabla_{\mathbf c}\|A\mathbf c-\mathbf y\|^2=2A^{\mathsf T}(A\mathbf c-\mathbf y)=\mathbf 0\)。</p>
+  </article>
+  <article>
+   <h3><span>2</span>存在性與唯一性</h3>
+   <p>投影永遠存在，所以最小平方解永遠存在。若 \(A\) 的欄線性獨立（full column rank），則 \(A^{\mathsf T}A\) 對稱正定（symmetric positive definite），解唯一：</p>
+   $$\mathbf x^{\mathsf T}A^{\mathsf T}A\mathbf x=\|A\mathbf x\|^2&gt;0\quad(\mathbf x\ne\mathbf 0).$$
+   <p>直線擬合時只要資料至少有兩個不同的 \(x_i\)，\([\,1,\ x\,]\) 兩欄就線性獨立。</p>
+  </article>
+  <article>
+   <h3><span>3</span>三種解法與條件數（condition number）</h3>
+   <ul>
+    <li><b>正規方程 + Cholesky</b>：最省，約 \(mn^2+\tfrac13n^3\)，但條件數變成 \(\kappa(A)^2\)。</li>
+    <li><b>QR 分解</b>：\(A=QR\)，解 \(R\mathbf c=Q^{\mathsf T}\mathbf y\)，條件數維持 \(\kappa(A)\)。MATLAB 的 <code>A\b</code> 對長方形矩陣就是用這個（Householder QR）。</li>
+    <li><b>SVD</b>：最穩，可處理秩不足（rank-deficient）的情況，最貴。</li>
+   </ul>
+  </article>
+  <article>
+   <h3><span>4</span>內插是擬合的特例</h3>
+   <p>當資料點數等於未知數（\(m=n+1\) 個點、\(n\) 次多項式），\(A\) 是方陣，也就是 Vandermonde 矩陣：</p>
+   $$\det V=\prod_{0\le i&lt;j\le n}(x_j-x_i)\ne0\iff\text{節點相異}.$$
+   <p>所以內插多項式存在且唯一，殘差為 0。</p>
+  </article>
+  <article>
+   <h3><span>5</span>內插誤差公式與 Runge 現象</h3>
+   <p>若 \(f\in C^{n+1}\)，對每個 \(x\) 存在 \(\xi\) 使</p>
+   $$f(x)-p_n(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}\,\omega(x),\qquad \omega(x)=\prod_{i=0}^n(x-x_i).$$
+   <p>等距節點時 \(|\omega(x)|\) 在端點附近遠大於中間；而 Runge 函數的高階導數成長得比 \((n+1)!\) 還快，兩者相乘就讓端點誤差爆掉。</p>
+  </article>
+  <article>
+   <h3><span>6</span>Chebyshev 節點的極小極大性質（minimax property）</h3>
+   <p>在所有首項係數為 1 的 \(n+1\) 次多項式中，\(2^{-n}T_{n+1}(x)\) 在 \([-1,1]\) 上的最大絕對值最小，等於 \(2^{-n}\)。</p>
+   <p>取 \(T_{n+1}\) 的根當節點，\(\omega(x)\) 就剛好是 \(2^{-n}T_{n+1}\)，誤差公式中能控制的那一項已經被壓到最小。</p>
+  </article>
+ </div>
+ <p class="sub">對應小考</p>
+ <div class="cols">
+  <div>
+   <p>資料點 \((x_i,y_i)_{i=1}^m\) 多於未知數 \(n\) 時，\(A\mathbf c=\mathbf y\) 通常無解。最小平方解（least-squares solution）讓殘差平方和最小：</p>
+   $$\min_{\mathbf c}\ \|A\mathbf c-\mathbf y\|_2^2 \iff A^{\mathsf T}A\,\mathbf c=A^{\mathsf T}\mathbf y\quad(\text{正規方程，normal equations})$$
+   <p>關鍵只有一件事：<b>只要模型對參數是線性的</b>，就能寫成 \(A\mathbf c\approx\mathbf y\)，\(A\) 的每一欄是一個基底函數在資料點上的值。</p>
+   <table class="stack">
+    <thead><tr><th>模型</th><th>\(A\) 的欄</th><th>出處</th></tr></thead>
+    <tbody>
+     <tr><td>\(y=a_0+a_1x\)</td><td>\([\,1,\ x\,]\)</td><td>Q7-1</td></tr>
+     <tr><td>\(y=a_0+a_1\sin x+a_2\cos x\)</td><td>\([\,1,\ \sin x,\ \cos x\,]\)</td><td>Q8-2</td></tr>
+     <tr><td>\(L_n(x)=\sum a_kx^k\)（內插）</td><td>Vandermonde \([\,1,x,\dots,x^n]\)，方陣</td><td>Q7-2</td></tr>
+    </tbody>
+   </table>
+   <h3>Q8-1：先線性化（linearization）再擬合</h3>
+   <div class="box">
+    <p><b>指數模型（exponential）</b> \(y=ae^{bx}\Rightarrow \ln y=\ln a+bx\)：在 <code>semilogy</code> 下（\(x\) vs \(\ln y\)）是直線。</p>
+    <p><b>冪次模型（power law）</b> \(y=ax^{b}\Rightarrow \ln y=\ln a+b\ln x\)：在 <code>loglog</code> 下（\(\ln x\) vs \(\ln y\)）是直線。</p>
+    <p>判斷方法：把兩組資料分別畫 <code>semilogy</code> 與 <code>loglog</code>，哪一張變成直線就選哪個模型。擬合後記得 \(a=e^{p_1}\)。</p>
+   </div>
+   <div class="warn"><b>注意：</b>線性化後最小化的是 \(\sum(\ln y_i-\ln \hat y_i)^2\)，不是原本的 \(\sum(y_i-\hat y_i)^2\)，兩者答案不同。考題問「apply the least-squares method」時用線性化即可，但要知道這個差別。</div>
+  </div>
+  <div>
+<div class="code"><button type="button">Copy</button><pre>% ---- Q7-1：直線擬合 ----
+A = [ones(n,1) x];
+c = A\y;                 % 等價於 (A'*A)\(A'*y)，但數值上較穩定（QR）
+format long; disp(c)     % c(1)=a0, c(2)=a1
+xx = linspace(-2,2,400)';
+plot(x,y,'o', xx, c(1)+c(2)*xx,'-'); legend('data','LS line')
+
+% ---- Q8-2：三角函數模型 ----
+A = [ones(n,1) sin(x) cos(x)];
+c = A\y;                 % 參考：1.9895317067, 2.9500270064, -1.6000698485
+
+% ---- Q8-1：線性化 ----
+p = [ones(size(x1)) x1]      \ log(y1);   % 指數模型
+a = exp(p(1)); b = p(2);
+p = [ones(size(x2)) log(x2)] \ log(y2);   % 冪次模型
+a = exp(p(1)); b = p(2);</pre></div>
+   <h3>Q7-2（Bonus）：Runge 現象</h3>
+   <p>對 \(f(x)=\dfrac{1}{1+25x^2}\) 做多項式內插：</p>
+   <ul>
+    <li><b>等距節點</b>：\(n\) 越大，端點附近震盪越劇烈，誤差發散。這就是 Runge 現象（Runge phenomenon）。</li>
+    <li><b>Chebyshev 節點</b> \(x_i=\cos\frac{(2i+1)\pi}{2(n+1)}\)：節點往端點擠，使節點多項式 \(\prod(x-x_i)\) 的最大值最小（\(=2^{-n}\)），震盪消失，\(n\) 越大越準。</li>
+    <li>Vandermonde 矩陣條件數（condition number）隨 \(n\) 爆炸，所以 \(n\) 大時直接解 \(A\mathbf a=\mathbf f\) 本身也不穩定。</li>
+   </ul>
+<div class="code"><button type="button">Copy</button><pre>xi = -1 + 2*(0:n)'/n;                    % 或 cos((2*(0:n)'+1)*pi/(2*(n+1)))
+V  = xi.^(0:n);                          % Vandermonde，升冪排列
+a  = V \ f(xi);
+Ln = polyval(flipud(a), xx);             % polyval 要「降冪」，所以要 flipud</pre></div>
+   <div class="warn"><b>常見錯誤：</b><code>polyval</code> 的係數是降冪排列。忘了 <code>flipud</code> 會畫出完全錯的曲線。</div>
+  </div>
+ </div>
+</div></section>
+
+<!-- ============ CLS ============ -->
+<section id="cls"><div class="wrap">
+ <span class="tag">Quiz 9</span>
+ <h2>連續最小平方：用正交多項式就不用解方程組</h2>
+ <p class="lead">把「有限個資料點」換成「整個區間上的函數」，求和就變成積分，向量內積變成函數內積。幾何圖像完全不變：最佳近似仍是正交投影。差別在於選錯基底會讓問題病態到無法計算，所以這一章的主角是正交多項式。</p>
+ <div class="intro">
+  <article>
+   <h3><span>1</span>函數的內積空間（inner product space）</h3>
+   $$\langle f,g\rangle_w=\int_a^b w(x)f(x)g(x)\,dx,\qquad w(x)&gt;0.$$
+   <p>權重函數（weight function）\(w\) 決定哪裡的誤差比較重要。\(w\equiv1\) 是一般的 \(L^2\) 誤差；Chebyshev 權重 \(1/\sqrt{1-x^2}\) 在端點趨於無窮，會特別壓低端點誤差。</p>
+  </article>
+  <article>
+   <h3><span>2</span>最佳近似定理（best approximation theorem）</h3>
+   <p>設 \(S\) 是有限維子空間。\(p^*\in S\) 使 \(\|f-p\|_w\) 最小，若且唯若</p>
+   $$\langle f-p^*,\ \phi\rangle_w=0\quad\text{對所有 }\phi\in S.$$
+   <p>這和離散情形的「殘差正交於欄空間」是同一句話。把 \(p^*=\sum a_k\phi_k\) 代入，得到 Gram 矩陣（Gram matrix）方程 \(G\mathbf a=\mathbf b\)，\(G_{jk}=\langle\phi_j,\phi_k\rangle\)，\(b_j=\langle f,\phi_j\rangle\)。</p>
+  </article>
+  <article>
+   <h3><span>3</span>為什麼不用 \(1,x,x^2,\dots\)？</h3>
+   <p>在 \([0,1]\) 上用單項式基底，Gram 矩陣是</p>
+   $$G_{jk}=\int_0^1x^{j+k}\,dx=\frac{1}{j+k+1},$$
+   <p>這正是 <b>Hilbert 矩陣</b>（Quiz 11 第 3 題的 <code>hilb</code>）。它極度病態：\(\kappa(H_{10})\approx1.6\times10^{13}\)，解出來的係數幾乎全是捨入誤差。</p>
+  </article>
+  <article>
+   <h3><span>4</span>正交基底讓 \(G\) 變成對角</h3>
+   <p>若 \(\langle\phi_j,\phi_k\rangle=0\ (j\ne k)\)，\(G\) 是對角矩陣，係數各自獨立：</p>
+   $$a_k=\frac{\langle f,\phi_k\rangle}{\langle\phi_k,\phi_k\rangle}.$$
+   <p>好處是想把 \(n\) 加大時，舊係數完全不用重算，只要多算新的 \(a_{n+1}\)。正交基底由 Gram–Schmidt 從 \(1,x,x^2,\dots\) 造出。</p>
+  </article>
+  <article>
+   <h3><span>5</span>三項遞迴（three-term recurrence）</h3>
+   <p>正交多項式不需要每次重做 Gram–Schmidt，可以遞迴產生：</p>
+   $$T_{k+1}=2xT_k-T_{k-1},\qquad (k+1)L_{k+1}=(2k+1)xL_k-kL_{k-1}.$$
+   <p>驗算：\(T_2=2x^2-1\)；\(2L_2=3x\cdot x-1\Rightarrow L_2=\tfrac12(3x^2-1)\)，和 Gram–Schmidt 的結果一致。</p>
+  </article>
+  <article>
+   <h3><span>6</span>Chebyshev 多項式的性質</h3>
+   <ul>
+    <li>\(T_k(\cos\theta)=\cos k\theta\)，所以 \(|T_k(x)|\le1\)，且在 \(k+1\) 個點交替達到 \(\pm1\)。</li>
+    <li>\(T_k\) 的首項係數是 \(2^{k-1}\)（\(k\ge1\)），根是 \(\cos\frac{(2i+1)\pi}{2k}\)，也就是 Chebyshev 節點。</li>
+    <li>函數夠平滑時，Chebyshev 展開的截斷誤差非常接近最佳的極小極大近似。</li>
+   </ul>
+  </article>
+ </div>
+ <p class="sub">對應小考</p>
+ <div class="cols">
+  <div>
+   <p>在函數空間上用內積 \(\langle f,g\rangle=\int_a^b w(x)f(x)g(x)\,dx\)。若基底 \(\{\phi_k\}\) 彼此正交（orthogonal），正規方程變成對角矩陣，係數直接是</p>
+   $$a_k=\frac{\langle f,\phi_k\rangle}{\langle \phi_k,\phi_k\rangle}.$$
+   <h3>Q9-1：Gram–Schmidt 造出 Legendre 多項式</h3>
+   <p>內積 \(\langle f,g\rangle=\int_{-1}^1 fg\,dx\)，基底 \(\{1,x,x^2\}\)。</p>
+   <ol>
+    <li>\(u_0=1\)，\(\langle 1,1\rangle=2\)。</li>
+    <li>\(u_1=x-\dfrac{\langle x,1\rangle}{\langle1,1\rangle}\cdot1=x\)，因為 \(\int_{-1}^1x\,dx=0\)。\(\langle x,x\rangle=\tfrac23\)。</li>
+    <li>\(u_2=x^2-\dfrac{\langle x^2,1\rangle}{2}\cdot1-\dfrac{\langle x^2,x\rangle}{2/3}\,x=x^2-\dfrac{2/3}{2}-0=x^2-\tfrac13\)。</li>
+    <li>正規化使 \(L_k(1)=1\)：\(u_2(1)=\tfrac23\)，所以乘上 \(\tfrac32\)。</li>
+   </ol>
+   <div class="box">$$L_0(x)=1,\qquad L_1(x)=x,\qquad L_2(x)=\tfrac12(3x^2-1).$$</div>
+   <p>小技巧：奇偶性讓一半的內積直接為 0（奇函數在對稱區間積分為 0），考試時先看這個能省很多計算。</p>
+  </div>
+  <div>
+   <h3 style="margin-top:0">Q9-2：Chebyshev 展開</h3>
+   <p>\(T_k(x)=\cos(k\arccos x)\)，權重 \(w(x)=\dfrac{1}{\sqrt{1-x^2}}\)。</p>
+   <p><b>(a) 變數變換。</b>令 \(x=\cos\theta\)，\(\theta\in[0,\pi]\)。則 \(dx=-\sin\theta\,d\theta\)，\(\sqrt{1-x^2}=\sin\theta\)（因 \(\sin\theta\ge0\)），\(T_k(\cos\theta)=\cos k\theta\)，且 \(x:-1\to1\) 對應 \(\theta:\pi\to0\)：</p>
+   $$\langle f,T_k\rangle_w=\int_{\pi}^{0}\frac{f(\cos\theta)\cos k\theta}{\sin\theta}(-\sin\theta)\,d\theta=\int_0^{\pi}f(\cos\theta)\cos k\theta\,d\theta.$$
+   <p><b>(b) 係數公式。</b>同理 \(\langle T_0,T_0\rangle_w=\pi\)，\(\langle T_k,T_k\rangle_w=\tfrac{\pi}{2}\ (k\ge1)\)，所以</p>
+   $$a_0=\frac1\pi\int_0^\pi f(\cos\theta)\,d\theta,\qquad a_k=\frac2\pi\int_0^\pi f(\cos\theta)\cos k\theta\,d\theta\ (k\ge1).$$
+<div class="code"><button type="button">Copy</button><pre>f = @(x) 1./(1+25*x.^2);
+n = 5;  a = zeros(n+1,1);
+for k = 0:n
+    a(k+1) = integral(@(t) f(cos(t)).*cos(k*t), 0, pi);
+end
+a(1) = a(1)/pi;  a(2:end) = 2*a(2:end)/pi;
+
+M  = 1000;  xx = -1 + 2*(0:M)'/M;
+Pn = cos(acos(xx)*(0:n)) * a;          % 每一欄是 T_k(xx)
+En = max(abs(f(xx) - Pn));             % (d) 最大誤差，semilogy(nlist, E)</pre></div>
+   <details><summary>看驗算結果（n = 5）</summary><div>
+    <table><thead><tr><th>\(k\)</th><th>\(a_k\)</th></tr></thead><tbody>
+     <tr><td>0</td><td>0.1961161351</td></tr><tr><td>1, 3, 5</td><td>0（\(f\) 是偶函數）</td></tr>
+     <tr><td>2</td><td>−0.2636108519</td></tr><tr><td>4</td><td>0.1771671698</td></tr>
+    </tbody></table>
+    <p>(c)(d) 的結論：和等距內插不同，Chebyshev 最小平方近似隨 \(n=10,20,40\) 一致收斂，<code>semilogy</code> 上誤差 \(E_n\) 大致呈直線下降（幾何收斂），因為 \(f\) 在 \([-1,1]\) 上解析。</p>
+   </div></details>
+   <div class="warn"><b>常見錯誤：</b>\(a_0\) 要除以 \(\pi\)，其他除以 \(\pi/2\)。全部用同一個分母是最常丟的分數。</div>
+  </div>
+ </div>
+</div></section>
+
+<!-- ============ EIG ============ -->
+<section id="eig"><div class="wrap">
+ <span class="tag">Quiz 10 · Quiz 11 第 1 題</span>
+ <h2>特徵值：先用 Gershgorin 圈範圍，再用冪次法逼近</h2>
+ <p class="lead">\(n\ge5\) 時特徵多項式沒有根式解（Abel–Ruffini 定理），所以特徵值<b>只能用迭代法</b>求。這一章的邏輯是：先用 Gershgorin 便宜地估計特徵值在哪裡，再用冪次法家族把想要的那一個逼出來。</p>
+ <div class="intro">
+  <article>
+   <h3><span>1</span>Gershgorin 定理的證明</h3>
+   <p>設 \(A\mathbf x=\lambda\mathbf x\)，取 \(i\) 使 \(|x_i|=\max_j|x_j|&gt;0\)。看第 \(i\) 個分量：</p>
+   $$(\lambda-a_{ii})x_i=\sum_{j\ne i}a_{ij}x_j\ \Rightarrow\ |\lambda-a_{ii}|\le\sum_{j\ne i}|a_{ij}|\frac{|x_j|}{|x_i|}\le R_i.$$
+   <p>對 \(A^{\mathsf T}\) 做一樣的事可得「行圓盤」，兩者取交集估計更準。</p>
+  </article>
+  <article>
+   <h3><span>2</span>冪次法為什麼會收斂</h3>
+   <p>設 \(A\) 可對角化，\(|\lambda_1|&gt;|\lambda_2|\ge\cdots\)，且 \(\mathbf x^{(0)}=\sum c_i\mathbf v_i\) 的 \(c_1\ne0\)：</p>
+   $$A^k\mathbf x^{(0)}=\lambda_1^k\Big(c_1\mathbf v_1+\sum_{i\ge2}c_i\big(\tfrac{\lambda_i}{\lambda_1}\big)^k\mathbf v_i\Big).$$
+   <p>括號內第二項以 \(|\lambda_2/\lambda_1|^k\) 衰減，方向趨近 \(\mathbf v_1\)。每步正規化只是為了避免溢位（overflow），不影響方向。</p>
+  </article>
+  <article>
+   <h3><span>3</span>Rayleigh 商（Rayleigh quotient）為什麼比較準</h3>
+   $$r(\mathbf x)=\frac{\mathbf x^{\mathsf T}A\mathbf x}{\mathbf x^{\mathsf T}\mathbf x}.$$
+   <p>\(A\) 對稱時，特徵向量恰是 \(r\) 的臨界點（\(\nabla r=\mathbf 0\)）。所以若 \(\mathbf x=\mathbf v+O(\varepsilon)\)，則 \(r(\mathbf x)=\lambda+O(\varepsilon^2)\)：特徵值的精度是特徵向量的兩倍位數。</p>
+  </article>
+  <article>
+   <h3><span>4</span>冪次法什麼時候會失敗</h3>
+   <ul>
+    <li>\(|\lambda_1|=|\lambda_2|\)：例如 \(\pm\lambda\) 或共軛複數對，方向會來回跳動不收斂。</li>
+    <li>\(c_1=0\)：理論上找不到 \(\lambda_1\)，但捨入誤差通常會補進 \(\mathbf v_1\) 的分量。</li>
+    <li>\(|\lambda_2/\lambda_1|\approx1\)：會收斂但非常慢，這時要用平移或反冪次法。</li>
+   </ul>
+  </article>
+  <article>
+   <h3><span>5</span>譜變換（spectral transformation）</h3>
+   <p>\(A\) 的特徵值是 \(\lambda_i\)，則 \((A-\mu I)^{-1}\) 的特徵值是 \(\dfrac1{\lambda_i-\mu}\)，特徵向量相同。最靠近 \(\mu\) 的 \(\lambda\) 會變成絕對值最大的那個，所以對它做冪次法就找到了。\(\mu\) 選得越近，收斂越快。</p>
+   <p>延伸：每步用 \(\mu=r(\mathbf x^{(k)})\) 更新位移，就是 Rayleigh 商迭代（Rayleigh quotient iteration），對稱矩陣時三次收斂（cubic convergence），代價是每步都要重新分解。</p>
+  </article>
+  <article>
+   <h3><span>6</span>Deflation 為什麼有效</h3>
+   <p>\(A\) 對稱時特徵向量互相正交。令 \(B=A-\lambda_1\mathbf v_1\mathbf v_1^{\mathsf T}\)：</p>
+   $$B\mathbf v_1=\lambda_1\mathbf v_1-\lambda_1\mathbf v_1=\mathbf 0,\qquad B\mathbf v_j=\lambda_j\mathbf v_j\ (j\ne1).$$
+   <p>\(B\) 的特徵值是 \(0,\lambda_2,\dots,\lambda_n\)。缺點：\(\lambda_1,\mathbf v_1\) 的誤差會傳下去，一路 deflate 下去精度會越來越差。</p>
+  </article>
+ </div>
+ <p class="sub">對應小考</p>
+ <div class="cols">
+  <div>
+   <h3 style="margin-top:0">Gershgorin 圓盤定理（Gershgorin circle theorem）</h3>
+   <p>每個特徵值都落在某個圓盤 \(D_i=\{z:|z-a_{ii}|\le R_i\}\)，\(R_i=\sum_{j\ne i}|a_{ij}|\) 之中。若 \(k\) 個圓盤的聯集與其他圓盤不相交，該聯集恰好含 \(k\) 個特徵值。</p>
+   <div class="box">
+    <p><b>Q10-1 完整答案</b></p>
+    <p>(a) 圓心與半徑：\(D_1(2,1)\)、\(D_2(5,1)\)、\(D_3(9,1)\)。</p>
+    <p>(b) 三圓盤兩兩不相交（\([1,3],[4,6],[8,10]\)），所以<b>每個圓盤恰有一個特徵值</b>。理由：令 \(A(t)=D+t(A-D)\)，\(t\in[0,1]\)，特徵值隨 \(t\) 連續變化，圓盤半徑變成 \(tR_i\) 始終不相交，特徵值無法從一個圓盤跑到另一個。</p>
+    <p>(c) \(A\) 對稱 ⇒ 特徵值皆為實數，所以只看實軸：\(1\le\lambda_{\min}\le3\)，\(8\le\lambda_{\max}\le10\)。所有特徵值 \(\ge1>0\)，且 \(A\) 對稱，故 <b>\(A\) 是正定（positive definite）</b>。</p>
+    <p style="color:var(--mute);font-size:14px">驗算：真正的特徵值是 1.8944、5、9.1056。</p>
+   </div>
+   <h3>冪次法（power method）</h3>
+   $$\mathbf x^{(k+1)}=\frac{A\mathbf x^{(k)}}{\|A\mathbf x^{(k)}\|},\qquad \lambda^{(k+1)}=\mathbf x^{(k+1)\mathsf T}A\,\mathbf x^{(k+1)}\ (\text{Rayleigh quotient}).$$
+   <p>收斂到絕對值最大的特徵值，速率由 \(|\lambda_2/\lambda_1|\) 決定；對稱矩陣用 Rayleigh 商時，特徵值誤差以 \(|\lambda_2/\lambda_1|^{2k}\) 下降。</p>
+   <h3>降階（deflation）</h3>
+   <p>\(A\) 對稱、\(\mathbf v_1\) 為單位向量時（Hotelling deflation）：</p>
+   $$B=A-\lambda_1\mathbf v_1\mathbf v_1^{\mathsf T}.$$
+   <p>\(B\mathbf v_1=0\)，而其他特徵向量因正交而不受影響，所以 \(B\) 的最大特徵值就是 \(\lambda_2\)。</p>
+   <h3>平移反冪次法（shifted inverse power method）</h3>
+   <p>對 \((A-\mu I)^{-1}\) 做冪次法；它的最大特徵值是 \(1/(\lambda-\mu)\)，對應<b>最靠近 \(\mu\)</b> 的 \(\lambda\)。速率為 \(\dfrac{|\lambda_{\text{最近}}-\mu|}{|\lambda_{\text{次近}}-\mu|}\)。</p>
+   <div class="warn"><b>不准用 <code>inv</code>：</b>每一步解 \((A-\mu I)\mathbf y=\mathbf x\)，不要求逆矩陣。最好先對 \(A-\mu I\) 做一次 LU，之後每步只做前代、回代（各 \(O(n^2)\)）。</div>
+  </div>
+  <div>
+<div class="code"><button type="button">Copy</button><pre>%% Q10-2 (a) Power method
+A = [4 2 1; 2 5 2; 1 2 3];
+x = [1;1;1];  x = x/norm(x);  lam = 0;
+for k = 1:1000
+    y = A*x;  x = y/norm(y);
+    lamNew = x'*A*x;                     % Rayleigh quotient
+    if abs(lamNew - lam) < 1e-12, break; end
+    lam = lamNew;
+end
+lam1 = lamNew;  v1 = x;
+
+%% Q10-2 (b) Deflation
+B = A - lam1*(v1*v1');
+x = [1;1;1];  x = x/norm(x);  lam = 0;
+for k = 1:1000
+    y = B*x;  x = y/norm(y);
+    lamNew = x'*B*x;
+    if abs(lamNew - lam) < 1e-12, break; end
+    lam = lamNew;
+end
+lam2 = lamNew;  v2 = x;</pre></div>
+<div class="code"><button type="button">Copy</button><pre>% Q11-1 Shifted inverse power method（μ = 5）
+A  = [4 1 2 0; 1 5 1 1; 2 1 6 1; 0 1 1 7];
+mu = 5;  M = A - mu*eye(4);
+x  = ones(4,1);  x = x/norm(x);  lam = 0;
+for k = 1:1000
+    y = M \ x;                % 或用自己寫的 LU + 前代/回代
+    x = y/norm(y);
+    lamNew = x'*A*x;          % 注意：用 A，不是 M
+    if abs(lamNew - lam) < 1e-12, break; end
+    lam = lamNew;
+end
+format long; disp(lamNew); disp(x); disp(k)</pre></div>
+   <details><summary>看驗算結果</summary><div>
+    <table class="stack"><thead><tr><th>題目</th><th>特徵值</th><th>單位特徵向量（可差一個負號）</th></tr></thead><tbody>
+     <tr><td>Q10-2 (a)</td><td>\(\lambda_1\approx7.6118587098\)</td><td>(0.52548, 0.73306, 0.43184)</td></tr>
+     <tr><td>Q10-2 (b)</td><td>\(\lambda_2\approx2.6586753107\)</td><td>(0.83394, −0.34322, −0.43214)</td></tr>
+     <tr><td>Q11-1</td><td>\(\lambda\approx4.3251934137\)</td><td>(0.00971, 0.88267, −0.43975, −0.16559)</td></tr>
+    </tbody></table>
+    <p>Q11-1 前三步：6.806451612903, 4.558840250142, 4.344297532838，與題目給的除錯值一致。</p>
+    <p><b>為什麼 (b) 比 (a) 慢很多？</b>\(A\) 的特徵值是 7.612、2.659、1.729。(a) 的比值 \(2.659/7.612\approx0.35\)；(b) 中 \(B\) 的比值變成 \(1.729/2.659\approx0.65\)，所以要多花約三倍的迭代。</p>
+    <p><b>Q11-1 的速率：</b>\(A\) 的特徵值 2.605、4.325、6.320、8.750，離 5 最近的是 4.325（距離 0.675），次近 6.320（距離 1.320），比值約 0.51。</p>
+   </div></details>
+   <div class="warn"><b>常見錯誤：</b>① Rayleigh 商要用正規化後的 \(\mathbf x\)；② 反冪次法的特徵值用 \(\mathbf x^{\mathsf T}A\mathbf x\)，不要用 \(\mathbf x^{\mathsf T}M\mathbf x\)（那是 \(\lambda-\mu\)）；③ deflation 的 \(\mathbf v_1\) 必須是單位向量。</div>
+  </div>
+ </div>
+</div></section>
+
+<!-- ============ LU ============ -->
+<section id="lu"><div class="wrap">
+ <span class="tag">Quiz 11 第 2–3 題 · Quiz 12 第 2 題</span>
+ <h2>LU 分解：高斯消去就是在記錄乘數</h2>
+ <p class="lead">解 \(A\mathbf x=\mathbf b\) 最貴的部分是消去 \(A\)，和 \(\mathbf b\) 無關。LU 分解把這個 \(O(n^3)\) 的工作存起來，之後換任何右手邊都只要 \(O(n^2)\)。反冪次法每一步都要解一次方程，正是它最好的用途。</p>
+ <div class="intro">
+  <article>
+   <h3><span>1</span>高斯變換（Gauss transformation）</h3>
+   <p>第 \(k\) 步消去等於左乘 \(M_k=I-\boldsymbol\ell_k\mathbf e_k^{\mathsf T}\)，其中 \(\boldsymbol\ell_k=(0,\dots,0,\ell_{k+1,k},\dots,\ell_{nk})^{\mathsf T}\)。它的逆矩陣只要變號：</p>
+   $$M_k^{-1}=I+\boldsymbol\ell_k\mathbf e_k^{\mathsf T}.$$
+   <p>\(M_{n-1}\cdots M_1A=U\Rightarrow A=LU\)，而 \(L=M_1^{-1}\cdots M_{n-1}^{-1}\) 恰好把所有乘數原封不動排在對角線下方。這就是程式裡「乘數直接存進 \(L\)」的理由。</p>
+  </article>
+  <article>
+   <h3><span>2</span>存在性與唯一性</h3>
+   <p>非奇異的 \(A\) 有 \(A=LU\)（\(L\) 為單位下三角）若且唯若所有領先主子矩陣（leading principal submatrices）\(A_{1:k,1:k}\ (k=1,\dots,n-1)\) 都可逆，且此分解唯一。</p>
+   <p>常用的充分條件：\(A\) 對稱正定，或嚴格對角占優（strictly diagonally dominant）。</p>
+  </article>
+  <article>
+   <h3><span>3</span>怎麼用 LU 解方程</h3>
+   $$A\mathbf x=\mathbf b\iff L\mathbf y=\mathbf b\ (\text{前代，forward substitution}),\quad U\mathbf x=\mathbf y\ (\text{回代，back substitution}).$$
+   <p>兩步各約 \(n^2\) 個運算。附帶好處：\(\det A=\prod u_{ii}\)（有選主元時再乘上 \(\det P=\pm1\)）。</p>
+  </article>
+  <article>
+   <h3><span>4</span>為什麼要選主元</h3>
+   <p>經典例子：</p>
+   $$\begin{bmatrix}\varepsilon&amp;1\\1&amp;1\end{bmatrix}=\begin{bmatrix}1&amp;0\\ 1/\varepsilon&amp;1\end{bmatrix}\begin{bmatrix}\varepsilon&amp;1\\0&amp;1-1/\varepsilon\end{bmatrix}.$$
+   <p>\(\varepsilon\) 很小時，浮點數裡 \(1-1/\varepsilon\) 會變成 \(-1/\varepsilon\)，原本的「1」整個不見了。先交換兩列，乘數變成 \(\varepsilon\)，就沒有這個問題。</p>
+  </article>
+  <article>
+   <h3><span>5</span>部分選主元的保證</h3>
+   <ul>
+    <li>任何非奇異矩陣都有 \(PA=LU\)，不需要領先主子矩陣的條件。</li>
+    <li>\(|\ell_{ik}|\le1\)，乘數不會放大誤差。</li>
+    <li>成長因子（growth factor）\(\max|u_{ij}|/\max|a_{ij}|\) 最壞是 \(2^{n-1}\)，但實務上幾乎都很小，所以被視為穩定的方法。</li>
+   </ul>
+  </article>
+  <article>
+   <h3><span>6</span>對稱正定時：Cholesky 分解</h3>
+   <p>\(A\) 對稱正定時有 \(A=LL^{\mathsf T}\)（\(L\) 對角線為正），運算量 \(\tfrac13n^3\)，是 LU 的一半，而且不需要選主元。正規方程的 \(A^{\mathsf T}A\) 和 Quiz 11 的 <code>hilb(n)+eye(n)</code> 都屬於這一類。</p>
+  </article>
+ </div>
+ <p class="sub">對應小考</p>
+ <div class="cols">
+  <div>
+   <p>第 \(k\) 步用第 \(k\) 列消去下方：乘數 \(\ell_{ik}=u_{ik}/u_{kk}\)，把它存進 \(L\) 的 \((i,k)\) 位置，就得到 \(A=LU\)（\(L\) 對角線為 1，Doolittle 形式）。</p>
+   <h3>Q11-2：不選主元</h3>
+   $$A=\begin{bmatrix}2&1&1&0\\4&3&3&1\\8&7&9&5\\6&7&9&8\end{bmatrix}$$
+   <ol>
+    <li>\(k=1\)：乘數 2, 4, 3 → \(U=\begin{bmatrix}2&1&1&0\\0&1&1&1\\0&3&5&5\\0&4&6&8\end{bmatrix}\)（題目給的除錯值）。</li>
+    <li>\(k=2\)：乘數 3, 4 → 第 3 列 \((0,0,2,2)\)，第 4 列 \((0,0,2,4)\)。</li>
+    <li>\(k=3\)：乘數 1 → 第 4 列 \((0,0,0,2)\)。</li>
+   </ol>
+   <div class="box">$$L=\begin{bmatrix}1&&&\\2&1&&\\4&3&1&\\3&4&1&1\end{bmatrix},\quad U=\begin{bmatrix}2&1&1&0\\&1&1&1\\&&2&2\\&&&2\end{bmatrix},\quad A-LU=0.$$</div>
+   <h3>Q12-2：部分選主元 \(PA=LU\)</h3>
+   <p>第 \(k\) 步先找 \(|u_{ik}|\ (i\ge k)\) 最大的列，交換第 \(k\) 列與該列。<b>\(U\)、\(P\) 整列交換，\(L\) 只交換已算好的前 \(k-1\) 欄。</b></p>
+   <details><summary>看驗算結果</summary><div>
+    $$P=\begin{bmatrix}0&0&1&0\\0&0&0&1\\0&1&0&0\\1&0&0&0\end{bmatrix},\ L=\begin{bmatrix}1&&&\\ \tfrac34&1&&\\ \tfrac12&-\tfrac27&1&\\ \tfrac14&-\tfrac37&\tfrac13&1\end{bmatrix},\ U=\begin{bmatrix}8&7&9&5\\&\tfrac74&\tfrac94&\tfrac{17}4\\&&-\tfrac67&-\tfrac27\\&&&\tfrac23\end{bmatrix}$$
+    <p>\(\operatorname{diag}(U)=(8,\ 1.75,\ -0.857142857,\ 0.666666667)\)，和題目一致；\(\|PA-LU\|_\infty\approx10^{-16}\)。</p>
+    <p>主元順序：第 1 步選 8（第 3 列）；第 2 步在剩下的 \((1.75,\ 0.75,\ 0.5)\) 中選 1.75；第 3 步在 \((-0.571,\ -0.857)\) 中選絕對值較大的 \(-0.857\)。</p>
+   </div></details>
+   <div class="warn"><b>為什麼要選主元？</b>若 \(u_{kk}=0\) 會直接失敗；\(u_{kk}\) 很小時乘數很大，捨入誤差被放大。部分選主元保證 \(|\ell_{ik}|\le1\)。</div>
+  </div>
+  <div>
+<div class="code"><button type="button">Copy</button><pre>% Q11-2 / Q11-3：單一 for 迴圈的 LU（不選主元）
+n = size(A,1);
+for k = 1:n-1
+    A(k+1:n,k)     = A(k+1:n,k) / A(k,k);                         % 乘數
+    A(k+1:n,k+1:n) = A(k+1:n,k+1:n) - A(k+1:n,k)*A(k,k+1:n);      % rank-1 更新
+end
+L = tril(A,-1) + eye(n);
+U = triu(A);</pre></div>
+<div class="code"><button type="button">Copy</button><pre>% Q12-2：Partial pivoting，PA = LU
+n = size(A,1);  U = A;  L = eye(n);  P = eye(n);
+for k = 1:n-1
+    [~,p] = max(abs(U(k:n,k)));  p = p + k - 1;
+    U([k p],:)     = U([p k],:);
+    P([k p],:)     = P([p k],:);
+    L([k p],1:k-1) = L([p k],1:k-1);         % 只換已完成的欄
+    for i = k+1:n
+        L(i,k)   = U(i,k)/U(k,k);
+        U(i,k:n) = U(i,k:n) - L(i,k)*U(k,k:n);
+    end
+end
+format long; disp(P); disp(L); disp(U)</pre></div>
+   <h3>Q11-3（Bonus）：\(A=\text{hilb}(1000)+I\)</h3>
+   <ul>
+    <li><b>只用一個迴圈的祕訣</b>：把內層兩個迴圈寫成向量化的外積（outer product）更新 <code>A(k+1:n,k)*A(k,k+1:n)</code>，就是上面第一段程式。</li>
+    <li><b>為什麼不選主元也安全？</b>Hilbert 矩陣對稱正定，加上 \(I\) 仍對稱正定，所以所有主元都 \(>0\)。對稱正定矩陣的高斯消去不需選主元。</li>
+    <li>覆寫在 \(A\) 本身（in-place），避免另開 \(L,U\) 兩個 \(1000\times1000\) 矩陣。</li>
+   </ul>
+   <details><summary>看驗算結果</summary><div>
+    <p>\(U_{11},U_{22},U_{33}=2,\ 1.208333333333333,\ 1.121455938697318\)（與題目一致）。</p>
+    <p>最後五個對角元約為 1.00029261, 1.00029231, 1.00029202, 1.00029173, 1.00029144（format long 下末幾位可能因運算順序略有不同）。</p>
+   </div></details>
+  </div>
+ </div>
+</div></section>
+
+<!-- ============ THOMAS ============ -->
+<section id="thomas"><div class="wrap">
+ <span class="tag">Quiz 12 第 1 題</span>
+ <h2>Thomas 演算法：三對角系統只要 \(O(n)\)</h2>
+ <p class="lead">三對角矩陣在數值分析裡到處都是：微分方程的有限差分、三次樣條（cubic spline）內插、隱式熱方程。它們的共同點是每個未知數只和左右鄰居有關。好好利用這個結構，可以把 \(O(n^3)\) 降到 \(O(n)\)。</p>
+ <div class="intro">
+  <article>
+   <h3><span>1</span>三對角矩陣從哪裡來：有限差分（finite difference）</h3>
+   <p>泰勒展開可得二階中央差分：</p>
+   $$u''(t_i)=\frac{u_{i-1}-2u_i+u_{i+1}}{h^2}+O(h^2).$$
+   <p>邊界值問題 \(u''=g\)，\(u(0)=u(1)=0\) 離散後就是 \(\operatorname{tridiag}(1,-2,1)\,\mathbf u=h^2\mathbf g\)。Quiz 12 中 \(b_i\approx-(2\pi h)^2\sin(2\pi ih)\)，正好是 \(u''=-4\pi^2\sin2\pi t\) 的離散版，解是 \(u=\sin2\pi t\)。</p>
+  </article>
+  <article>
+   <h3><span>2</span>沒有填入（no fill-in）</h3>
+   <p>對三對角矩陣做不選主元的 LU，消去第 \(k\) 列時只會改到第 \(k+1\) 列的兩個元素，所以 \(L\) 只有主對角與下一條、\(U\) 只有主對角與上一條，零元素永遠保持為零。</p>
+   $$A=\begin{bmatrix}1&amp;&amp;\\ \ell_2&amp;1&amp;\\&amp;\ell_3&amp;1\end{bmatrix}\begin{bmatrix}m_1&amp;c_1&amp;\\&amp;m_2&amp;c_2\\&amp;&amp;m_3\end{bmatrix}.$$
+   <p>Thomas 演算法就是把這個 LU 和前代、回代合併寫成兩趟掃描。</p>
+  </article>
+  <article>
+   <h3><span>3</span>什麼時候穩定</h3>
+   <p>若嚴格對角占優 \(|d_i|&gt;|a_i|+|c_i|\)，可用歸納法證明 \(|c'_i|&lt;1\)：</p>
+   $$|m_i|\ge|d_i|-|a_i||c'_{i-1}|&gt;|d_i|-|a_i|&gt;|c_i|\ \Rightarrow\ |c'_i|=\frac{|c_i|}{|m_i|}&lt;1.$$
+   <p>於是 \(m_i\ne0\) 且誤差不放大。Quiz 12 的矩陣只有弱對角占優（\(2=1+1\)），但 \(-A\) 對稱正定，所以不選主元仍然安全。</p>
+  </article>
+  <article>
+   <h3><span>4</span>儲存與運算量</h3>
+   <ul>
+    <li>只存三條對角線加右手邊：4 個長度 \(n\) 的向量，而不是 \(n^2\) 個元素。</li>
+    <li>前掃約 \(5n\)、回代約 \(2n\)–\(3n\) 個運算，總共 \(O(n)\)。</li>
+    <li>\(n=10^6\) 時一般高斯消去約要 \(10^{18}\) 個運算，Thomas 只要約 \(10^7\)。</li>
+   </ul>
+  </article>
+ </div>
+ <p class="sub">對應小考</p>
+ <div class="cols">
+  <div>
+   <p>三對角系統 \(a_ix_{i-1}+d_ix_i+c_ix_{i+1}=b_i\)（\(a_1=c_n=0\)）其實就是沒有選主元的 LU，只是 \(L,U\) 都只有兩條對角線。</p>
+   <div class="box">
+    <p><b>前向掃描（forward sweep）</b></p>
+    $$c'_1=\frac{c_1}{d_1},\quad b'_1=\frac{b_1}{d_1};\qquad m_i=d_i-a_ic'_{i-1},\quad c'_i=\frac{c_i}{m_i},\quad b'_i=\frac{b_i-a_ib'_{i-1}}{m_i}$$
+    <p><b>回代（back substitution）</b></p>
+    $$x_n=b'_n,\qquad x_i=b'_i-c'_ix_{i+1}\quad(i=n-1,\dots,1)$$
+   </div>
+   <p>運算量約 \(8n\) 個 flop，對比一般高斯消去的 \(\tfrac23n^3\)。當 \(|d_i|\ge|a_i|+|c_i|\)（對角占優）時保證穩定；本題 \(-A\) 對稱正定，也安全。</p>
+   <h3>這題的精確解</h3>
+   <p>令 \(\theta=2\pi h\)。由 \(\sin((i-1)\theta)+\sin((i+1)\theta)=2\cos\theta\,\sin(i\theta)\)：</p>
+   $$\sin((i-1)\theta)-2\sin(i\theta)+\sin((i+1)\theta)=2(\cos\theta-1)\sin(i\theta)=b_i,$$
+   <p>且 \(\sin(0)=\sin(100\theta)=0\) 剛好符合邊界。所以 <b>\(x_i=\sin(2\pi ih)\)</b>，畫出來是一個完整週期的正弦波。這也解釋了除錯值：\(x_1=\sin(0.02\pi)\approx0.0628\)、\(x_{25}=1\)、\(x_{50}=0\)、\(x_{75}=-1\)。</p>
+  </div>
+  <div>
+<div class="code"><button type="button">Copy</button><pre>n = 99;  h = 1/(n+1);  t = (1:n)'*h;
+b = 2*(cos(2*pi*h)-1)*sin(2*pi*t);
+a = ones(n,1);  d = -2*ones(n,1);  c = ones(n,1);   % 下、主、上對角
+
+% forward sweep
+cp = zeros(n,1);  bp = zeros(n,1);
+cp(1) = c(1)/d(1);  bp(1) = b(1)/d(1);
+for i = 2:n
+    m     = d(i) - a(i)*cp(i-1);
+    cp(i) = c(i)/m;
+    bp(i) = (b(i) - a(i)*bp(i-1))/m;
+end
+% back substitution
+x = zeros(n,1);  x(n) = bp(n);
+for i = n-1:-1:1
+    x(i) = bp(i) - cp(i)*x(i+1);
+end
+plot(t, x, '.-');  xlabel('t_i');  ylabel('x_i')
+max(abs(x - sin(2*pi*t)))     % 應在 1e-13 左右</pre></div>
+   <details><summary>看驗算結果</summary><div>
+    <table><thead><tr><th>\(i\)</th><th>\(x_i\)</th></tr></thead><tbody>
+     <tr><td>1</td><td>0.06279052</td></tr><tr><td>25</td><td>1.00000000</td></tr><tr><td>50</td><td>0.00000000</td></tr><tr><td>75</td><td>−1.00000000</td></tr><tr><td>99</td><td>−0.06279052</td></tr>
+    </tbody></table>
+   </div></details>
+   <div class="warn"><b>常見錯誤：</b>\(c'_n\) 不需要（\(c_n=0\)），但若把 <code>c</code> 全設 1 也無妨，因為回代不會用到 <code>cp(n)</code>。真正要小心的是索引：\(a_i\) 是第 \(i\) 列「左邊」那一格。</div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.qh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:36px}
+.qh span{font-family:Inter,"Noto Sans TC",sans-serif;font-weight:400;font-size:15px;color:var(--mute)}
+.run{font-size:15px;color:var(--mute);margin:10px 0 0}.run b{color:var(--ink)}
+summary code{font-weight:600}
+.qh .pdf{margin-left:auto;font:600 15px Inter,"Noto Sans TC",sans-serif;padding:8px 16px;min-height:44px;background:var(--red);color:#fff;border:0;cursor:pointer}
+.qh .pdf:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+dialog.viewer{width:min(960px,96vw);max-height:94vh;padding:0;border:0;background:var(--bg);color:var(--ink)}
+dialog.viewer::backdrop{background:rgb(0 0 0/.6)}
+.viewer header{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--ink);color:var(--bg)}
+.viewer header b{flex:1;font-family:"Inter Tight",sans-serif;font-size:18px}
+.viewer header button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;background:var(--red);color:#fff;border:0;cursor:pointer}
+.viewer .pages{padding:12px;display:grid;gap:12px;background:var(--panel)}
+.viewer img{display:block;width:100%;height:auto;background:#fff}
+
+</style>
+<section id="code"><div class="wrap">
+ <span class="tag">Quiz 7–12 · 含 BONUS</span>
+ <h2>每一題的完整 MATLAB 程式</h2>
+ <p class="lead">每個檔案都能直接執行，也都在 Octave 上實際跑過並對照題目的除錯值。檔名照小考規定改成 <code>Q1_StudentID.m</code> 的格式再繳交。</p>
+<h3 class="qh">Quiz 7<span>最小平方擬合與 Runge 現象</span><button class="pdf" type="button" data-q="7" data-p="2">看原題目</button></h3>
+<details><summary><code>Q7_1.m</code>　第 1 題：直線擬合</summary><div><div class="code"><button type="button">Copy</button><pre>% Quiz 7 第 1 題：直線的最小平方擬合 y = a0 + a1*x
+clear; clc; format long;
+
+rng(1,&#x27;twister&#x27;);
+n = 50;
+x = linspace(-2,2,n)&#x27;;
+y = 1 + 2*x + 0.5*randn(n,1);
+
+% 最小平方系統 A*c = y，A 的兩欄是基底函數 1 與 x
+A = [ones(n,1) x];
+c = A\y;                          % 等價於 (A&#x27;*A)\(A&#x27;*y)
+
+a0 = c(1)
+a1 = c(2)
+
+% 作圖：資料點與擬合直線
+xx = linspace(-2,2,400)&#x27;;
+figure;
+plot(x, y, &#x27;bo&#x27;, &#x27;MarkerFaceColor&#x27;, &#x27;b&#x27;); hold on;
+plot(xx, a0 + a1*xx, &#x27;r-&#x27;, &#x27;LineWidth&#x27;, 2); hold off;
+grid on; xlabel(&#x27;x&#x27;); ylabel(&#x27;y&#x27;);
+legend(&#x27;data&#x27;, &#x27;least-squares line&#x27;, &#x27;Location&#x27;, &#x27;northwest&#x27;);
+title(sprintf(&#x27;y = %.4f + %.4f x&#x27;, a0, a1));</pre></div><p class="run"><b>執行結果：</b>在 MATLAB 中執行會得到題目的參考圖。Octave 的亂數產生器和 MATLAB 不同，所以在 Octave 跑出的係數（約 0.954、1.994）不是 MATLAB 的值。</p></div></details>
+<details><summary><code>Q7_2.m</code>　第 2 題（BONUS）：等距節點與 Chebyshev 節點內插</summary><div><div class="code"><button type="button">Copy</button><pre>% Quiz 7 第 2 題（BONUS）：Runge 函數的多項式內插
+clear; clc; format long;
+
+f  = @(x) 1./(1 + 25*x.^2);
+xx = linspace(-1,1,1001)&#x27;;         % 畫圖用的細網格
+nlist = [5 10 15];
+
+for part = 1:2                     % part 1 = (a) 等距節點，part 2 = (b) Chebyshev 節點
+    figure;
+    plot(xx, f(xx), &#x27;k-&#x27;, &#x27;LineWidth&#x27;, 2); hold on;
+    for n = nlist
+        i = (0:n)&#x27;;
+        if part == 1
+            xi = -1 + 2*i/n;                         % 等距節點
+        else
+            xi = cos((2*i+1)*pi/(2*(n+1)));          % Chebyshev 節點
+        end
+        V = xi.^(0:n);             % Vandermonde 矩陣，第 k+1 欄是 x^k（升冪）
+        a = V \ f(xi);             % 係數 a0,...,an
+        Ln = polyval(flipud(a), xx);   % polyval 需要降冪，所以 flipud
+        plot(xx, Ln, &#x27;LineWidth&#x27;, 1.2);
+    end
+    hold off; grid on; ylim([-1 2]);
+    xlabel(&#x27;x&#x27;); ylabel(&#x27;y&#x27;);
+    legend(&#x27;f(x)&#x27;, &#x27;L_5&#x27;, &#x27;L_{10}&#x27;, &#x27;L_{15}&#x27;, &#x27;Location&#x27;, &#x27;north&#x27;);
+    if part == 1
+        title(&#x27;(a) Equally spaced nodes&#x27;);
+    else
+        title(&#x27;(b) Chebyshev nodes&#x27;);
+    end
+end</pre></div><p class="run"><b>執行結果：</b>會畫出兩張圖：(a) 等距節點在端點劇烈震盪，(b) Chebyshev 節點震盪消失。</p></div></details>
+<h3 class="qh">Quiz 8<span>線性化與三角函數模型</span><button class="pdf" type="button" data-q="8" data-p="1">看原題目</button></h3>
+<details><summary><code>Q8_1.m</code>　第 1 題：指數或冪次模型</summary><div><div class="code"><button type="button">Copy</button><pre>% Quiz 8 第 1 題：判斷指數或冪次模型，再用最小平方求 a, b
+%   指數模型 y = a*exp(b*x)  →  ln y = ln a + b*x      （semilogy 上是直線）
+%   冪次模型 y = a*x.^b      →  ln y = ln a + b*ln x   （loglog 上是直線）
+clear; clc; format long;
+load(&#x27;data.mat&#x27;);                  % 載入 x1, y1, x2, y2
+
+X = {x1(:), x2(:)};
+Y = {y1(:), y2(:)};
+
+%% (a) 座標變換：哪一種圖上是直線？
+figure;
+for d = 1:2
+    subplot(2,2,2*d-1); semilogy(X{d}, Y{d}, &#x27;o&#x27;); grid on;
+    title(sprintf(&#x27;Dataset %d: semilogy&#x27;, d));
+    subplot(2,2,2*d);   loglog(X{d}, Y{d}, &#x27;o&#x27;);   grid on;
+    title(sprintf(&#x27;Dataset %d: loglog&#x27;, d));
+end
+
+%% (b) 兩種模型都擬合，用變換後的殘差判斷哪個比較像直線
+for d = 1:2
+    x = X{d};  y = Y{d};  m = numel(x);
+    pE = [ones(m,1) x] \ log(y);           % 指數模型：ln y 對 x
+    rE = norm(log(y) - [ones(m,1) x]*pE);
+    if all(x &gt; 0)                          % 冪次模型：ln y 對 ln x（需 x &gt; 0）
+        pP = [ones(m,1) log(x)] \ log(y);
+        rP = norm(log(y) - [ones(m,1) log(x)]*pP);
+    else
+        rP = Inf;                          % 有 x &lt;= 0 時不能取 ln x
+    end
+
+    fprintf(&#x27;\nDataset %d：殘差 指數 = %.4e，冪次 = %.4e\n&#x27;, d, rE, rP);
+    xx = linspace(min(x), max(x), 300)&#x27;;
+    if rE &lt; rP
+        a = exp(pE(1));  b = pE(2);
+        fprintf(&#x27;  選擇指數模型 y = a e^{bx}\n&#x27;);
+        yy = a*exp(b*xx);
+    else
+        a = exp(pP(1));  b = pP(2);
+        fprintf(&#x27;  選擇冪次模型 y = a x^b\n&#x27;);
+        yy = a*xx.^b;
+    end
+    fprintf(&#x27;  a = %.10f\n  b = %.10f\n&#x27;, a, b);
+
+    figure;
+    plot(x, y, &#x27;o&#x27;, xx, yy, &#x27;r-&#x27;, &#x27;LineWidth&#x27;, 2); grid on;
+    legend(&#x27;data&#x27;, &#x27;LS fit&#x27;, &#x27;Location&#x27;, &#x27;best&#x27;);
+    title(sprintf(&#x27;Dataset %d&#x27;, d));
+end</pre></div><p class="run"><b>執行結果：</b>需要與 data.mat 放在同一個資料夾。程式會畫 semilogy 與 loglog，並比較變換後的殘差自動選模型；作答時仍要用圖說明理由。我用自己造的測試資料（指數 a=3, b=1.2；冪次 a=2, b=1.5）驗證過，兩個模型都判斷正確。</p></div></details>
+<details><summary><code>Q8_2.m</code>　第 2 題：a0 + a1 sin x + a2 cos x</summary><div><div class="code"><button type="button">Copy</button><pre>% Quiz 8 第 2 題：y = a0 + a1*sin(x) + a2*cos(x) 的最小平方擬合
+clear; clc; format long;
+
+rng(1,&#x27;twister&#x27;);
+n = 50;
+x = linspace(0,2*pi,n)&#x27;;
+y = 2 + 3*sin(x) - 1.5*cos(x) + 0.3*randn(n,1);
+
+A = [ones(n,1) sin(x) cos(x)];     % 三個基底函數在資料點上的值
+c = A\y;
+
+a0 = c(1)
+a1 = c(2)
+a2 = c(3)
+
+xx = linspace(0,2*pi,400)&#x27;;
+figure;
+plot(x, y, &#x27;bo&#x27;, &#x27;MarkerFaceColor&#x27;, &#x27;b&#x27;); hold on;
+plot(xx, a0 + a1*sin(xx) + a2*cos(xx), &#x27;r-&#x27;, &#x27;LineWidth&#x27;, 2); hold off;
+grid on; xlabel(&#x27;x&#x27;); ylabel(&#x27;y&#x27;);
+legend(&#x27;data&#x27;, &#x27;fitted curve&#x27;);</pre></div><p class="run"><b>執行結果：</b>在 MATLAB 中應得到 1.9895317067、2.9500270064、−1.6000698485（Octave 亂數不同，數字會略有差異）。</p></div></details>
+<h3 class="qh">Quiz 9<span>Legendre 與 Chebyshev</span><button class="pdf" type="button" data-q="9" data-p="2">看原題目</button></h3>
+<details><summary><code>Q9_1.m</code>　第 1 題：Gram–Schmidt 造 Legendre 多項式</summary><div><div class="code"><button type="button">Copy</button><pre>% Quiz 9 第 1 題：對 {1, x, x^2} 做 Gram–Schmidt，得到 Legendre 多項式
+% 多項式用 MATLAB 的係數向量表示（降冪），例如 x^2 - 1/3 = [1 0 -1/3]
+clear; clc; format long;
+
+% 內積 &lt;f,g&gt; = ∫_{-1}^{1} f(x) g(x) dx
+ip = @(p,q) diff(polyval(polyint(conv(p,q)), [-1 1]));
+
+v = {[0 0 1], [0 1 0], [1 0 0]};   % 1, x, x^2（統一長度 3）
+u = cell(1,3);
+for k = 1:3
+    u{k} = v{k};
+    for j = 1:k-1
+        u{k} = u{k} - ip(v{k},u{j})/ip(u{j},u{j}) * u{j};
+    end
+end
+
+% 正規化使 L_k(1) = 1
+for k = 1:3
+    L = u{k} / polyval(u{k}, 1);
+    fprintf(&#x27;L%d(x) 的係數 [x^2 x^1 x^0] = [%g %g %g]\n&#x27;, k-1, L);
+end
+% 預期：L0 = 1，L1 = x，L2 = 1.5x^2 - 0.5 = (3x^2 - 1)/2
+
+% 檢查正交性：&lt;L_i, L_j&gt; = 0 (i ≠ j)
+fprintf(&#x27;&lt;u0,u1&gt; = %g, &lt;u0,u2&gt; = %g, &lt;u1,u2&gt; = %g\n&#x27;, ...
+        ip(u{1},u{2}), ip(u{1},u{3}), ip(u{2},u{3}));</pre></div><p class="run"><b>執行結果：</b>不需要 Symbolic Toolbox：多項式用係數向量表示，內積用 conv 與 polyint 計算。輸出 L2 的係數 [1.5 0 −0.5]，並檢查三個內積皆為 0。</p></div></details>
+<details><summary><code>Q9_2.m</code>　第 2 題 (b)(c)(d BONUS)：Chebyshev 最小平方近似</summary><div><div class="code"><button type="button">Copy</button><pre>% Quiz 9 第 2 題：f(x) = 1/(1+25x^2) 的 Chebyshev 最小平方近似
+%   a0 = (1/pi) ∫_0^pi f(cos t) dt
+%   ak = (2/pi) ∫_0^pi f(cos t) cos(kt) dt,  k &gt;= 1
+clear; clc; format long;
+
+f = @(x) 1./(1 + 25*x.^2);
+
+%% (b) n = 5 的係數
+n = 5;
+a = zeros(n+1,1);
+for k = 0:n
+    a(k+1) = integral(@(t) f(cos(t)).*cos(k*t), 0, pi);
+end
+a(1) = a(1)/pi;
+a(2:end) = 2*a(2:end)/pi;
+disp(&#x27;(b) a_0, ..., a_5 =&#x27;); disp(a);
+% 參考：a0 = 0.1961161351, a2 = -0.2636108519, a4 = 0.1771671698
+
+%% (c) n = 10, 20, 40，在均勻點上比較
+M  = 1000;
+xi = -1 + 2*(0:M)&#x27;/M;
+nlist = [10 20 40];
+E = zeros(size(nlist));
+
+figure;
+plot(xi, f(xi), &#x27;k-&#x27;, &#x27;LineWidth&#x27;, 2); hold on;
+for s = 1:numel(nlist)
+    n = nlist(s);
+    a = zeros(n+1,1);
+    for k = 0:n
+        a(k+1) = integral(@(t) f(cos(t)).*cos(k*t), 0, pi);
+    end
+    a(1) = a(1)/pi;
+    a(2:end) = 2*a(2:end)/pi;
+
+    T  = cos(acos(xi)*(0:n));      % T(i,k+1) = T_k(x_i)
+    Pn = T*a;
+    plot(xi, Pn, &#x27;LineWidth&#x27;, 1.2);
+    E(s) = max(abs(f(xi) - Pn));   % (d) 最大絕對誤差
+end
+hold off; grid on; xlabel(&#x27;x&#x27;); ylabel(&#x27;y&#x27;);
+legend(&#x27;f(x)&#x27;, &#x27;P_{10}&#x27;, &#x27;P_{20}&#x27;, &#x27;P_{40}&#x27;, &#x27;Location&#x27;, &#x27;north&#x27;);
+title(&#x27;(c) Chebyshev least-squares approximations&#x27;);
+
+%% (d) 誤差對 n 作 semilogy
+disp(&#x27;(d) [n, E_n] =&#x27;); disp([nlist&#x27; E&#x27;]);
+figure;
+semilogy(nlist, E, &#x27;o-&#x27;, &#x27;LineWidth&#x27;, 1.5, &#x27;MarkerFaceColor&#x27;, &#x27;b&#x27;);
+grid on; xlabel(&#x27;n&#x27;); ylabel(&#x27;E_n = max |f - P_n|&#x27;);
+title(&#x27;(d) Maximum error&#x27;);</pre></div><p class="run"><b>執行結果：</b>(b) a0 = 0.1961161351、a2 = −0.2636108519、a4 = 0.1771671698，奇數項為 0。(d) E10 ≈ 1.10e−1、E20 ≈ 1.51e−2、E40 ≈ 2.84e−4。</p></div></details>
+<h3 class="qh">Quiz 10<span>Gershgorin 與冪次法</span><button class="pdf" type="button" data-q="10" data-p="1">看原題目</button></h3>
+<details><summary><code>Q10_1.m</code>　第 1 題：Gershgorin 圓盤</summary><div><div class="code"><button type="button">Copy</button><pre>% Quiz 10 第 1 題：Gershgorin 圓盤
+clear; clc; format long;
+
+A = [2 0.5 0.5; 0.5 5 0.5; 0.5 0.5 9];
+n = size(A,1);
+
+%% (a) 圓心與半徑
+c = diag(A);                       % 圓心 a_ii
+r = sum(abs(A),2) - abs(c);        % 半徑 R_i = sum_{j≠i} |a_ij|
+disp(&#x27;[center, radius] =&#x27;); disp([c r]);
+
+figure; hold on; axis equal; grid on;
+th = linspace(0, 2*pi, 400);
+for i = 1:n
+    plot(c(i) + r(i)*cos(th), r(i)*sin(th), &#x27;LineWidth&#x27;, 1.5);
+    plot(c(i), 0, &#x27;k+&#x27;);
+end
+plot([0 11], [0 0], &#x27;k-&#x27;);         % 實軸
+xlabel(&#x27;Re&#x27;); ylabel(&#x27;Im&#x27;); title(&#x27;Gershgorin disks&#x27;);
+hold off;
+
+%% (b) 判斷圓盤是否互不相交
+for i = 1:n
+    others = setdiff(1:n, i);
+    isolated = all(abs(c(i) - c(others)) &gt; r(i) + r(others));
+    fprintf(&#x27;Disk %d (center %g, radius %g) isolated: %d\n&#x27;, i, c(i), r(i), isolated);
+end
+% 三個圓盤都獨立 → 每個圓盤恰好含一個特徵值
+
+%% (c) 上下界與正定性（A 對稱 → 特徵值是實數）
+lo = c - r;  hi = c + r;
+fprintf(&#x27;lambda_min in [%g, %g]\n&#x27;, lo(1), hi(1));
+fprintf(&#x27;lambda_max in [%g, %g]\n&#x27;, lo(3), hi(3));
+if isequal(A, A&#x27;) &amp;&amp; all(lo &gt; 0)
+    disp(&#x27;A 對稱且所有圓盤在正實軸上 → 所有特徵值 &gt; 0 → A 正定&#x27;);
+end</pre></div><p class="run"><b>執行結果：</b>(a)(b)(c) 都可以手算，這支程式幫你畫圖並檢查：圓心 2、5、9，半徑皆 1，三圓盤互不相交，A 正定。</p></div></details>
+<details><summary><code>Q10_2.m</code>　第 2 題：Power method 與 deflation</summary><div><div class="code"><button type="button">Copy</button><pre>% Quiz 10 第 2 題：冪次法（power method）與 deflation
+clear; clc; format long;
+
+A   = [4 2 1; 2 5 2; 1 2 3];
+x0  = [1; 1; 1];
+tol = 1e-12;
+maxit = 1000;
+
+%% (a) Power method：最大特徵值 lambda1 與單位特徵向量 v1
+x = x0/norm(x0);
+lam = x&#x27;*A*x;                      % Rayleigh quotient（x 已單位化）
+for k = 1:maxit
+    y = A*x;
+    x = y/norm(y);
+    lamNew = x&#x27;*A*x;
+    if abs(lamNew - lam) &lt; tol
+        break;
+    end
+    lam = lamNew;
+end
+lambda1 = lamNew
+v1 = x
+iter1 = k
+
+%% (b) Deflation：B = A - lambda1*v1*v1&#x27;，對 B 做 power method
+B = A - lambda1*(v1*v1&#x27;);
+x = x0/norm(x0);
+lam = x&#x27;*B*x;
+for k = 1:maxit
+    y = B*x;
+    x = y/norm(y);
+    lamNew = x&#x27;*B*x;
+    if abs(lamNew - lam) &lt; tol
+        break;
+    end
+    lam = lamNew;
+end
+lambda2 = lamNew
+v2 = x
+iter2 = k
+% 參考：lambda1 ≈ 7.6118587098，lambda2 ≈ 2.6586753107</pre></div><p class="run"><b>執行結果：</b>λ1 = 7.611858709803980（12 次迭代），λ2 = 2.658675310710737（37 次迭代）。</p></div></details>
+<h3 class="qh">Quiz 11<span>反冪次法與 LU</span><button class="pdf" type="button" data-q="11" data-p="2">看原題目</button></h3>
+<details><summary><code>Q11_1.m</code>　第 1 題：平移反冪次法（不用 eig、inv）</summary><div><div class="code"><button type="button">Copy</button><pre>% Quiz 11 第 1 題：平移反冪次法（shifted inverse power method），mu = 5
+% 不用 eig、inv：先對 M = A - mu*I 做一次 LU，之後每步只做前代與回代
+clear; clc; format long;
+
+A  = [4 1 2 0; 1 5 1 1; 2 1 6 1; 0 1 1 7];
+mu = 5;
+n  = size(A,1);
+M  = A - mu*eye(n);
+tol = 1e-12;  maxit = 1000;
+
+% ---- 一次 LU 分解（不選主元）：M = L*U ----
+L = eye(n);  U = M;
+for k = 1:n-1
+    for i = k+1:n
+        L(i,k)   = U(i,k)/U(k,k);
+        U(i,k:n) = U(i,k:n) - L(i,k)*U(k,k:n);
+    end
+end
+
+% ---- 反冪次迭代 ----
+x = ones(n,1);  x = x/norm(x);
+lam = 0;
+for k = 1:maxit
+    % 解 L*z = x（前代）
+    z = zeros(n,1);
+    for i = 1:n
+        z(i) = x(i) - L(i,1:i-1)*z(1:i-1);
+    end
+    % 解 U*y = z（回代）
+    y = zeros(n,1);
+    for i = n:-1:1
+        y(i) = (z(i) - U(i,i+1:n)*y(i+1:n)) / U(i,i);
+    end
+
+    x = y/norm(y);
+    lamNew = x&#x27;*A*x;               % Rayleigh quotient 用 A，不是 M
+    if k &lt;= 3
+        fprintf(&#x27;lambda(%d) = %.15f\n&#x27;, k, lamNew);
+    end
+    if abs(lamNew - lam) &lt; tol
+        break;
+    end
+    lam = lamNew;
+end
+
+lambda = lamNew
+v = x
+iterations = k
+% 除錯值：lambda(1) ≈ 6.806451612903226, lambda(2) ≈ 4.558840250142126,
+%         lambda(3) ≈ 4.344297532838427</pre></div><p class="run"><b>執行結果：</b>不用反斜線，而是自己做一次 LU，再每步前代與回代。前三步 6.806451612903、4.558840250142、4.344297532838，收斂到 λ = 4.325193413685614（22 次迭代）。</p></div></details>
+<details><summary><code>Q11_2.m</code>　第 2 題：不選主元的 LU</summary><div><div class="code"><button type="button">Copy</button><pre>% Quiz 11 第 2 題：高斯消去（不選主元）求 A = LU
+clear; clc; format long;
+
+A = [2 1 1 0; 4 3 3 1; 8 7 9 5; 6 7 9 8];
+n = size(A,1);
+L = eye(n);
+U = A;
+
+for k = 1:n-1
+    for i = k+1:n
+        L(i,k)   = U(i,k)/U(k,k);              % 乘數
+        U(i,k:n) = U(i,k:n) - L(i,k)*U(k,k:n); % 消去第 i 列
+    end
+    if k == 1
+        disp(&#x27;After k = 1, U =&#x27;); disp(U);     % 對照除錯值
+    end
+end
+
+L
+U
+residual = A - L*U</pre></div><p class="run"><b>執行結果：</b>k = 1 後的 U 與除錯值相同；A − LU 為零矩陣。</p></div></details>
+<details><summary><code>Q11_3.m</code>　第 3 題（BONUS）：hilb(1000)+I，只用一個 for 迴圈</summary><div><div class="code"><button type="button">Copy</button><pre>% Quiz 11 第 3 題（BONUS）：A = hilb(1000) + I 的 LU 分解，只用一個 for 迴圈
+% 關鍵：內層兩層迴圈改成向量化的外積（rank-1）更新，結果直接覆寫在 A 上
+clear; clc; format long;
+
+n = 1000;
+A = hilb(n) + eye(n);
+
+tic;
+for k = 1:n-1
+    A(k+1:n,k)     = A(k+1:n,k) / A(k,k);                     % 乘數存進 L 的位置
+    A(k+1:n,k+1:n) = A(k+1:n,k+1:n) - A(k+1:n,k)*A(k,k+1:n);  % 外積更新
+end
+toc;
+
+L = tril(A,-1) + eye(n);
+U = triu(A);
+
+first_three = diag(U(1:3,1:3))
+last_five   = diag(U(n-4:n,n-4:n))
+% 除錯值：U11 ≈ 2, U22 ≈ 1.208333333333333, U33 ≈ 1.121455938697318
+
+% 驗證（選用，會多花一點時間）
+B = hilb(n) + eye(n);
+relative_error = norm(B - L*U, &#x27;fro&#x27;) / norm(B, &#x27;fro&#x27;)</pre></div><p class="run"><b>執行結果：</b>前三個對角元與除錯值相同。最後五個：1.000292608501116、1.000292314822051、1.000292021731898、1.000291729228893、1.000291437311270；相對誤差約 1.4e−15。</p></div></details>
+<h3 class="qh">Quiz 12<span>Thomas 演算法與選主元</span><button class="pdf" type="button" data-q="12" data-p="1">看原題目</button></h3>
+<details><summary><code>Q12_1.m</code>　第 1 題：Thomas 演算法</summary><div><div class="code"><button type="button">Copy</button><pre>% Quiz 12 第 1 題：Thomas 演算法解三對角系統
+clear; clc; format long;
+
+n = 99;
+h = 1/(n+1);
+t = (1:n)&#x27;*h;
+b = 2*(cos(2*pi*h)-1)*sin(2*pi*t);
+
+a = ones(n,1);        % 下對角線 a(i)（a(1) 不會用到）
+d = -2*ones(n,1);     % 主對角線
+c = ones(n,1);        % 上對角線 c(i)（c(n) 不會用到）
+
+% ---- forward sweep ----
+cp = zeros(n,1);  bp = zeros(n,1);
+cp(1) = c(1)/d(1);
+bp(1) = b(1)/d(1);
+for i = 2:n
+    m     = d(i) - a(i)*cp(i-1);
+    cp(i) = c(i)/m;
+    bp(i) = (b(i) - a(i)*bp(i-1))/m;
+end
+
+% ---- back substitution ----
+x = zeros(n,1);
+x(n) = bp(n);
+for i = n-1:-1:1
+    x(i) = bp(i) - cp(i)*x(i+1);
+end
+
+disp(&#x27;[i, x_i] =&#x27;); disp([[1;25;50;75;99] x([1 25 50 75 99])]);
+
+figure;
+plot(t, x, &#x27;b.-&#x27;); grid on;
+xlabel(&#x27;t_i = i h&#x27;); ylabel(&#x27;x_i&#x27;);
+title(&#x27;Numerical solution by the Thomas algorithm&#x27;);
+
+% 精確解為 x_i = sin(2*pi*i*h)
+max_error = max(abs(x - sin(2*pi*t)))</pre></div><p class="run"><b>執行結果：</b>x1 = 0.0627905195、x25 = 1、x50 = 0、x75 = −1、x99 = −0.0627905195；與精確解 sin(2πih) 的最大誤差約 1.2e−14。</p></div></details>
+<details><summary><code>Q12_2.m</code>　第 2 題（BONUS）：部分選主元 PA = LU</summary><div><div class="code"><button type="button">Copy</button><pre>% Quiz 12 第 2 題（BONUS）：部分選主元（partial pivoting），PA = LU
+clear; clc; format long;
+
+A = [2 1 1 0; 4 3 3 1; 8 7 9 5; 6 7 9 8];
+n = size(A,1);
+U = A;  L = eye(n);  P = eye(n);
+
+for k = 1:n-1
+    % 找第 k 欄（第 k 列以下）絕對值最大的元素
+    [~, p] = max(abs(U(k:n,k)));
+    p = p + k - 1;
+
+    % 交換第 k 列與第 p 列
+    U([k p],:)     = U([p k],:);
+    P([k p],:)     = P([p k],:);
+    L([k p],1:k-1) = L([p k],1:k-1);   % L 只交換已算好的前 k-1 欄
+
+    % 消去
+    for i = k+1:n
+        L(i,k)   = U(i,k)/U(k,k);
+        U(i,k:n) = U(i,k:n) - L(i,k)*U(k,k:n);
+    end
+end
+
+P
+L
+U
+diagU = diag(U)
+residual = norm(P*A - L*U)
+% 除錯值：diag(U) ≈ [8; 1.75; -0.85714286; 0.66666667]</pre></div><p class="run"><b>執行結果：</b>diag(U) = 8、1.75、−0.857142857142857、0.666666666666667；‖PA − LU‖ ≈ 1.1e−16。</p></div></details>
+</div></section>
+
+<!-- ============ COST ============ -->
+<style>
+.bars{display:grid;gap:10px;margin-top:16px}
+.bar{display:grid;grid-template-columns:12em minmax(0,1fr) 9em;gap:12px;align-items:center}
+.bar i{display:block;height:14px;background:var(--ink)}
+.bar i.r{background:var(--red)}
+.bar span:last-child{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 6.5em}.bar span:first-child{grid-column:1/-1}}
+</style>
+<section id="cost"><div class="wrap">
+ <h2>複雜度與收斂速率：一張表記住</h2>
+ <p>條長為示意（對數尺度下的相對大小），右側是考試要寫的式子。</p>
+ <div class="bars">
+  <div class="bar"><span>LU 分解（一般稠密）</span><i style="width:100%"></i><span>\(\tfrac23n^3\)</span></div>
+  <div class="bar"><span>正規方程 \(A^{\mathsf T}A\)</span><i style="width:82%"></i><span>\(mn^2+\tfrac13n^3\)</span></div>
+  <div class="bar"><span>已有 LU，解一次</span><i style="width:55%"></i><span>\(2n^2\)</span></div>
+  <div class="bar"><span>冪次法每步（稠密）</span><i style="width:55%"></i><span>\(2n^2\)</span></div>
+  <div class="bar"><span>Thomas 演算法</span><i class="r" style="width:18%"></i><span>\(\approx8n\)</span></div>
+ </div>
+ <table class="stack" style="margin-top:28px">
+  <thead><tr><th>方法</th><th>收斂到</th><th>收斂比值</th><th>本學期數字</th></tr></thead>
+  <tbody>
+   <tr><td>冪次法</td><td>\(|\lambda|\) 最大者</td><td>\(|\lambda_2/\lambda_1|\)</td><td>Q10：0.35</td></tr>
+   <tr><td>冪次法 + deflation</td><td>\(\lambda_2\)</td><td>\(|\lambda_3/\lambda_2|\)</td><td>Q10：0.65</td></tr>
+   <tr><td>反冪次法</td><td>\(|\lambda|\) 最小者</td><td>\(|\lambda_n/\lambda_{n-1}|\)</td><td>—</td></tr>
+   <tr><td>平移反冪次法</td><td>最靠近 \(\mu\) 者</td><td>\(\frac{|\lambda_{\text{近}}-\mu|}{|\lambda_{\text{次近}}-\mu|}\)</td><td>Q11：0.51</td></tr>
+  </tbody>
+ </table>
+</div></section>
+
+<!-- ============ DRILL ============ -->
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:16px}
+.card{background:var(--panel);border:0;text-align:left;padding:18px;font:inherit;color:inherit;cursor:pointer;min-height:140px}
+.card:focus-visible{outline:3px solid var(--red)}
+.card .a{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.card[aria-expanded=true] .a{display:block}
+.card .q{font-weight:600}
+.card small{display:block;color:var(--mute);margin-top:8px}
+.check{list-style:none;padding:0;columns:2 300px;column-gap:32px;margin-top:16px}
+.check li{break-inside:avoid;margin:0 0 6px}
+.check label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 0;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--red);flex:none}
+.prog{font-family:"Inter Tight",sans-serif;font-size:40px;line-height:1}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ctl button{font:15px Inter,sans-serif;padding:10px 16px;min-height:44px;background:var(--ink);color:var(--bg);border:0;cursor:pointer}
+.ctl button:focus-visible{outline:3px solid var(--red)}
+</style>
+<section id="drill"><div class="wrap">
+ <h2>自我測驗：先自己回答，再點開</h2>
+ <div class="ctl"><button type="button" id="openAll">全部打開</button><button type="button" id="closeAll">全部蓋上</button></div>
+ <div class="cards" id="cards"></div>
+
+ <h3 style="margin-top:48px">考前檢查表</h3>
+ <p><span class="prog" id="prog">0 / 0</span>　已會的項目（只存在這個瀏覽器）</p>
+ <ul class="check" id="check"></ul>
+</div></section>
+</main>
+
+<footer style="padding:32px 0;background:var(--panel)"><div class="wrap" style="color:var(--mute);font-size:14px">依 Quiz 7–12 題目整理。所有「驗算結果」皆以程式重算並與題目附的除錯值比對過；Quiz 7、Quiz 8 的亂數資料與 data.mat 無法在 MATLAB 外完全重現，故只列題目給的參考值。</div></footer>
+
+<dialog class="viewer" id="viewer" aria-label="原題目"><header><b id="vtitle">原題目</b><button type="button" id="vclose">關閉</button></header><div class="pages" id="vpages"></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const cards=[
+ ["最小平方解的幾何意義？由此推出正規方程。","\\(A\\mathbf c^*\\) 是 \\(\\mathbf y\\) 在 \\(\\operatorname{col}(A)\\) 上的正交投影，殘差正交於每一欄：\\(A^{\\mathsf T}(\\mathbf y-A\\mathbf c^*)=0\\)。","觀念"],
+ ["為什麼連續最小平方不用 \\(1,x,x^2,\\dots\\) 當基底？","在 \\([0,1]\\) 上的 Gram 矩陣是 Hilbert 矩陣，極度病態；正交基底讓 Gram 矩陣變成對角。","觀念"],
+ ["Rayleigh 商為什麼比特徵向量準？","對稱矩陣的特徵向量是 \\(r(\\mathbf x)\\) 的臨界點，向量誤差 \\(O(\\varepsilon)\\) 時特徵值誤差是 \\(O(\\varepsilon^2)\\)。","觀念"],
+ ["LU 不選主元存在的充要條件？","非奇異的 \\(A\\) 中，所有領先主子矩陣 \\(A_{1:k,1:k}\\ (k\\le n-1)\\) 都可逆。","觀念"],
+ ["正規方程是什麼？為什麼 MATLAB 用 A\\b 比較好？","\\(A^{\\mathsf T}A\\mathbf c=A^{\\mathsf T}\\mathbf y\\)。A\\b 對長方形矩陣用 QR，條件數是 \\(\\kappa(A)\\)；正規方程的條件數是 \\(\\kappa(A)^2\\)。","Q7, Q8"],
+ ["資料在 loglog 圖上是直線，該用哪個模型？","冪次模型 \\(y=ax^b\\)，因為 \\(\\ln y=\\ln a+b\\ln x\\)。semilogy 上是直線則用指數模型。","Q8-1"],
+ ["寫出 \\(L_2(x)\\)，並說明為什麼 \\(\\langle x^2,x\\rangle=0\\)。","\\(L_2=\\tfrac12(3x^2-1)\\)。\\(x^3\\) 是奇函數，在 \\([-1,1]\\) 積分為 0。","Q9-1"],
+ ["Chebyshev 係數 \\(a_0\\) 與 \\(a_k\\) 的分母各是多少？","\\(\\langle T_0,T_0\\rangle_w=\\pi\\)，\\(\\langle T_k,T_k\\rangle_w=\\pi/2\\)。所以 \\(a_0=\\frac1\\pi\\int\\)、\\(a_k=\\frac2\\pi\\int\\)。","Q9-2"],
+ ["為什麼 \\(f=1/(1+25x^2)\\) 的奇數 Chebyshev 係數為 0？","\\(f\\) 是偶函數，\\(T_k\\) 在 \\(k\\) 奇數時是奇函數，乘積為奇函數，積分為 0。","Q9-2"],
+ ["等距節點高次內插會怎樣？怎麼救？","Runge 現象：端點震盪、誤差隨 \\(n\\) 變大。改用 Chebyshev 節點。","Q7-2"],
+ ["Gershgorin 圓盤若兩個相交、第三個獨立，能說什麼？","相交的聯集含 2 個特徵值，獨立的那個含 1 個；但不能說相交的兩圓盤各有一個。","Q10-1"],
+ ["只靠 Gershgorin 如何判斷正定？","對稱矩陣且所有圓盤都在正實軸（\\(a_{ii}-R_i>0\\)）⇒ 所有特徵值為正 ⇒ 正定。","Q10-1"],
+ ["冪次法收斂速度由什麼決定？","\\(|\\lambda_2/\\lambda_1|\\)。越接近 1 越慢；若 \\(|\\lambda_1|=|\\lambda_2|\\) 可能不收斂。","Q10-2"],
+ ["Hotelling deflation 的公式與前提？","\\(B=A-\\lambda_1\\mathbf v_1\\mathbf v_1^{\\mathsf T}\\)，需要 \\(A\\) 對稱且 \\(\\|\\mathbf v_1\\|=1\\)。","Q10-2"],
+ ["平移反冪次法收斂到哪個特徵值？","最靠近位移 \\(\\mu\\) 的特徵值，因為 \\((A-\\mu I)^{-1}\\) 的最大特徵值是 \\(1/(\\lambda-\\mu)\\)。","Q11-1"],
+ ["不用 inv 時反冪次法每步怎麼算？","解 \\((A-\\mu I)\\mathbf y=\\mathbf x\\)。先 LU 一次（\\(O(n^3)\\)），每步只做前代、回代（\\(O(n^2)\\)）。","Q11-1"],
+ ["LU 只用一個 for 迴圈的關鍵一行？","A(k+1:n,k+1:n) = A(k+1:n,k+1:n) − A(k+1:n,k)*A(k,k+1:n)，即外積（rank-1）更新。","Q11-3"],
+ ["部分選主元時 L 要怎麼交換？","只交換已計算的前 \\(k-1\\) 欄 L([k p],1:k-1)；\\(U\\)、\\(P\\) 整列交換。","Q12-2"],
+ ["Thomas 演算法運算量？與高斯消去比較？","\\(O(n)\\)（約 \\(8n\\) flops），高斯消去是 \\(\\tfrac23n^3\\)。","Q12-1"],
+ ["Quiz 12 第 1 題的精確解是什麼？","\\(x_i=\\sin(2\\pi ih)\\)，由 \\(\\sin(i\\!-\\!1)\\theta+\\sin(i\\!+\\!1)\\theta=2\\cos\\theta\\sin i\\theta\\) 驗證。","Q12-1"]
+];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const box=document.getElementById('cards');
+box.innerHTML=cards.map(([q,a,s])=>`<button class="card" type="button" aria-expanded="false"><div class="q">${esc(q)}</div><div class="a">${esc(a)}</div><small>${s}</small></button>`).join('');
+box.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)c.setAttribute('aria-expanded',c.getAttribute('aria-expanded')!=='true')});
+const setAll=v=>box.querySelectorAll('.card').forEach(c=>c.setAttribute('aria-expanded',v));
+document.getElementById('openAll').addEventListener('click',()=>setAll('true'));
+document.getElementById('closeAll').addEventListener('click',()=>setAll('false'));
+
+const items=["會寫正規方程並用 A\\b 解線性最小平方","會用 semilogy / loglog 判斷指數或冪次模型","能解釋 Runge 現象與 Chebyshev 節點","會用 Gram–Schmidt 推出 L0, L1, L2","會推導 x = cos θ 的變數變換","記得 Chebyshev 係數的 1/π 與 2/π","會算 Gershgorin 圓心、半徑並數特徵值","會用圓盤判斷正定","會寫冪次法 + Rayleigh 商 + 停止條件","會寫 Hotelling deflation","會寫平移反冪次法（不用 inv）","會手算 4×4 LU（不選主元）","會寫單一迴圈的向量化 LU","會寫部分選主元 PA = LU","會寫 Thomas 演算法的前掃與回代","記得各方法的運算量與收斂比值"];
+let saved={};try{saved=JSON.parse(localStorage.getItem('nla-final-check')||'{}')}catch(e){}
+const ul=document.getElementById('check');
+ul.innerHTML=items.map((t,i)=>`<li><label><input type="checkbox" id="ck${i}" ${saved['ck'+i]?'checked':''}><span>${esc(t)}</span></label></li>`).join('');
+const prog=()=>{const n=ul.querySelectorAll('input:checked').length;document.getElementById('prog').textContent=`${n} / ${items.length}`};
+ul.addEventListener('change',e=>{saved[e.target.id]=e.target.checked;try{localStorage.setItem('nla-final-check',JSON.stringify(saved))}catch(err){}prog()});
+prog();
+
+document.querySelectorAll('.code button').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='已複製'}catch(e){b.textContent='請手動選取'}
+ setTimeout(()=>b.textContent='Copy',1500)}));
+
+const dv=document.getElementById('viewer'),vp=document.getElementById('vpages');
+document.querySelectorAll('.qh .pdf').forEach(b=>b.addEventListener('click',()=>{
+ const q=b.dataset.q,n=+b.dataset.p;
+ document.getElementById('vtitle').textContent='Quiz '+q+' 原題目';
+ vp.innerHTML=Array.from({length:n},(_,i)=>`<img src="quiz/q${q}-${i+1}.jpg" alt="Quiz ${q} 第 ${i+1} 頁">`).join('');
+ if(dv.showModal)dv.showModal();else dv.setAttribute('open','');
+ dv.scrollTop=0;}));
+document.getElementById('vclose').addEventListener('click',()=>dv.close());
+dv.addEventListener('click',e=>{if(e.target===dv)dv.close()});
+
+const render=()=>window.renderMathInElement&&renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+if(window.renderMathInElement)render();else addEventListener('load',render);
+}
+</script>
+<script src="/track.js?v=1" data-page="數值線性代數期末複習" data-visit="review-nla" defer></script>
+</body>
+</html>

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="機率論期末考複習：參考林蔚安老師課程影片與講義整理，涵蓋 3.2–3.4 節與第五章的定義、定理、公式與例題，最後附一頁重點總整理。">
+<title>機率論期末重點整理</title>
+<meta name="claude:search" content="一份機率論期末考的複習網頁，依課程影片與講義逐節整理定義、定理、公式與例題，數學式以 KaTeX 排版。內容涵蓋隨機向量的函數轉換、順序統計量、各種收斂型態、弱大數法則、中央極限定理、史拉斯基定理與 Delta 法，最後附一頁重點總整理。像是一本可以在手機上翻的考前筆記。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--mute:light-dark(#4a5560,#a9b7bf);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#7fb8d4);--panel:light-dark(#e3ecf0,#1a2a33);--rule:light-dark(#c9d4da,#2c3f4a);--vid:light-dark(#2e6f8e,#7fb8d4);--note:light-dark(#b8860b,#e0b552)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.2;margin:0}
+h1{font-size:clamp(32px,6vw,52px)}
+h2{font-size:clamp(24px,3.6vw,32px);margin:0 0 6px}
+h3{font-size:19px;margin:28px 0 8px;color:var(--slate)}
+a{color:var(--slate)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+header{border-top:8px solid var(--red);padding:28px 0 24px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:14px;padding:3px 10px;margin-bottom:14px}
+.lead{font-size:18px;max-width:46em;margin:14px 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;margin:22px 0 0;background:var(--rule);border:2px solid var(--rule)}
+.facts div{background:var(--bg);padding:12px 14px}
+.facts b{display:block;font-family:"Noto Serif TC",serif;font-size:24px;line-height:1.2}
+.facts span{font-size:14px;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:26px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.diagram{background:var(--panel);padding:16px;border-radius:4px}
+.diagram svg{width:100%;height:auto;display:block}
+.diagram p{margin:8px 0 0;font-size:14px;color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .scroll{display:flex;gap:6px;padding:10px 0;white-space:nowrap}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:6px 10px;border:1px solid var(--rule);border-radius:20px}
+nav a:hover,nav a:focus-visible{border-color:var(--slate);outline:none;color:var(--slate)}
+@media(max-width:900px){nav{position:static}}
+.scroll{overflow-x:auto}
+section{padding:34px 0 10px;border-bottom:1px solid var(--rule)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin:4px 0 10px}
+.src{font-size:13px;font-weight:700;padding:2px 9px;border-radius:3px;color:#fff}
+.src.v{background:var(--vid)}.src.n{background:var(--red)}
+.src.v:after{content:""}
+.box{background:var(--panel);padding:12px 16px;margin:12px 0;border-radius:4px}
+.box .tt{font-weight:700;color:var(--slate);display:block;margin-bottom:2px}
+.warn{border-left:4px solid var(--note);padding:6px 12px;margin:12px 0;font-size:15px;color:var(--mute)}
+ul,ol{padding-left:1.3em;margin:6px 0}
+li{margin:4px 0}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.katex{font-size:1.04em}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+th,td{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:700}
+.sum h3{color:var(--red)}
+.sum .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.sum .card{background:var(--panel);padding:12px 16px;border-radius:4px}
+.sum .card h4{margin:0 0 4px;font-size:16px}
+footer{padding:26px 0 40px;font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}}
+.back{display:inline-block;color:var(--mute);font-size:15px;text-decoration:none;margin-bottom:14px}
+.srcline{margin:10px 0 0;font-size:15px;color:var(--mute)}
+.warn b{color:var(--note)}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<a class="back" href="../../#review">← 回到奕辰的角落・複習網頁</a><br>
+<span class="tab">機率論 MA2021-B · 林蔚安老師 · Fall 2026</span>
+<h1>機率論期末重點整理</h1>
+<p class="srcline">參考林蔚安老師課程影片與講義整理</p>
+<p class="lead">期末考範圍以第三章後半（3.2–3.4 節）與第五章為主。考前最該熟的是：Jacobian 法與輔助變數、順序統計量的 pdf、四種收斂的推導關係、弱大數法則、中央極限定理，以及史拉斯基定理與 Delta 法的組合題。</p>
+<div class="facts">
+<div><b>12/24（四）</b><span>10:00–11:50</span></div>
+<div><b>鴻經館 116</b><span>原上課教室</span></div>
+<div><b>15 題 × 10 分</b><span>不分小題，超過 100 以 100 計</span></div>
+<div><b>3.2–3.4 + 第五章</b><span>第四章分配會在題幹附 pmf、pdf、期望值與變異數</span></div>
+</div>
+<div class="hero">
+<div>
+<p style="margin:0">每一節都標了來源：<span class="src v">影片</span> 表示內容取自課程影片中的投影片，<span class="src n">講義</span> 表示影片沒講到、取自 ee-class 的期末複習講義。例題編號沿用老師的投影片。</p>
+<p>影片沒有字幕，所以這份整理是逐頁讀影片裡的投影片寫成的，老師口頭補充但沒寫在投影片上的內容不在這裡。</p>
+</div>
+<div class="diagram" aria-label="四種收斂型態的推導關係圖">
+<svg viewBox="0 0 440 210" role="img">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" font-size="14" fill="currentColor" style="color:var(--ink)">
+<rect x="10" y="20" width="130" height="46" rx="4" fill="none" stroke="currentColor"/>
+<text x="75" y="40" text-anchor="middle" font-weight="700">幾乎確信收斂</text><text x="75" y="58" text-anchor="middle" font-size="12">a.s.</text>
+<rect x="10" y="144" width="130" height="46" rx="4" fill="none" stroke="currentColor"/>
+<text x="75" y="164" text-anchor="middle" font-weight="700">r 次均方收斂</text><text x="75" y="182" text-anchor="middle" font-size="12">r-th mean</text>
+<rect x="165" y="82" width="110" height="46" rx="4" fill="none" stroke="currentColor"/>
+<text x="220" y="102" text-anchor="middle" font-weight="700">機率收斂</text><text x="220" y="120" text-anchor="middle" font-size="12">in probability</text>
+<rect x="305" y="82" width="125" height="46" rx="4" fill="none" stroke="currentColor"/>
+<text x="367" y="102" text-anchor="middle" font-weight="700">分配收斂</text><text x="367" y="120" text-anchor="middle" font-size="12">in distribution</text>
+<line x1="140" y1="50" x2="168" y2="86" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="140" y1="160" x2="168" y2="124" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="275" y1="98" x2="302" y2="98" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M305,118 C290,140 285,140 278,120" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ar)" style="color:var(--red)"/>
+<text x="292" y="158" text-anchor="middle" font-size="12" fill="var(--red)">極限是常數 c 時</text>
+<text x="160" y="40" font-size="12">定理 5.6</text><text x="148" y="178" font-size="12">定理 5.4</text><text x="262" y="76" font-size="12">定理 5.2</text>
+</g>
+</svg>
+<p>反向都不成立：a.s. 與 r 次均方收斂彼此互不蘊含（例 5.13、5.14）。只有在極限是常數時，分配收斂才推得回機率收斂（定理 5.3）。</p>
+</div>
+</div>
+</div>
+</header>
+<nav><div class="wrap scroll">
+<a href="#s32">3.2 共變異數</a><a href="#v1">影片一 3.3(a)</a><a href="#v2">影片二 3.3(b)</a><a href="#v3">影片三 3.4</a><a href="#n34">3.4 補充</a><a href="#v4">影片四 5.1(a)</a><a href="#v5">影片五 5.1(b)</a><a href="#v6">影片六 5.2(a)</a><a href="#v7">影片七 5.2(b)</a><a href="#nr">第五章補充</a><a href="#sum">一頁總整理</a>
+</div></nav>
+<main class="wrap">
+
+<section id="s32">
+<h2>3.2 共變異數、相關係數與母體線性迴歸式</h2>
+<div class="meta"><span class="src n">講義</span>影片清單沒有這一節，內容取自期末複習講義第 2–3 頁；完整投影片在 ee-class 的 2026fall_PROB_lec08_class。</div>
+
+<h3>1. 定義與基本性質</h3>
+<div class="box"><span class="tt">共變異數（covariance）與相關係數（correlation coefficient）</span>
+$$\operatorname{Cov}(X,Y)=E(XY)-\mu_X\mu_Y,\qquad \rho_{XY}=\frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y},\qquad -1\le\rho_{XY}\le 1$$
+</div>
+<ul>
+<li>雙線性展開（bilinearity，定理 3.15、3.16）：線性組合的共變異數直接展開，免重做積分。
+$$\operatorname{Cov}\Big(\sum_i a_iX_i,\ \sum_j b_jY_j\Big)=\sum_i\sum_j a_ib_j\operatorname{Cov}(X_i,Y_j)$$
+$$\operatorname{Cov}(X,X)=\operatorname{Var}(X),\qquad \operatorname{Cov}(X,c)=0$$</li>
+<li>線性轉換（定理 3.19）：$\operatorname{Cov}(aX+c,\,bY+d)=ab\operatorname{Cov}(X,Y)$，$\operatorname{Corr}(aX+c,\,bY+d)=\operatorname{sgn}(ab)\operatorname{Corr}(X,Y)$。相關係數只會變號、不會變大小。</li>
+<li>獨立必不相關（uncorrelated），但不相關未必獨立（例 3.38）。</li>
+</ul>
+
+<h3>2. 母體線性迴歸式（population linear regression，定理 3.21）</h3>
+<p>若 $E(Y\mid X=x)$ 是 $x$ 的線性函數，則</p>
+$$E(Y\mid X=x)=\mu_Y+\rho_{XY}\frac{\sigma_Y}{\sigma_X}(x-\mu_X)=\mu_Y+\frac{\sigma_{XY}}{\sigma_X^2}(x-\mu_X)$$
+<ul>
+<li>直線通過 $(\mu_X,\mu_Y)$，斜率乘上 $\sigma_X^2$ 就是 $\sigma_{XY}$。</li>
+<li>兩條迴歸線的斜率乘積等於 $\rho_{XY}^2$（例 3.46）。條件期望值不是直線時不能用。</li>
+<li>搭配雙重期望值定理（law of iterated expectation）求動差：$E(Y)=E[E(Y\mid X)]$，$E(XY)=E[X\,E(Y\mid X)]$。</li>
+</ul>
+
+<h3>3. 複習講義例題</h3>
+<div class="box"><span class="tt">題目</span>$E(Y\mid X)=3+2X$，$E(X)=1$，$\operatorname{Var}(X)=2$，$\operatorname{Var}(Y)=20$。求 $\operatorname{Cov}(X,Y)$、$\rho_{XY}$；若 $E(X\mid Y=y)$ 對 $y$ 線性，求它。</div>
+<ol>
+<li>$E(Y)=E[E(Y\mid X)]=3+2E(X)=5$。</li>
+<li>$E(X^2)=\operatorname{Var}(X)+[E(X)]^2=3$，所以 $E(XY)=E[X(3+2X)]=E(3X+2X^2)=9$。</li>
+<li>$\operatorname{Cov}(X,Y)=9-1\cdot5=4$，$\rho_{XY}=\dfrac{4}{\sqrt{2\times20}}=\dfrac{2}{\sqrt{10}}\approx0.632$。</li>
+<li>由定理 3.21：$E(X\mid Y=y)=1+\dfrac{4}{20}(y-5)=0.2y$。</li>
+</ol>
+<p>檢查：兩迴歸線斜率乘積 $2\times0.2=0.4=\rho_{XY}^2$。因為 $E(Y\mid X=x)=3+2x$ 已是直線，也可以直接由 $\operatorname{Cov}(X,Y)=2\sigma_X^2=4$ 得到。</p>
+</section>
+
+<section id="v1">
+<h2>影片一｜3.3(a) 隨機向量的函數轉換：多對多轉換</h2>
+<div class="meta"><span class="src v">影片</span><a href="https://www.youtube.com/watch?v=7SgOLhrDXKs">Sec 3.3(a)</a> · 47:57 · 投影片第 1–15 頁（共 36 頁）</div>
+
+<h3>1. 問題設定</h3>
+<ul>
+<li>已知 $\boldsymbol X\sim f_{\boldsymbol X}(\boldsymbol x)$，令 $\boldsymbol Y=g(\boldsymbol X)$，求 $\boldsymbol Y$ 的分配。統計量是樣本的函數，所以抽樣分配（sampling distribution）就是這類問題。</li>
+<li>定理 3.22 隨機向量的可測函數（measurable functions of a random vector）：$\boldsymbol X$ 為隨機向量、$g:\mathbb R^n\to\mathbb R^m$ 可測，則 $\boldsymbol Y=g(\boldsymbol X)$ 也是隨機向量。</li>
+<li>三種作法：多對多轉換（$m=n$）、多對一轉換（$m\lt n$）、獨立線性組合用動差母函數法（MGF method）。</li>
+<li>這裡的「一對一／多對多」指轉換前後隨機變數的個數，不是單射函數的意思。</li>
+</ul>
+
+<h3>2. 離散型：pmf 法（pmf method）</h3>
+<p>當 $(g_1,g_2)$ 在聯合值域上一對一，先解聯立方程得 $X_1=h_1(y_1,y_2)$、$X_2=h_2(y_1,y_2)$，代回原聯合 pmf：</p>
+$$p_{Y_1Y_2}(y_1,y_2)=P\big(g_1(X_1,X_2)=y_1,\ g_2(X_1,X_2)=y_2\big)=p_{X_1X_2}\big(h_1(y_1,y_2),h_2(y_1,y_2)\big)$$
+
+<h3>3. 連續型：Jacobian 法（Jacobian method）</h3>
+<ol>
+<li>寫出 $Y_1=g_1(X_1,X_2)$、$Y_2=g_2(X_1,X_2)$，反解 $X_1=h_1(Y_1,Y_2)$、$X_2=h_2(Y_1,Y_2)$。</li>
+<li>代入並乘上體積轉換因子（Jacobian）的絕對值：</li>
+</ol>
+$$f_{Y_1Y_2}(y_1,y_2)=f_{X_1X_2}\big(h_1(y_1,y_2),h_2(y_1,y_2)\big)\,|\mathbf J|,\qquad \mathbf J=\begin{vmatrix}\dfrac{\partial h_1}{\partial y_1}&\dfrac{\partial h_1}{\partial y_2}\\[2mm]\dfrac{\partial h_2}{\partial y_1}&\dfrac{\partial h_2}{\partial y_2}\end{vmatrix}$$
+<ul>
+<li>口訣：把原變數的 pdf 用新變數表示，再乘上「原變數對新變數偏微分行列式（determinant）」的絕對值。一維的 $J=dx/dy$ 是 1×1 的特例。</li>
+<li>適用條件：轉換前後維度相同、一對一、反函數有連續一階偏導數，且 $\mathbf J\neq0$。</li>
+<li>常見失分：新變數的範圍要逐項換算並畫圖，值域通常不是矩形。</li>
+</ul>
+
+<h3>4. 例題</h3>
+<div class="box"><span class="tt">例 3.49　三個 Bernoulli 的抽樣分配</span>$X_1,X_2,X_3\overset{\text{iid}}{\sim}\text{Ber}(0.5)$，列出 $2^3=8$ 種結果。</div>
+<ul>
+<li>樣本平均：$\bar X$ 取 $\tfrac13,\tfrac23$ 的機率各 $\tfrac38$，取 $0,1$ 各 $\tfrac18$；$E(\bar X)=\tfrac12$，$E(\bar X^2)=\tfrac13$，$\operatorname{Var}(\bar X)=\tfrac1{12}$。</li>
+<li>樣本中位數 $m_e\sim\text{Ber}(0.5)$、樣本眾數 $m_o\sim\text{Ber}(0.5)$，期望值 $\tfrac12$、變異數 $\tfrac14$。</li>
+<li>順序統計量（order statistics）：$X_{(1)}\sim\text{Ber}(\tfrac18)$、$X_{(2)}\sim\text{Ber}(\tfrac12)$、$X_{(3)}\sim\text{Ber}(\tfrac78)$。</li>
+</ul>
+<div class="box"><span class="tt">例 3.50　離散二對二</span>$p(x_1,x_2)=p^{x_1+x_2}(1-p)^{4-x_1-x_2}$，$x_1,x_2\in\{0,1,2\}$，$Y_1=X_1+X_2$、$Y_2=X_1-X_2$。</div>
+<p>反解 $X_1=\tfrac{y_1+y_2}{2}$、$X_2=\tfrac{y_1-y_2}{2}$，得 $p_{Y}(y_1,y_2)=p^{y_1}(1-p)^{4-y_1}$，只定義在 9 個點上：$(0,0),(1,\pm1),(2,-2),(2,0),(2,2),(3,\pm1),(4,0)$。重點是值域要逐點列出。</p>
+<div class="box"><span class="tt">例 3.51(1)　連續二對二</span>$f(x,y)=24xy$，$0\lt x,y$，$x+y\lt1$；$Z=X+Y$、$W=X$。</div>
+<p>$X=W$、$Y=Z-W$，$J=-1$，得 $f_{ZW}(z,w)=24w(z-w)$，$0\lt w\lt z\lt1$（三角形對應到三角形）。</p>
+<div class="box"><span class="tt">例 3.53　Box–Muller 轉換（Box–Muller transformation）</span>$U_1,U_2\overset{\text{iid}}{\sim}U(0,1)$，證明下列 $Z_1,Z_2$ 獨立且皆為 $N(0,1)$。
+$$Z_1=\sqrt{-2\ln U_1}\cos(2\pi U_2),\qquad Z_2=\sqrt{-2\ln U_1}\sin(2\pi U_2)$$</div>
+<ol>
+<li>反解：$U_1=e^{-(z_1^2+z_2^2)/2}$，$U_2=\tfrac1{2\pi}\tan^{-1}(z_2/z_1)$。</li>
+<li>$\mathbf J=-\tfrac1{2\pi}e^{-(z_1^2+z_2^2)/2}$，所以 $f(z_1,z_2)=\tfrac1{2\pi}e^{-(z_1^2+z_2^2)/2}$，$-\infty\lt z_1,z_2\lt\infty$。</li>
+<li>分別積分得兩個 $N(0,1)$ 邊際 pdf，且聯合 pdf 等於兩者相乘，故 $Z_1,Z_2\overset{\text{iid}}{\sim}N(0,1)$。</li>
+</ol>
+<p>意義：電腦只能直接產生 $U(0,1)$ 亂數，而標準常態的 cdf 沒有解析反函數，很難用機率積分轉換（probability integral transform, PIT）。Box–Muller 一次把兩個均勻亂數轉成兩個獨立常態亂數。</p>
+</section>
+
+<section id="v2">
+<h2>影片二｜3.3(b) 多對一轉換與動差母函數法</h2>
+<div class="meta"><span class="src v">影片</span><a href="https://www.youtube.com/watch?v=sW0a_JKWGsI">Sec 3.3(b)</a> · 35:03 · 投影片第 16–36 頁</div>
+
+<h3>1. 多對一轉換：輔助變數法（auxiliary variable method）</h3>
+<p>只要求 $Y_1=g_1(X_1,X_2)$ 的邊際分配時，補一個輔助變數 $Y_2$ 湊成二對二，用 Jacobian 法求聯合 pdf，再把 $y_2$ 積分掉：</p>
+$$f_{X_1X_2}(x_1,x_2)\ \xrightarrow{\ \text{Jacobian 法}\ }\ f_{Y_1Y_2}(y_1,y_2)\ \xrightarrow{\ \int dy_2\ }\ f_{Y_1}(y_1)$$
+<ul>
+<li>例 3.51(2)：沿用 $f_{ZW}=24w(z-w)$，對 $w$ 從 0 積到 $z$，得 $f_Z(z)=4z^3$，$0\lt z\lt1$。積分上下限要看聯合值域 $0\lt w\lt z$。</li>
+<li>例 3.54：$X_1,X_2\overset{\text{iid}}{\sim}\text{Exp}(1)$，$Y_1=X_1+X_2$、$Y_2=\tfrac{X_1}{X_1+X_2}$。反解 $X_1=Y_1Y_2$、$X_2=Y_1(1-Y_2)$，$J=-y_1$，得 $f(y_1,y_2)=y_1e^{-y_1}$，$y_1\gt0$，$0\lt y_2\lt1$。所以 $Y_1\sim\text{Gamma}(\alpha=2,\beta=1)$、$Y_2\sim U(0,1)$，且聯合 pdf 可拆開，兩者獨立。</li>
+</ul>
+
+<h3>2. 線性組合的動差母函數（mgf of a linear combination，定理 3.23）</h3>
+<p>$X_1,\dots,X_n$ 獨立，$W=\sum a_iX_i+b$，則</p>
+$$M_W(t)=e^{bt}\prod_{i=1}^n M_{X_i}(a_it)$$
+<ul>
+<li>證明：$E(e^{tW})$ 拆成乘積，靠的是獨立性。它是第二章定理 2.24（$M_{aX+b}(t)=e^{bt}M_X(at)$）的多變數版本。</li>
+<li>用法：算出 $M_W(t)$ 後對照已知分配的 mgf，由 mgf 唯一性定理（uniqueness theorem of mgf）判定分配。前提是各變數獨立、所求是線性組合。</li>
+<li>例 3.55：$M_X(t)=\tfrac14(e^t+e^{2t}+e^{3t}+e^{4t})$、$M_Y(t)=\tfrac13(e^t+e^{2t}+e^{3t})$，$W=X+Y$。乘開得 $M_W(t)=\tfrac1{12}(e^{2t}+2e^{3t}+3e^{4t}+3e^{5t}+2e^{6t}+e^{7t})$，直接讀出 $p_W(2)=p_W(7)=\tfrac1{12}$、$p_W(3)=p_W(6)=\tfrac2{12}$、$p_W(4)=p_W(5)=\tfrac3{12}$。</li>
+</ul>
+
+<h3>3. 結合 mgf 法與 Jacobian 法</h3>
+<div class="box"><span class="tt">例 3.57</span>$X,Y$ 獨立，$M_X(t)=(1-2t)^{-3}$、$M_Y(t)=(1-3t)^{-2}$，即 $X\sim\text{Gamma}(3,2)$、$Y\sim\text{Gamma}(2,3)$。</div>
+<ul>
+<li>(1) $U=3X+2Y$：$M_U(t)=M_X(3t)M_Y(2t)=(1-6t)^{-5}$，所以 $U\sim\text{Gamma}(\alpha=5,\beta=6)$。</li>
+<li>(2) $V=\dfrac{2Y}{3X+2Y}$ 不是線性組合，要寫出聯合 pdf 再用 Jacobian 法。</li>
+</ul>
+<div class="warn"><b>非官方解答</b>　例 3.57(2) 的解答頁影片沒有停留。以下是整理者依前面結果推出的答案，請對照講義：$3X\sim\text{Gamma}(3,6)$、$2Y\sim\text{Gamma}(2,6)$ 尺度相同，所以 $V\sim\text{Beta}(2,3)$，$E(V)=\tfrac25$，$\operatorname{Var}(V)=\tfrac1{25}$。</div>
+
+<h3>4. 常態樣本平均數與仿射變換（affine transformation）</h3>
+<p>例 3.58：隨機樣本來自 $M_X(t)=e^{\mu t+\sigma^2t^2/2}$，由定理 3.23，$M_{\bar X}(t)=\prod M_X(t/n)=e^{\mu t+(\sigma^2/n)t^2/2}$，所以</p>
+$$\bar X\sim N\!\left(\mu,\ \frac{\sigma^2}{n}\right)$$
+<p>一般結論：獨立常態（或聯合常態）隨機變數的非退化線性組合仍服從常態。板書提醒：統計量是樣本資料的函數組合，抽樣分配就是統計量本身的機率分配。</p>
+
+<h3>5. 獨立均勻樣本的函數轉換</h3>
+<p>例 3.59：$X_1,\dots,X_n\overset{\text{iid}}{\sim}U(0,1)$。(1) 求 $X_1+X_2$ 的 pdf；(2) 求 $Y=-2\ln\prod X_i$ 的 pdf、期望值、變異數；(3) 求 $X_{(n)}=\max$ 的 pdf、期望值、變異數。影片直接跳到第 (3) 題，老師在 (3) 打了三顆星。</p>
+$$F_{X_{(n)}}(x)=P(X_1\le x,\dots,X_n\le x)=[F_{X_1}(x)]^n=x^n,\quad 0\le x\lt 1$$
+<p>微分得 $f(x)=nx^{n-1}$，即 $X_{(n)}\sim\text{Beta}(a=n,b=1)$，$E(X_{(n)})=\dfrac{n}{n+1}$，$\operatorname{Var}(X_{(n)})=\dfrac{n}{(n+2)(n+1)^2}$。「排序」本身是多對多轉換，「取排序後最大者」是多對一轉換。</p>
+</section>
+
+<section id="v3">
+<h2>影片三｜3.4 順序統計量</h2>
+<div class="meta"><span class="src v">影片</span><a href="https://www.youtube.com/watch?v=IzKNxTPF9F8">Sec 3.4</a> · 1:13:14 · 投影片第 1–19 頁（共 25 頁），後半見「3.4 補充」</div>
+
+<h3>1. 定義</h3>
+<ul>
+<li>定義 3.21 順序統計量（order statistics）：把 $X_1,\dots,X_n$ 由小到大重排為 $X_{(1)}\le\dots\le X_{(n)}$，記 $Y_i=X_{(i)}$。常用極小值 $Y_1=\min$、極大值 $Y_n=\max$，以及任兩個 $(Y_i,Y_j)$ 的聯合分配。</li>
+<li>例 3.60：$f(x,y)=\tfrac{12}{7}x(x+y)$，$0\lt x,y\lt1$，$U=\min(X,Y)$、$V=\max(X,Y)$。把定義域切成 $X\gt Y$ 與 $X\lt Y$ 兩塊，各自一對一轉換（$|J|=1$），相加得 $f_{UV}(u,v)=\tfrac{12}{7}(u+v)^2$，$0\lt u\lt v\lt1$。</li>
+</ul>
+
+<h3>2. 隨機樣本的排序對稱性</h3>
+<ul>
+<li>連續型 iid 樣本：任兩個相等的機率為 0，$n!$ 種嚴格大小排列機率相等，所以排序機率變成排列組合問題，不必積分，也不必知道母體分配。</li>
+<li>例 3.62：$P(X_1\gt X_2\mid X_1\gt X_3)=\dfrac{1/3}{1/2}=\dfrac23$；$P(X_1\gt X_2\mid X_1\lt X_3)=\dfrac{1/6}{1/2}=\dfrac13$。</li>
+</ul>
+
+<h3>3. 順序統計量的抽樣分配 pdf（定理 3.24，pdf of order statistics）</h3>
+$$f_{Y_1}(y)=n\,f(y)[1-F(y)]^{n-1},\qquad f_{Y_n}(y)=n\,f(y)[F(y)]^{n-1}$$
+$$f_{Y_i}(y)=\frac{n!}{(i-1)!\,(n-i)!}\,f(y)\,[F(y)]^{i-1}[1-F(y)]^{n-i}$$
+$$f_{Y_iY_j}(y_i,y_j)=\frac{n!}{(i-1)!(j-i-1)!(n-j)!}f(y_i)f(y_j)[F(y_i)]^{i-1}[F(y_j)-F(y_i)]^{j-i-1}[1-F(y_j)]^{n-j},\quad y_i\lt y_j$$
+$$f_{Y_1\cdots Y_n}(y_1,\dots,y_n)=n!\,f(y_1)\cdots f(y_n),\qquad y_1\lt\cdots\lt y_n$$
+<ul>
+<li>證明 (1)(2) 由 cdf 微分：$F_{Y_1}(y)=1-[1-F(y)]^n$，$F_{Y_n}(y)=[F(y)]^n$。</li>
+<li>組合直觀（老師強調的記法）：把數線切成幾段，每段放幾個樣本、各段機率取冪次，乘上切點的密度，再乘上「$n!$ ÷ 各段內部排列數」。例如 $Y_i$：左邊 $i-1$ 個、右邊 $n-i$ 個。</li>
+<li>抽樣分配與母體分配的形式無關，只由 $f$ 與 $F$ 決定。</li>
+</ul>
+
+<h3>4. 標準均勻樣本與貝塔分配（Beta distribution）</h3>
+<ul>
+<li>$X_i\overset{\text{iid}}{\sim}U(0,1)$：$Y_1\sim\text{Beta}(1,n)$、$Y_n\sim\text{Beta}(n,1)$、$Y_i\sim\text{Beta}(i,n-i+1)$、$Y_j-Y_i\sim\text{Beta}(j-i,\,n-j+i+1)$。</li>
+<li>直觀：$n$ 個樣本平均把 $[0,1]$ 切成 $n+1$ 等份，$E(Y_i)=\dfrac{i}{n+1}$。</li>
+</ul>
+<div class="box"><span class="tt">例 3.63</span>$X_1,\dots,X_5\overset{\text{iid}}{\sim}U(0,1)$。</div>
+<ol>
+<li>聯合 pdf $=5!=120$，$0\lt y_1\lt\dots\lt y_5\lt1$。值域不是矩形，所以 $Y_1,\dots,Y_5$ 不獨立。</li>
+<li>$Y_1\sim\text{Beta}(1,5)$：$f=5(1-y)^4$；$Y_5\sim\text{Beta}(5,1)$：$f=5y^4$。</li>
+<li>全距 $R=Y_5-Y_1$：$f_{Y_1Y_5}=20(y_5-y_1)^3$。令 $W=Y_1$、$R=Y_5-Y_1$（$J=1$），對 $w$ 從 0 積到 $1-r$，得 $f_R(r)=20r^3(1-r)$，即 $R\sim\text{Beta}(4,2)$，$E(R)=\tfrac23$，$\operatorname{Var}(R)=\tfrac2{63}$。</li>
+</ol>
+<p>例 3.64（題目）：$X_1,X_2,X_3\overset{\text{iid}}{\sim}\text{Exp}(1)$，求 min 與 max 的分配。影片停在題目頁，解答見下一節。</p>
+</section>
+
+<section id="n34">
+<h2>3.4 補充：影片沒講到的部分</h2>
+<div class="meta"><span class="src n">講義</span>取自期末複習講義第 6–7 頁（3.4 節重點）。</div>
+<h3>1. 順序統計量的抽樣分配 cdf（定理 3.25，離散型母體也適用）</h3>
+<p>令 $N=\#\{j: X_j\le y\}\sim\text{Bin}(n,F(y))$，則 $Y_i\le y$ 等於「至少 $i$ 個樣本 $\le y$」：</p>
+$$F_{Y_i}(y)=P(N\ge i)=\sum_{k=i}^{n}\binom nk[F(y)]^k[1-F(y)]^{n-k}$$
+$$F_{Y_1}(y)=1-[1-F(y)]^n,\qquad F_{Y_n}(y)=[F(y)]^n$$
+<ul>
+<li>離散型母體：先求 $F_{Y_i}(y)$，再作差分求 pmf（例 3.65）。</li>
+<li>抽自 $\text{Exp}(\beta)$ 時極小值 $Y_1\sim\text{Exp}(\beta/n)$（例 3.64）。</li>
+</ul>
+<div class="warn"><b>非官方解答</b>　例 3.64 的完整解答只在複習講義看到結論。以下依定理 3.24 直接代入：$X_i\sim\text{Exp}(1)$，$\min\sim\text{Exp}(\beta=\tfrac13)$，pdf $3e^{-3y}$；$\max$ 的 cdf 為 $(1-e^{-y})^3$，pdf $3e^{-y}(1-e^{-y})^2$，$y\gt0$。</div>
+<h3>2. 複習講義例題</h3>
+<div class="box"><span class="tt">題目</span>$X_1,X_2,X_3\overset{\text{iid}}{\sim}U(0,1)$，求 $P(X_2\lt X_3\mid X_1\lt X_2)$。</div>
+<p>$3!=6$ 種排列各 $\tfrac16$。滿足 $X_1\lt X_2$ 的有三種（機率 $\tfrac12$），其中同時滿足 $X_2\lt X_3$ 的只有 $X_1\lt X_2\lt X_3$ 一種，故答案 $\dfrac{1/6}{1/2}=\dfrac13$。對照 $P(X_1\lt X_3\mid X_1\lt X_2)=\tfrac23$；換成任一連續型母體答案都一樣。</p>
+<div class="box"><span class="tt">題目（3.3 節）</span>$X,Y\overset{\text{iid}}{\sim}\text{Exp}(1)$，求 $U=X-Y$ 的 pdf。</div>
+<p>令 $V=Y$，$x=u+v$、$y=v$，$J=1$，$f_{UV}=e^{-u-2v}$，$v\gt\max(0,-u)$。對 $v$ 積分：</p>
+$$f_U(u)=\int_{\max(0,-u)}^{\infty}e^{-u-2v}\,dv=\frac12e^{-|u|},\qquad u\in\mathbb R$$
+<p>這是雙指數分配（Laplace 分配），對稱性來自 $X,Y$ 獨立同分配。積分下限要分 $u\ge0$ 與 $u\lt0$ 討論。</p>
+</section>
+<section id="v4">
+<h2>影片四｜5.1(a) 分配收斂與列維連續性定理</h2>
+<div class="meta"><span class="src v">影片</span><a href="https://www.youtube.com/watch?v=m5DNy2oO6IY">Sec 5.1(a)</a> · 1:15:46 · 投影片 25 頁（第 11、14、22–23 頁沒有讀到）</div>
+
+<h3>1. 為什麼要談收斂</h3>
+<p>母體分配未知時，統計量 $\hat\theta(X_1,\dots,X_n)$ 的抽樣分配很難求。大樣本（$n\to\infty$）下統計量常會收斂到常見分配或某個常數，例如 $\bar X\to\mu$、$S^2\to\sigma^2$、$\hat p\to p$，這是大樣本推論（large-sample inference）的基礎。</p>
+
+<h3>2. 分配收斂（convergence in distribution，定義 5.1）</h3>
+<div class="box"><span class="tt">定義 5.1</span>若在 $F_X$ 的所有連續點 $x\in C(F_X)$ 上
+$$\lim_{n\to\infty}F_{X_n}(x)=F_X(x),$$
+則稱 $X_n$ 分配收斂至 $X$，記 $X_n\xrightarrow{d}X$。$X$ 的分配叫極限分配（limiting distribution），也稱弱收斂（converge weakly）或依律收斂（converge in law）。</div>
+<ul>
+<li>只要求在 $F_X$ 的連續點成立，不連續點不必收斂。</li>
+<li>例 5.1：$X_n\equiv2+\tfrac1n$。$\lim F_{X_n}(2)=0\ne F_X(2)=1$，但 $x=2$ 不是連續點，所以仍有 $X_n\xrightarrow{d}X\equiv2$（退化分配，degenerate distribution）。</li>
+<li>例 5.2：$P(X_n=0)=\tfrac1n$、$P(X_n=1)=\tfrac12+\tfrac1n$、$P(X_n=2)=\tfrac12-\tfrac2n$。累加 cdf 取極限，$X$ 在 $1,2$ 各取機率 $\tfrac12$。</li>
+</ul>
+
+<h3>3. 用 cdf 直接求統計量的極限分配</h3>
+<p>做法固定：寫出 $F_{X_n}(x)$，整理成 $\big(1+\tfrac an\big)^n$ 的形式，再用</p>
+$$\lim_{n\to\infty}\Big(1+\frac an\Big)^n=e^{a},\qquad \lim_{n\to\infty}\Big(1+\frac an+o\big(\tfrac1n\big)\Big)^n=e^{a}.$$
+<div class="box"><span class="tt">例 5.3</span>$Y_n$ 為最大順序統計量，$Z_n=n[1-F(Y_n)]$。$P(Z_n\le z)=1-\big(1-\tfrac zn\big)^n\to1-e^{-z}$，所以 $Z_n\xrightarrow{d}\text{Exp}(1)$。</div>
+<div class="box"><span class="tt">例 5.4</span>$X_i\overset{\text{iid}}{\sim}U(0,\theta)$。(1) 最大值 $Y_n\xrightarrow{d}\theta$（退化）；(2) $Z_n=nY_1$：$P(Z_n\le z)=1-\big(1-\tfrac{z}{n\theta}\big)^n\to1-e^{-z/\theta}$，所以 $Z_n\xrightarrow{d}\text{Exp}(\beta=\theta)$。</div>
+<div class="box"><span class="tt">例 5.5　極值分配</span>$X_i\overset{\text{iid}}{\sim}\text{Exp}(1)$，$Y_n=X_{(n)}-\ln n$。$F_{X_{(n)}}(x)=(1-e^{-x})^n$，
+$$F_{Y_n}(y)=\Big(1-\frac{e^{-y}}{n}\Big)^n\longrightarrow e^{-e^{-y}},$$
+即標準 Gumbel 分配（extreme value distribution）。極限分配不一定是常見分配。</div>
+
+<h3>4. 列維連續性定理（Lévy's continuity theorem，定理 5.1）</h3>
+<div class="box"><span class="tt">定理 5.1</span>若存在 $h\gt0$ 使 $M_{X_n}(t)\to M_X(t)$ 對 $-h\lt t\lt h$ 成立，則 $X_n\xrightarrow{d}X$。$M_X(t)$ 稱為極限動差母函數（limiting mgf），再由 mgf 唯一性（uniqueness theorem）辨認分配。</div>
+<ul>
+<li>例 5.6 卜瓦松近似（Poisson approximation）：$Y_n\sim\text{Bin}(n,p)$，$np=\lambda$ 固定。
+$$M_{Y_n}(t)=\Big[1+\frac{\lambda(e^t-1)}{n}\Big]^n\to e^{\lambda(e^t-1)}\ \Rightarrow\ Y_n\xrightarrow{d}\text{Poi}(\lambda).$$</li>
+<li>例 5.7（不用中央極限定理證二項常態近似）：$Z_n=\dfrac{\sum X_i-np}{\sqrt{np(1-p)}}$，把指數項泰勒展開（Taylor expansion）到二次，$M_{Z_n}(t)=\big[1+\tfrac{t^2}{2n}+o(\tfrac1n)\big]^n\to e^{t^2/2}$，所以 $Z_n\xrightarrow{d}N(0,1)$。</li>
+<li>例 5.8：$X\sim\text{NB}(r,p)$，$r\to\infty$、$p\to1$ 且 $r(1-p)=\lambda$ 固定，則 $M_X(t)\to e^{\lambda(e^t-1)}$，$X\xrightarrow{d}\text{Poi}(\lambda)$。</li>
+</ul>
+
+<h3>5. 分配收斂到常數</h3>
+<ul>
+<li>例 5.9：$\bar X\xrightarrow{d}\mu$（只要期望值與變異數存在都成立）。</li>
+<li>例 5.10　$S^2$ 的一致性：常態母體下 $(n-1)S^2/\sigma^2\sim\chi^2(n-1)$，所以 $S^2\sim\text{Gamma}\big(\tfrac{n-1}{2},\tfrac{2\sigma^2}{n-1}\big)$。令 $m=n-1$：
+$$M_{S^2}(t)=\Big[1-\frac{2\sigma^2t}{m}\Big]^{-m/2}\longrightarrow e^{\sigma^2t},$$
+是常數 $\sigma^2$ 的 mgf，所以 $S^2\xrightarrow{d}\sigma^2$，再由定理 5.3 得 $S^2\xrightarrow{p}\sigma^2$（見影片五）。</li>
+</ul>
+</section>
+
+<section id="v5">
+<h2>影片五｜5.1(b) 機率收斂、r 次平均收斂與幾乎確定收斂</h2>
+<div class="meta"><span class="src v">影片</span><a href="https://www.youtube.com/watch?v=GPzja7fPUMA">Sec 5.1(b)</a> · 1:33:00 · 投影片 24 頁</div>
+
+<h3>1. 機率收斂（convergence in probability，定義 5.2）</h3>
+<div class="box"><span class="tt">定義 5.2</span>對任意 $\varepsilon\gt0$，
+$$\lim_{n\to\infty}P(|X_n-X|\lt\varepsilon)=1\quad\big(\text{等價於 }\lim P(|X_n-X|\ge\varepsilon)=0\big),$$
+記 $X_n\xrightarrow{p}X$ 或 $\operatorname{plim}X_n=X$。它談的是隨機變數的「值」靠近，分配收斂只談 cdf。</div>
+<ul>
+<li>定理 5.2：機率收斂 ⇒ 分配收斂（$\xrightarrow{p}\ \Rightarrow\ \xrightarrow{d}$）。</li>
+<li>例 5.11（反例）：$X_n$ 與 $X$ 都是 $\{1,2,3\}$ 上的離散均勻，邊際分配相同，所以 $X_n\xrightarrow{d}X$；但聯合分配讓 $|X_n-X|\ge1$ 恆成立，不機率收斂。要證「不收斂」，只要找到一個 $\varepsilon$ 使極限不等於 1。</li>
+</ul>
+<div class="box"><span class="tt">定理 5.3　收斂到常數時兩者等價</span>$$X_n\xrightarrow{p}c\iff X_n\xrightarrow{d}c$$
+證明兩個方向都從 $c\pm\varepsilon$ 的 cdf 下手：$P(|X_n-c|\lt\varepsilon)\ge F_{X_n}(c+\tfrac\varepsilon2)-F_{X_n}(c-\varepsilon)\to1-0$。</div>
+<ul>
+<li>例 5.12：$X_n\sim\text{Gamma}(n,\tfrac1n)$，$M_{X_n}(t)=(1-\tfrac tn)^{-n}\to e^{t}$，所以 $X_n\xrightarrow{d}1$，再由定理 5.3 得 $X_n\xrightarrow{p}1$。常用套路：mgf 收斂到常數的 mgf → 分配收斂 → 機率收斂。</li>
+<li>例 5.9 再看 $\bar X$ 的一致性（consistency）：方法一用 $\bar X\xrightarrow{d}\mu$ 加定理 5.3；方法二用柴比雪夫不等式（Chebyshev's inequality）
+$$P(|\bar X-\mu|\ge\varepsilon)\le\frac{\sigma^2}{n\varepsilon^2}\to0,$$
+這正是弱大數法則的證明架構。</li>
+<li>例 5.10：$S^2\xrightarrow{p}\sigma^2$。中央極限定理是分配收斂的性質，弱大數法則是機率收斂的性質。</li>
+</ul>
+
+<h3>2. r 次平均收斂（convergence in r-th mean，定義 5.3）</h3>
+<div class="box"><span class="tt">定義 5.3</span>$\displaystyle\lim_{n\to\infty}E|X_n-X|^r=0$，記 $X_n\xrightarrow{r}X$；$r=2$ 叫均方收斂（mean square convergence）。</div>
+<div class="box"><span class="tt">定理 5.4　r 次平均收斂 ⇒ 機率收斂</span>由馬可夫不等式（Markov's inequality）：
+$$P(|X_n-X|\ge\varepsilon)\le\frac{E|X_n-X|^r}{\varepsilon^r}\to0.$$</div>
+<div class="box"><span class="tt">定理 5.5　期望值與變異數判別法</span>若 $E(X_n)\to c$ 且 $\operatorname{Var}(X_n)\to0$，則
+$$E[(X_n-c)^2]=\operatorname{Var}(X_n)+[E(X_n)-c]^2\to0,$$
+所以 $X_n\xrightarrow{2}c$，進而 $X_n\xrightarrow{p}c$。這是證明估計量一致性最常用的方法：均方誤差（MSE）趨近 0 的均方一致性（mean square consistency）比簡單一致性更強。</div>
+<div class="box"><span class="tt">例 5.13　機率收斂但不平均收斂</span>$f_n(0)=1-\tfrac1n$、$f_n(n)=\tfrac1n$。$P(|X_n|\ge\varepsilon)=\tfrac1n\to0$，所以 $X_n\xrightarrow{p}0$；但 $E|X_n|=1\not\to0$，不是 1 次平均收斂（$E X_n=1$，$\operatorname{Var}X_n=n-1$）。若把機率改成 $\tfrac1{n^m}$，則 $r\lt m$ 時才 r 次平均收斂。</div>
+
+<h3>3. 幾乎確定收斂（almost sure convergence，定義 5.4）</h3>
+<div class="box"><span class="tt">定義 5.4</span>$$P\Big(\lim_{n\to\infty}|X_n-X|\lt\varepsilon\Big)=1\quad\Longleftrightarrow\quad\lim_{n\to\infty}P\big(|X_k-X|\lt\varepsilon\ \ \forall k\ge n\big)=1,$$
+記 $X_n\xrightarrow{a.s.}X$。不收斂的樣本點集合（null set）機率為 0。比它更強的是處處收斂（sure convergence，對每個 $\omega$ 都收斂）。</div>
+<ul>
+<li>定理 5.6：幾乎確定收斂 ⇒ 機率收斂。</li>
+<li>例 5.14（滑動區間）：$X\sim U(0,1)$，$X_n=X+I_{[(k-1)/m,\,k/m]}(X)$ 依序掃過 $[0,1]$。區間長度 $\tfrac1m\to0$，所以 $X_n\xrightarrow{p}X$；但每個 $\omega$ 都會被掃到無限多次，所以不幾乎確定收斂。</li>
+<li>例 5.13 續（各 $X_n$ 獨立）：
+  <ul>
+  <li>(4) 機率 $\tfrac1n$：$P(|X_k|\lt\varepsilon\ \forall k\ge n)=\prod_{k\ge n}(1-\tfrac1k)=0$，不 a.s.。</li>
+  <li>(5) 機率 $\tfrac1{n^2}$：$\prod_{k\ge n}(1-\tfrac1{k^2})\to1$，所以 a.s.；但 $E|X_n|^2=n^2\cdot\tfrac1{n^2}=1$，不是 2 次平均收斂。</li>
+  <li>(6) $f_n(1)=\tfrac1n$：$E|X_n|^2=\tfrac1n\to0$，2 次平均收斂；但 $\prod(1-\tfrac1k)=0$，不 a.s.。</li>
+  </ul>
+  結論：r 次平均收斂與幾乎確定收斂互不蘊含。</li>
+</ul>
+<div class="box"><span class="tt">四種收斂的關係（頁首圖）</span>$$\xrightarrow{a.s.}\ \Rightarrow\ \xrightarrow{p}\ \Rightarrow\ \xrightarrow{d},\qquad \xrightarrow{r}\ \Rightarrow\ \xrightarrow{p},\qquad \xrightarrow{d}c\ \Rightarrow\ \xrightarrow{p}c$$</div>
+</section>
+
+<section id="v6">
+<h2>影片六｜5.2(a) 弱大數法則與中央極限定理</h2>
+<div class="meta"><span class="src v">影片</span><a href="https://www.youtube.com/watch?v=YZXzUs_cOBo">Sec 5.2(a)</a> · 1:31:58 · 投影片 26 頁（例 5.24 解答頁沒有讀到）</div>
+
+<h3>1. 弱大數法則（Weak Law of Large Numbers, WLLN，定理 5.7）</h3>
+<div class="box"><span class="tt">定理 5.7</span>$X_1,\dots,X_n$ iid，$\mu$ 與 $\sigma^2\lt\infty$ 存在，則 $\bar X_n\xrightarrow{p}\mu$。
+證明：柴比雪夫不等式 $P(|\bar X-\mu|\lt\varepsilon)\ge1-\dfrac{\sigma^2}{n\varepsilon^2}\to1$。</div>
+<ul>
+<li>推廣：$Y_i=X_i^k$ 也 iid，所以 $\dfrac1n\sum X_i^k\xrightarrow{p}E(X^k)$（樣本動差收斂到母體動差）。</li>
+<li>例 5.15：$X_i\sim\text{Gamma}(\mu,1)$，$\dfrac1n\sum X_i^2\xrightarrow{p}E(X^2)=\operatorname{Var}(X)+[E(X)]^2=\mu+\mu^2$。</li>
+</ul>
+
+<h3>2. 中央極限定理（Central Limit Theorem, CLT，定理 5.8）</h3>
+<div class="box"><span class="tt">定理 5.8　四種等價寫法</span>$X_i$ iid，平均數 $\mu$、變異數 $\sigma^2\lt\infty$：
+$$\frac{\bar X-\mu}{\sigma/\sqrt n}\xrightarrow{d}N(0,1),\qquad \sqrt n(\bar X-\mu)\xrightarrow{d}N(0,\sigma^2),$$
+$$\frac{\sum X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1),\qquad \frac{\sum X_i-n\mu}{\sqrt n}\xrightarrow{d}N(0,\sigma^2).$$
+乘上常數 $c$，極限變異數變成 $c^2$ 倍。</div>
+<ul>
+<li>例 5.17 用 mgf 證 CLT：標準化 $Z_i=(X_i-\mu)/\sigma$，$M_Z(t/\sqrt n)=1+\tfrac{t^2}{2n}+o(\tfrac1n)$，
+$$M_{W_n}(t)=\big[M_Z(t/\sqrt n)\big]^n\to e^{t^2/2},$$
+由列維連續性定理得 $W_n\xrightarrow{d}N(0,1)$。CLT 本身不要求 mgf 存在，但一定要有有限的平均數與變異數。</li>
+<li>例 5.18 柯西反例（Cauchy distribution）：特徵函數（characteristic function）$\varphi(t)=e^{-|t|}$ 永遠存在（$|e^{itX}|=1$），$\varphi_{\bar X}(t)=(e^{-|t|/n})^n=e^{-|t|}$，所以 $\bar X\sim\text{Cauchy}(0,1)$ 對所有 $n$ 成立，CLT 失效（沒有平均數與變異數）。</li>
+<li>WLLN 與 CLT 的差別：$\bar X-\mu$ 的變異數 $\sigma^2/n\to0$，所以本身退化到 0；除以同速縮小的 $\sigma/\sqrt n$ 才得到非退化的極限。常態母體時 $\bar X\sim N(\mu,\sigma^2/n)$ 對所有 $n$ 精確成立，$T=\dfrac{\bar X-\mu}{S/\sqrt n}\sim t(n-1)$（板書）。</li>
+</ul>
+<div class="box"><span class="tt">例 5.19、5.20</span>$X_i\sim U(0,1)$：$\bar X\xrightarrow{p}\tfrac12$；$\dfrac{2\sum X_i-n}{\sqrt n}=2\sqrt n(\bar X-\tfrac12)\xrightarrow{d}N(0,4\cdot\tfrac1{12})=N(0,\tfrac13)$。<br>
+$X_i\sim\chi^2(1)$（$\mu=1,\sigma^2=2$），$Y=\sum X_i$：$\dfrac{Y}{\sqrt n}-\sqrt n=\dfrac{Y-n}{\sqrt n}\xrightarrow{d}N(0,2)$。</div>
+
+<h3>3. 常態近似（normal approximation）</h3>
+<ul>
+<li>漸近分配（asymptotic distribution）記號 $\xrightarrow{a}$：$\bar X\overset{a}{\sim}N(\mu,\sigma^2/n)$，$\sum X_i\overset{a}{\sim}N(n\mu,n\sigma^2)$。這只是有限 $n$ 的近似，不能把 $n$ 寫進極限。
+$$P(a\lt\bar X\lt b)\approx P\Big(\frac{a-\mu}{\sigma/\sqrt n}\lt Z\lt\frac{b-\mu}{\sigma/\sqrt n}\Big)$$</li>
+<li>例 5.21：48 個 iid $U(0,1)$，$n\mu=24$、$n\sigma^2=4$，$P(\sum X_i\ge26)\approx P(Z\ge1)=0.1587$。</li>
+<li>可加性分配的近似：$\text{Bin}(n,p)\approx N(np,np(1-p))$（$np\ge5$、$n(1-p)\ge5$）；$\text{Poi}(\lambda)\approx N(\lambda,\lambda)$（$\lambda\ge9$）；$\text{NB}(r,p)\approx N\big(\tfrac rp,\tfrac{r(1-p)}{p^2}\big)$；$\chi^2(\nu)\approx N(\nu,2\nu)$；$\text{Gamma}(\alpha,\beta)\approx N(\alpha\beta,\alpha\beta^2)$（$\alpha$ 大）。經驗法則 $n\ge30$。</li>
+<li>二項：$n$ 大 $p$ 小用卜瓦松近似；$np\ge10$ 再近似成 $N(np,np)$；$p$ 介於 0.2–0.8 用 $N(np,np(1-p))$。</li>
+<li>例 5.22：$\displaystyle\lim_{n\to\infty}\int_0^n\frac{e^{-t}t^{n-1}}{(n-1)!}dt=\lim P(T\le n)$，$T\sim\text{Gamma}(n,1)$ 是 $n$ 個 Exp(1) 之和，由 CLT 得 $\Phi(0)=\tfrac12$。</li>
+<li>例 5.23：50 局每局 5 元的公平賭局，輸超過 75 元的機率。$X\sim\text{Bin}(50,\tfrac12)$ 為贏的局數，$X-(50-X)\lt-15\iff X\lt17.5$，$P\approx P\big(Z\lt\tfrac{17.5-25}{\sqrt{12.5}}\big)=P(Z\lt-2.12)=0.017$。</li>
+<li>例 5.24：$X_n\sim\text{Gamma}(n,\lambda)$，平均數 $n/\lambda$。求 $\dfrac{\lambda X_n-n}{\sqrt n}$ 的極限分配。</li>
+</ul>
+<div class="warn"><b>非官方解答</b>　例 5.24 的解答頁沒有錄到。以下是整理者依 CLT 推的：$X_n$ 可看成 $n$ 個平均數 $1/\lambda$、變異數 $1/\lambda^2$ 的指數分配之和，所以 $\dfrac{X_n-n/\lambda}{\sqrt n/\lambda}=\dfrac{\lambda X_n-n}{\sqrt n}\xrightarrow{d}N(0,1)$。請對照講義。</div>
+
+<h3>4. 連續性修正（continuity correction，定理 5.9）</h3>
+<div class="box"><span class="tt">定理 5.9</span>整數值的 $X$、整數 $a\lt b$：
+$$P(a\le X\le b)\approx P(a-0.5\lt X\lt b+0.5),\qquad P(a\lt X\lt b)\approx P(a+0.5\lt X\lt b-0.5),$$
+$$P(X=a)\approx P(a-0.5\lt X\lt a+0.5).$$
+口訣：包含端點就往外擴 0.5，不包含就往內縮 0.5。</div>
+<div class="box"><span class="tt">例 5.26</span>$n=300$、$p=0.4$，求 $P(0.35\le\hat p\le0.45)$。不修正：$\approx P(|Z|\le1.768)=0.922$。修正：$S=n\hat p\in[105,135]$，$P(104.5\lt S\lt135.5)\approx P(|Z|\lt1.827)=0.932$。</div>
+</section>
+
+<section id="v7">
+<h2>影片七｜5.2(b) 連續映射定理、史拉斯基定理與 Delta 法</h2>
+<div class="meta"><span class="src v">影片</span><a href="https://www.youtube.com/watch?v=6yeuImkck3M">Sec 5.2(b)</a> · 1:03:54 · 投影片 18 頁</div>
+
+<p>老師在板書列出期末的五個工具：① 弱大數法則（WLLN）② 中央極限定理（CLT）③ 連續映射定理（CMT）④ 史拉斯基定理（Slutsky）⑤ Delta 法（Delta method）。大部分組合題就是這五個輪流用。</p>
+
+<h3>1. 連續映射定理（continuous mapping theorem, CMT，定理 5.10）</h3>
+<div class="box"><span class="tt">定理 5.10</span>若 $X_n\xrightarrow{p}c$、$Y_n\xrightarrow{p}d$，則
+$$aX_n+bY_n\xrightarrow{p}ac+bd,\qquad X_nY_n\xrightarrow{p}cd,\qquad g(X_n)\xrightarrow{p}g(c)\ \ (g\text{ 在 }c\text{ 連續}).$$
+推論：$X_n-Y_n\xrightarrow{p}c-d$，$\tfrac1{Y_n}\xrightarrow{p}\tfrac1d$、$\tfrac{X_n}{Y_n}\xrightarrow{p}\tfrac cd$（$d\ne0$）。(1) 用三角不等式證，(3) 用 $g$ 的連續性證。</div>
+<ul>
+<li>例 5.27　任意母體的 $S^2$ 一致性：
+$$S^2=\frac{n}{n-1}\Big(\frac1n\sum X_i^2-\bar X^2\Big)\xrightarrow{p}1\cdot\big(\sigma^2+\mu^2-\mu^2\big)=\sigma^2,$$
+用 WLLN 得各動差的機率極限，再用 CMT 組合；$S=\sqrt{S^2}\xrightarrow{p}\sigma$。</li>
+<li>例 5.28：$f$ 對稱且各階動差存在。(1) $E(X_i^3)=0$，所以 $T_n=n^{-1/2}\sum X_i^3\xrightarrow{d}N(0,E(X^6))$（對 $h(X_i)=X_i^3$ 用 CLT）；(2) $S_n=\tfrac1n\big(\sum X_i^2+\sum X_i^3\big)-\tfrac1{n^2}\big(\sum X_i\big)^2\xrightarrow{p}E(X^2)$。</li>
+<li>例 5.29：$X_i\sim\text{Ber}(p)$，$U_n=\bar X\xrightarrow{p}p$；$g(x)=1/\sqrt x$ 在 $p\gt0$ 連續，由 CMT $\tfrac1{\sqrt{U_n}}\xrightarrow{p}\tfrac1{\sqrt p}$，再由定理 5.3 分配收斂到常數 $\tfrac1{\sqrt p}$。（老師旁註：要非退化的極限得用 Delta 法。）</li>
+</ul>
+
+<h3>2. 史拉斯基定理（Slutsky's theorem，定理 5.11）</h3>
+<div class="box"><span class="tt">定理 5.11</span>若 $X_n\xrightarrow{p}c$（常數）且 $Y_n\xrightarrow{d}W$，則
+$$X_n+Y_n\xrightarrow{d}c+W,\qquad X_nY_n\xrightarrow{d}cW,\qquad \frac{Y_n}{X_n}\xrightarrow{d}\frac Wc\ \ (c\ne0).$$
+不需要 $X_n,Y_n$ 獨立，但一邊必須機率收斂到常數。</div>
+<div class="box"><span class="tt">例 5.30</span>$X_i\overset{\text{iid}}{\sim}U(0,1)$，$Y_i$ iid，$E(Y_1)=0$、$\operatorname{Var}(Y_1)=1$。
+$$Z_n=\frac{\sum X_i}{\sum X_i^2},\qquad W_n=\frac{\sqrt n\sum Y_i}{\sum X_i^2}.$$
+(1) $E(X_i)=\tfrac12$，$E(X_i^2)=\tfrac14+\tfrac1{12}=\tfrac13$，分子分母同除以 $n$，由 WLLN 與 CMT：$Z_n\xrightarrow{p}\dfrac{1/2}{1/3}=\dfrac32$，即 $c=\tfrac32$。<br>
+(2) $\sqrt n\,\bar Y\xrightarrow{d}Z\sim N(0,1)$，$\tfrac1n\sum X_i^2\xrightarrow{p}\tfrac13$，由 Slutsky：
+$$W_n=\frac{\sqrt n\,\bar Y}{\frac1n\sum X_i^2}\xrightarrow{d}\frac{Z}{1/3}=3Z\sim N(0,9).$$</div>
+<div class="box"><span class="tt">例 5.31</span>$X_i\overset{\text{iid}}{\sim}N(0,1)$，$U_n=\dfrac{\sqrt n\sum X_i}{\sum X_i^2}=\dfrac{\sqrt n\,\bar X}{\frac1n\sum X_i^2}\xrightarrow{d}\dfrac Z1=Z\sim N(0,1)$。分子分母由同一組樣本構成而不獨立，Slutsky 不要求獨立，可直接套用。</div>
+<div class="box"><span class="tt">例 5.32　t 型統計量的極限分配</span>任意母體（平均數 $\mu$、有限變異數 $\sigma^2$）：
+$$T=\frac{\bar X-\mu}{S_n/\sqrt n}=\sqrt{\frac{\sigma^2}{S_n^2}}\times\frac{\bar X-\mu}{\sigma/\sqrt n}\xrightarrow{d}1\times Z\sim N(0,1).$$
+CLT 給後一項，$S_n^2\xrightarrow{p}\sigma^2$ 加 CMT 給前一項，再用 Slutsky。意義：即使母體不是常態，大樣本下 $T$ 也近似標準常態（$t$ 分配自由度趨近無窮時收斂到 $N(0,1)$）。</div>
+
+<h3>3. Delta 法（Delta method，定理 5.12）</h3>
+<div class="box"><span class="tt">定理 5.12</span>若 $\sqrt n(X_n-\theta)\xrightarrow{d}W\sim N(0,\sigma^2)$，$g$ 在 $\theta$ 可微且 $g'(\theta)\ne0$，則
+$$\sqrt n\,[g(X_n)-g(\theta)]\xrightarrow{d}g'(\theta)W\sim N\big(0,\,[g'(\theta)]^2\sigma^2\big).$$
+直觀：一階泰勒展開 $g(X_n)-g(\theta)\approx g'(\theta)(X_n-\theta)$，兩邊乘 $\sqrt n$，斜率 $g'(\theta)$ 把漸近變異數放大為 $[g'(\theta)]^2\sigma^2$。證明見 Casella &amp; Berger (2002) pp. 240–243。<br>
+作答時寫清楚四件事：$\theta$、$\sigma^2$、$g$、$g'(\theta)\ne0$。</div>
+<div class="box"><span class="tt">例 5.33</span>求 $\sqrt n(\bar X_n^2-\mu^2)$ 的極限分配。CLT：$\sqrt n(\bar X-\mu)\xrightarrow{d}N(0,\sigma^2)$；$g(x)=x^2$，$g'(\mu)=2\mu$。當 $\mu\ne0$：
+$$\sqrt n(\bar X_n^2-\mu^2)\xrightarrow{d}N(0,4\mu^2\sigma^2).$$</div>
+<div class="box"><span class="tt">例 5.34</span>$X_i\overset{\text{iid}}{\sim}U(0,1)$，$Y_n=\big(\prod X_i\big)^{-1/n}$，證明 $\sqrt n(Y_n-e)\xrightarrow{d}N(0,e^2)$。
+<ol>
+<li>連乘取對數變成樣本平均：令 $W_i=-\ln X_i$，$F_W(w)=P(X_i\ge e^{-w})=1-e^{-w}$，所以 $W_i\overset{\text{iid}}{\sim}\text{Exp}(1)$，$E=\operatorname{Var}=1$。</li>
+<li>$\bar W=-\tfrac1n\sum\ln X_i=\ln Y_n$，所以 $Y_n=e^{\bar W}$；CLT：$\sqrt n(\bar W-1)\xrightarrow{d}N(0,1)$。</li>
+<li>$g(x)=e^x$，$g(1)=e$，$g'(1)=e\ne0$，由 Delta 法：$\sqrt n(Y_n-e)\xrightarrow{d}N(0,e^2)$。</li>
+</ol></div>
+<div class="box"><span class="tt">例 5.35</span>$f(x)=(1-p)^{x-1}p$，$x=1,2,\dots$（幾何分配），求 $\dfrac{\bar X_n-1}{\bar X_n^2}$ 的漸近分配。
+<ol>
+<li>$E(X_i)=\tfrac1p$、$\operatorname{Var}(X_i)=\tfrac{1-p}{p^2}$，CLT：$\sqrt n(\bar X-\tfrac1p)\xrightarrow{d}N\big(0,\tfrac{1-p}{p^2}\big)$。</li>
+<li>$g(x)=\dfrac{x-1}{x^2}=\dfrac1x-\dfrac1{x^2}$，$g'(x)=-\dfrac1{x^2}+\dfrac2{x^3}$。代入 $\theta=\tfrac1p$：$g(\tfrac1p)=p(1-p)$，$g'(\tfrac1p)=-p^2+2p^3=p^2(2p-1)$。</li>
+<li>當 $p\ne\tfrac12$：$\sqrt n\Big[\dfrac{\bar X_n-1}{\bar X_n^2}-p(1-p)\Big]\xrightarrow{d}N\big(0,\,p^2(1-2p)^2(1-p)\big)$。</li>
+<li>反標準化寫成漸近分配：$\dfrac{\bar X_n-1}{\bar X_n^2}\overset{a}{\sim}N\Big(p(1-p),\ \dfrac{p^2(1-2p)^2(1-p)}{n}\Big)$。</li>
+</ol></div>
+<div class="box"><span class="tt">例 5.36　變異數穩定化（variance-stabilizing）</span>$Y\sim\chi^2(n)$，求 $\sqrt Y-\sqrt n$ 的極限分配。由卡方可加性 $Y=\sum X_i$，$X_i\overset{\text{iid}}{\sim}\chi^2(1)$（$\mu=1,\sigma^2=2$）；CLT：$\sqrt n(\bar X-1)\xrightarrow{d}N(0,2)$；$g(x)=\sqrt x$，$g'(1)=\tfrac12$：
+$$\sqrt Y-\sqrt n=\sqrt n\big(\sqrt{\bar X}-\sqrt1\big)\xrightarrow{d}\tfrac12W\sim N\big(0,\tfrac14\times2\big)=N\big(0,\tfrac12\big).$$</div>
+</section>
+
+<section id="nr">
+<h2>第五章補充：複習講義的綜合題</h2>
+<div class="meta"><span class="src n">講義</span>期末複習講義第 9、12 頁。</div>
+<div class="box"><span class="tt">題目（5.1 節）</span>$X_i$ iid，平均數 $\mu$、變異數 $\sigma^2$，證明 $T_n=\dfrac{2}{n^2}\sum_{i=1}^n iX_i\xrightarrow{p}\mu$。</div>
+<p>權重不相等，弱大數法則不能直接套，改用定理 5.5：</p>
+$$E(T_n)=\frac{2}{n^2}\cdot\frac{n(n+1)}{2}\mu=\frac{n+1}{n}\mu\to\mu,\qquad \operatorname{Var}(T_n)=\frac{4\sigma^2}{n^4}\cdot\frac{n(n+1)(2n+1)}{6}=\frac{2(n+1)(2n+1)\sigma^2}{3n^3}\to0.$$
+<p>所以 $T_n\xrightarrow{2}\mu$，進而 $T_n\xrightarrow{p}\mu$。</p>
+<div class="box"><span class="tt">題目（5.2 節）</span>$X_i\overset{\text{iid}}{\sim}U(0,\theta)$，$T_n=2\bar X$。求 $\sqrt n(T_n^2-\theta^2)$ 的極限分配，並造一個極限為 $N(0,1)$ 的樞紐量（pivot）。</div>
+<ol>
+<li>CLT：$E(2X_i)=\theta$，$\operatorname{Var}(2X_i)=4\cdot\tfrac{\theta^2}{12}=\tfrac{\theta^2}{3}$，所以 $\sqrt n(T_n-\theta)\xrightarrow{d}N(0,\tfrac{\theta^2}3)$。</li>
+<li>Delta 法：$g(x)=x^2$，$g'(\theta)=2\theta\ne0$，$\sqrt n(T_n^2-\theta^2)\xrightarrow{d}N\big(0,\tfrac{4\theta^4}{3}\big)$。</li>
+<li>WLLN：$T_n\xrightarrow{p}\theta$；CMT：$T_n^2\xrightarrow{p}\theta^2\ne0$。</li>
+<li>Slutsky（相除）：$\dfrac{\sqrt n(T_n^2-\theta^2)}{T_n^2}\xrightarrow{d}N\big(0,\tfrac43\big)$，所以樞紐量 $\dfrac{\sqrt{3n}\,(T_n^2-\theta^2)}{2T_n^2}\xrightarrow{d}N(0,1)$。</li>
+</ol>
+</section>
+
+<section id="sum" class="sum">
+<h2>一頁總整理：最可能考的重點</h2>
+<div class="meta">影片與講義合併整理。考試 15 題、每題 10 分，以下是每類題目的標準作法。</div>
+
+<h3>第三章：轉換與順序統計量</h3>
+<div class="grid">
+<div class="card"><h4>共變異數與迴歸（3.2）</h4>$\operatorname{Cov}=E(XY)-\mu_X\mu_Y$，雙線性展開；$E(Y\mid X=x)$ 線性時 $=\mu_Y+\dfrac{\sigma_{XY}}{\sigma_X^2}(x-\mu_X)$，兩斜率乘積 $=\rho^2$。動差用 $E(Y)=E[E(Y\mid X)]$、$E(XY)=E[XE(Y\mid X)]$。</div>
+<div class="card"><h4>Jacobian 法（3.3）</h4>反解 → $f_X(h(y))\,|J|$，$J=\partial(x)/\partial(y)$ 取絕對值。一定要換算並畫出新值域。只要一個變數就補輔助變數再積分，積分上下限常要分段。</div>
+<div class="card"><h4>mgf 法（3.3）</h4>獨立線性組合 $M_W(t)=e^{bt}\prod M_{X_i}(a_it)$，對照已知 mgf 用唯一性判定。常態的線性組合仍是常態：$\bar X\sim N(\mu,\sigma^2/n)$。</div>
+<div class="card"><h4>順序統計量（3.4）</h4>$f_{Y_i}=\dfrac{n!}{(i-1)!(n-i)!}fF^{i-1}(1-F)^{n-i}$；min：$nf(1-F)^{n-1}$；max：$nfF^{n-1}$。cdf：$F_{Y_1}=1-(1-F)^n$、$F_{Y_n}=F^n$。離散母體先求 cdf 再差分。$U(0,1)$：$Y_i\sim\text{Beta}(i,n-i+1)$。排序機率題用「$n!$ 種排列等可能」。</div>
+</div>
+
+<h3>第五章：收斂與大樣本</h3>
+<div class="grid">
+<div class="card"><h4>四種收斂</h4>a.s. ⇒ p ⇒ d；r 次平均 ⇒ p（馬可夫）；收斂到常數時 d ⇔ p（定理 5.3）。反例要會：例 5.11（d 不推 p）、例 5.13（p 不推 r 次平均）、例 5.14（p 不推 a.s.）。</div>
+<div class="card"><h4>證一致性（$\xrightarrow{p}$ 常數）</h4>三招：① $E\to c$ 且 $\operatorname{Var}\to0$（定理 5.5）；② mgf 收斂到 $e^{ct}$ 再用定理 5.3；③ WLLN + CMT 組合（如 $S^2\xrightarrow{p}\sigma^2$）。權重不等時不能直接用 WLLN。</div>
+<div class="card"><h4>求極限分配</h4>cdf 法化成 $(1\pm\tfrac an)^n\to e^{\pm a}$（極值、順序統計量題）；mgf 法用列維連續性定理（卜瓦松近似、二項常態近似）。</div>
+<div class="card"><h4>CLT 與常態近似</h4>先算單一 $X_i$（或 $h(X_i)$）的 $\mu,\sigma^2$；$\sum X_i\overset a\sim N(n\mu,n\sigma^2)$。整數值要做連續性修正：含端點外擴 0.5，不含內縮 0.5。CLT 需要有限變異數（柯西反例）。</div>
+<div class="card"><h4>Slutsky</h4>一邊 $\xrightarrow{p}$ 常數、另一邊 $\xrightarrow{d}$，可加、可乘、可除（常數 $\ne0$），不需獨立。典型：分子用 CLT、分母用 WLLN，例 5.30–5.32。</div>
+<div class="card"><h4>Delta 法</h4>$\sqrt n(X_n-\theta)\xrightarrow{d}N(0,\sigma^2)$ ⇒ $\sqrt n[g(X_n)-g(\theta)]\xrightarrow{d}N(0,[g'(\theta)]^2\sigma^2)$。寫清 $\theta,\sigma^2,g,g'(\theta)\ne0$。連乘先取對數（例 5.34），卡方拆成 $\chi^2(1)$ 之和（例 5.36）。</div>
+</div>
+
+<h3>常用數值</h3>
+<table>
+<tr><th>分配</th><th>平均數</th><th>變異數</th></tr>
+<tr><td>$U(0,1)$</td><td>$\tfrac12$</td><td>$\tfrac1{12}$（$E X^2=\tfrac13$）</td></tr>
+<tr><td>$\text{Exp}(\beta)$</td><td>$\beta$</td><td>$\beta^2$</td></tr>
+<tr><td>$\text{Gamma}(\alpha,\beta)$</td><td>$\alpha\beta$</td><td>$\alpha\beta^2$</td></tr>
+<tr><td>$\chi^2(\nu)$</td><td>$\nu$</td><td>$2\nu$</td></tr>
+<tr><td>$\text{Beta}(a,b)$</td><td>$\tfrac{a}{a+b}$</td><td>$\tfrac{ab}{(a+b)^2(a+b+1)}$</td></tr>
+<tr><td>$\text{Geo}(p)$（$x\ge1$）</td><td>$\tfrac1p$</td><td>$\tfrac{1-p}{p^2}$</td></tr>
+</table>
+</section>
+</main>
+<footer><div class="wrap">
+<p>來源：林蔚安老師「Probability / Statistical Inference 1 – Fall 2026」YouTube 播放清單七支影片（無字幕，逐頁讀影片中的投影片），以及 ee-class 上的 2026fall_PROB_final_review 期末複習講義。標「講義」的段落不在影片裡。老師口頭補充、沒寫在投影片上的內容沒有收錄；標示「非官方解答」的段落是整理者自行推導，請對照講義。</p>
+</div></footer>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  function go(){ if(window.renderMathInElement){ renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false}); } else { setTimeout(go,50); } }
+  go();
+});
+</script>
+<script src="/track.js?v=1" data-page="機率論期末重點整理" data-visit="review-prob-final" defer></script>
+</body>
+</html>

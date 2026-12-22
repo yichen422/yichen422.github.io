@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>數學建模變分法總複習</title>
+<meta name="description" content="數學建模（Mathematical Modeling）變分法的總整理：看題目選公式、四步推導、常用通解、常見錯誤與中英名詞對照，另附 13 題額外練習題，每題有提示和詳解。">
+<meta name="claude:search" content="數學建模（Mathematical Modeling）變分法的總整理：看題目選公式、四步推導、常用通解、常見錯誤與中英名詞對照，另附 13 題額外練習題，每題有提示和詳解。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1f1f1e;--mute:#5f6368;--line:#e3e3e0;--pen:#2346d8;--soft:#f6f7f9}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.75 "Source Serif 4",Georgia,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+h1,h2,h3,h4{line-height:1.35;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,38px);margin:14px 0 8px}
+h2{font-size:25px;margin:36px 0 8px}
+h3{font-size:20px}
+h4{font-size:18px;margin:28px 0 6px}
+p{margin:.75em 0}
+ul,ol{margin:.75em 0;padding-left:1.5em}li{margin:.35em 0}
+a{color:var(--pen)}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+header{padding-top:22px!important}
+header p,.note{color:var(--mute);margin:0}
+.back{color:var(--mute);font-size:15px;text-decoration:none}
+.fig{display:block;width:100%;height:auto;margin-top:12px}
+.tabs{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);margin-top:14px}
+.tabs .wrap{display:flex;gap:4px 20px;align-items:center}
+.tabs a,.tabs button{display:inline-flex;align-items:center;min-height:48px;padding:0;border:0;background:none;color:var(--mute);font:inherit;font-size:16px;text-decoration:none;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+.tabs a.on{color:var(--ink);font-weight:700;border-color:var(--ink)}
+.tabs button{margin-left:auto;color:var(--pen)}
+[hidden]{display:none!important}
+main{padding-bottom:90px!important}
+.q{padding:28px 0 20px;border-bottom:1px solid var(--line)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+details[open]>summary::before{transform:rotate(45deg)}
+.sol>summary,.hint>summary{color:var(--pen);width:max-content}
+.sup{background:var(--soft);border-radius:10px;padding:4px 18px;margin:12px 0}
+.sup[open]{padding-bottom:10px}
+blockquote{margin:1em 0;padding:12px 18px;background:#eef2ff;border-radius:10px}
+blockquote p{margin:0}
+.scroll{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;font-size:16px;min-width:60%}
+th,td{text-align:left;padding:9px 18px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:700;white-space:nowrap}
+.nb{white-space:nowrap}
+.sum td:first-child{min-width:8em}
+.katex{font-size:1.1em}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 0;margin:.8em 0}
+@media(max-width:600px){.fig text{font-size:25px}body{font-size:16.5px}.tabs .wrap{gap:4px 15px}.tabs a,.tabs button{font-size:15px}.sup{padding-inline:14px}table{font-size:15px}td,th{padding-right:12px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<a class="back" href="../../#review">← 回到奕辰的角落・複習網頁</a>
+<h1>變分法總複習</h1>
+<p>整理 HW7–8 的觀念和公式，另外附 13 題練習題。</p>
+</header>
+<nav class="tabs" aria-label="頁面切換"><div class="wrap">
+<a href="#summary">總整理</a><a href="#practice">練習題</a><a href="../modeling-hw7-8/">HW7–8 詳解</a><button id="all" type="button">全部展開</button>
+</div></nav>
+<main class="wrap">
+<section id="summary" class="sum">
+<h2>先看題目長什麼樣，再選公式</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>題目的樣子</th>
+<th>用什麼</th>
+<th>作業</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="nb">\(L(x,y,y')\)，</span>兩端固定</td>
+<td>\(L_y-\frac d{dx}L_{y'}=0\)</td>
+<td>HW7-1、HW8-1、3</td>
+</tr>
+<tr>
+<td>\(L\) 沒有 \(y\)</td>
+<td>\(L_{y'}=C\)</td>
+<td>HW7-6</td>
+</tr>
+<tr>
+<td>\(L\) 沒有 \(x\)</td>
+<td>\(L-y'L_{y'}=C\)（Beltrami 恆等式，Beltrami identity）</td>
+<td>HW8-4</td>
+</tr>
+<tr>
+<td>\(L\) 有 \(y''\)</td>
+<td>\(L_y-\frac d{dx}L_{y'}+\frac{d^2}{dx^2}L_{y''}=0\)</td>
+<td>HW8-5、6</td>
+</tr>
+<tr>
+<td>兩個未知函數</td>
+<td>每個函數各寫一條</td>
+<td>HW8-7、8</td>
+</tr>
+<tr>
+<td>右端點自由</td>
+<td>多一個條件 \(L_{y'}\big|_{x=b}=0\)</td>
+<td>HW8-9</td>
+</tr>
+<tr>
+<td>右端點自由，又多了 \(G(y(b))\)</td>
+<td>\(L_{y'}\big|_{x=b}+G'(y(b))=0\)</td>
+<td>HW8-10</td>
+</tr>
+<tr>
+<td>不是 \(\int L(x,y,y')dx\) 的形式</td>
+<td>回到定義算 \(\delta J=0\)</td>
+<td>HW8-2</td>
+</tr>
+<tr>
+<td>給了含參數的函數族</td>
+<td>Ritz 法（Rayleigh–Ritz method）</td>
+<td>HW7-2</td>
+</tr>
+</tbody>
+</table></div>
+<h2>所有公式都來自同一個四步推導</h2>
+<p>背這四步，忘了哪條公式都推得回來。</p>
+<ol>
+<li><strong>動一下</strong>：把 \(y\) 換成 <span class="nb">\(y+\varepsilon h\)。</span>端點固定的那端 <span class="nb">\(h=0\)，</span>自由的那端 \(h\) 任意。</li>
+<li><strong>對 \(\varepsilon\) 微分，令 \(\varepsilon=0\)</strong>：得到第一變分（first variation）
+\[\delta J=\int_a^b\big(L_y\,h+L_{y'}\,h'\big)dx\]</li>
+<li><strong>分部積分（integration by parts）</strong>，把 \(h'\) 換成 <span class="nb">\(h\)：</span>
+\[\delta J=\int_a^b\Big(L_y-\frac d{dx}L_{y'}\Big)h\,dx+\Big[L_{y'}h\Big]_a^b\]</li>
+<li><strong>基本引理（fundamental lemma）</strong>：\(\delta J=0\) 對所有 \(h\) 成立，所以積分裡的括號恆為 0；端點自由時，邊界項也要自己等於 0。</li>
+</ol>
+<p>第二變分（second variation）是再微分一次：</p>
+<p>\[\delta^2J=\int_a^b\big(L_{yy}h^2+2L_{yy'}hh'+L_{y'y'}(h')^2\big)dx\]</p>
+<h2>解方程時常用的通解</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方程</th>
+<th>通解（general solution）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(y''=0\)</td>
+<td>\(y=c_1x+c_2\)</td>
+</tr>
+<tr>
+<td>\(y''=y\)</td>
+<td>\(y=c_1e^x+c_2e^{-x}\)</td>
+</tr>
+<tr>
+<td>\(y''=-y\)</td>
+<td>\(y=c_1\cos x+c_2\sin x\)</td>
+</tr>
+<tr>
+<td>\(y^{(4)}=0\)</td>
+<td>\(y=c_0+c_1x+c_2x^2+c_3x^3\)</td>
+</tr>
+<tr>
+<td>\(y^{(4)}=16y\)</td>
+<td>\(y=c_1e^{2x}+c_2e^{-2x}+c_3\cos2x+c_4\sin2x\)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>最容易錯的地方</h2>
+<ul>
+<li><strong>\(L_{y'}\) 和 \(\frac d{dx}\) 混在一起</strong>：偏微分時 \(y,y'\) 是兩個獨立的格子；到了 <span class="nb">\(\frac d{dx}\)，</span>它們都是 \(x\) 的函數。</li>
+<li><strong>\(\frac d{dx}f(x,y)\) 只寫 \(f_x\)</strong>：正確是 <span class="nb">\(f_x+f_y\,y'\)。</span></li>
+<li><strong>\(yy'\) 的第一變分寫成 \(yh+y'h\)</strong>：正確是 <span class="nb">\(yh'+y'h\)。</span></li>
+<li><strong>自然邊界條件直接寫 \(y'=0\)</strong>：正確是 <span class="nb">\(L_{y'}=0\)，</span>只有 \(L_{y'}\) 剛好是 \(y'\) 的倍數時才一樣。</li>
+<li><strong>用 Beltrami 解出常數函數</strong>：要代回 Euler–Lagrange 方程檢查，它可能是假的解。</li>
+<li><strong>證明時沒寫 \(h(a)=h(b)=0\)</strong>：少了它，邊界項消失就沒有根據。</li>
+<li><strong>丟掉 \(\varepsilon^2\) 項還寫「<span class="nb">\(=\)」</span></strong>：先微分再代 <span class="nb">\(\varepsilon=0\)，</span>就不會有這個問題。</li>
+</ul>
+<h2>名詞對照</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>中文</th>
+<th>英文</th>
+<th>一句話</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>泛函</td>
+<td>functional</td>
+<td>吃一個函數，吐出一個數</td>
+</tr>
+<tr>
+<td>極值曲線</td>
+<td>extremal</td>
+<td>滿足 Euler–Lagrange 方程的函數</td>
+</tr>
+<tr>
+<td>第一變分</td>
+<td>first variation</td>
+<td>\(J(y+\varepsilon h)\) 在 \(\varepsilon=0\) 的導數</td>
+</tr>
+<tr>
+<td>第一積分</td>
+<td>first integral</td>
+<td>沿著解不會變的式子，只含到 \(y'\)</td>
+</tr>
+<tr>
+<td>自然邊界條件</td>
+<td>natural boundary condition</td>
+<td>端點自由時，由 \(\delta J=0\) 逼出來的條件</td>
+</tr>
+<tr>
+<td>全微分</td>
+<td>exact derivative</td>
+<td>像 <span class="nb">\(yy'\)，</span>積分後只跟端點有關</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="practice" hidden>
+<h2>練習題</h2>
+<p class="note">這 13 題是另外出的，不是老師的作業或考古題。先自己寫，卡住再看提示。</p>
+<article class="q" id="p1">
+<h3>練習 1　第一變分，含端點項</h3>
+<div class="stmt">
+<p>\(J(y)=\int_0^1\big(xy^2+yy'\big)dx+\big(y(1)\big)^2\)，求在 <span class="nb">\(y=x\)、</span>方向 \(h=x^2\) 上的第一變分（first variation）。</p>
+</div>
+<details class="hint"><summary>提示</summary>
+<p>積分項用 <span class="nb">\(L_yh+L_{y'}h'\)，</span>端點項另外對 \(\varepsilon\) 微分。</p>
+</details>
+<details class="sol"><summary>詳解</summary>
+<p><strong>積分項</strong>：<span class="nb">\(L_y=2xy+y'\)，</span><span class="nb">\(L_{y'}=y\)。</span>代入 <span class="nb">\(y=x,\ y'=1,\ h=x^2,\ h'=2x\)：</span></p>
+<p>\[\int_0^1\big[(2x^2+1)x^2+x\cdot2x\big]dx=\int_0^1(2x^4+3x^2)\,dx=\tfrac25+1=\tfrac75\]</p>
+<p><strong>端點項</strong>：\(\dfrac d{d\varepsilon}\big(y(1)+\varepsilon h(1)\big)^2\Big|_{\varepsilon=0}=2y(1)h(1)=2\)</p>
+<p>\[\delta J=\tfrac75+2=\boxed{\tfrac{17}5}\]</p>
+</details>
+</article>
+
+<article class="q" id="p2">
+<h3>練習 2　第一與第二變分</h3>
+<div class="stmt">
+<p>求 \(J(y)=\int_0^1\big(e^y+y(y')^2\big)dx\) 的第一變分與第二變分（second variation）。</p>
+</div>
+<details class="hint"><summary>提示</summary>
+<p>第二變分可以用 \(L_{yy},\ L_{yy'},\ L_{y'y'}\) 的公式檢查。</p>
+</details>
+<details class="sol"><summary>詳解</summary>
+<p><strong>第一變分</strong>：<span class="nb">\(L_y=e^y+(y')^2\)，</span><span class="nb">\(L_{y'}=2yy'\)，</span></p>
+<p>\[\boxed{\;\delta J=\int_0^1\big(e^yh+(y')^2h+2yy'h'\big)dx\;}\]</p>
+<p><strong>第二變分</strong>：<span class="nb">\(L_{yy}=e^y\)，</span><span class="nb">\(L_{yy'}=2y'\)，</span><span class="nb">\(L_{y'y'}=2y\)，</span></p>
+<p>\[\boxed{\;\delta^2J=\int_0^1\big(e^yh^2+4y'hh'+2y(h')^2\big)dx\;}\]</p>
+<p>交叉項是 <span class="nb">\(2L_{yy'}hh'=4y'hh'\)，</span>那個 2 不要漏。</p>
+</details>
+</article>
+
+<article class="q" id="p3">
+<h3>練習 3　基本的 Euler–Lagrange 方程</h3>
+<div class="stmt">
+<p>求 \(J(y)=\int_0^{\pi/2}\big((y')^2-y^2+2xy\big)dx\) 的極值曲線（extremal），<span class="nb">\(y(0)=0,\ y(\tfrac\pi2)=0\)。</span></p>
+</div>
+<details class="hint"><summary>提示</summary>
+<p>會得到非齊次方程，先猜一個特解。</p>
+</details>
+<details class="sol"><summary>詳解</summary>
+<p><strong>1.</strong> <span class="nb">\(L_y=-2y+2x\)，</span><span class="nb">\(L_{y'}=2y'\)，</span>所以 <span class="nb">\(-2y+2x-2y''=0\)，</span>即</p>
+<p>\[y''+y=x\]</p>
+<p><strong>2.</strong> 特解（particular solution）<span class="nb">\(y=x\)，</span>通解為 <span class="nb">\(y=x+c_1\cos x+c_2\sin x\)。</span></p>
+<p><strong>3.</strong> \(y(0)=0\) 得 <span class="nb">\(c_1=0\)；</span>\(y(\frac\pi2)=0\) 得 <span class="nb">\(c_2=-\frac\pi2\)。</span></p>
+<p>\[\boxed{\;y=x-\frac\pi2\sin x\;}\]</p>
+</details>
+</article>
+
+<article class="q" id="p4">
+<h3>練習 4　L 沒有 y</h3>
+<div class="stmt">
+<p>求 \(J(y)=\int_1^2x^2(y')^2\,dx\) 的極值曲線，<span class="nb">\(y(1)=1,\ y(2)=2\)。</span></p>
+</div>
+<details class="hint"><summary>提示</summary>
+<p>\(L_{y'}\) 直接等於常數。</p>
+</details>
+<details class="sol"><summary>詳解</summary>
+<p><span class="nb">\(L_{y'}=2x^2y'=C\)，</span>所以 <span class="nb">\(y'=\dfrac c{x^2}\)，</span><span class="nb">\(y=-\dfrac cx+d\)。</span></p>
+<ul>
+<li><span class="nb">\(y(1)=1\)：</span>\(d-c=1\)</li>
+<li><span class="nb">\(y(2)=2\)：</span>\(d-\frac c2=2\)</li>
+</ul>
+<p>相減得 <span class="nb">\(c=2\)，</span><span class="nb">\(d=3\)。</span></p>
+<p>\[\boxed{\;y=3-\frac2x\;}\]</p>
+</details>
+</article>
+
+<article class="q" id="p5">
+<h3>練習 5　L 沒有 x：解出圓弧</h3>
+<div class="stmt">
+<p>求 \(J(y)=\int_0^1\dfrac{\sqrt{1+(y')^2}}y\,dx\) 的極值曲線，<span class="nb">\(y&gt;0\)，</span><span class="nb">\(y(0)=1,\ y(1)=\sqrt2\)。</span></p>
+</div>
+<details class="hint"><summary>提示</summary>
+<p>用 Beltrami 恆等式（Beltrami identity），再把 \(y'\) 解出來分離變數。</p>
+</details>
+<details class="sol"><summary>詳解</summary>
+<p><strong>1. Beltrami</strong>：\(L_{y'}=\dfrac{y'}{y\sqrt{1+(y')^2}}\)，</p>
+<p>\[L-y'L_{y'}=\frac{1+(y')^2-(y')^2}{y\sqrt{1+(y')^2}}=\frac1{y\sqrt{1+(y')^2}}=C\]</p>
+<p>令 <span class="nb">\(R=\frac1C\)，</span>得 <span class="nb">\(y^2\big(1+(y')^2\big)=R^2\)。</span></p>
+<p><strong>2. 分離變數（separation of variables）</strong></p>
+<p>\[\frac{y\,dy}{\sqrt{R^2-y^2}}=\pm dx\quad\Longrightarrow\quad(x-d)^2+y^2=R^2\]</p>
+<p>是圓心在 \(x\) 軸上的圓。</p>
+<p><strong>3. 代端點</strong>：<span class="nb">\(d^2+1=R^2\)，</span><span class="nb">\((1-d)^2+2=R^2\)，</span>相減得 <span class="nb">\(d=1\)，</span><span class="nb">\(R^2=2\)。</span></p>
+<p>\[\boxed{\;y=\sqrt{2-(x-1)^2}\;}\]</p>
+<p><strong>補充</strong>：\(y\equiv R\) 也滿足 Beltrami，但代回 Euler–Lagrange 方程不成立，所以是假的解。</p>
+</details>
+</article>
+
+<article class="q" id="p6">
+<h3>練習 6　最速降線（brachistochrone）</h3>
+<div class="stmt">
+<p>\(y\) 軸向下為正，\(J(y)=\int\sqrt{\dfrac{1+(y')^2}y}\,dx\)。求一個第一積分（first integral），並驗證擺線（cycloid）</p>
+<p>\[x=\tfrac k2(\theta-\sin\theta),\qquad y=\tfrac k2(1-\cos\theta)\]</p>
+<p>滿足它。</p>
+</div>
+<details class="hint"><summary>提示</summary>
+<p>\(y'=\dfrac{dy/d\theta}{dx/d\theta}\)。</p>
+</details>
+<details class="sol"><summary>詳解</summary>
+<p><strong>1. 第一積分</strong>：\(L\) 沒有 <span class="nb">\(x\)，</span>由 Beltrami 恆等式，</p>
+<p>\[L-y'L_{y'}=\frac1{\sqrt{y\big(1+(y')^2\big)}}=C\quad\Longrightarrow\quad\boxed{\;y\big(1+(y')^2\big)=k\;}\]</p>
+<p><strong>2. 驗證</strong>：</p>
+<p>\[y'=\frac{\sin\theta}{1-\cos\theta},\qquad1+(y')^2=\frac{(1-\cos\theta)^2+\sin^2\theta}{(1-\cos\theta)^2}=\frac2{1-\cos\theta}\]</p>
+<p>\[y\big(1+(y')^2\big)=\tfrac k2(1-\cos\theta)\cdot\frac2{1-\cos\theta}=k\]</p>
+</details>
+</article>
+
+<article class="q" id="p7">
+<h3>練習 7　不能直接套公式的泛函</h3>
+<div class="stmt">
+<p>在 \(y\in C([0,1])\) 中求</p>
+<p>\[J(y)=\int_0^1y^2\,dx+\Big(\int_0^1y\,dx\Big)^2-2\int_0^1xy\,dx\]</p>
+<p>的極值函數。</p>
+</div>
+<details class="hint"><summary>提示</summary>
+<p>回到定義。\(\int_0^1y\,dx\) 是一個數，先叫它 <span class="nb">\(m\)。</span></p>
+</details>
+<details class="sol"><summary>詳解</summary>
+<p><strong>1. 第一變分</strong>：令 <span class="nb">\(m=\int_0^1y\,dx\)，</span></p>
+<p>\[\delta J=2\int_0^1yh\,dx+2m\int_0^1h\,dx-2\int_0^1xh\,dx=2\int_0^1(y+m-x)\,h\,dx=0\]</p>
+<p><strong>2.</strong> 對所有 \(h\) 成立，所以 <span class="nb">\(y=x-m\)。</span></p>
+<p><strong>3. 求 \(m\)</strong>：兩邊積分，<span class="nb">\(m=\frac12-m\)，</span>得 <span class="nb">\(m=\frac14\)。</span></p>
+<p>\[\boxed{\;y=x-\frac14\;}\]</p>
+</details>
+</article>
+
+<article class="q" id="p8">
+<h3>練習 8　含二階導數</h3>
+<div class="stmt">
+<p>求 \(J(y)=\int_0^1\big((y'')^2-48y\big)dx\) 的極值曲線，\(y(0)=0,\ y'(0)=0,\ y(1)=1,\ y'(1)=5\)。</p>
+</div>
+<details class="hint"><summary>提示</summary>
+<p>用 \(L_y-\frac d{dx}L_{y'}+\frac{d^2}{dx^2}L_{y''}=0\)。</p>
+</details>
+<details class="sol"><summary>詳解</summary>
+<p><strong>1.</strong> <span class="nb">\(-48+2y^{(4)}=0\)，</span>所以 <span class="nb">\(y^{(4)}=24\)，</span></p>
+<p>\[y=x^4+c_3x^3+c_2x^2+c_1x+c_0\]</p>
+<p><strong>2.</strong> 左端點給出 <span class="nb">\(c_0=c_1=0\)。</span>右端點：</p>
+<ul>
+<li><span class="nb">\(y(1)=1\)：</span>\(c_3+c_2=0\)</li>
+<li><span class="nb">\(y'(1)=5\)：</span>\(4+3c_3+2c_2=5\)</li>
+</ul>
+<p>解得 <span class="nb">\(c_3=1,\ c_2=-1\)。</span></p>
+<p>\[\boxed{\;y=x^4+x^3-x^2\;}\]</p>
+</details>
+</article>
+
+<article class="q" id="p9">
+<h3>練習 9　兩個未知函數</h3>
+<div class="stmt">
+<p>求 \(J(y,z)=\int_0^{\pi/2}\big((y')^2+(z')^2+2yz\big)dx\) 的極值曲線，\(y(0)=z(0)=0,\ y(\tfrac\pi2)=1,\ z(\tfrac\pi2)=-1\)。</p>
+</div>
+<details class="hint"><summary>提示</summary>
+<p>兩條方程聯立後消去 <span class="nb">\(z\)。</span></p>
+</details>
+<details class="sol"><summary>詳解</summary>
+<p><strong>1.</strong> \(y\) 的方程：<span class="nb">\(2z-2y''=0\)；</span>\(z\) 的方程：<span class="nb">\(2y-2z''=0\)。</span>所以 <span class="nb">\(y''=z,\ z''=y\)，</span><span class="nb">\(y^{(4)}=y\)。</span></p>
+<p><strong>2.</strong> <span class="nb">\(r^4=1\)，</span><span class="nb">\(r=\pm1,\ \pm i\)：</span></p>
+<p>\[y=A\cosh x+B\sinh x+C\cos x+D\sin x\]
+\[z=y''=A\cosh x+B\sinh x-C\cos x-D\sin x\]</p>
+<p><strong>3.</strong> <span class="nb">\(x=0\)：</span><span class="nb">\(A+C=0,\ A-C=0\)，</span>所以 <span class="nb">\(A=C=0\)。</span></p>
+<p><span class="nb">\(x=\frac\pi2\)：</span><span class="nb">\(B\sinh\frac\pi2+D=1\)，</span><span class="nb">\(B\sinh\frac\pi2-D=-1\)，</span>所以 <span class="nb">\(B=0,\ D=1\)。</span></p>
+<p>\[\boxed{\;y=\sin x,\qquad z=-\sin x\;}\]</p>
+</details>
+</article>
+
+<article class="q" id="p10">
+<h3>練習 10　左端點自由</h3>
+<div class="stmt">
+<p>求 \(J(y)=\int_0^1\big((y')^2+yy'+2y\big)dx\) 的極值曲線，<span class="nb">\(y(1)=1\)，</span>\(y(0)\) 自由。</p>
+</div>
+<details class="hint"><summary>提示</summary>
+<p>自然邊界條件（natural boundary condition）是 <span class="nb">\(L_{y'}=0\)，</span>不是 <span class="nb">\(y'=0\)。</span></p>
+</details>
+<details class="sol"><summary>詳解</summary>
+<p><strong>1.</strong> <span class="nb">\(L_y=y'+2\)，</span><span class="nb">\(L_{y'}=2y'+y\)，</span>所以 <span class="nb">\((y'+2)-(2y''+y')=0\)，</span><span class="nb">\(y''=1\)，</span></p>
+<p>\[y=\tfrac12x^2+c_1x+c_2\]</p>
+<p><strong>2. 兩個條件</strong></p>
+<ul>
+<li><span class="nb">\(L_{y'}\big|_{x=0}=0\)：</span>\(2c_1+c_2=0\)</li>
+<li><span class="nb">\(y(1)=1\)：</span>\(\frac12+c_1+c_2=1\)</li>
+</ul>
+<p>解得 <span class="nb">\(c_1=-\frac12,\ c_2=1\)。</span></p>
+<p>\[\boxed{\;y=\frac12x^2-\frac12x+1\;}\]</p>
+</details>
+</article>
+
+<article class="q" id="p11">
+<h3>練習 11　兩端都自由，又有端點項</h3>
+<div class="stmt">
+<p>求 \(J(y)=\int_0^1(y')^2dx+\big(y(0)\big)^2+\big(y(1)-3\big)^2\) 的極值曲線，\(y(0),y(1)\) 都自由。</p>
+</div>
+<details class="hint"><summary>提示</summary>
+<p>左端點的邊界項前面有負號。</p>
+</details>
+<details class="sol"><summary>詳解</summary>
+<p><strong>1.</strong> <span class="nb">\(y''=0\)，</span>所以 <span class="nb">\(y=mx+n\)。</span></p>
+<p><strong>2. 第一變分的端點部分</strong></p>
+<p>\[\big[2y'(1)+2(y(1)-3)\big]h(1)+\big[-2y'(0)+2y(0)\big]h(0)=0\]</p>
+<ul>
+<li><span class="nb">\(x=1\)：</span>\(m+(m+n)-3=0\)</li>
+<li><span class="nb">\(x=0\)：</span>\(-m+n=0\)</li>
+</ul>
+<p>解得 <span class="nb">\(m=n=1\)。</span></p>
+<p>\[\boxed{\;y=x+1\;}\]</p>
+<p>這時 <span class="nb">\(J=1+1+1=3\)。</span></p>
+</details>
+</article>
+
+<article class="q" id="p12">
+<h3>練習 12　證明：什麼時候方程恆成立</h3>
+<div class="stmt">
+<p>設 <span class="nb">\(L=P(x,y)+Q(x,y)\,y'\)，</span><span class="nb">\(P,Q\in C^1\)。</span>證明 Euler–Lagrange 方程化為 <span class="nb">\(P_y=Q_x\)，</span>並用它解釋 HW7 第 1 題。</p>
+</div>
+<details class="hint"><summary>提示</summary>
+<p><span class="nb">\(\frac d{dx}Q(x,y)=Q_x+Q_y\,y'\)。</span></p>
+</details>
+<details class="sol"><summary>詳解</summary>
+<p><span class="nb">\(L_y=P_y+Q_y\,y'\)，</span><span class="nb">\(L_{y'}=Q\)，</span><span class="nb">\(\dfrac d{dx}L_{y'}=Q_x+Q_y\,y'\)，</span>所以</p>
+<p>\[L_y-\frac d{dx}L_{y'}=P_y-Q_x=0\]</p>
+<p>\(y'\) 全部消掉了，這不是微分方程，只是 \(x,y\) 的關係式。∎</p>
+<p><strong>HW7 第 1 題</strong></p>
+<ul>
+<li>(A) <span class="nb">\(P=0,\ Q=y\)：</span>\(P_y-Q_x=0\) 恆成立，所以每個 \(y\) 都是極值曲線。</li>
+<li>(B) <span class="nb">\(P=0,\ Q=xy\)：</span><span class="nb">\(P_y-Q_x=-y=0\)，</span>只有 <span class="nb">\(y\equiv0\)，</span>不符合邊界條件，所以無解。</li>
+</ul>
+</details>
+</article>
+
+<article class="q" id="p13">
+<h3>練習 13　Ritz 法</h3>
+<div class="stmt">
+<p>\(J(y)=\int_0^1\big((y')^2-2xy\big)dx\)，<span class="nb">\(y(0)=y(1)=0\)。</span>在 \(y=c\,x(1-x)\) 中求最小值，並跟真正的最小值比較。</p>
+</div>
+<details class="hint"><summary>提示</summary>
+<p>算出 <span class="nb">\(J(c)\)，</span>是 \(c\) 的二次函數。</p>
+</details>
+<details class="sol"><summary>詳解</summary>
+<p><strong>1.</strong> \(\int_0^1(y')^2dx=c^2\int_0^1(1-2x)^2dx=\frac{c^2}3\)，\(2\int_0^1xy\,dx=2c\int_0^1(x^2-x^3)dx=\frac c6\)，</p>
+<p>\[J(c)=\frac{c^2}3-\frac c6\]</p>
+<p><strong>2.</strong> \(J'(c)=0\) 得 <span class="nb">\(c=\frac14\)，</span><span class="nb">\(J=-\dfrac1{48}\approx-0.0208\)。</span></p>
+<p><strong>3. 真正的解</strong>：<span class="nb">\(-2x-2y''=0\)，</span><span class="nb">\(y''=-x\)，</span>代邊界條件得 <span class="nb">\(y=\frac16(x-x^3)\)，</span><span class="nb">\(J=-\dfrac1{45}\approx-0.0222\)。</span></p>
+<blockquote>
+<p><strong>答案</strong>　<span class="nb">\(y=\frac14x(1-x)\)，</span><span class="nb">\(J=-\frac1{48}\)，</span>比真正的最小值 \(-\frac1{45}\) 大一點，符合「Ritz 近似值一定 \(\ge\) 真正最小值」。</p>
+</blockquote>
+</details>
+</article>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const $$=s=>[...document.querySelectorAll(s)],btn=document.getElementById('all');
+try{renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}
+/* 分頁：網址 #hw8 或 #h8-3 都會切到對應的分頁 */
+const secs=$$('main>section'),links=$$('.tabs a[href^="#"]');
+const cur=()=>secs.find(s=>!s.hidden);
+const sync=()=>{const d=[...cur().querySelectorAll('details')];btn.hidden=!d.length;btn.textContent=d.every(x=>x.open)?'全部收合':'全部展開'};
+const show=()=>{const t=document.getElementById(location.hash.slice(1)),s=t&&t.closest('main>section')||secs[0];
+  secs.forEach(x=>x.hidden=x!==s);links.forEach(a=>a.classList.toggle('on',a.hash==='#'+s.id));sync();
+  if(t&&t!==s)t.scrollIntoView();else if(t)scrollTo(0,0)};
+addEventListener('hashchange',show);
+btn.onclick=()=>{const d=[...cur().querySelectorAll('details')],o=!d.every(x=>x.open);d.forEach(x=>x.open=o);sync()};
+document.addEventListener('toggle',sync,true);
+show();
+}
+</script>
+<script src="/track.js?v=1" data-page="數學建模變分法總複習" data-visit="review-modeling-review" defer></script>
+</body>
+</html>

@@ -4,588 +4,874 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>數學建模 HW7–8 詳解</title>
-<meta name="claude:search" content="數學建模（Mathematical Modeling）第 7、8 次作業的題目與逐步詳解，主題是變分法：Euler–Lagrange 方程、第一變分、第一積分、高階導數與自然邊界條件。每題詳解可展開或收合，也可以針對單一題目直接問 Claude。版面像方格筆記紙，數學式以 KaTeX 排版。">
+<meta name="description" content="數學建模（Mathematical Modeling）第 7、8 次作業的題目與逐步詳解，主題是變分法：Euler–Lagrange 方程、第一變分、第一積分、高階導數與自然邊界條件。每題可展開詳解，並附常見疑問的補充說明。">
+<meta name="claude:search" content="數學建模（Mathematical Modeling）第 7、8 次作業的題目與逐步詳解，主題是變分法：Euler–Lagrange 方程、第一變分、第一積分、高階導數與自然邊界條件。每題可展開詳解，並附常見疑問的補充說明。">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap">
 <style>
-/* VOICE: calm study notes, precise, nothing decorative that isn't math
-   IDEA: the handwritten homework's own graph-paper notebook, typeset
-   PICTURE: an extremal curve with its varied neighbours y+εh, drawn live
-   COLOUR and TYPE: paper white + faint blue grid, fountain-pen blue ink, highlighter yellow for answers; Noto Sans TC + Caveat numerals
-   LAYOUT: header with curve, tab row for HW7/HW8, one calm column of problems, Claude drawer at right / full sheet on phones */
-:root{color-scheme:light dark;--bg:light-dark(#fdfdfb,#0e1320);--ink:light-dark(#1b2233,#e6eaf3);--mute:light-dark(#5b6478,#9aa3b8);--grid:light-dark(#dfe6f3,#1a2234);--pen:light-dark(#2346d8,#8fa8ff);--hl:light-dark(#fff0a0,#4a4216);--card:light-dark(#ffffff,#141b2b);--line:light-dark(#d4dbe8,#283149)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--ink:#1f1f1e;--mute:#5f6368;--line:#e3e3e0;--pen:#2346d8;--soft:#f6f7f9}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
-h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
-.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
-button{font:inherit;cursor:pointer}
+html{scroll-padding-top:76px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.75 "Source Serif 4",Georgia,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+h1,h2,h3,h4{line-height:1.35;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,38px);margin:14px 0 8px}
+h2{font-size:25px;margin:36px 0 8px}
+h3{font-size:20px}
+h4{font-size:18px;margin:28px 0 6px}
+p{margin:.75em 0}
+ul,ol{margin:.75em 0;padding-left:1.5em}li{margin:.35em 0}
+a{color:var(--pen)}
 :focus-visible{outline:3px solid var(--pen);outline-offset:2px}
-.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding-top:22px!important}
+header p,.note{color:var(--mute);margin:0}
+.back{color:var(--mute);font-size:15px;text-decoration:none}
+.fig{display:block;width:100%;height:auto;margin-top:12px}
+.tabs{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);margin-top:14px}
+.tabs .wrap{display:flex;gap:4px 20px;align-items:center}
+.tabs a,.tabs button{display:inline-flex;align-items:center;min-height:48px;padding:0;border:0;background:none;color:var(--mute);font:inherit;font-size:16px;text-decoration:none;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+.tabs a.on{color:var(--ink);font-weight:700;border-color:var(--ink)}
+.tabs button{margin-left:auto;color:var(--pen)}
+[hidden]{display:none!important}
+main{padding-bottom:90px!important}
+.q{padding:28px 0 20px;border-bottom:1px solid var(--line)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+details[open]>summary::before{transform:rotate(45deg)}
+.sol>summary,.hint>summary{color:var(--pen);width:max-content}
+.sup{background:var(--soft);border-radius:10px;padding:4px 18px;margin:12px 0}
+.sup[open]{padding-bottom:10px}
+blockquote{margin:1em 0;padding:12px 18px;background:#eef2ff;border-radius:10px}
+blockquote p{margin:0}
+.scroll{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;font-size:16px;min-width:60%}
+th,td{text-align:left;padding:9px 18px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:700;white-space:nowrap}
+.nb{white-space:nowrap}
+.sum td:first-child{min-width:8em}
+.katex{font-size:1.1em}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 0;margin:.8em 0}
+@media(max-width:600px){.fig text{font-size:25px}body{font-size:16.5px}.tabs .wrap{gap:4px 15px}.tabs a,.tabs button{font-size:15px}.sup{padding-inline:14px}table{font-size:15px}td,th{padding-right:12px}}
 </style>
 </head>
 <body>
-
-<style>
-.hd{padding:28px 0 8px}
-.hd .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:end}
-.hd small{color:var(--mute);font-size:14px}
-.hd h1{font-size:clamp(30px,5vw,46px);font-weight:700;margin:6px 0 10px}
-.hd p{margin:0;color:var(--mute);max-width:36em}
-.fig{position:relative;height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 0;position:sticky;top:0;z-index:5;padding:10px 0;background:var(--bg)}
-.tabs a,.tabs button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;font-size:15px}
-.tabs a.on{border-color:var(--pen);color:var(--pen);font-weight:700}
-.tabs .sp{flex:1}
-@media(max-width:600px){.hd .top{grid-template-columns:1fr}.fig{height:180px}.tabs .sp{display:none}}
-</style>
-<style>#askAll,.ask,.fab,#dr{display:none!important}</style>
-<header class="wrap hd">
-  <div class="top">
-    <div>
-      <a href="../../#review" style="display:inline-block;color:inherit;opacity:.75;font-size:14px;margin-bottom:8px;text-decoration:none">← 回到奕辰的角落・複習網頁</a><br>
-      <small>MA3067 數學建模（Mathematical Modeling）· 2026 秋</small>
-      <h1>HW7 與 HW8 詳解</h1>
-      <p>變分法（calculus of variations）：Euler–Lagrange 方程、第一變分、第一積分、高階導數與自然邊界條件。點「詳解」展開，或按「全部展開」一次看完。</p>
-    </div>
-    <div class="fig" aria-label="極值曲線與其變分曲線示意圖"><svg id="pic"></svg></div>
-  </div>
-  <nav class="tabs" aria-label="作業切換">
-    <a href="#hw7" id="t7">HW7（12/4）</a>
-    <a href="#hw8" id="t8">HW8（12/9）</a>
-    <span class="sp"></span>
-    <button id="expandAll" type="button">全部展開</button>
-    <button id="askAll" type="button">問 Claude</button>
-  </nav>
+<header class="wrap">
+<a class="back" href="../../#review">← 回到奕辰的角落・複習網頁</a>
+<h1>數學建模 HW7–8 詳解</h1>
+<p>變分法（calculus of variations）。點「詳解」看逐步解法，裡面的「補充」整理了容易卡住的地方。</p>
+<svg class="fig" viewBox="0 0 700 170" role="img" aria-label="極值曲線與它旁邊的變分曲線"><g fill="none" stroke="#9aa3b8" stroke-dasharray="4 4"><path d="M20.0,148.0L36.5,145.4L53.0,142.9L69.5,140.3L86.0,137.7L102.5,135.2L119.0,132.6L135.5,130.1L152.0,127.5L168.5,124.9L185.0,122.4L201.5,119.8L218.0,117.2L234.5,114.7L251.0,112.1L267.5,109.5L284.0,106.9L300.5,104.2L317.0,101.6L333.5,98.9L350.0,96.2L366.5,93.5L383.0,90.7L399.5,87.9L416.0,85.1L432.5,82.2L449.0,79.3L465.5,76.3L482.0,73.2L498.5,70.1L515.0,66.9L531.5,63.7L548.0,60.3L564.5,56.8L581.0,53.2L597.5,49.5L614.0,45.6L630.5,41.5L647.0,37.3L663.5,32.8L680.0,28.0" opacity="0.5"/><path d="M20.0,148.0L36.5,147.5L53.0,147.0L69.5,146.3L86.0,145.5L102.5,144.6L119.0,143.6L135.5,142.5L152.0,141.3L168.5,140.0L185.0,138.6L201.5,137.0L218.0,135.4L234.5,133.6L251.0,131.7L267.5,129.7L284.0,127.6L300.5,125.3L317.0,123.0L333.5,120.4L350.0,117.8L366.5,115.0L383.0,112.1L399.5,109.0L416.0,105.8L432.5,102.4L449.0,98.9L465.5,95.2L482.0,91.4L498.5,87.3L515.0,83.1L531.5,78.7L548.0,74.1L564.5,69.3L581.0,64.2L597.5,58.9L614.0,53.4L630.5,47.5L647.0,41.4L663.5,34.9L680.0,28.0" opacity="0.5"/><path d="M20.0,148.0L36.5,144.4L53.0,140.8L69.5,137.3L86.0,133.8L102.5,130.4L119.0,127.1L135.5,123.8L152.0,120.6L168.5,117.4L185.0,114.3L201.5,111.2L218.0,108.2L234.5,105.2L251.0,102.3L267.5,99.4L284.0,96.5L300.5,93.7L317.0,90.9L333.5,88.1L350.0,85.4L366.5,82.7L383.0,80.0L399.5,77.4L416.0,74.7L432.5,72.1L449.0,69.4L465.5,66.8L482.0,64.2L498.5,61.5L515.0,58.8L531.5,56.1L548.0,53.4L564.5,50.6L581.0,47.7L597.5,44.8L614.0,41.7L630.5,38.5L647.0,35.2L663.5,31.7L680.0,28.0" opacity="0.4"/><path d="M20.0,148.0L36.5,148.6L53.0,149.0L69.5,149.3L86.0,149.4L102.5,149.3L119.0,149.1L135.5,148.8L152.0,148.2L168.5,147.5L185.0,146.7L201.5,145.7L218.0,144.5L234.5,143.1L251.0,141.6L267.5,139.9L284.0,138.0L300.5,135.9L317.0,133.6L333.5,131.2L350.0,128.6L366.5,125.8L383.0,122.8L399.5,119.6L416.0,116.2L432.5,112.6L449.0,108.8L465.5,104.7L482.0,100.5L498.5,96.0L515.0,91.2L531.5,86.3L548.0,81.0L564.5,75.5L581.0,69.7L597.5,63.7L614.0,57.3L630.5,50.5L647.0,43.4L663.5,35.9L680.0,28.0" opacity="0.4"/><path d="M20.0,148.0L36.5,143.3L53.0,138.7L69.5,134.3L86.0,130.0L102.5,125.7L119.0,121.6L135.5,117.6L152.0,113.7L168.5,109.9L185.0,106.2L201.5,102.6L218.0,99.1L234.5,95.7L251.0,92.4L267.5,89.2L284.0,86.1L300.5,83.1L317.0,80.2L333.5,77.4L350.0,74.6L366.5,71.9L383.0,69.3L399.5,66.8L416.0,64.3L432.5,61.9L449.0,59.6L465.5,57.3L482.0,55.1L498.5,52.9L515.0,50.7L531.5,48.6L548.0,46.5L564.5,44.3L581.0,42.2L597.5,40.0L614.0,37.8L630.5,35.5L647.0,33.2L663.5,30.7L680.0,28.0" opacity="0.3"/><path d="M20.0,148.0L36.5,149.6L53.0,151.1L69.5,152.3L86.0,153.3L102.5,154.1L119.0,154.6L135.5,155.0L152.0,155.2L168.5,155.1L185.0,154.8L201.5,154.3L218.0,153.5L234.5,152.6L251.0,151.4L267.5,150.0L284.0,148.3L300.5,146.5L317.0,144.3L333.5,142.0L350.0,139.4L366.5,136.6L383.0,133.5L399.5,130.1L416.0,126.5L432.5,122.7L449.0,118.6L465.5,114.2L482.0,109.5L498.5,104.6L515.0,99.3L531.5,93.8L548.0,87.9L564.5,81.8L581.0,75.2L597.5,68.4L614.0,61.1L630.5,53.5L647.0,45.5L663.5,37.0L680.0,28.0" opacity="0.3"/><path d="M20.0,148.0L36.5,142.3L53.0,136.7L69.5,131.3L86.0,126.1L102.5,121.0L119.0,116.1L135.5,111.3L152.0,106.8L168.5,102.3L185.0,98.1L201.5,94.0L218.0,90.0L234.5,86.2L251.0,82.6L267.5,79.1L284.0,75.8L300.5,72.6L317.0,69.5L333.5,66.6L350.0,63.8L366.5,61.2L383.0,58.6L399.5,56.2L416.0,54.0L432.5,51.8L449.0,49.8L465.5,47.9L482.0,46.0L498.5,44.3L515.0,42.6L531.5,41.1L548.0,39.5L564.5,38.1L581.0,36.7L597.5,35.3L614.0,33.9L630.5,32.5L647.0,31.1L663.5,29.6L680.0,28.0" opacity="0.2"/><path d="M20.0,148.0L36.5,150.7L53.0,153.1L69.5,155.3L86.0,157.2L102.5,158.8L119.0,160.2L135.5,161.2L152.0,162.1L168.5,162.6L185.0,162.9L201.5,162.9L218.0,162.6L234.5,162.1L251.0,161.2L267.5,160.1L284.0,158.7L300.5,157.0L317.0,155.0L333.5,152.8L350.0,150.2L366.5,147.3L383.0,144.2L399.5,140.7L416.0,136.9L432.5,132.8L449.0,128.4L465.5,123.7L482.0,118.6L498.5,113.2L515.0,107.4L531.5,101.3L548.0,94.8L564.5,88.0L581.0,80.8L597.5,73.1L614.0,65.0L630.5,56.5L647.0,47.5L663.5,38.0L680.0,28.0" opacity="0.2"/></g><path d="M20.0,148.0L36.5,146.5L53.0,144.9L69.5,143.3L86.0,141.6L102.5,139.9L119.0,138.1L135.5,136.3L152.0,134.4L168.5,132.5L185.0,130.5L201.5,128.4L218.0,126.3L234.5,124.1L251.0,121.9L267.5,119.6L284.0,117.2L300.5,114.8L317.0,112.3L333.5,109.7L350.0,107.0L366.5,104.2L383.0,101.4L399.5,98.5L416.0,95.4L432.5,92.3L449.0,89.1L465.5,85.8L482.0,82.3L498.5,78.7L515.0,75.0L531.5,71.2L548.0,67.2L564.5,63.0L581.0,58.7L597.5,54.2L614.0,49.5L630.5,44.5L647.0,39.3L663.5,33.8L680.0,28.0" fill="none" stroke="#2346d8" stroke-width="3.5" stroke-linecap="round"/><g fill="#2346d8"><circle cx="20" cy="148" r="6"/><circle cx="680" cy="28" r="6"/></g><g font-size="15" fill="#5b6478"><text x="151.99999999999997" y="73.6">旁邊的曲線 y + εh</text><text x="521.6" y="124.0" fill="#2346d8">極值曲線 y</text></g></svg>
 </header>
-
-<style>
-main{padding-bottom:80px}
-.hw{display:none}.hw.on{display:block}
-.hw>h2{font-size:28px;margin:26px 0 6px}
-.hw>.sub{color:var(--mute);margin:0 0 18px}
-.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:0 0 18px;box-shadow:0 1px 0 var(--line)}
-.q h3{display:flex;align-items:baseline;gap:12px;font-size:17px;font-weight:700;margin-bottom:6px}
-.q h3 .n{font-family:Caveat,cursive;font-size:34px;color:var(--pen);line-height:1}
-.q h3 .tg{color:var(--mute);font-weight:500;font-size:14px}
-.stmt p{margin:.4em 0}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.row button,summary.btn{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;font-size:15px;display:inline-flex;align-items:center;gap:6px}
-.row .ask{border-color:var(--pen);color:var(--pen)}
-details.sol{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
-details.sol>summary{list-style:none;cursor:pointer;font-weight:700;color:var(--pen);min-height:44px;display:flex;align-items:center;gap:8px}
-details.sol>summary::-webkit-details-marker{display:none}
-details.sol>summary::before{content:"";width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);transition:transform .18s}
-details.sol[open]>summary::before{transform:rotate(45deg)}
-.sol ol,.sol ul{padding-left:1.3em}.sol li{margin:.3em 0}
-.step{font-weight:700;margin:14px 0 2px}
-.ans{background:var(--hl);border-radius:8px;padding:10px 14px;margin:14px 0 4px}
-.ans b{margin-right:6px}
-.note{color:var(--mute);font-size:15px;border-left:3px solid var(--line);padding-left:12px;margin:12px 0}
-.ocr{font-size:14px;color:var(--mute);margin:0 0 16px}
-@media(max-width:600px){.q{padding:16px 14px}.hw>h2{font-size:24px}}
-</style>
+<nav class="tabs" aria-label="頁面切換"><div class="wrap">
+<a href="#hw7">HW7</a><a href="#hw8">HW8</a><a href="../modeling-review/">總複習</a><button id="all" type="button">全部展開</button>
+</div></nav>
 <main class="wrap">
-
-<!-- ======================= HW7 ======================= -->
-<section class="hw" id="hw7" data-name="HW7">
+<section id="hw7">
 <h2>Homework 7</h2>
-<p class="sub">12 月 4 日發布 · 第一變分（first variation）與 Euler–Lagrange 方程</p>
-
-<article class="q" id="h7-1" data-t="HW7 第 1 題">
-<h3><span class="n">1</span>求極值曲線（extremals）<span class="tg">Euler–Lagrange</span></h3>
+<article class="q" id="h7-1">
+<h3>第 1 題　求極值曲線（extremals）</h3>
 <div class="stmt">
-<p>(A) \( J(y)=\int_0^1 y\,y'\,dx,\quad y\in C^2([0,1]),\ y(0)=0,\ y(1)=1 \)</p>
-<p>(B) \( J(y)=\int_0^1 x\,y\,y'\,dx,\quad y\in C^2([0,1]),\ y(0)=0,\ y(1)=1 \)</p>
-<p>提示：找出同時滿足 Euler–Lagrange 方程與邊界條件的 \(y\)；方程見第 6(A) 題。</p>
+<ul>
+<li>(A) <span class="nb">\(J(y)=\int_0^1 y\,y'\,dx\)，</span><span class="nb">\(y\in C^2([0,1])\)，</span>\(y(0)=0,\ y(1)=1\)</li>
+<li>(B) <span class="nb">\(J(y)=\int_0^1 x\,y\,y'\,dx\)，</span><span class="nb">\(y\in C^2([0,1])\)，</span>\(y(0)=0,\ y(1)=1\)</li>
+</ul>
+<p>提示：找出同時滿足 Euler–Lagrange 方程與邊界條件的 <span class="nb">\(y\)，</span>方程見第 6(A) 題。</p>
 </div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
 <details class="sol"><summary>詳解</summary>
-<p>Euler–Lagrange 方程（Euler–Lagrange equation）：\( \dfrac{\partial L}{\partial y}-\dfrac{d}{dx}\dfrac{\partial L}{\partial y'}=0 \)。</p>
-<p class="step">(A) \(L=yy'\)</p>
-<p>\(L_y=y'\)，\(L_{y'}=y\)，所以 \(\frac{d}{dx}L_{y'}=y'\)。代入得</p>
-\[ L_y-\frac{d}{dx}L_{y'}=y'-y'=0 , \]
-<p>對<strong>任何</strong> \(y\) 都恆成立。原因是 \(yy'=\big(\tfrac12y^2\big)'\) 是一個全微分（null Lagrangian）：</p>
-\[ J(y)=\Big[\tfrac12 y^2\Big]_0^1=\tfrac12\big(y(1)^2-y(0)^2\big)=\tfrac12 . \]
-<p>\(J\) 在整個容許集合上是常數，因此每一個函數都讓第一變分為零。</p>
-<div class="ans"><b>答</b>所有滿足 \(y(0)=0,\ y(1)=1\) 的 \(y\in C^2\) 都是極值曲線，且 \(J(y)\equiv\tfrac12\)。</div>
-<p class="step">(B) \(L=xyy'\)</p>
-<p>\(L_y=xy'\)，\(L_{y'}=xy\)，\(\frac{d}{dx}L_{y'}=y+xy'\)。代入：</p>
-\[ xy'-(y+xy')=-y=0\ \Longrightarrow\ y\equiv0 . \]
-<p>但 \(y\equiv0\) 不滿足 \(y(1)=1\)，所以<strong>沒有</strong>極值曲線。</p>
-<p class="note">驗證：分部積分（integration by parts）得 \(J(y)=\big[\tfrac12xy^2\big]_0^1-\tfrac12\int_0^1y^2dx=\tfrac12-\tfrac12\int_0^1y^2\,dx\)。上確界 \(\tfrac12\) 只有在 \(y\equiv0\) 時才達到，而它不在容許集合裡；下方也無界（取 \(y\) 很大）。</p>
-<div class="ans"><b>答</b>Euler–Lagrange 方程只給出 \(y\equiv0\)，與 \(y(1)=1\) 矛盾，故在容許集合中無極值曲線。</div>
+<p>兩小題都代入 Euler–Lagrange 方程（Euler–Lagrange equation）：</p>
+<p>\[L_y-\frac{d}{dx}L_{y'}=0\]</p>
+<h4>(A) \(L=yy'\)</h4>
+<p><strong>1. 求偏導數（partial derivative）</strong>：<span class="nb">\(L_y=y'\)，</span><span class="nb">\(L_{y'}=y\)，</span>所以 <span class="nb">\(\dfrac{d}{dx}L_{y'}=y'\)。</span></p>
+<p><strong>2. 代入</strong>：</p>
+<p>\[y'-y'=0\]</p>
+<p>這對<strong>任何</strong> \(y\) 都成立。原因是 \(yy'=\big(\tfrac12y^2\big)'\) 是全微分，積分後只跟端點有關：</p>
+<p>\[J(y)=\Big[\tfrac12y^2\Big]_0^1=\tfrac12\big(y(1)^2-y(0)^2\big)=\tfrac12\]</p>
+<p>\(J\) 在所有合法的函數上都是同一個數，所以怎麼動都不會變。</p>
+<blockquote>
+<p><strong>答案</strong>　所有滿足 \(y(0)=0,\ y(1)=1\) 的 \(y\in C^2\) 都是極值曲線，且 <span class="nb">\(J(y)=\tfrac12\)。</span></p>
+</blockquote>
+<h4>(B) \(L=xyy'\)</h4>
+<p><strong>1. 求偏導數</strong>：<span class="nb">\(L_y=xy'\)，</span><span class="nb">\(L_{y'}=xy\)，</span>由乘法法則（product rule）<span class="nb">\(\dfrac{d}{dx}L_{y'}=y+xy'\)。</span></p>
+<p><strong>2. 代入</strong>：</p>
+<p>\[xy'-(y+xy')=-y=0\quad\Longrightarrow\quad y\equiv0\]</p>
+<p><strong>3. 檢查邊界條件（boundary condition）</strong>：\(y\equiv0\) 不滿足 <span class="nb">\(y(1)=1\)。</span></p>
+<blockquote>
+<p><strong>答案</strong>　沒有極值曲線。Euler–Lagrange 方程只給出 <span class="nb">\(y\equiv0\)，</span>與 \(y(1)=1\) 矛盾。</p>
+</blockquote>
 </details>
 </article>
 
-<article class="q" id="h7-2" data-t="HW7 第 2 題">
-<h3><span class="n">2</span>在試驗函數族中求最小值<span class="tg">Ritz 法</span></h3>
+<article class="q" id="h7-2">
+<h3>第 2 題　在試驗函數族中求最小值（Ritz 法）</h3>
 <div class="stmt">
-<p>\( J(y)=\int_0^1 (1+x)\,(y')^2\,dx,\ \ y\in C^2([0,1]),\ y(0)=0,\ y(1)=1 \)。</p>
-<p>在所有形如 \( y=x+c_1x(1-x)+c_2x^2(1-x),\ c_1,c_2\in\mathbb R \) 的函數中，找出使 \(J\) 最小者。</p>
+<p>\[J(y)=\int_0^1(1+x)(y')^2\,dx,\qquad y\in C^2([0,1]),\ y(0)=0,\ y(1)=1\]</p>
+<p>在所有形如 <span class="nb">\(y=x+c_1x(1-x)+c_2x^2(1-x)\)，</span>\(c_1,c_2\in\mathbb R\) 的函數中，找出使 \(J\) 最小者。</p>
 </div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
 <details class="sol"><summary>詳解</summary>
-<p>這是 Ritz 方法（Rayleigh–Ritz method）：把 \(J\) 限制在有限維的函數族上，變成 \(c_1,c_2\) 的二次函數。每個成員都自動滿足邊界條件。</p>
-<p class="step">步驟 1：求導數</p>
-\[ y'=1+c_1(1-2x)+c_2(2x-3x^2). \]
-<p class="step">步驟 2：展開並積分</p>
-<p>需要的積分（權重 \(1+x\)）：</p>
-\[ \int_0^1(1+x)\,dx=\tfrac32,\quad \int_0^1(1+x)(1-2x)\,dx=-\tfrac16,\quad \int_0^1(1+x)(2x-3x^2)\,dx=-\tfrac1{12}, \]
-\[ \int_0^1(1+x)(1-2x)^2dx=\tfrac12,\quad \int_0^1(1+x)(1-2x)(2x-3x^2)dx=\tfrac{17}{60},\quad \int_0^1(1+x)(2x-3x^2)^2dx=\tfrac{7}{30}. \]
-<p>所以</p>
-\[ J(c_1,c_2)=\tfrac32-\tfrac13c_1-\tfrac16c_2+\tfrac12c_1^2+\tfrac{17}{30}c_1c_2+\tfrac7{30}c_2^2 . \]
-<p class="step">步驟 3：令偏導數為零</p>
-\[ \frac{\partial J}{\partial c_1}=c_1+\tfrac{17}{30}c_2-\tfrac13=0,\qquad \frac{\partial J}{\partial c_2}=\tfrac{17}{30}c_1+\tfrac7{15}c_2-\tfrac16=0 . \]
-<p>乘以 30：\(30c_1+17c_2=10,\ \ 17c_1+14c_2=5\)。行列式 \(=420-289=131\)，由 Cramer 法則（Cramer's rule）：</p>
-\[ c_1=\frac{140-85}{131}=\frac{55}{131},\qquad c_2=\frac{150-170}{131}=-\frac{20}{131}. \]
-<p class="step">步驟 4：確認是最小值</p>
-<p>Hessian 矩陣 \(\begin{pmatrix}1&\frac{17}{30}\\ \frac{17}{30}&\frac{7}{15}\end{pmatrix}\) 的行列式 \(=\frac{131}{900}>0\) 且左上角 \(>0\)，正定（positive definite），故為全域最小。</p>
-<div class="ans"><b>答</b>\( y=\dfrac{186x-75x^2+20x^3}{131} \)（\(c_1=\tfrac{55}{131},\ c_2=-\tfrac{20}{131}\)），最小值 \(J=\tfrac{189}{131}\approx1.44275\)。</div>
-<p class="note">對照：真正的極值曲線滿足 \(((1+x)y')'=0\)，即 \(y=\ln(1+x)/\ln2\)，\(J=1/\ln2\approx1.44270\)。兩參數的近似已非常接近。</p>
+<p><strong>想法</strong>：\(c_1,c_2\) 一旦選定，\(y\) 就確定了，所以 \(J\) 只是 \(c_1,c_2\) 的普通函數。這叫 Ritz 法（Rayleigh–Ritz method）：把無限維的問題變成兩變數函數求最小值。</p>
+<p><strong>步驟 1：求導數</strong></p>
+<p>\[y'=1+c_1(1-2x)+c_2(2x-3x^2)\]</p>
+<p><strong>步驟 2：展開平方，乘上 \(1+x\) 再積分</strong></p>
+<p>記 <span class="nb">\(\varphi_1=1-2x\)，</span><span class="nb">\(\varphi_2=2x-3x^2\)，</span>需要六個積分：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>被積函數</th>
+<th>值</th>
+<th>被積函數</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(1+x\)</td>
+<td>\(\frac32\)</td>
+<td>\((1+x)\varphi_1^2\)</td>
+<td>\(\frac12\)</td>
+</tr>
+<tr>
+<td>\((1+x)\varphi_1\)</td>
+<td>\(-\frac16\)</td>
+<td>\((1+x)\varphi_1\varphi_2\)</td>
+<td>\(\frac{17}{60}\)</td>
+</tr>
+<tr>
+<td>\((1+x)\varphi_2\)</td>
+<td>\(-\frac1{12}\)</td>
+<td>\((1+x)\varphi_2^2\)</td>
+<td>\(\frac7{30}\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>交叉項展開時要乘 2，所以</p>
+<p>\[J(c_1,c_2)=\tfrac32-\tfrac13c_1-\tfrac16c_2+\tfrac12c_1^2+\tfrac{17}{30}c_1c_2+\tfrac7{30}c_2^2\]</p>
+<p><strong>步驟 3：令兩個偏導數為 0</strong></p>
+<p>\[c_1+\tfrac{17}{30}c_2=\tfrac13,\qquad \tfrac{17}{30}c_1+\tfrac7{15}c_2=\tfrac16\]</p>
+<p>都乘以 30，得 \(30c_1+17c_2=10\) 和 <span class="nb">\(17c_1+14c_2=5\)。</span>係數行列式是 <span class="nb">\(420-289=131\)，</span>由 Cramer 法則（Cramer's rule）：</p>
+<p>\[c_1=\frac{55}{131},\qquad c_2=-\frac{20}{131}\]</p>
+<p><strong>步驟 4：確認是最小值</strong></p>
+<p>Hessian 矩陣（Hessian matrix）\(\begin{pmatrix}1&amp;\frac{17}{30}\\[2pt]\frac{17}{30}&amp;\frac7{15}\end{pmatrix}\) 的左上角 <span class="nb">\(1&gt;0\)，</span>行列式 <span class="nb">\(\frac{131}{900}&gt;0\)，</span>所以正定（positive definite），這個點是全域最小。</p>
+<blockquote>
+<p><strong>答案</strong>　<span class="nb">\(y=\dfrac{186x-75x^2+20x^3}{131}\)，</span>最小值 \(J=\dfrac{189}{131}\approx1.44275\)。</p>
+</blockquote>
+<details class="sup"><summary><span>補充：為什麼試驗函數長這樣？</span></summary>
+<p>\(x\) 本身已經滿足 <span class="nb">\(y(0)=0,\ y(1)=1\)，</span>而 \(x(1-x)\) 和 \(x^2(1-x)\) 在兩端都是 0。所以不管 \(c_1,c_2\) 取多少，邊界條件都會自動成立。</p>
+</details>
+<details class="sup"><summary><span>補充：跟真正的解差多少？</span></summary>
+<p>真正的極值曲線滿足 <span class="nb">\(\big((1+x)y'\big)'=0\)，</span>解出 <span class="nb">\(y=\dfrac{\ln(1+x)}{\ln2}\)，</span><span class="nb">\(J=\dfrac1{\ln2}\approx1.44270\)。</span></p>
+<p>只用兩個參數，誤差就在小數點後第四位。Ritz 法只在一部分函數裡找，所以近似值一定 \(\ge\) 真正的最小值。</p>
+</details>
+<details class="sup"><summary><span>補充：少算一點的寫法</span></summary>
+<p>直接在積分號下對 \(c_i\) 微分：</p>
+<p>\[\frac{\partial J}{\partial c_i}=2\int_0^1(1+x)\,y'\,\varphi_i\,dx=0,\qquad i=1,2\]</p>
+<p>這樣直接得到步驟 3 的兩條方程，不用先寫出整個 <span class="nb">\(J(c_1,c_2)\)。</span></p>
+</details>
 </details>
 </article>
 
-<article class="q" id="h7-3" data-t="HW7 第 3 題">
-<h3><span class="n">3</span>第一變分（first variation）<span class="tg">δJ(y, h)</span></h3>
+<article class="q" id="h7-3">
+<h3>第 3 題　求第一變分（first variation）</h3>
 <div class="stmt">
-<p>求 \(J\) 在給定的 \(y\)、方向 \(h\) 上的第一變分。</p>
-<p>(A) \( J(y)=\int_0^1\big(x^2-y^2+(y')^2\big)dx,\ y\in C^2([0,1])\)，\(y(x)=x,\ h(x)=x^2\)。</p>
-<p>(B) \( J(y)=\int_0^1\big(3y^2+x\big)dx+\tfrac12\big(y(0)\big)^2,\ y\in C([0,1])\)，\(y\equiv x,\ h(x)=x+1\)。</p>
-<p>(C) \( J(y)=\int_0^1\big(1+y^2+(y')^2\big)dx,\ y\in C^1([0,1]),\ y(0)=0,\ y(1)=1\)，\(y\equiv x,\ h\equiv x(1-x)\)。</p>
+<p>求 \(J\) 在給定的 <span class="nb">\(y\)、</span>方向 \(h\) 上的第一變分。</p>
+<ul>
+<li>(A) \(J(y)=\int_0^1\big(x^2-y^2+(y')^2\big)dx\)，\(y=x,\ h=x^2\)</li>
+<li>(B) \(J(y)=\int_0^1\big(3y^2+x\big)dx+\tfrac12\big(y(0)\big)^2\)，<span class="nb">\(y\in C([0,1])\)，</span>\(y=x,\ h=x+1\)</li>
+<li>(C) \(J(y)=\int_0^1\big(1+y^2+(y')^2\big)dx\)，<span class="nb">\(y(0)=0,\ y(1)=1\)，</span>\(y=x,\ h=x(1-x)\)</li>
+</ul>
 </div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
 <details class="sol"><summary>詳解</summary>
-<p>定義：\( \delta J(y,h)=\dfrac{d}{d\varepsilon}J(y+\varepsilon h)\Big|_{\varepsilon=0} \)。對 \(J=\int L(x,y,y')dx\) 有 \(\delta J=\int_0^1\big(L_y h+L_{y'}h'\big)dx\)。</p>
-<p class="step">(A)</p>
-<p>\(L_y=-2y,\ L_{y'}=2y'\)。代 \(y=x,\ y'=1,\ h=x^2,\ h'=2x\)：</p>
-\[ \delta J=\int_0^1\big(-2x\cdot x^2+2\cdot1\cdot2x\big)dx=-\tfrac12+2=\tfrac32 . \]
-<p class="step">(B)</p>
-<p>積分部分 \(L_y=6y\)；端點項 \(\frac{d}{d\varepsilon}\tfrac12\big(y(0)+\varepsilon h(0)\big)^2\big|_0=y(0)h(0)\)。</p>
-\[ \delta J=\int_0^1 6x(x+1)\,dx+y(0)h(0)=6\Big(\tfrac13+\tfrac12\Big)+0\cdot1=5 . \]
-<p class="step">(C)</p>
-<p>\(L_y=2y,\ L_{y'}=2y'\)；\(h=x-x^2\) 滿足 \(h(0)=h(1)=0\)，\(h'=1-2x\)：</p>
-\[ \delta J=\int_0^1\big(2x(x-x^2)+2(1-2x)\big)dx=2\Big(\tfrac13-\tfrac14\Big)+2(1-1)=\tfrac16 . \]
-<div class="ans"><b>答</b>(A) \(\tfrac32\)　(B) \(5\)　(C) \(\tfrac16\)</div>
-<p class="note">(C) 的 \(\delta J\neq0\)，說明 \(y=x\) 不是該泛函的極值曲線（其 E–L 方程是 \(y''=y\)）。</p>
+<p><strong>定義</strong>：把 \(y\) 換成 <span class="nb">\(y+\varepsilon h\)，</span>對 \(\varepsilon\) 微分，再令 <span class="nb">\(\varepsilon=0\)。</span>對 <span class="nb">\(J=\int L(x,y,y')\,dx\)，</span>結果是</p>
+<p>\[\delta J(y,h)=\frac{d}{d\varepsilon}J(y+\varepsilon h)\Big|_{\varepsilon=0}=\int\big(L_y\,h+L_{y'}\,h'\big)dx\]</p>
+<h4>(A)</h4>
+<p><span class="nb">\(L_y=-2y\)，</span><span class="nb">\(L_{y'}=2y'\)。</span>代入 <span class="nb">\(y=x,\ y'=1,\ h=x^2,\ h'=2x\)：</span></p>
+<p>\[\delta J=\int_0^1\big(-2x\cdot x^2+2\cdot2x\big)dx=-\tfrac12+2=\boxed{\tfrac32}\]</p>
+<h4>(B)</h4>
+<p><strong>積分項</strong>：\(L=3y^2+x\) 沒有 <span class="nb">\(y'\)，</span><span class="nb">\(L_y=6y\)，</span>得</p>
+<p>\[\int_0^1 6x(x+1)\,dx=6\Big(\tfrac13+\tfrac12\Big)=5\]</p>
+<p><strong>端點項</strong>：要另外對 \(\varepsilon\) 微分，</p>
+<p>\[\frac{d}{d\varepsilon}\,\tfrac12\big(y(0)+\varepsilon h(0)\big)^2\Big|_{\varepsilon=0}=y(0)\,h(0)=0\cdot1=0\]</p>
+<p>\[\delta J=5+0=\boxed{5}\]</p>
+<h4>(C)</h4>
+<p>先確認 \(h\) 合法：<span class="nb">\(h(0)=h(1)=0\)，</span>所以 \(y+\varepsilon h\) 仍滿足邊界條件。</p>
+<p><span class="nb">\(L_y=2y\)，</span><span class="nb">\(L_{y'}=2y'\)，</span><span class="nb">\(h'=1-2x\)：</span></p>
+<p>\[\delta J=\int_0^1\big(2x(x-x^2)+2(1-2x)\big)dx=\tfrac16+0=\boxed{\tfrac16}\]</p>
+<p><span class="nb">\(\delta J\neq0\)，</span>表示 \(y=x\) 不是這個泛函（functional）的極值曲線。</p>
+<details class="sup"><summary><span>補充：公式 \(\int(L_yh+L_{y'}h')\,dx\) 怎麼來的？</span></summary>
+<p>把 \(L\) 看成有三格的函數，每一格各算「\(L\) 對那格的偏導數 × 那格對 \(\varepsilon\) 的導數」，再加起來。這就是連鎖律（chain rule）。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>格子</th>
+<th>\(L\) 對它的偏導數</th>
+<th>它對 \(\varepsilon\) 的導數</th>
+<th>相乘</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(x\)</td>
+<td>\(L_x\)</td>
+<td>\(0\)</td>
+<td>\(0\)</td>
+</tr>
+<tr>
+<td>\(y+\varepsilon h\)</td>
+<td>\(L_y\)</td>
+<td>\(h\)</td>
+<td>\(L_y\,h\)</td>
+</tr>
+<tr>
+<td>\(y'+\varepsilon h'\)</td>
+<td>\(L_{y'}\)</td>
+<td>\(h'\)</td>
+<td>\(L_{y'}\,h'\)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>記法</strong>：\(L_y\) 配 <span class="nb">\(h\)，</span>\(L_{y'}\) 配 <span class="nb">\(h'\)。</span></p>
+</details>
+<details class="sup"><summary><span>補充：(B)、(C) 照定義展開怎麼做？</span></summary>
+<p>展開成 \(\varepsilon\) 的多項式，第一變分就是 <strong>\(\varepsilon\) 的係數</strong>。</p>
+<p>(B)：\(3\big(x+\varepsilon(x+1)\big)^2+x\) 的 \(\varepsilon\) 係數是 <span class="nb">\(6x(x+1)\)，</span>端點項是 <span class="nb">\(\frac12\varepsilon^2\)，</span>所以</p>
+<p>\[\Phi(\varepsilon)=\tfrac32+5\varepsilon+\tfrac{15}2\varepsilon^2,\qquad\Phi'(0)=5\]</p>
+<p>(C)：</p>
+<p>\[\Phi(\varepsilon)=\tfrac73+\tfrac16\varepsilon+\tfrac{11}{30}\varepsilon^2,\qquad\Phi'(0)=\tfrac16\]</p>
+<p><strong>寫的時候注意</strong>：如果把 <span class="nb">\(\varepsilon^0\)、</span>\(\varepsilon^2\) 的項丟掉，就不能再寫「<span class="nb">\(=\)」</span>。先微分再代 <span class="nb">\(\varepsilon=0\)，</span>就沒有這個問題，係數 3 也比較不會漏。</p>
+</details>
+<details class="sup"><summary><span>補充：(B) 的 \(h(0)\) 為什麼可以不是 0？</span></summary>
+<p>只有題目規定了端點的值，\(h\) 在那一端才必須是 0。(B) 沒有任何邊界條件，所以 \(h(0)=1\) 沒問題。端點項這次是 0，只是因為剛好 <span class="nb">\(y(0)=0\)。</span></p>
+</details>
 </details>
 </article>
 
-<article class="q" id="h7-4" data-t="HW7 第 4 題">
-<h3><span class="n">4</span>第一與第二變分<span class="tg">second variation</span></h3>
+<article class="q" id="h7-4">
+<h3>第 4 題　第一變分與第二變分（second variation）</h3>
 <div class="stmt">
-<p>第二變分定義為 \( \delta^2J(y_0,h)\equiv\dfrac{d^2}{d\varepsilon^2}J(y_0+\varepsilon h)\Big|_{\varepsilon=0} \)。</p>
-<p>求 \( J(y)=\int_0^1\big(x(y')^2+y\sin(y')\big)dx,\ y\in C^2([0,1]) \) 的第一與第二變分。</p>
+<p>第二變分定義為 \(\delta^2J(y_0,h)=\dfrac{d^2}{d\varepsilon^2}J(y_0+\varepsilon h)\Big|_{\varepsilon=0}\)。求</p>
+<p>\[J(y)=\int_0^1\big(x(y')^2+y\sin(y')\big)dx,\qquad y\in C^2([0,1])\]</p>
+<p>的第一變分與第二變分。</p>
 </div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
 <details class="sol"><summary>詳解</summary>
-<p>令 \(\Phi(\varepsilon)=J(y+\varepsilon h)=\int_0^1\Big(x(y'+\varepsilon h')^2+(y+\varepsilon h)\sin(y'+\varepsilon h')\Big)dx\)。被積函數對 \(\varepsilon\) 光滑，可在積分號下微分（differentiation under the integral sign）。</p>
-<p class="step">一次微分</p>
-\[ \Phi'(\varepsilon)=\int_0^1\Big(2x(y'+\varepsilon h')h'+h\sin(y'+\varepsilon h')+(y+\varepsilon h)\cos(y'+\varepsilon h')\,h'\Big)dx \]
-<p>令 \(\varepsilon=0\)：</p>
-\[ \delta J(y,h)=\int_0^1\Big(2x\,y'h'+h\sin y'+y\cos(y')\,h'\Big)dx . \]
-<p class="step">二次微分</p>
-<p>逐項再對 \(\varepsilon\) 微分：\(2x(y'+\varepsilon h')h'\to 2xh'^2\)；\(h\sin(\cdot)\to h\cos(\cdot)h'\)；\((y+\varepsilon h)\cos(\cdot)h'\to h\cos(\cdot)h'-(y+\varepsilon h)\sin(\cdot)h'^2\)。令 \(\varepsilon=0\)：</p>
-\[ \delta^2J(y,h)=\int_0^1\Big(2x\,(h')^2+2hh'\cos y'-y\,(h')^2\sin y'\Big)dx . \]
-<div class="ans"><b>答</b>\(\delta J=\int_0^1\big(2xy'h'+h\sin y'+y h'\cos y'\big)dx\)；\(\delta^2J=\int_0^1\big(2xh'^2+2hh'\cos y'-yh'^2\sin y'\big)dx\)。</div>
-<p class="note">一般公式：\(\delta^2J=\int\big(L_{yy}h^2+2L_{yy'}hh'+L_{y'y'}h'^2\big)dx\)。這裡 \(L_{yy}=0,\ L_{yy'}=\cos y',\ L_{y'y'}=2x-y\sin y'\)，結果一致。</p>
+<p>\[\Phi(\varepsilon)=J(y+\varepsilon h)=\int_0^1\Big[x(y'+\varepsilon h')^2+(y+\varepsilon h)\sin(y'+\varepsilon h')\Big]dx\]</p>
+<p><strong>步驟 1：對 \(\varepsilon\) 微分一次</strong></p>
+<ul>
+<li>\(x(y'+\varepsilon h')^2\) 用連鎖律（chain rule），得 \(2x(y'+\varepsilon h')h'\)</li>
+<li>\((y+\varepsilon h)\sin(y'+\varepsilon h')\) 用乘法法則（product rule），得 \(h\sin(y'+\varepsilon h')+(y+\varepsilon h)\cos(y'+\varepsilon h')\,h'\)</li>
+</ul>
+<p>令 <span class="nb">\(\varepsilon=0\)：</span></p>
+<p>\[\boxed{\;\delta J=\int_0^1\big(2x\,y'h'+h\sin y'+y\,h'\cos y'\big)dx\;}\]</p>
+<p><strong>步驟 2：再微分一次</strong></p>
+<ul>
+<li>\(2x(y'+\varepsilon h')h'\ \to\ 2x(h')^2\)</li>
+<li>\(h\sin(y'+\varepsilon h')\ \to\ hh'\cos(y'+\varepsilon h')\)</li>
+<li>\((y+\varepsilon h)\cos(y'+\varepsilon h')h'\ \to\ hh'\cos(y'+\varepsilon h')-(y+\varepsilon h)(h')^2\sin(y'+\varepsilon h')\)</li>
+</ul>
+<p>令 <span class="nb">\(\varepsilon=0\)，</span>兩個 \(hh'\cos y'\) 合併：</p>
+<p>\[\boxed{\;\delta^2J=\int_0^1\big(2x(h')^2+2hh'\cos y'-y(h')^2\sin y'\big)dx\;}\]</p>
+<details class="sup"><summary><span>補充：用公式檢查第二變分</span></summary>
+<p>\[\delta^2J=\int\big(L_{yy}h^2+2L_{yy'}hh'+L_{y'y'}(h')^2\big)dx\]</p>
+<p>這題 <span class="nb">\(L_{yy}=0\)，</span><span class="nb">\(L_{yy'}=\cos y'\)，</span><span class="nb">\(L_{y'y'}=2x-y\sin y'\)，</span>代進去結果一樣。</p>
+</details>
+<details class="sup"><summary><span>補充：為什麼不能先把 \(x\) 積掉？</span></summary>
+<p>看到 \(\int_0^1x\,(y'+\varepsilon h')^2dx\)，不能寫成 <span class="nb">\(\frac12(y'+\varepsilon h')^2\)。</span>\(y'\) 和 \(h'\) 都是 \(x\) 的函數，不是常數，所以 \(x\) 不能單獨拿出來積。積分號要一直留到最後。</p>
+</details>
 </details>
 </article>
 
-<article class="q" id="h7-5" data-t="HW7 第 5 題">
-<h3><span class="n">5</span>驗證第一變分為零</h3>
+<article class="q" id="h7-5">
+<h3>第 5 題　驗證第一變分為零</h3>
 <div class="stmt">
-<p>\( J(y)=\int_0^1\dfrac{f(x)}{f'(x)}(y')^2dx,\ y\in C^2([0,1]),\ y(0)=A,\ y(1)=B \)。</p>
-<p>證明對所有 \(h\in C^2([0,1])\) 且 \(h(0)=h(1)=0\)，都有 \(\delta J(y_0,h)=0\)，其中 \(y_0=\ln f(x)\)，而 \(f(0)=e^A,\ f(1)=e^B\)，且在 \([0,1]\) 上 \(f>0,\ f'>0\)。</p>
+<p>\[J(y)=\int_0^1\frac{f(x)}{f'(x)}(y')^2\,dx,\qquad y\in C^2([0,1]),\ y(0)=A,\ y(1)=B\]</p>
+<p>證明對所有 \(h\in C^2([0,1])\) 且 <span class="nb">\(h(0)=h(1)=0\)，</span>都有 <span class="nb">\(\delta J(y_0,h)=0\)，</span>其中 <span class="nb">\(y_0=\ln f(x)\)，</span><span class="nb">\(f(0)=e^A,\ f(1)=e^B\)，</span>且在 \([0,1]\) 上 <span class="nb">\(f&gt;0,\ f'&gt;0\)。</span></p>
 </div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
 <details class="sol"><summary>詳解</summary>
-<p class="step">步驟 1：\(y_0\) 是容許函數</p>
-<p>\(y_0(0)=\ln e^A=A,\ y_0(1)=\ln e^B=B\)；\(f>0\) 保證 \(\ln f\) 有定義。（題目隱含 \(f\) 夠光滑，使 \(y_0\in C^2\)。）</p>
-<p class="step">步驟 2：計算第一變分</p>
-<p>\(L=\frac{f}{f'}(y')^2\)，與 \(y\) 無關，\(L_{y'}=\frac{2f}{f'}y'\)。所以</p>
-\[ \delta J(y_0,h)=\int_0^1\frac{2f(x)}{f'(x)}\,y_0'(x)\,h'(x)\,dx . \]
-<p class="step">步驟 3：代入 \(y_0'=f'/f\)</p>
-\[ \frac{2f}{f'}\cdot\frac{f'}{f}=2\quad\Longrightarrow\quad \delta J(y_0,h)=\int_0^1 2h'(x)\,dx=2\big(h(1)-h(0)\big)=0 . \]
-<p>（\(f'>0\) 讓分母不為零。）證畢。∎</p>
-<div class="ans"><b>結論</b>\(L_{y'}(x,y_0,y_0')\equiv2\) 是常數，所以 Euler–Lagrange 方程 \(\frac{d}{dx}L_{y'}=0\) 成立，\(y_0=\ln f\) 是極值曲線。</div>
+<p><strong>步驟 1：\(y_0\) 是合法的函數</strong></p>
+<p><span class="nb">\(y_0(0)=\ln e^A=A\)，</span><span class="nb">\(y_0(1)=\ln e^B=B\)，</span>而 \(f&gt;0\) 保證 \(\ln f\) 有定義。</p>
+<p><strong>步驟 2：算第一變分（first variation）</strong></p>
+<p>\(L=\dfrac f{f'}(y')^2\) 沒有 <span class="nb">\(y\)，</span><span class="nb">\(L_{y'}=\dfrac{2f}{f'}y'\)，</span>所以</p>
+<p>\[\delta J(y_0,h)=\int_0^1\frac{2f}{f'}\,y_0'\,h'\,dx\]</p>
+<p><strong>步驟 3：代入 \(y_0'=\dfrac{f'}f\)</strong></p>
+<p>因為 <span class="nb">\(f,f'&gt;0\)，</span>可以約分：</p>
+<p>\[\frac{2f}{f'}\cdot\frac{f'}f=2\]</p>
+<p>\[\delta J(y_0,h)=\int_0^12h'\,dx=2\big(h(1)-h(0)\big)=0\]</p>
+<p>最後一步用到 <span class="nb">\(h(0)=h(1)=0\)。</span>證畢。∎</p>
 </details>
 </article>
 
-<article class="q" id="h7-6" data-t="HW7 第 6 題">
-<h3><span class="n">6</span>推導 Euler–Lagrange 方程並應用</h3>
+<article class="q" id="h7-6">
+<h3>第 6 題　推導 Euler–Lagrange 方程並應用</h3>
 <div class="stmt">
-<p>(A) 證明：若 \(y\) 使 \( J(y)=\int_a^b L(x,y,y')\,dx \)（\(y\in C^2([a,b]),\ y(a)=y_0,\ y(b)=y_1\)）取得局部最小值，則 \(y\) 滿足邊值問題</p>
-\[ (*)\quad \frac{\partial L}{\partial y}-\frac{d}{dx}\Big(\frac{\partial L}{\partial y'}\Big)=0\ \ (x\in(a,b)),\qquad y(a)=y_0,\ y(b)=y_1 . \]
-<p>(B) 用 (A) 求 \( J(y)=\int_0^1\sqrt{1+(y')^2}\,dx \)（\(y\in C^1([0,1]),\ y(0)=1,\ y(1)=3\)）的最小值。</p>
-<p>(C) 用 (A) 求 \( J(y)=\int_1^2\frac1x\sqrt{1+(y')^2}\,dx \)（\(y(1)=0,\ y(2)=1\)）的極值曲線。</p>
+<p>(A) 證明：若 \(y\) 使 \(J(y)=\int_a^bL(x,y,y')\,dx\)<span class="nb">（\(y\in C^2([a,b])\)，</span><span class="nb">\(y(a)=y_0,\ y(b)=y_1\)）</span>取得局部最小值，則 \(y\) 滿足</p>
+<p>\[(*)\quad L_y-\frac d{dx}L_{y'}=0\ \ (x\in(a,b)),\qquad y(a)=y_0,\ y(b)=y_1\]</p>
+<p>(B) 用 (A) 求 \(J(y)=\int_0^1\sqrt{1+(y')^2}\,dx\)，\(y(0)=1,\ y(1)=3\) 的最小值。</p>
+<p>(C) 用 (A) 求 \(J(y)=\int_1^2\frac1x\sqrt{1+(y')^2}\,dx\)，\(y(1)=0,\ y(2)=1\) 的極值曲線。</p>
 </div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
 <details class="sol"><summary>詳解</summary>
-<p class="step">(A) 推導</p>
+<h4>(A) 證明</h4>
+<p><strong>步驟 1：選 <span class="nb">\(h\)，</span>得到 \(\Phi'(0)=0\)</strong></p>
+<p>取任意 <span class="nb">\(h\in C^2([a,b])\)，</span><span class="nb">\(h(a)=h(b)=0\)，</span>這樣 \(y+\varepsilon h\) 仍滿足邊界條件。令 \(\Phi(\varepsilon)=J(y+\varepsilon h)\)。\(y\) 是局部最小（local minimum），所以 \(\Phi\) 在 \(\varepsilon=0\) 有局部最小，<span class="nb">\(\Phi'(0)=0\)。</span></p>
+<p><strong>步驟 2：在積分號下微分，用連鎖律（chain rule）</strong></p>
+<p>\[0=\Phi'(0)=\int_a^b\big(L_y\,h+L_{y'}\,h'\big)dx\]</p>
+<p><strong>步驟 3：分部積分（integration by parts），把 \(h'\) 換成 \(h\)</strong></p>
+<p>\[\int_a^bL_{y'}h'\,dx=\underbrace{\Big[L_{y'}h\Big]_a^b}_{=0}-\int_a^b\frac d{dx}L_{y'}\,h\,dx\]</p>
+<p>\[\int_a^b\Big(L_y-\frac d{dx}L_{y'}\Big)h\,dx=0\qquad\text{對所有這樣的 }h\]</p>
+<p><strong>步驟 4：變分法基本引理（fundamental lemma of calculus of variations）</strong></p>
+<p>括號內是連續函數，由基本引理恆為 0，即得 <span class="nb">\((*)\)。</span>邊界條件是 \(y\) 本來就滿足的。∎</p>
+<h4>(B) 弧長（arc length）</h4>
+<p><span class="nb">\(L_y=0\)，</span>所以 \(L_{y'}=\dfrac{y'}{\sqrt{1+(y')^2}}\) 是常數，\(y'\) 也是常數，<span class="nb">\(y=mx+n\)。</span></p>
+<p>由 \(y(0)=1,\ y(1)=3\) 得 <span class="nb">\(y=2x+1\)。</span></p>
+<blockquote>
+<p><strong>答案</strong>　最小值在 \(y=2x+1\) 取得，\(J_{\min}=\int_0^1\sqrt{1+4}\,dx=\sqrt5\)，就是兩點間的直線距離。</p>
+</blockquote>
+<h4>(C)</h4>
+<p>\(L\) 沒有 <span class="nb">\(y\)，</span>所以 \(L_{y'}\) 是常數：</p>
+<p>\[\frac{y'}{x\sqrt{1+(y')^2}}=c\quad\Longrightarrow\quad y'=\frac{cx}{\sqrt{1-c^2x^2}}\]</p>
+<p>積分得 <span class="nb">\(y=-\dfrac1c\sqrt{1-c^2x^2}+d\)，</span>也就是圓 <span class="nb">\(x^2+(y-d)^2=R^2\)，</span><span class="nb">\(R=\dfrac1{|c|}\)。</span></p>
+<p>代邊界條件：<span class="nb">\(1+d^2=R^2\)，</span><span class="nb">\(4+(1-d)^2=R^2\)，</span>解得 <span class="nb">\(d=2,\ R^2=5\)。</span>因為 <span class="nb">\(y(1)=0&lt;2\)，</span>取下半圓：</p>
+<p>\[\boxed{\;y=2-\sqrt{5-x^2},\quad1\le x\le2\;}\]</p>
+<details class="sup"><summary><span>補充：步驟 2：為什麼可以把微分搬進積分？</span></summary>
+<p>這叫 Leibniz 積分法則（Leibniz integral rule）。只要被積函數和它對 \(\varepsilon\) 的偏導數都連續，而且上下限跟 \(\varepsilon\) 無關，就可以搬。證明裡寫一句「因 <span class="nb">\(L\in C^2\)，</span>可在積分號下微分」就夠了。</p>
+</details>
+<details class="sup"><summary><span>補充：步驟 3：邊界項憑什麼是 0？</span></summary>
+<p>題目沒有給 <span class="nb">\(h\)，</span>\(h\) 是我們自己挑的。\(y\) 已經滿足 <span class="nb">\(y(a)=y_0\)，</span>要讓 \(y+\varepsilon h\) 也滿足同一個條件，就必須 <span class="nb">\(h(a)=0\)；</span>\(x=b\) 同理。所以</p>
+<p>\[L_{y'}\big|_b\cdot0-L_{y'}\big|_a\cdot0=0\]</p>
+<p>證明的第一行一定要寫出 <span class="nb">\(h(a)=h(b)=0\)，</span>否則這一步沒有根據。</p>
+</details>
+<details class="sup"><summary><span>補充：步驟 4：基本引理怎麼證？</span></summary>
+<p>令 <span class="nb">\(g=L_y-\frac d{dx}L_{y'}\)，</span>用反證法（proof by contradiction）：</p>
 <ol>
-<li>取任意 \(h\in C^2([a,b])\)，\(h(a)=h(b)=0\)。則 \(y+\varepsilon h\) 仍是容許函數，且 \(\Phi(\varepsilon)=J(y+\varepsilon h)\) 在 \(\varepsilon=0\) 取得局部最小（對足夠小的 \(|\varepsilon|\)，\(y+\varepsilon h\) 落在 \(y\) 的鄰域內）。故 \(\Phi'(0)=0\)。</li>
-<li>在積分號下微分（假設 \(L\in C^2\)）：
-\[ 0=\Phi'(0)=\int_a^b\big(L_y\,h+L_{y'}\,h'\big)dx . \]</li>
-<li>因 \(y\in C^2\)，\(L_{y'}(x,y,y')\) 對 \(x\) 為 \(C^1\)，可對第二項分部積分：
-\[ \int_a^bL_{y'}h'\,dx=\Big[L_{y'}h\Big]_a^b-\int_a^b\frac{d}{dx}L_{y'}\,h\,dx , \]
-而 \(h(a)=h(b)=0\)，邊界項消失。所以
-\[ \int_a^b\Big(L_y-\frac{d}{dx}L_{y'}\Big)h\,dx=0\quad\text{對所有此類 }h . \]</li>
-<li>變分法基本引理（fundamental lemma of calculus of variations）：若 \(g\) 連續且 \(\int_a^b gh=0\) 對所有 \(h\in C^2,\ h(a)=h(b)=0\) 成立，則 \(g\equiv0\)。<br>
-證明：若 \(g(x_0)>0\)，由連續性在某區間 \((x_0-\delta,x_0+\delta)\) 上 \(g>0\)；取 \(h=(x-x_0+\delta)^3(x_0+\delta-x)^3\) 於該區間、其餘為 0，則 \(h\in C^2\)、\(h\ge0\) 且 \(\int gh>0\)，矛盾。</li>
-<li>套用於 \(g=L_y-\frac{d}{dx}L_{y'}\)（連續），即得 \((*)\)；邊界條件來自容許集合本身。∎</li>
+<li>假設某點 <span class="nb">\(g(x_0)&gt;0\)。</span>\(g\) 連續，所以在某個小區間 \((x_0-\delta,x_0+\delta)\) 上 <span class="nb">\(g&gt;0\)。</span></li>
+<li>取凸塊函數（bump function）：在這個區間上 \(h=(x-x_0+\delta)^3(x_0+\delta-x)^3\)，其他地方 <span class="nb">\(h=0\)。</span>它是 <span class="nb">\(C^2\)、</span><span class="nb">\(h\ge0\)，</span>兩端是 0。</li>
+<li>這時 <span class="nb">\(\int_a^bg\,h\,dx&gt;0\)，</span>跟「對所有 \(h\) 都是 0」矛盾。\(g(x_0)&lt;0\) 同理。</li>
 </ol>
-<p class="step">(B) 弧長泛函（arc length）</p>
-<p>\(L=\sqrt{1+y'^2}\)，\(L_y=0\)，故 \(\frac{d}{dx}\frac{y'}{\sqrt{1+y'^2}}=0\Rightarrow\frac{y'}{\sqrt{1+y'^2}}=c\Rightarrow y'=\) 常數，\(y=mx+n\)。邊界：\(n=1,\ m+n=3\Rightarrow y=2x+1\)。</p>
-<p>確認是最小：\(p\mapsto\sqrt{1+p^2}\) 是凸函數（convex），所以對任意容許 \(y=y_*+h\)：
-\(\sqrt{1+(y_*'+h')^2}\ge\sqrt{1+y_*'^2}+\frac{y_*'}{\sqrt{1+y_*'^2}}h'=\sqrt5+\frac{2}{\sqrt5}h'\)，積分後 \(\int h'=0\)，得 \(J(y)\ge J(y_*)\)。</p>
-<div class="ans"><b>答</b>最小值在 \(y=2x+1\) 取得，\(J_{\min}=\int_0^1\sqrt{1+4}\,dx=\sqrt5\)（兩點間直線距離）。</div>
-<p class="step">(C)</p>
-<p>\(L=\frac1x\sqrt{1+y'^2}\) 不含 \(y\)，所以 \(L_{y'}\) 為常數：</p>
-\[ \frac{y'}{x\sqrt{1+y'^2}}=c\ \Longrightarrow\ y'^2=c^2x^2(1+y'^2)\ \Longrightarrow\ y'=\frac{cx}{\sqrt{1-c^2x^2}} . \]
-<p>積分：\(y=-\frac1c\sqrt{1-c^2x^2}+d\)，即 \((y-d)^2+x^2=R^2\)（\(R=1/|c|\)），圓心在 \(y\) 軸上的圓。</p>
-<p>邊界：\(1+d^2=R^2,\ 4+(1-d)^2=R^2\Rightarrow 1+d^2=5-2d+d^2\Rightarrow d=2,\ R^2=5\)。</p>
-<p>由 \(y(1)=0<2\) 取下半圓：</p>
-<div class="ans"><b>答</b>\( y=2-\sqrt{5-x^2},\ 1\le x\le2 \)，即圓 \(x^2+(y-2)^2=5\) 的一段弧。</div>
-<p class="note">檢查：\(y'=x/\sqrt{5-x^2}\)，\(\frac{y'}{x\sqrt{1+y'^2}}=\frac{1}{\sqrt5}\) 為常數 ✓。頁首的圖就是這條弧。</p>
+<p>次方取 3，是為了讓 \(h\) 在接點處二階可微；取 2 只有 <span class="nb">\(C^1\)。</span></p>
+</details>
 </details>
 </article>
 </section>
-
-<!-- ======================= HW8 ======================= -->
-<section class="hw" id="hw8" data-name="HW8">
+<section id="hw8" hidden>
 <h2>Homework 8</h2>
-<p class="sub">12 月 9 日 · Euler–Lagrange 方程、第一積分、高階導數與多個函數、自然邊界條件</p>
-<p class="ocr">本份是手寫稿，題目已轉打；若和原稿有出入請以原稿為準。</p>
-
-<article class="q" id="h8-1" data-t="HW8 第 1 題">
-<h3><span class="n">1</span>加權弧長的 E–L 方程</h3>
-<div class="stmt"><p>求泛函 \( J(y)=\int_a^b f(x,y)\sqrt{1+(y')^2}\,dx \) 的 Euler–Lagrange 方程，其中 \(f\in C^1\)。</p></div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
-<details class="sol"><summary>詳解</summary>
-<p>令 \(w=\sqrt{1+y'^2}\)。</p>
-<p class="step">步驟 1：偏導數</p>
-\[ L_y=f_y\,w,\qquad L_{y'}=\frac{f\,y'}{w}. \]
-<p class="step">步驟 2：對 \(x\) 全微分</p>
-<p>用 \(\frac{d}{dx}f(x,y)=f_x+f_yy'\) 與 \(\frac{d}{dx}\frac{y'}{w}=\frac{y''}{w^3}\)：</p>
-\[ \frac{d}{dx}L_{y'}=\frac{(f_x+f_yy')\,y'}{w}+\frac{f\,y''}{w^3}. \]
-<p class="step">步驟 3：E–L 方程並化簡</p>
-\[ f_yw-\frac{(f_x+f_yy')y'}{w}-\frac{fy''}{w^3}=0 . \]
-<p>乘以 \(w\)：\(f_y(1+y'^2)-f_xy'-f_yy'^2-\frac{fy''}{1+y'^2}=0\)，即</p>
-<div class="ans"><b>答</b>\( \displaystyle \frac{f(x,y)\,y''}{1+(y')^2}=f_y(x,y)-f_x(x,y)\,y' \)，或 \( f\,y''=(1+y'^2)\,(f_y-f_x\,y') \)。</div>
-<p class="note">特例：\(f\equiv1\) 時得 \(y''=0\)（直線）；\(f=1/x\) 時得 \(y''/(1+y'^2)=y'/x\)，正是 HW7 6(C) 的圓。光學上這就是折射率 \(f\) 的 Fermat 原理（Fermat's principle）。</p>
-</details>
-</article>
-
-<article class="q" id="h8-2" data-t="HW8 第 2 題">
-<h3><span class="n">2</span>二重積分泛函<span class="tg">積分方程</span></h3>
+<p class="note">題目由手寫稿轉打，若和原稿有出入，請以原稿為準。</p>
+<article class="q" id="h8-1">
+<h3>第 1 題　加權弧長的 Euler–Lagrange 方程</h3>
 <div class="stmt">
-<p>\( J(y)=\iint_R K(s,t)\,y(s)\,y(t)\,ds\,dt+\int_a^b y^2(t)\,dt-2\int_a^b y(t)f(t)\,dt \)，</p>
-<p>其中 \(K\) 在 \(R=\{(s,t)\mid a\le s\le b,\ s\le t\le b\}\) 上連續，\(K(s,t)=K(t,s)\)，\(f\in C([a,b])\)。求 \(y\in C([a,b])\) 為 \(J\) 局部最小的必要條件。（提示：Euler–Lagrange 方程是一個積分方程。）</p>
+<p>求泛函（functional）\(J(y)=\int_a^bf(x,y)\sqrt{1+(y')^2}\,dx\) 的 Euler–Lagrange 方程，其中 <span class="nb">\(f\in C^1\)。</span></p>
 </div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
 <details class="sol"><summary>詳解</summary>
-<p class="step">步驟 1：第一變分</p>
-<p>取任意 \(h\in C([a,b])\)（沒有邊界限制）。對 \(\varepsilon\) 微分後令 \(\varepsilon=0\)：</p>
-\[ \delta J=\iint_R K(s,t)\big[h(s)y(t)+y(s)h(t)\big]ds\,dt+2\int_a^b y h\,dt-2\int_a^b f h\,dt . \]
-<p class="step">步驟 2：利用對稱性把三角形補成正方形</p>
-<p>在第二項交換變數名 \(s\leftrightarrow t\)：區域變成 \(R'=\{a\le t\le b,\ t\le s\le b\}\)（對角線另一側的三角形），且 \(K(t,s)=K(s,t)\)：</p>
-\[ \iint_R K(s,t)y(s)h(t)\,ds\,dt=\iint_{R'}K(s,t)\,h(s)\,y(t)\,ds\,dt . \]
-<p>\(R\cup R'=[a,b]^2\)，重疊的對角線面積為 0，所以兩項合併為</p>
-\[ \iint_{[a,b]^2}K(s,t)h(s)y(t)\,ds\,dt=\int_a^b h(s)\Big(\int_a^b K(s,t)y(t)\,dt\Big)ds . \]
-<p>（此處 \(K\) 以對稱方式延拓到整個正方形。）</p>
-<p class="step">步驟 3：基本引理</p>
-\[ \delta J=\int_a^b h(s)\Big[\int_a^bK(s,t)y(t)\,dt+2y(s)-2f(s)\Big]ds=0\quad\forall h\in C([a,b]) . \]
-<p>括號內為連續函數；取 \(h\) 等於它本身即得其平方積分為零，故恆為零。</p>
-<div class="ans"><b>答</b>\( \displaystyle y(s)+\frac12\int_a^b K(s,t)\,y(t)\,dt=f(s),\quad a\le s\le b \)　（第二類 Fredholm 積分方程，Fredholm integral equation of the second kind）。</div>
+<p><strong>步驟 1：求兩個偏導數（partial derivative）</strong></p>
+<p>對 \(y\) 偏微分時，根號裡沒有 <span class="nb">\(y\)，</span>當成常數：</p>
+<p>\[L_y=f_y\sqrt{1+(y')^2}\]</p>
+<p>對 \(y'\) 偏微分時，\(f\) 當成常數，根號用連鎖律（chain rule）：</p>
+<p>\[L_{y'}=f\cdot\frac1{2\sqrt{1+(y')^2}}\cdot2y'=\frac{f\,y'}{\sqrt{1+(y')^2}}\]</p>
+<p><strong>步驟 2：\(L_{y'}\) 對 \(x\) 微分</strong></p>
+<p>用乘法法則（product rule）拆成兩項：</p>
+<p>\[\frac d{dx}L_{y'}=\frac{df}{dx}\cdot\frac{y'}{\sqrt{1+(y')^2}}+f\cdot\frac d{dx}\left(\frac{y'}{\sqrt{1+(y')^2}}\right)\]</p>
+<p>第一項：<span class="nb">\(\dfrac{df}{dx}=f_x+f_y\,y'\)。</span></p>
+<p>第二項用除法法則（quotient rule），分子分母再同乘 <span class="nb">\(\sqrt{1+(y')^2}\)：</span></p>
+<p>\[\frac d{dx}\left(\frac{y'}{\sqrt{1+(y')^2}}\right)=\frac{y''\big(1+(y')^2\big)-(y')^2y''}{\big(1+(y')^2\big)^{3/2}}=\frac{y''}{\big(1+(y')^2\big)^{3/2}}\]</p>
+<p>合起來：</p>
+<p>\[\frac d{dx}L_{y'}=\frac{(f_x+f_y\,y')\,y'}{\sqrt{1+(y')^2}}+\frac{f\,y''}{\big(1+(y')^2\big)^{3/2}}\]</p>
+<p><strong>步驟 3：代入 <span class="nb">\(L_y-\dfrac d{dx}L_{y'}=0\)，</span>同乘 \(\sqrt{1+(y')^2}\)</strong></p>
+<p>\[f_y\big(1+(y')^2\big)-(f_x+f_y\,y')\,y'-\frac{f\,y''}{1+(y')^2}=0\]</p>
+<p>展開後 \(f_y(y')^2\) 一正一負抵消：</p>
+<p>\[\boxed{\;f_y-f_x\,y'-\frac{f\,y''}{1+(y')^2}=0\;}\]</p>
+<p>也可以寫成 \(f\,y''=\big(1+(y')^2\big)\big(f_y-f_x\,y'\big)\)。</p>
+<p><strong>驗算</strong>：取 <span class="nb">\(f\equiv1\)，</span>方程變成 <span class="nb">\(y''=0\)，</span>解是直線。這時 \(J\) 就是弧長（arc length），結果合理。</p>
+<details class="sup"><summary><span>補充：\(y'\) 明明是 \(y\) 的導數，為什麼偏微分時可以分開看？</span></summary>
+<p>\(L(x,y,p)\) 本身只是三變數函數，三個位置可以各自填任意數字。\(L_{y'}\) 的意思是「對第三個位置微分」，微完才把 \(p=y'(x)\) 代回去。</p>
+<p>把 \(y'\) 寫成 \(p\) 就很清楚：</p>
+<p>\[\frac{\partial}{\partial p}\Big(f(x,y)\sqrt{1+p^2}\Big)=f\cdot\frac{p}{\sqrt{1+p^2}}\]</p>
+<p>\(y\) 和 \(y'\) 之間的關係，要到步驟 2 算 \(\dfrac d{dx}\) 時才會用到。</p>
+</details>
+<details class="sup"><summary><span>補充：連鎖律跑出來的 \(y'\) 是哪來的？</span></summary>
+<p>都是「外層微分 × 內層微分」，差別在<strong>對誰微分</strong>：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>算什麼</th>
+<th>對誰微分</th>
+<th>內層</th>
+<th>內層的微分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(L_{y'}\)</td>
+<td>\(y'\)</td>
+<td>\(1+(y')^2\)</td>
+<td>\(2y'\)</td>
+</tr>
+<tr>
+<td>\(\frac{df}{dx}\)</td>
+<td>\(x\)</td>
+<td>\(y(x)\)</td>
+<td>\(y'\)</td>
+</tr>
+<tr>
+<td>\(\frac d{dx}\sqrt{1+(y')^2}\)</td>
+<td>\(x\)</td>
+<td>\(1+(y')^2\)</td>
+<td>\(2y'y''\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>用 \(f=xy^2\) 檢查第二列：直接微分得 <span class="nb">\(y^2+2xy\,y'\)，</span>而 <span class="nb">\(f_x+f_y\,y'=y^2+2xy\,y'\)，</span>一樣。</p>
+</details>
 </details>
 </article>
 
-<article class="q" id="h8-3" data-t="HW8 第 3 題">
-<h3><span class="n">3</span>求極值曲線</h3>
-<div class="stmt"><p>\( J(y)=\int_0^1\big(y^2+yy'+(y'-2)^2\big)dx \)，在 \(A=\{y\in C^2([0,1]):\ y(0)=y(1)=k\}\) 上，\(k\) 為某常數。</p></div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
-<details class="sol"><summary>詳解</summary>
-<p class="step">步驟 1：E–L 方程</p>
-<p>\(L_y=2y+y'\)，\(L_{y'}=y+2(y'-2)\)，\(\frac{d}{dx}L_{y'}=y'+2y''\)。</p>
-\[ (2y+y')-(y'+2y'')=0\ \Longrightarrow\ y''=y . \]
-<p>（\(yy'\) 是全微分，對 E–L 方程沒有貢獻；\((y'-2)^2\) 中的常數 2 也不影響方程。）</p>
-<p class="step">步驟 2：通解與邊界條件</p>
-<p>\(y=A\cosh x+B\sinh x\)。\(y(0)=k\Rightarrow A=k\)；\(y(1)=k\Rightarrow k\cosh1+B\sinh1=k\Rightarrow B=-k\frac{\cosh1-1}{\sinh1}=-k\tanh\tfrac12\)。</p>
-<p>利用 \(\cosh(x-\tfrac12)=\cosh x\cosh\tfrac12-\sinh x\sinh\tfrac12\)：</p>
-<div class="ans"><b>答</b>\( \displaystyle y(x)=k\Big(\cosh x-\tanh\tfrac12\,\sinh x\Big)=k\,\frac{\cosh\!\big(x-\tfrac12\big)}{\cosh\tfrac12} \)。</div>
-<p class="note">對稱於 \(x=\tfrac12\) 很合理，因為邊界值相同。\(k=0\) 時極值曲線為 \(y\equiv0\)。</p>
-</details>
-</article>
-
-<article class="q" id="h8-4" data-t="HW8 第 4 題">
-<h3><span class="n">4</span>E–L 方程與第一積分<span class="tg">first integral</span></h3>
-<div class="stmt"><p>Lagrangian 為 \( L(x,y,y')=\frac{a^2}{12}(y')^4+a(y')^2G(y)-G^2(y) \)，\(G\) 為給定的可微函數。求 Euler–Lagrange 方程與一個第一積分。</p></div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
-<details class="sol"><summary>詳解</summary>
-<p class="step">步驟 1：偏導數</p>
-\[ L_y=a\,y'^2G'(y)-2G\,G'(y),\qquad L_{y'}=\frac{a^2}{3}y'^3+2a\,y'G(y). \]
-<p class="step">步驟 2：\(\frac{d}{dx}L_{y'}\)</p>
-\[ \frac{d}{dx}L_{y'}=a^2y'^2y''+2a\,y''G+2a\,y'^2G'(y)\quad(\text{因 }\tfrac{d}{dx}G(y)=G'(y)\,y'). \]
-<p class="step">步驟 3：E–L 方程並因式分解</p>
-\[ L_y-\frac{d}{dx}L_{y'}=-a\,y'^2G'-2GG'-a\,y''\big(a\,y'^2+2G\big)=-\big(a\,y'^2+2G\big)\big(a\,y''+G'(y)\big)=0 . \]
-<div class="ans"><b>E–L 方程</b>\( \big(a\,y'^2+2G(y)\big)\big(a\,y''+G'(y)\big)=0 \)，展開即 \( a^2y'^2y''+2aGy''+aG'y'^2+2GG'=0 \)。</div>
-<p class="step">步驟 4：第一積分（Beltrami 恆等式）</p>
-<p>\(L\) 不顯含 \(x\)，所以 \(L-y'L_{y'}=C\) 沿極值曲線為常數：</p>
-\[ L-y'L_{y'}=\Big(\tfrac{a^2}{12}-\tfrac{a^2}{3}\Big)y'^4+(a-2a)y'^2G-G^2=-\Big(\tfrac a2y'^2+G(y)\Big)^2 . \]
-<div class="ans"><b>第一積分</b>\( \Big(\dfrac a2\,y'^2+G(y)\Big)^2=C \)，由連續性可寫成 \( \dfrac a2\,y'^2+G(y)=C_1 \)。</div>
-<p class="note">一致性檢查：\(\frac{d}{dx}\big(\frac a2y'^2+G\big)=y'\big(ay''+G'\big)\)，正好是 E–L 方程中的一個因子。</p>
-</details>
-</article>
-
-<article class="q" id="h8-5" data-t="HW8 第 5 題">
-<h3><span class="n">5</span>n 階變分問題<span class="tg">Euler–Poisson</span></h3>
+<article class="q" id="h8-2">
+<h3>第 2 題　二重積分泛函</h3>
 <div class="stmt">
-<p>\( J(y)=\int_a^b L(x,y,y',y'',\dots,y^{(n)})\,dx,\ y\in C^{2n}([a,b]) \)，</p>
-<p>\(y(a)=A_1,\ y'(a)=A_2,\dots,y^{(n-1)}(a)=A_n\)；\(y(b)=B_1,\ y'(b)=B_2,\dots,y^{(n-1)}(b)=B_n\)。推導 \(y\) 的 Euler–Lagrange 方程。</p>
+<p>\[J(y)=\iint_RK(s,t)\,y(s)y(t)\,ds\,dt+\int_a^by^2(t)\,dt-2\int_a^by(t)f(t)\,dt\]</p>
+<p>其中 \(K\) 在 \(R=\{(s,t)\mid a\le s\le b,\ s\le t\le b\}\) 上連續，<span class="nb">\(K(s,t)=K(t,s)\)，</span><span class="nb">\(f\in C([a,b])\)。</span>求 \(y\in C([a,b])\) 為局部最小的必要條件。（提示：Euler–Lagrange 方程是積分方程。）</p>
 </div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
 <details class="sol"><summary>詳解</summary>
-<p>假設 \(L\) 夠光滑（例如 \(C^{n+1}\)），記 \(L_k=\partial L/\partial y^{(k)}\)。</p>
-<p class="step">步驟 1：容許變分</p>
-<p>取 \(h\in C^{2n}\) 且 \(h^{(j)}(a)=h^{(j)}(b)=0,\ j=0,\dots,n-1\)，使 \(y+\varepsilon h\) 仍滿足所有邊界條件。</p>
-\[ 0=\delta J=\int_a^b\sum_{k=0}^n L_k\,h^{(k)}\,dx . \]
-<p class="step">步驟 2：第 \(k\) 項分部積分 \(k\) 次</p>
-\[ \int_a^bL_kh^{(k)}dx=\sum_{j=0}^{k-1}(-1)^j\Big[\frac{d^jL_k}{dx^j}\,h^{(k-1-j)}\Big]_a^b+(-1)^k\int_a^b\frac{d^kL_k}{dx^k}\,h\,dx . \]
-<p>邊界項含 \(h^{(k-1-j)}\)，階數在 \(0\) 到 \(n-1\) 之間，全部為零。\(y\in C^{2n}\) 保證 \(\frac{d^k}{dx^k}L_k\) 存在且連續。</p>
-<p class="step">步驟 3：基本引理</p>
-\[ \int_a^b\Big(\sum_{k=0}^n(-1)^k\frac{d^k}{dx^k}L_k\Big)h\,dx=0\ \ \forall h \]
-<p>（基本引理對這類 \(h\) 仍成立：用 \((x-\alpha)^{2n+1}(\beta-x)^{2n+1}\) 型的凸塊函數。）</p>
-<div class="ans"><b>答</b>Euler–Poisson 方程：\( \displaystyle \sum_{k=0}^{n}(-1)^k\frac{d^k}{dx^k}\frac{\partial L}{\partial y^{(k)}}=L_y-\frac{d}{dx}L_{y'}+\frac{d^2}{dx^2}L_{y''}-\cdots+(-1)^n\frac{d^n}{dx^n}L_{y^{(n)}}=0 \)，一般為 \(2n\) 階常微分方程，搭配 \(2n\) 個邊界條件。</div>
+<p>\(J\) 裡沒有 <span class="nb">\(y'\)，</span>也不是 \(\int L(x,y,y')dx\) 的形式，所以回到定義：算第一變分（first variation），令它等於 0。</p>
+<p><strong>步驟 1：把 \(y\) 換成 <span class="nb">\(y+\varepsilon h\)，</span>找 \(\varepsilon\) 的係數</strong></p>
+<p>\(h\in C([a,b])\) 任意，端點也沒有限制。</p>
+<ul>
+<li>\(\big(y(s)+\varepsilon h(s)\big)\big(y(t)+\varepsilon h(t)\big)\) 給出 \(h(s)y(t)+y(s)h(t)\)</li>
+<li>\((y+\varepsilon h)^2\) 給出 \(2yh\)</li>
+<li>\((y+\varepsilon h)f\) 給出 \(hf\)</li>
+</ul>
+<p>\[\delta J=\iint_RK(s,t)\big[h(s)y(t)+y(s)h(t)\big]ds\,dt+2\int_a^byh\,dt-2\int_a^bfh\,dt\]</p>
+<p><strong>步驟 2：把兩個三角形拼成正方形</strong></p>
+<p>第二項的 \(s,t\) 互換，再用 <span class="nb">\(K(t,s)=K(s,t)\)：</span></p>
+<p>\[\iint_RK(s,t)\,y(s)h(t)\,ds\,dt=\iint_{R'}K(s,t)\,h(s)y(t)\,ds\,dt\]</p>
+<p>\(R\) 是 \(s\le t\) 的三角形，\(R'\) 是 \(t\le s\) 的三角形，剛好拼成 <span class="nb">\([a,b]^2\)，</span>所以兩項合併為</p>
+<p>\[\int_a^bh(s)\left(\int_a^bK(s,t)y(t)\,dt\right)ds\]</p>
+<p><strong>步驟 3：提出 \(h(s)\)</strong></p>
+<p>\[\delta J=\int_a^bh(s)\left[\int_a^bK(s,t)y(t)\,dt+2y(s)-2f(s)\right]ds=0\]</p>
+<p><strong>步驟 4：中括號恆為 0</strong></p>
+<p>中括號是連續函數，記為 <span class="nb">\(g(s)\)。</span>取 <span class="nb">\(h=g\)，</span>得 <span class="nb">\(\int_a^bg^2\,ds=0\)，</span>所以 <span class="nb">\(g\equiv0\)。</span>除以 2：</p>
+<p>\[\boxed{\;y(s)+\frac12\int_a^bK(s,t)\,y(t)\,dt=f(s),\quad a\le s\le b\;}\]</p>
+<p>這是第二類 Fredholm 積分方程（Fredholm integral equation of the second kind）。</p>
+<details class="sup"><summary><span>補充：\(\frac12\) 是從哪來的？</span></summary>
+<p>因為 \(R\) 只有半個正方形。兩個三角形各貢獻一半，合起來才是一整個正方形的積分，而 \(y^2\) 和 \(yf\) 那邊都有 2，所以除以 2 之後留下 <span class="nb">\(\frac12\)。</span>如果 \(R\) 是整個正方形，係數就會是 <span class="nb">\(1\)。</span></p>
+</details>
 </details>
 </article>
 
-<article class="q" id="h8-6" data-t="HW8 第 6 題">
-<h3><span class="n">6</span>二階導數的泛函</h3>
+<article class="q" id="h8-3">
+<h3>第 3 題　求極值曲線</h3>
 <div class="stmt">
-<p>(A) \( J(y)=\int_0^1\big(1+(y'')^2\big)dx,\ y(0)=0,\ y'(0)=1,\ y(1)=1,\ y'(1)=1 \)</p>
-<p>(B) \( J(y)=\int_0^1\big(yy'+(y'')^2\big)dx,\ y(0)=0,\ y'(0)=1,\ y(1)=2,\ y'(1)=4 \)</p>
+<p>\[J(y)=\int_0^1\big(y^2+yy'+(y'-2)^2\big)dx,\qquad y\in C^2([0,1]),\ y(0)=y(1)=k\]</p>
+<p>其中 \(k\) 為常數。</p>
 </div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
 <details class="sol"><summary>詳解</summary>
-<p>用第 5 題 \(n=2\)：\(L_y-\frac{d}{dx}L_{y'}+\frac{d^2}{dx^2}L_{y''}=0\)。</p>
-<p class="step">(A)</p>
-<p>\(L_y=L_{y'}=0,\ L_{y''}=2y''\Rightarrow 2y^{(4)}=0\)，所以 \(y=c_0+c_1x+c_2x^2+c_3x^3\)。</p>
-<p>\(y(0)=0\Rightarrow c_0=0\)；\(y'(0)=1\Rightarrow c_1=1\)；\(y(1)=1\Rightarrow c_2+c_3=0\)；\(y'(1)=1\Rightarrow 2c_2+3c_3=0\)。解得 \(c_2=c_3=0\)。</p>
-<div class="ans"><b>答</b>\(y=x\)（且 \(J=1\) 為最小，因 \(J\ge1\) 恆成立）。</div>
-<p class="step">(B)</p>
-<p>\(L_y=y',\ L_{y'}=y\Rightarrow L_y-\frac{d}{dx}L_{y'}=y'-y'=0\)（\(yy'\) 為全微分）；\(L_{y''}=2y''\Rightarrow 2y^{(4)}=0\)。</p>
-<p>同樣 \(c_0=0,\ c_1=1\)；\(y(1)=2\Rightarrow c_2+c_3=1\)；\(y'(1)=4\Rightarrow 2c_2+3c_3=3\)。解得 \(c_3=1,\ c_2=0\)。</p>
-<div class="ans"><b>答</b>\(y=x+x^3\)。</div>
+<p><strong>步驟 1：偏導數（partial derivative）</strong></p>
+<p>\[L_y=2y+y',\qquad L_{y'}=y+2(y'-2)=y+2y'-4\]</p>
+<p><strong>步驟 2：\(L_{y'}\) 對 \(x\) 微分</strong></p>
+<p>\[\frac d{dx}L_{y'}=y'+2y''\]</p>
+<p><strong>步驟 3：代入 Euler–Lagrange 方程</strong></p>
+<p>\[(2y+y')-(y'+2y'')=0\quad\Longrightarrow\quad y''=y\]</p>
+<p><strong>步驟 4：解常微分方程（ODE）</strong></p>
+<p>特徵方程（characteristic equation）<span class="nb">\(r^2=1\)，</span><span class="nb">\(r=\pm1\)，</span>通解（general solution）為</p>
+<p>\[y=C_1e^x+C_2e^{-x}\]</p>
+<p><strong>步驟 5：代邊界條件（boundary condition）</strong></p>
+<ul>
+<li><span class="nb">\(y(0)=k\)：</span>\(C_1+C_2=k\)</li>
+<li><span class="nb">\(y(1)=k\)：</span>\(C_1e+C_2e^{-1}=k\)</li>
+</ul>
+<p>解得 <span class="nb">\(C_1=\dfrac k{e+1}\)，</span><span class="nb">\(C_2=\dfrac{ke}{e+1}\)，</span>所以</p>
+<p>\[\boxed{\;y=\frac k{e+1}\big(e^x+e^{1-x}\big)\;}\]</p>
+<details class="sup"><summary><span>補充：為什麼有人寫成 \(\cosh\)？</span></summary>
+<p>分子分母同除以 <span class="nb">\(e^{1/2}\)，</span>就得到</p>
+<p>\[y=k\,\frac{\cosh\big(x-\frac12\big)}{\cosh\frac12}\]</p>
+<p>是同一個函數。這個寫法比較容易看出它對稱於 <span class="nb">\(x=\frac12\)。</span></p>
+</details>
 </details>
 </article>
 
-<article class="q" id="h8-7" data-t="HW8 第 7 題">
-<h3><span class="n">7</span>兩個未知函數<span class="tg">several functions</span></h3>
-<div class="stmt"><p>求 \( J(y_1,y_2)=\int_0^{\pi/4}\big(4y_1^2+y_2^2+y_1'y_2'\big)dx \) 的極值曲線，\(y_1(0)=1,\ y_1(\tfrac\pi4)=0,\ y_2(0)=0,\ y_2(\tfrac\pi4)=1\)。</p></div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
-<details class="sol"><summary>詳解</summary>
-<p class="step">步驟 1：E–L 方程組（每個函數各一條）</p>
-\[ y_1:\ 8y_1-\frac{d}{dx}(y_2')=0\Rightarrow y_2''=8y_1;\qquad y_2:\ 2y_2-\frac{d}{dx}(y_1')=0\Rightarrow y_1''=2y_2 . \]
-<p class="step">步驟 2：消去 \(y_2\)</p>
-<p>\(y_1^{(4)}=2y_2''=16y_1\)。特徵方程 \(r^4=16\Rightarrow r=\pm2,\ \pm2i\)：</p>
-\[ y_1=P\cosh2x+Q\sinh2x+C\cos2x+D\sin2x,\qquad y_2=\tfrac12y_1''=2(P\cosh2x+Q\sinh2x)-2(C\cos2x+D\sin2x). \]
-<p class="step">步驟 3：邊界條件</p>
-<p>\(x=0\)：\(P+C=1,\ 2P-2C=0\Rightarrow P=C=\tfrac12\)。</p>
-<p>\(x=\tfrac\pi4\)（\(\cos\tfrac\pi2=0,\ \sin\tfrac\pi2=1\)），記 \(\mathrm{ch}=\cosh\tfrac\pi2,\ \mathrm{sh}=\sinh\tfrac\pi2\)：</p>
-\[ \tfrac12\mathrm{ch}+Q\,\mathrm{sh}+D=0,\qquad \tfrac12\mathrm{ch}+Q\,\mathrm{sh}-D=\tfrac12 . \]
-<p>相減：\(D=-\tfrac14\)；相加：\(Q=\dfrac{1-2\cosh\frac\pi2}{4\sinh\frac\pi2}\)。</p>
-<div class="ans"><b>答</b>
-\( y_1=\tfrac12\cosh2x+\dfrac{1-2\cosh\frac\pi2}{4\sinh\frac\pi2}\sinh2x+\tfrac12\cos2x-\tfrac14\sin2x \)<br>
-\( y_2=\cosh2x+\dfrac{1-2\cosh\frac\pi2}{2\sinh\frac\pi2}\sinh2x-\cos2x+\tfrac12\sin2x \)</div>
-<p class="note">已用 sympy 驗證四個邊界條件與 \(y_2''=8y_1\)。</p>
-</details>
-</article>
-
-<article class="q" id="h8-8" data-t="HW8 第 8 題">
-<h3><span class="n">8</span>只依賴導數的 Lagrangian</h3>
-<div class="stmt"><p>求 \( J(y,z)=\int_a^b L(y',z')\,dx \) 的極值曲線，已知 \( L_{y'y'}L_{z'z'}-L_{y'z'}^2\neq0 \)（假設 \(L\in C^2\)）。</p></div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
-<details class="sol"><summary>詳解</summary>
-<p class="step">步驟 1：E–L 方程組</p>
-<p>\(L\) 不含 \(y,z\)，所以 \(L_y=L_z=0\)：</p>
-\[ \frac{d}{dx}L_{y'}(y',z')=0,\qquad \frac{d}{dx}L_{z'}(y',z')=0 . \]
-<p class="step">步驟 2：用連鎖律展開</p>
-\[ \begin{pmatrix}L_{y'y'}&L_{y'z'}\\ L_{z'y'}&L_{z'z'}\end{pmatrix}\begin{pmatrix}y''\\ z''\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix}. \]
-<p class="step">步驟 3：矩陣可逆</p>
-<p>行列式 \(L_{y'y'}L_{z'z'}-L_{y'z'}^2\neq0\)（\(L\in C^2\) 故 \(L_{y'z'}=L_{z'y'}\)），所以只有零解：\(y''=z''=0\)。</p>
-<div class="ans"><b>答</b>\( y=c_1x+c_2,\ z=c_3x+c_4 \)：空間中的直線，四個常數由端點條件決定。</div>
-</details>
-</article>
-
-<article class="q" id="h8-9" data-t="HW8 第 9 題">
-<h3><span class="n">9</span>右端點自由<span class="tg">natural boundary condition</span></h3>
+<article class="q" id="h8-4">
+<h3>第 4 題　Euler–Lagrange 方程與第一積分</h3>
 <div class="stmt">
-<p>(A) \( J(y)=\int_0^1\big((y')^2+y^2\big)dx,\ y(0)=1 \)，\(y(1)\) 自由。</p>
-<p>(B) \( J(y)=\int_0^1\big(\tfrac12(y')^2+yy'+y'+y\big)dx,\ y(0)=\tfrac12 \)，\(y(1)\) 自由。</p>
+<p>\[L(x,y,y')=\frac{a^2}{12}(y')^4+a(y')^2G(y)-G^2(y)\]</p>
+<p>其中 \(G\) 是給定的可微函數，\(a\) 是常數。求 Euler–Lagrange 方程與一個第一積分（first integral）。</p>
 </div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
 <details class="sol"><summary>詳解</summary>
-<p>端點自由時 \(h(1)\) 任意，第一變分中的邊界項 \(L_{y'}h\big|_{x=1}\) 必須單獨為零，得到自然邊界條件 \(L_{y'}\big|_{x=1}=0\)。</p>
-<p class="step">(A)</p>
-<p>E–L：\(2y-2y''=0\Rightarrow y''=y\)，\(y=A\cosh x+B\sinh x\)，\(y(0)=1\Rightarrow A=1\)。</p>
-<p>自然邊界條件：\(L_{y'}(1)=2y'(1)=0\Rightarrow \sinh1+B\cosh1=0\Rightarrow B=-\tanh1\)。</p>
-<div class="ans"><b>答</b>\( y=\cosh x-\tanh1\,\sinh x=\dfrac{\cosh(1-x)}{\cosh1} \)。</div>
-<p class="step">(B)</p>
-<p>\(L_y=y'+1\)，\(L_{y'}=y'+y+1\)，\(\frac{d}{dx}L_{y'}=y''+y'\)。E–L：\(y'+1-y''-y'=0\Rightarrow y''=1\)。</p>
-<p>\(y=\tfrac12x^2+bx+\tfrac12\)（已用 \(y(0)=\tfrac12\)）。</p>
-<p>自然邊界條件：\(y'(1)+y(1)+1=0\)，其中 \(y'(1)=1+b,\ y(1)=1+b\)，所以 \(2(1+b)+1=0\Rightarrow b=-\tfrac32\)。</p>
-<div class="ans"><b>答</b>\( y=\tfrac12x^2-\tfrac32x+\tfrac12=\tfrac12\big(x^2-3x+1\big) \)。</div>
+<h4>第一部分：Euler–Lagrange 方程</h4>
+<p><strong>1. 算 \(L_y\)</strong>（\(y'\) 當常數）</p>
+<p>\[L_y=a(y')^2G'-2GG'\]</p>
+<p><strong>2. 算 \(L_{y'}\)</strong>（\(G(y)\) 當常數）</p>
+<p>\[L_{y'}=\frac{a^2}3(y')^3+2a\,y'G\]</p>
+<p><strong>3. 算 \(\dfrac d{dx}L_{y'}\)</strong>（\(y,y'\) 都是 \(x\) 的函數，<span class="nb">\(\frac d{dx}G(y)=G'(y)\,y'\)）</span></p>
+<p>\[\frac d{dx}L_{y'}=a^2(y')^2y''+2aGy''+2a(y')^2G'\]</p>
+<p><strong>4. 相減，全部變號</strong></p>
+<p>\[a^2(y')^2y''+2aGy''+a(y')^2G'+2GG'=0\]</p>
+<p>前兩項提出 <span class="nb">\(ay''\)，</span>後兩項提出 <span class="nb">\(G'\)：</span></p>
+<p>\[\boxed{\;\big(a(y')^2+2G\big)\big(ay''+G'\big)=0\;}\]</p>
+<h4>第二部分：第一積分</h4>
+<p><strong>1.</strong> \(L\) 裡沒有單獨的 <span class="nb">\(x\)，</span>用 Beltrami 恆等式（Beltrami identity）<span class="nb">\(L-y'L_{y'}=C\)。</span></p>
+<p><strong>2.</strong> 同類項對齊來減：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>\((y')^4\)</th>
+<th>\((y')^2G\)</th>
+<th>\(G^2\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(L\)</td>
+<td>\(\frac{a^2}{12}\)</td>
+<td>\(a\)</td>
+<td>\(-1\)</td>
+</tr>
+<tr>
+<td>\(y'L_{y'}\)</td>
+<td>\(\frac{a^2}3\)</td>
+<td>\(2a\)</td>
+<td>\(0\)</td>
+</tr>
+<tr>
+<td>相減</td>
+<td>\(-\frac{a^2}4\)</td>
+<td>\(-a\)</td>
+<td>\(-1\)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>3.</strong> 剛好是完全平方：</p>
+<p>\[L-y'L_{y'}=-\Big(\frac a2(y')^2+G\Big)^2\]</p>
+<p>平方是常數，裡面也是常數（連續函數不會突然變號）：</p>
+<p>\[\boxed{\;\frac a2(y')^2+G(y)=C\;}\]</p>
+<details class="sup"><summary><span>補充：什麼是第一積分？</span></summary>
+<p>由 \(x,y,y'\) 組成的式子，把方程的解代進去後，<strong>值不會隨 \(x\) 改變</strong>。</p>
+<p>例如 \(y''=-y\) 同乘 <span class="nb">\(y'\)，</span>得</p>
+<p>\[\frac d{dx}\Big(\tfrac12(y')^2+\tfrac12y^2\Big)=0\]</p>
+<p>所以 \(\frac12(y')^2+\frac12y^2=C\) 是第一積分。拿 \(y=\sin x\) 檢查，\(\frac12\cos^2x+\frac12\sin^2x\) 永遠是 <span class="nb">\(\frac12\)。</span></p>
+<p>叫「第一」是因為二階方程積分了一次，\(y''\) 消失，變成一階。它不是定積分，也還不是最後的解。</p>
+</details>
+<details class="sup"><summary><span>補充：Beltrami 恆等式怎麼用？為什麼成立？</span></summary>
+<p><strong>用法</strong>：先確認 \(L\) 裡沒有單獨的 <span class="nb">\(x\)，</span>再寫 <span class="nb">\(L-y'L_{y'}=C\)，</span>解這個一階方程。</p>
+<p><strong>為什麼</strong>：\(L\) 沒有 \(x\) 時，</p>
+<p>\[\frac d{dx}\big(L-y'L_{y'}\big)=y'\Big(L_y-\frac d{dx}L_{y'}\Big)=0\]</p>
+<p><strong>注意</strong>：右邊多乘了 <span class="nb">\(y'\)，</span>所以常數函數<span class="nb">（\(y'\equiv0\)）</span>一定滿足 Beltrami，卻不一定滿足 Euler–Lagrange 方程。解出常數函數時，要代回原方程檢查。</p>
+</details>
+<details class="sup"><summary><span>補充：這題的物理意義</span></summary>
+<p>把 \(a\) 看成質量、\(G\) 看成位能（potential energy），第一積分 \(\frac a2(y')^2+G=C\) 就是能量守恆（conservation of energy），而 \(ay''=-G'(y)\) 是牛頓第二定律（Newton's second law）。</p>
+</details>
 </details>
 </article>
 
-<article class="q" id="h8-10" data-t="HW8 第 10 題">
-<h3><span class="n">10</span>帶端點懲罰項的自然邊界條件</h3>
+<article class="q" id="h8-5">
+<h3>第 5 題　n 階變分問題</h3>
 <div class="stmt">
-<p>(A) 求變分問題 \( J(y)=\int_a^bL(x,y,y')\,dx+G\big(y(b)\big) \)（\(y\in C^2([a,b]),\ y(a)=y_0\)，\(G\) 為 \(\mathbb R\) 上可微函數）在 \(x=b\) 的自然邊界條件。</p>
-<p>(B) 用 (A) 求 \( J(y)=\int_0^2\big[(x+1)^2(y')^2+xy'-y^2\big]dx+\big(1-3y(2)\big)^2 \) 在 \(x=2\) 的自然邊界條件。</p>
+<p>\[J(y)=\int_a^bL\big(x,y,y',\dots,y^{(n)}\big)dx,\qquad y\in C^{2n}([a,b])\]</p>
+<p>\(y(a)=A_1,\ y'(a)=A_2,\ \dots,\ y^{(n-1)}(a)=A_n\)；\(y(b)=B_1,\ y'(b)=B_2,\ \dots,\ y^{(n-1)}(b)=B_n\)。推導 \(y\) 的 Euler–Lagrange 方程。</p>
 </div>
-<div class="row"><button class="ask" type="button">問 Claude</button></div>
 <details class="sol"><summary>詳解</summary>
-<p class="step">(A)</p>
-<p>取 \(h\in C^2\)，\(h(a)=0\)，\(h(b)\) 任意：</p>
-\[ \delta J=\int_a^b\big(L_yh+L_{y'}h'\big)dx+G'\big(y(b)\big)h(b)=\int_a^b\Big(L_y-\frac{d}{dx}L_{y'}\Big)h\,dx+\Big[L_{y'}\big|_{x=b}+G'\big(y(b)\big)\Big]h(b). \]
-<ol>
-<li>先取 \(h(b)=0\) 的 \(h\)：由基本引理得 E–L 方程在 \((a,b)\) 成立。</li>
-<li>於是積分項為零，剩下 \(\big[L_{y'}|_{b}+G'(y(b))\big]h(b)=0\)，再取 \(h(b)\neq0\)。</li>
-</ol>
-<div class="ans"><b>答</b>\( L_{y'}\big(b,y(b),y'(b)\big)+G'\big(y(b)\big)=0 \)。</div>
-<p class="step">(B)</p>
-<p>\(L_{y'}=2(x+1)^2y'+x\)，在 \(x=2\)：\(18y'(2)+2\)。\(G(u)=(1-3u)^2\Rightarrow G'(u)=-6(1-3u)=18u-6\)。</p>
-\[ 18y'(2)+2+18y(2)-6=0 . \]
-<div class="ans"><b>答</b>\( 18\,y'(2)+18\,y(2)=4 \)，即 \( y'(2)+y(2)=\tfrac29 \)。</div>
+<p><strong>想法</strong>：用分部積分（integration by parts）把 \(h\) 上的導數搬走，\(h^{(k)}\) 要搬 \(k\) 次。</p>
+<h4>先看 \(n=2\)</h4>
+<p><strong>1. 選 \(h\)</strong>：<span class="nb">\(h(a)=h'(a)=0\)，</span><span class="nb">\(h(b)=h'(b)=0\)。</span></p>
+<p><strong>2. 第一變分（first variation）</strong></p>
+<p>\[\delta J=\int_a^b\big(L_y\,h+L_{y'}\,h'+L_{y''}\,h''\big)dx=0\]</p>
+<p><strong>3. \(h'\) 搬一次</strong>：\(\displaystyle\int_a^bL_{y'}h'\,dx=-\int_a^b\frac d{dx}L_{y'}\,h\,dx\)</p>
+<p><strong>4. \(h''\) 搬兩次</strong>，邊界項因 \(h',h\) 在端點為 0 而消失，負負得正：</p>
+<p>\[\int_a^bL_{y''}h''\,dx=-\int_a^b\frac d{dx}L_{y''}\,h'\,dx=+\int_a^b\frac{d^2}{dx^2}L_{y''}\,h\,dx\]</p>
+<p><strong>5. 合併，用基本引理（fundamental lemma）</strong></p>
+<p>\[L_y-\frac d{dx}L_{y'}+\frac{d^2}{dx^2}L_{y''}=0\]</p>
+<p>每搬一次多一個負號，搬 \(k\) 次就是 <span class="nb">\((-1)^k\)。</span></p>
+<h4>一般的 \(n\)</h4>
+<p>取 <span class="nb">\(h\in C^{2n}\)，</span><span class="nb">\(h^{(j)}(a)=h^{(j)}(b)=0\)，</span><span class="nb">\(j=0,\dots,n-1\)。</span>第 \(k\) 項分部積分 \(k\) 次，邊界項最高只到 <span class="nb">\(h^{(n-1)}\)，</span>全部是 0：</p>
+<p>\[\delta J=\int_a^b\left[\sum_{k=0}^n(-1)^k\frac{d^k}{dx^k}\Big(\frac{\partial L}{\partial y^{(k)}}\Big)\right]h\,dx=0\]</p>
+<p>由基本引理：</p>
+<p>\[\boxed{\;L_y-\frac d{dx}L_{y'}+\frac{d^2}{dx^2}L_{y''}-\cdots+(-1)^n\frac{d^n}{dx^n}L_{y^{(n)}}=0\;}\]</p>
+<p>這也叫 Euler–Poisson 方程（Euler–Poisson equation）。</p>
+<details class="sup"><summary><span>補充：第一變分那一步，寫慢一點</span></summary>
+<p>把 \(y\) 換成 <span class="nb">\(y+\varepsilon h\)，</span>導數也跟著換：<span class="nb">\(y'+\varepsilon h'\)、</span><span class="nb">\(y''+\varepsilon h''\)。</span>對 \(\varepsilon\) 微分時，每一格貢獻一項：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>格子</th>
+<th>\(L\) 對它的偏導數</th>
+<th>它對 \(\varepsilon\) 的導數</th>
+<th>相乘</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(x\)</td>
+<td>\(L_x\)</td>
+<td>\(0\)</td>
+<td>\(0\)</td>
+</tr>
+<tr>
+<td>\(y+\varepsilon h\)</td>
+<td>\(L_y\)</td>
+<td>\(h\)</td>
+<td>\(L_y\,h\)</td>
+</tr>
+<tr>
+<td>\(y'+\varepsilon h'\)</td>
+<td>\(L_{y'}\)</td>
+<td>\(h'\)</td>
+<td>\(L_{y'}\,h'\)</td>
+</tr>
+<tr>
+<td>\(y''+\varepsilon h''\)</td>
+<td>\(L_{y''}\)</td>
+<td>\(h''\)</td>
+<td>\(L_{y''}\,h''\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>令 <span class="nb">\(\varepsilon=0\)，</span>偏導數就回到原本的 \((x,y,y',y'')\) 取值，加起來就是 <span class="nb">\(L_yh+L_{y'}h'+L_{y''}h''\)。</span></p>
+<p><strong>用例子檢查</strong>：<span class="nb">\(L=y^2+(y'')^2\)，</span>直接微分 \((y+\varepsilon h)^2+(y''+\varepsilon h'')^2\) 得 <span class="nb">\(2yh+2y''h''\)，</span>跟公式一樣。</p>
+</details>
+<details class="sup"><summary><span>補充：為什麼要 \(y\in C^{2n}\)？</span></summary>
+<p>\(L_{y^{(n)}}\) 裡已經有 <span class="nb">\(y^{(n)}\)，</span>再微分 \(n\) 次就會出現 <span class="nb">\(y^{(2n)}\)。</span>同時也要假設 \(L\) 夠光滑（smooth）。</p>
+</details>
+</details>
+</article>
+
+<article class="q" id="h8-6">
+<h3>第 6 題　含二階導數的泛函</h3>
+<div class="stmt">
+<p>求極值曲線：</p>
+<ul>
+<li>(A) \(J(y)=\int_0^1\big(1+(y'')^2\big)dx\)，\(y(0)=0,\ y'(0)=1,\ y(1)=1,\ y'(1)=1\)</li>
+<li>(B) \(J(y)=\int_0^1\big(yy'+(y'')^2\big)dx\)，\(y(0)=0,\ y'(0)=1,\ y(1)=2,\ y'(1)=4\)</li>
+</ul>
+</div>
+<details class="sol"><summary>詳解</summary>
+<p>用第 5 題 \(n=2\) 的公式：\(L_y-\dfrac d{dx}L_{y'}+\dfrac{d^2}{dx^2}L_{y''}=0\)。</p>
+<h4>(A)</h4>
+<p><span class="nb">\(L_y=0,\ L_{y'}=0,\ L_{y''}=2y''\)，</span>所以 <span class="nb">\(2y^{(4)}=0\)，</span>\(y\) 是三次以下的多項式：</p>
+<p>\[y=c_0+c_1x+c_2x^2+c_3x^3,\qquad y'=c_1+2c_2x+3c_3x^2\]</p>
+<ul>
+<li><span class="nb">\(y(0)=0\)：</span>\(c_0=0\)</li>
+<li><span class="nb">\(y'(0)=1\)：</span>\(c_1=1\)</li>
+<li><span class="nb">\(y(1)=1\)：</span>\(c_2+c_3=0\)</li>
+<li><span class="nb">\(y'(1)=1\)：</span>\(2c_2+3c_3=0\)</li>
+</ul>
+<p>所以 <span class="nb">\(c_2=c_3=0\)：</span></p>
+<p>\[\boxed{\;y=x\;}\]</p>
+<h4>(B)</h4>
+<p>\(L_y=y',\ L_{y'}=y,\ L_{y''}=2y''\)，所以</p>
+<p>\[y'-y'+2y^{(4)}=0\quad\Longrightarrow\quad y^{(4)}=0\]</p>
+<p>通解（general solution）跟 (A) 一樣，<span class="nb">\(c_0=0,\ c_1=1\)，</span>再代右端點：</p>
+<ul>
+<li><span class="nb">\(y(1)=2\)：</span>\(c_2+c_3=1\)</li>
+<li><span class="nb">\(y'(1)=4\)：</span>\(2c_2+3c_3=3\)</li>
+</ul>
+<p>解得 <span class="nb">\(c_3=1,\ c_2=0\)：</span></p>
+<p>\[\boxed{\;y=x+x^3\;}\]</p>
+<p><strong>容易錯的地方</strong>：第二條式子來自 <span class="nb">\(y'(1)\)，</span>要先微分再代 <span class="nb">\(x=1\)，</span>係數是 2 和 3。</p>
+</details>
+</article>
+
+<article class="q" id="h8-7">
+<h3>第 7 題　兩個未知函數</h3>
+<div class="stmt">
+<p>求 \(J(y_1,y_2)=\int_0^{\pi/4}\big(4y_1^2+y_2^2+y_1'y_2'\big)dx\) 的極值曲線，\(y_1(0)=1,\ y_1(\tfrac\pi4)=0,\ y_2(0)=0,\ y_2(\tfrac\pi4)=1\)。</p>
+</div>
+<details class="sol"><summary>詳解</summary>
+<p><strong>步驟 1：每個函數各寫一條 Euler–Lagrange 方程</strong></p>
+<ul>
+<li><span class="nb">\(y_1\)：</span><span class="nb">\(L_{y_1}=8y_1\)，</span><span class="nb">\(L_{y_1'}=y_2'\)，</span>得 \(y_2''=8y_1\)</li>
+<li><span class="nb">\(y_2\)：</span><span class="nb">\(L_{y_2}=2y_2\)，</span><span class="nb">\(L_{y_2'}=y_1'\)，</span>得 \(y_1''=2y_2\)</li>
+</ul>
+<p><strong>步驟 2：消去 \(y_2\)</strong></p>
+<p>\[y_1^{(4)}=2y_2''=2\cdot8y_1=16y_1\]</p>
+<p><strong>步驟 3：解方程</strong></p>
+<p>特徵方程（characteristic equation）<span class="nb">\(r^4-16=(r^2-4)(r^2+4)=0\)，</span><span class="nb">\(r=\pm2,\ \pm2i\)：</span></p>
+<p>\[y_1=C_1e^{2x}+C_2e^{-2x}+C_3\cos2x+C_4\sin2x\]</p>
+<p>由 <span class="nb">\(y_2=\frac12y_1''\)：</span></p>
+<p>\[y_2=2C_1e^{2x}+2C_2e^{-2x}-2C_3\cos2x-2C_4\sin2x\]</p>
+<p><strong>步驟 4：代邊界條件（boundary condition）</strong></p>
+<p>\(x=0\) 的兩個條件：</p>
+<ul>
+<li>\(C_1+C_2+C_3=1\)</li>
+<li>\(2C_1+2C_2-2C_3=0\)</li>
+</ul>
+<p>得 <span class="nb">\(C_3=\frac12\)，</span><span class="nb">\(C_1+C_2=\frac12\)。</span></p>
+<p>\(x=\frac\pi4\) 時 \(\cos\frac\pi2=0,\ \sin\frac\pi2=1\)：</p>
+<ul>
+<li>\(C_1e^{\pi/2}+C_2e^{-\pi/2}+C_4=0\)</li>
+<li>\(2C_1e^{\pi/2}+2C_2e^{-\pi/2}-2C_4=1\)</li>
+</ul>
+<p>得 <span class="nb">\(C_4=-\frac14\)，</span>\(C_1e^{\pi/2}+C_2e^{-\pi/2}=\frac14\)。</p>
+<p><strong>步驟 5：聯立解 \(C_1,C_2\)</strong></p>
+<p>\[C_1=\frac{1-2e^{-\pi/2}}{4(e^{\pi/2}-e^{-\pi/2})},\qquad C_2=\frac{2e^{\pi/2}-1}{4(e^{\pi/2}-e^{-\pi/2})}\]</p>
+<blockquote>
+<p><strong>答案</strong>　\(y_1=C_1e^{2x}+C_2e^{-2x}+\frac12\cos2x-\frac14\sin2x\)，\(y_2=2C_1e^{2x}+2C_2e^{-2x}-\cos2x+\frac12\sin2x\)，其中 \(C_1,C_2\) 如上。</p>
+</blockquote>
+<details class="sup"><summary><span>補充：用 \(\cosh,\sinh\) 的寫法</span></summary>
+<p>令 \(y_1=P\cosh2x+Q\sinh2x+C\cos2x+D\sin2x\)。因為 <span class="nb">\(\cosh0=1,\ \sinh0=0\)，</span>代 \(x=0\) 時比較好算，結果是</p>
+<p>\[P=C=\tfrac12,\qquad D=-\tfrac14,\qquad Q=\frac{1-2\cosh\frac\pi2}{4\sinh\frac\pi2}\]</p>
+<p>兩種寫法係數長得不一樣，但是同一組解：<span class="nb">\(P=C_1+C_2\)，</span><span class="nb">\(Q=C_1-C_2\)。</span></p>
+</details>
+<details class="sup"><summary><span>補充：書寫時的小提醒</span></summary>
+<ul>
+<li>特徵方程的變數用 <span class="nb">\(r\)，</span>不要用 <span class="nb">\(x\)，</span>免得跟自變數撞名。</li>
+<li>第二條方程是 <span class="nb">\(\frac d{dx}L_{y_2'}\)，</span>一撇，不是兩撇。</li>
+<li>\(y_1^{(4)}=16y_1\) 前面補一行 <span class="nb">\(y_1^{(4)}=2y_2''\)，</span>看得出怎麼來的。</li>
+</ul>
+</details>
+</details>
+</article>
+
+<article class="q" id="h8-8">
+<h3>第 8 題　只依賴導數的 Lagrangian</h3>
+<div class="stmt">
+<p>求 \(J(y,z)=\int_a^bL(y',z')\,dx\) 的極值曲線，已知 \(L_{y'y'}L_{z'z'}-L_{y'z'}^2\neq0\)（假設 <span class="nb">\(L\in C^2\)）</span>。</p>
+</div>
+<details class="sol"><summary>詳解</summary>
+<p><strong>步驟 1：兩條 Euler–Lagrange 方程</strong></p>
+<p>\(L\) 裡沒有 <span class="nb">\(y,z\)，</span>所以</p>
+<p>\[\frac d{dx}L_{y'}(y',z')=0,\qquad\frac d{dx}L_{z'}(y',z')=0\]</p>
+<p><strong>步驟 2：用連鎖律（chain rule）展開</strong></p>
+<p>\(L_{y'}\) 的兩格 \(y',z'\) 都隨 \(x\) 變，各貢獻一項：</p>
+<p>\[L_{y'y'}\,y''+L_{y'z'}\,z''=0,\qquad L_{y'z'}\,y''+L_{z'z'}\,z''=0\]</p>
+<p>這裡用到 <span class="nb">\(L\in C^2\)，</span>所以 \(L_{z'y'}=L_{y'z'}\)（Clairaut 定理，Clairaut's theorem）。</p>
+<p><strong>步驟 3：看成 \(y'',z''\) 的線性方程組</strong></p>
+<p>\[\begin{pmatrix}L_{y'y'}&amp;L_{y'z'}\\L_{y'z'}&amp;L_{z'z'}\end{pmatrix}\begin{pmatrix}y''\\z''\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix}\]</p>
+<p>行列式（determinant）正是題目說不為 0 的式子，所以只有零解：<span class="nb">\(y''=0,\ z''=0\)。</span></p>
+<p><strong>步驟 4：積分兩次</strong></p>
+<p>\[\boxed{\;y=c_1x+c_2,\qquad z=c_3x+c_4\;}\]</p>
+<p>極值曲線是空間中的直線，四個常數由端點條件決定。</p>
+<details class="sup"><summary><span>補充：行列式的條件為什麼不能少？</span></summary>
+<p>取 <span class="nb">\(L=(y'+z')^2\)，</span>行列式是 <span class="nb">\(2\cdot2-2^2=0\)。</span>兩條方程都變成 <span class="nb">\(y''+z''=0\)，</span>只要求 \(y+z\) 是一次函數，例如 \(y=x^2,\ z=-x^2\) 也可以，就不一定是直線了。</p>
+</details>
+</details>
+</article>
+
+<article class="q" id="h8-9">
+<h3>第 9 題　右端點自由</h3>
+<div class="stmt">
+<p>求極值曲線：</p>
+<ul>
+<li>(A) \(J(y)=\int_0^1\big((y')^2+y^2\big)dx\)，<span class="nb">\(y(0)=1\)，</span>\(y(1)\) 自由</li>
+<li>(B) \(J(y)=\int_0^1\big(\tfrac12(y')^2+yy'+y'+y\big)dx\)，<span class="nb">\(y(0)=\tfrac12\)，</span>\(y(1)\) 自由</li>
+</ul>
+</div>
+<details class="sol"><summary>詳解</summary>
+<p>二階方程需要兩個條件，但題目只給 <span class="nb">\(y(0)\)。</span>少的那個是自然邊界條件（natural boundary condition）：</p>
+<p>\[L_{y'}\Big|_{x=1}=0\]</p>
+<h4>(A)</h4>
+<p><strong>1. Euler–Lagrange 方程</strong>：<span class="nb">\(2y-2y''=0\)，</span>所以 <span class="nb">\(y''=y\)，</span><span class="nb">\(y=C_1e^x+C_2e^{-x}\)。</span></p>
+<p><strong>2. 兩個條件</strong></p>
+<ul>
+<li><span class="nb">\(y(0)=1\)：</span>\(C_1+C_2=1\)</li>
+<li><span class="nb">\(2y'(1)=0\)：</span><span class="nb">\(C_1e-C_2e^{-1}=0\)，</span>即 \(C_2=C_1e^2\)</li>
+</ul>
+<p>\[\boxed{\;y=\frac{e^x+e^{2-x}}{1+e^2}\;}\]</p>
+<h4>(B)</h4>
+<p><strong>1. 偏導數（partial derivative）</strong>：<span class="nb">\(L_y=y'+1\)，</span><span class="nb">\(L_{y'}=y'+y+1\)。</span></p>
+<p><strong>2. Euler–Lagrange 方程</strong></p>
+<p>\[(y'+1)-(y''+y')=0\quad\Longrightarrow\quad y''=1\quad\Longrightarrow\quad y=\tfrac12x^2+c_1x+c_2\]</p>
+<p><strong>3. 兩個條件</strong></p>
+<ul>
+<li><span class="nb">\(y(0)=\frac12\)：</span>\(c_2=\frac12\)</li>
+<li><span class="nb">\(y'(1)+y(1)+1=0\)：</span><span class="nb">\((1+c_1)+(1+c_1)+1=0\)，</span>\(c_1=-\frac32\)</li>
+</ul>
+<p>\[\boxed{\;y=\frac12x^2-\frac32x+\frac12\;}\]</p>
+<details class="sup"><summary><span>補充：自然邊界條件是什麼？</span></summary>
+<p>題目沒有規定端點的值時，「\(J\) 要最小」自己逼出來的端點條件。</p>
+<p><strong>用最短路徑來想</strong>：從 \((0,1)\) 走到直線 \(x=1\) 上任何一點，怎麼走最短？當然是水平走過去。如果到終點時還是斜的，把終點往上或往下移一點，路就會更短。</p>
+<p>用公式檢查，<span class="nb">\(L=\sqrt{1+(y')^2}\)：</span></p>
+<p>\[L_{y'}\Big|_{x=1}=\frac{y'(1)}{\sqrt{1+y'(1)^2}}=0\quad\Longrightarrow\quad y'(1)=0\]</p>
+<p>正好是「到終點時要水平」。沒有人規定它，是「最短」逼出來的，所以叫「自然」。</p>
+</details>
+<details class="sup"><summary><span>補充：只知道 <span class="nb">\(y(0)=1\)，</span>邊界項裡的 \(y'(0)\) 怎麼辦？</span></summary>
+<p>(A) 分部積分後的邊界項是</p>
+<p>\[2y'h\Big|_0^1=2y'(1)h(1)-2y'(0)h(0)\]</p>
+<p>不需要知道 <span class="nb">\(y'(0)\)，</span>因為它乘上的 \(h(0)\) 是 0：\(y+\varepsilon h\) 也要滿足 <span class="nb">\(y(0)=1\)，</span>所以 <span class="nb">\(h(0)=0\)。</span></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>端點</th>
+<th>\(y\)</th>
+<th>\(h\)</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(x=0\)</td>
+<td>固定</td>
+<td>\(h(0)=0\)</td>
+<td>該項自動消失</td>
+</tr>
+<tr>
+<td>\(x=1\)</td>
+<td>自由</td>
+<td>\(h(1)\) 任意</td>
+<td>逼出 \(y'(1)=0\)</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details class="sup"><summary><span>補充：(B) 直接算第一變分怎麼寫？</span></summary>
+<p>\(yy'\) 的第一變分是 <span class="nb">\(yh'+y'h\)，</span>每次只動一個，跟乘法法則（product rule）一樣。</p>
+<p>\[\delta J=\int_0^1\big(y'h'+yh'+y'h+h'+h\big)dx=\int_0^1(y'+y+1)h'\,dx+\int_0^1(y'+1)h\,dx\]</p>
+<p>第一個積分做分部積分（integration by parts），用 <span class="nb">\(h(0)=0\)：</span></p>
+<p>\[\delta J=\big(y'(1)+y(1)+1\big)h(1)+\int_0^1(1-y'')h\,dx=0\]</p>
+<p><strong>容易錯的地方</strong>：\(yh'\) 不要寫成 <span class="nb">\(yh\)。</span>檢查方法是 \(h'\) 前面的係數要等於 <span class="nb">\(L_{y'}\)，</span>\(h\) 前面的係數要等於 <span class="nb">\(L_y\)。</span></p>
+</details>
+</details>
+</article>
+
+<article class="q" id="h8-10">
+<h3>第 10 題　多了端點項的自然邊界條件</h3>
+<div class="stmt">
+<p>(A) 求變分問題 \(J(y)=\int_a^bL(x,y,y')\,dx+G\big(y(b)\big)\)<span class="nb">（\(y\in C^2([a,b])\)，</span><span class="nb">\(y(a)=y_0\)，</span>\(G\) 可微）在 \(x=b\) 的自然邊界條件。</p>
+<p>(B) 用 (A) 求 \(J(y)=\int_0^2\big[(x+1)^2(y')^2+xy'-y^2\big]dx+\big(1-3y(2)\big)^2\) 在 \(x=2\) 的自然邊界條件。</p>
+</div>
+<details class="sol"><summary>詳解</summary>
+<h4>(A)</h4>
+<p><strong>1. 選 \(h\)</strong>：<span class="nb">\(h(a)=0\)，</span>\(h(b)\) 任意。</p>
+<p><strong>2. 算第一變分（first variation）</strong>：積分項照舊，端點項用連鎖律（chain rule）：</p>
+<p>\[\delta J=\int_a^b\big(L_y\,h+L_{y'}\,h'\big)dx+G'\big(y(b)\big)h(b)\]</p>
+<p><strong>3. 分部積分（integration by parts）</strong>，把有 \(h(b)\) 的項合併：</p>
+<p>\[\delta J=\int_a^b\Big(L_y-\frac d{dx}L_{y'}\Big)h\,dx+\Big[L_{y'}\Big|_{x=b}+G'\big(y(b)\big)\Big]h(b)=0\]</p>
+<p><strong>4. 分兩次取 \(h\)</strong>：先取 <span class="nb">\(h(b)=0\)，</span>得 Euler–Lagrange 方程，積分項為 0。再取 <span class="nb">\(h(b)\neq0\)，</span>中括號必須是 0：</p>
+<p>\[\boxed{\;L_{y'}\Big|_{x=b}+G'\big(y(b)\big)=0\;}\]</p>
+<h4>(B)</h4>
+<ul>
+<li><span class="nb">\(L_{y'}=2(x+1)^2y'+x\)，</span>代 \(x=2\) 得 \(18y'(2)+2\)</li>
+<li><span class="nb">\(G(u)=(1-3u)^2\)，</span><span class="nb">\(G'(u)=2(1-3u)(-3)=18u-6\)，</span>代 \(u=y(2)\) 得 \(18y(2)-6\)</li>
+</ul>
+<p>\[18y'(2)+2+18y(2)-6=0\]</p>
+<p>\[\boxed{\;y'(2)+y(2)=\frac29\;}\]</p>
+<details class="sup"><summary><span>補充：三個容易漏的地方</span></summary>
+<ul>
+<li>\(G'\) 是對 \(u=y(b)\) 微分，不是對 <span class="nb">\(x\)，</span>所以不會多出 <span class="nb">\(y'(2)\)。</span></li>
+<li>\((1-3u)^2\) 的內層 \(-3\) 不要漏。</li>
+<li>\(L_{y'}\) 裡單獨的 \(x\) 也要代 2。</li>
+</ul>
+</details>
+<details class="sup"><summary><span>補充：如果自由的是左端點呢？</span></summary>
+<p>左端點的邊界項前面是<strong>負號</strong>：\(\big[L_{y'}h\big]_a^b\) 在 \(x=a\) 給出 <span class="nb">\(-L_{y'}\big|_{x=a}h(a)\)。</span>所以 \(J\) 若多了 <span class="nb">\(G(y(a))\)，</span>條件是</p>
+<p>\[-L_{y'}\Big|_{x=a}+G'\big(y(a)\big)=0\]</p>
+</details>
 </details>
 </article>
 </section>
 </main>
-
-<style>
-.dr{position:fixed;z-index:20;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--card);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.12);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s ease;padding-bottom:env(safe-area-inset-bottom)}
-.dr.on{transform:none}
-.dr header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.dr header h2{font-size:18px;flex:1}
-.dr .x{border:0;background:transparent;color:var(--ink);font-size:24px;width:44px;height:44px;border-radius:10px}
-.ctx{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
-.ctx select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;flex:1}
-.log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
-.m{padding:10px 13px;border-radius:12px;max-width:94%;overflow-wrap:anywhere}
-.m.u{align-self:flex-end;background:var(--pen);color:#fff}
-.m.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
-.m.a p{margin:.35em 0}
-.m.err{color:#c0392b;background:transparent;border:1px dashed #c0392b}
-.empty{color:var(--mute);font-size:15px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px}
-.ip{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
-.ip textarea{flex:1;font:inherit;font-size:16px;resize:none;min-height:48px;max-height:140px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
-.ip button{border:0;background:var(--pen);color:#fff;border-radius:10px;padding:0 16px;min-height:48px;font-weight:700}
-.ip button[disabled]{opacity:.5}
-.na{padding:14px;color:var(--mute);font-size:14px;display:none}
-.fab{position:fixed;right:16px;bottom:16px;z-index:15;border:0;background:var(--pen);color:#fff;border-radius:999px;padding:12px 20px;min-height:48px;font-weight:700;box-shadow:0 6px 20px rgba(35,70,216,.35)}
-@media(max-width:600px){.dr{width:100%;border-left:0}}
-</style>
-<aside class="dr" id="dr" aria-label="問 Claude" aria-hidden="true">
-  <header><h2>問 Claude</h2><button class="x" id="clr" type="button" title="清除對話" aria-label="清除對話">⟲</button><button class="x" id="cls" type="button" aria-label="關閉">×</button></header>
-  <div class="ctx"><label for="sel">題目</label><select id="sel"></select></div>
-  <div class="log" id="log"></div>
-  <p class="na" id="na">這個檢視無法連到 Claude（需在 claude.ai 開啟此頁並允許）。詳解仍可正常閱讀。</p>
-  <form class="ip" id="fm"><textarea id="q" rows="1" placeholder="例如：第二步的分部積分為什麼邊界項消失？"></textarea><button id="go" type="submit">送出</button></form>
-</aside>
-<button class="fab" id="fab" type="button">問 Claude</button>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script>
 {
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const delims=[{left:'\\[',right:'\\]',display:true},{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}];
-
-/* capture raw LaTeX text of each problem before rendering */
-const Q={};
-for(const a of $$('.q')){
-  const sol=a.querySelector('.sol');
-  Q[a.id]={t:a.dataset.t,stmt:a.querySelector('.stmt').textContent.replace(/\s+/g,' ').trim(),sol:[...sol.children].filter(c=>c.tagName!=='SUMMARY').map(c=>c.textContent).join('\n').replace(/[ \t]+/g,' ').trim()};
-}
-const render=el=>{try{renderMathInElement(el,{delimiters:delims,throwOnError:false})}catch(e){}};
-render(document.body);
-
-/* tabs */
-const show=()=>{const h=location.hash.slice(1);const id=/^h8/.test(h)||h==='hw8'?'hw8':'hw7';
-  for(const s of $$('.hw'))s.classList.toggle('on',s.id===id);
-  $('#t7').classList.toggle('on',id==='hw7');$('#t8').classList.toggle('on',id==='hw8');
-  const t=h&&document.getElementById(h);if(t&&t.classList.contains('q'))t.scrollIntoView();
-  syncExpand();};
+const $$=s=>[...document.querySelectorAll(s)],btn=document.getElementById('all');
+try{renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}
+/* 分頁：網址 #hw8 或 #h8-3 都會切到對應的分頁 */
+const secs=$$('main>section'),links=$$('.tabs a[href^="#"]');
+const cur=()=>secs.find(s=>!s.hidden);
+const sync=()=>{const d=[...cur().querySelectorAll('details')];btn.hidden=!d.length;btn.textContent=d.every(x=>x.open)?'全部收合':'全部展開'};
+const show=()=>{const t=document.getElementById(location.hash.slice(1)),s=t&&t.closest('main>section')||secs[0];
+  secs.forEach(x=>x.hidden=x!==s);links.forEach(a=>a.classList.toggle('on',a.hash==='#'+s.id));sync();
+  if(t&&t!==s)t.scrollIntoView();else if(t)scrollTo(0,0)};
 addEventListener('hashchange',show);
-
-/* expand all (current homework) */
-const cur=()=>$('.hw.on');
-function syncExpand(){const d=[...cur().querySelectorAll('details.sol')];$('#expandAll').textContent=d.every(x=>x.open)?'全部收合':'全部展開'}
-$('#expandAll').addEventListener('click',()=>{const d=[...cur().querySelectorAll('details.sol')];const o=!d.every(x=>x.open);d.forEach(x=>x.open=o);syncExpand()});
-document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.sol'))syncExpand()},true);
+btn.onclick=()=>{const d=[...cur().querySelectorAll('details')],o=!d.every(x=>x.open);d.forEach(x=>x.open=o);sync()};
+document.addEventListener('toggle',sync,true);
 show();
-
-/* header picture: extremal arc y = 2 - sqrt(5-x^2) on [1,2] with varied curves y+εh */
-const pic=$('#pic');
-const draw=()=>{const W=pic.clientWidth,H=pic.clientHeight;if(!W)return;
-  const p=28,X=x=>p+(x-1)*(W-2*p),Y=y=>H-p-(y+.15)/1.4*(H-2*p);
-  const f=x=>2-Math.sqrt(5-x*x),h=x=>(x-1)*(2-x)*4;
-  const path=e=>{let d='';for(let i=0;i<=60;i++){const x=1+i/60;d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(f(x)+e*h(x)).toFixed(1)}return d};
-  let g='';for(let i=1;i<=6;i++){for(const s of[-1,1]){const e=s*i*.07;g+=`<path d="${path(e)}" fill="none" stroke="var(--mute)" stroke-opacity="${.55-i*.07}" stroke-width="1.2" stroke-dasharray="4 4"/>`}}
-  const sm=W<420;
-  pic.innerHTML=`${g}<path d="${path(0)}" fill="none" stroke="var(--pen)" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="${X(1)}" cy="${Y(0)}" r="6" fill="var(--pen)"/><circle cx="${X(2)}" cy="${Y(1)}" r="6" fill="var(--pen)"/>
-  <text x="${X(1)+10}" y="${Y(0)+20}" font-size="13" fill="var(--mute)">(1, 0)</text>
-  <text x="${X(2)-10}" y="${Y(1)-12}" font-size="13" fill="var(--mute)" text-anchor="end">(2, 1)</text>
-  <text x="${X(1.03)}" y="${Y(1.18)}" font-size="${sm?12:13}" fill="var(--mute)">y + εh</text>
-  <text x="${X(1.97)}" y="${Y(.18)}" font-size="${sm?13:15}" fill="var(--pen)" font-weight="700" text-anchor="end">極值曲線 extremal</text>`};
-const ro=new ResizeObserver(draw);ro.observe(pic);
-
-/* ---------- Ask Claude ---------- */
-const dr=$('#dr'),log=$('#log'),sel=$('#sel'),ta=$('#q'),go=$('#go');
-sel.innerHTML='<option value="all">整份 HW7 + HW8</option>'+Object.keys(Q).map(k=>`<option value="${k}">${Q[k].t}</option>`).join('');
-const chats={};let sample=null,busy=null,unavailable=false;
-const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=t=>esc(t).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+'</p>').join('');
-function bubble(role,text){const d=document.createElement('div');d.className='m '+role;if(role==='a'){d.innerHTML=fmt(text);render(d)}else d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-function paint(){const k=sel.value,c=chats[k]||[];log.innerHTML='';
-  if(!c.length){const e=document.createElement('div');e.className='empty';e.textContent=k==='all'?'問任何關於這兩份作業的問題。':'針對「'+Q[k].t+'」提問，Claude 會看到題目和詳解。';
-    const ch=document.createElement('div');ch.className='chips';
-    for(const s of k==='all'?['這兩份作業的核心觀念是什麼？','自然邊界條件怎麼記？']:['用更直觀的方式解釋這題','這題最容易錯在哪裡？','出一題類似的練習給我']){const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{ta.value=s;ask()};ch.appendChild(b)}
-    log.append(e,ch);return}
-  for(const m of c)bubble(m.role==='user'?'u':'a',m.content)}
-function ctx(k){const one=id=>`【${Q[id].t}】\n題目：${Q[id].stmt}\n詳解：${Q[id].sol}`;
-  return `你是數學建模（變分法）課的助教。學生是大學數學系學生。請用繁體中文回答，每個定理或專有名詞後面附英文（例如：基本引理（fundamental lemma））。說明要逐步、精確。數學式用 LaTeX，行內用 $...$，獨立式用 $$...$$。不要使用 Markdown 標題或表格，可用 **粗體**。\n\n以下是作業內容（由頁面提供）：\n`+(k==='all'?Object.keys(Q).map(one).join('\n\n'):one(k))}
-function open(k){if(k)sel.value=k;dr.classList.add('on');dr.setAttribute('aria-hidden','false');paint();setTimeout(()=>ta.focus(),230)}
-function close(){dr.classList.remove('on');dr.setAttribute('aria-hidden','true')}
-$('#cls').onclick=close;$('#fab').onclick=()=>open();$('#askAll').onclick=()=>open('all');
-$('#clr').onclick=()=>{if(busy)busy.abort();chats[sel.value]=[];paint()};
-sel.onchange=paint;
-for(const b of $$('.q .ask'))b.onclick=()=>open(b.closest('.q').id);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&dr.classList.contains('on'))close()});
-ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask()}});
-$('#fm').addEventListener('submit',e=>{e.preventDefault();ask()});
-function noClaude(){unavailable=true;$('#na').style.display='block';$('#fm').style.display='none'}
-async function ask(){const text=ta.value.trim();if(!text||busy||unavailable)return;
-  const k=sel.value;const c=chats[k]=chats[k]||[];
-  if(!c.length)log.innerHTML='';
-  c.push({role:'user',content:text});bubble('u',text);ta.value='';
-  const d=bubble('a','…');go.disabled=true;
-  if(!sample){try{sample=await claude.use('sample')}catch(e){sample=null}}
-  if(!sample){d.remove();c.pop();noClaude();go.disabled=false;return}
-  const msgs=c.map((m,i)=>i===0?{role:'user',content:ctx(k)+'\n\n學生的問題：'+m.content}:m);
-  busy=new AbortController();
-  try{const r=await sample(msgs,{signal:busy.signal,cache:false,onText:({text})=>{d.textContent=text;log.scrollTop=log.scrollHeight}});
-    c.push({role:'assistant',content:r.text});d.innerHTML=fmt(r.text);render(d)}
-  catch(e){if(e&&e.code==='not_granted'){d.remove();c.pop();noClaude()}
-    else{d.className='m err';d.textContent=e&&e.code==='rate_limited'?'請求太頻繁，稍等一下再問。':(e&&e.name==='AbortError'?'已停止。':'出錯了，請再試一次。');c.pop()}}
-  busy=null;go.disabled=false;log.scrollTop=log.scrollHeight}
 }
 </script>
 <script src="/track.js?v=1" data-page="數學建模 HW7–8 詳解" data-visit="review-modeling-hw" defer></script>

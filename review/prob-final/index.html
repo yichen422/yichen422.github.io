@@ -110,7 +110,7 @@ footer{padding:26px 0 40px;font-size:14px;color:var(--mute)}
 </div>
 </header>
 <nav><div class="wrap scroll">
-<a href="#s32">3.2 共變異數</a><a href="#v1">影片一 3.3(a)</a><a href="#v2">影片二 3.3(b)</a><a href="#v3">影片三 3.4</a><a href="#n34">3.4 補充</a><a href="#v4">影片四 5.1(a)</a><a href="#v5">影片五 5.1(b)</a><a href="#v6">影片六 5.2(a)</a><a href="#v7">影片七 5.2(b)</a><a href="#sum">一頁總整理</a>
+<a href="#s32">3.2 共變異數</a><a href="#v1">影片一 3.3(a)</a><a href="#v2">影片二 3.3(b)</a><a href="#v3">影片三 3.4</a><a href="#n34">3.4 補充</a><a href="#v4">影片四 5.1(a)</a><a href="#v5">影片五 5.1(b)</a><a href="#v6">影片六 5.2(a)</a><a href="#v7">影片七 5.2(b)</a><a href="#nr">第五章補充</a><a href="#sum">一頁總整理</a>
 </div></nav>
 <main class="wrap">
 
@@ -281,8 +281,8 @@ $$f_{Y_1\cdots Y_n}(y_1,\dots,y_n)=n!\,f(y_1)\cdots f(y_n),\qquad y_1\lt\cdots\l
 </section>
 
 <section id="n34">
-<h2>3.4 補充：投影片後半（影片沒有講到）</h2>
-<div class="meta"><span class="src n">講義</span>影片三講到投影片第 19 頁就結束，第 20–25 頁（例 3.64 解答、定理 3.25、例 3.65）沒有講解，內容取自期末複習講義第 6–7 頁。</div>
+<h2>3.4 補充：影片沒講到的部分</h2>
+<div class="meta"><span class="src n">講義</span>取自期末複習講義第 6–7 頁（3.4 節重點）。</div>
 <h3>1. 順序統計量的抽樣分配 cdf（定理 3.25，離散型母體也適用）</h3>
 <p>令 $N=\#\{j: X_j\le y\}\sim\text{Bin}(n,F(y))$，則 $Y_i\le y$ 等於「至少 $i$ 個樣本 $\le y$」：</p>
 $$F_{Y_i}(y)=P(N\ge i)=\sum_{k=i}^{n}\binom nk[F(y)]^k[1-F(y)]^{n-k}$$
@@ -292,6 +292,13 @@ $$F_{Y_1}(y)=1-[1-F(y)]^n,\qquad F_{Y_n}(y)=[F(y)]^n$$
 <li>抽自 $\text{Exp}(\beta)$ 時極小值 $Y_1\sim\text{Exp}(\beta/n)$（例 3.64）。</li>
 </ul>
 <div class="warn"><b>非官方解答</b>　例 3.64 的完整解答只在複習講義看到結論。以下依定理 3.24 直接代入：$X_i\sim\text{Exp}(1)$，$\min\sim\text{Exp}(\beta=\tfrac13)$，pdf $3e^{-3y}$；$\max$ 的 cdf 為 $(1-e^{-y})^3$，pdf $3e^{-y}(1-e^{-y})^2$，$y\gt0$。</div>
+<h3>2. 複習講義例題</h3>
+<div class="box"><span class="tt">題目</span>$X_1,X_2,X_3\overset{\text{iid}}{\sim}U(0,1)$，求 $P(X_2\lt X_3\mid X_1\lt X_2)$。</div>
+<p>$3!=6$ 種排列各 $\tfrac16$。滿足 $X_1\lt X_2$ 的有三種（機率 $\tfrac12$），其中同時滿足 $X_2\lt X_3$ 的只有 $X_1\lt X_2\lt X_3$ 一種，故答案 $\dfrac{1/6}{1/2}=\dfrac13$。對照 $P(X_1\lt X_3\mid X_1\lt X_2)=\tfrac23$；換成任一連續型母體答案都一樣。</p>
+<div class="box"><span class="tt">題目（3.3 節）</span>$X,Y\overset{\text{iid}}{\sim}\text{Exp}(1)$，求 $U=X-Y$ 的 pdf。</div>
+<p>令 $V=Y$，$x=u+v$、$y=v$，$J=1$，$f_{UV}=e^{-u-2v}$，$v\gt\max(0,-u)$。對 $v$ 積分：</p>
+$$f_U(u)=\int_{\max(0,-u)}^{\infty}e^{-u-2v}\,dv=\frac12e^{-|u|},\qquad u\in\mathbb R$$
+<p>這是雙指數分配（Laplace 分配），對稱性來自 $X,Y$ 獨立同分配。積分下限要分 $u\ge0$ 與 $u\lt0$ 討論。</p>
 </section>
 <section id="v4">
 <h2>影片四｜5.1(a) 分配收斂與列維連續性定理</h2>
@@ -489,6 +496,22 @@ $$\sqrt n(\bar X_n^2-\mu^2)\xrightarrow{d}N(0,4\mu^2\sigma^2).$$</div>
 $$\sqrt Y-\sqrt n=\sqrt n\big(\sqrt{\bar X}-\sqrt1\big)\xrightarrow{d}\tfrac12W\sim N\big(0,\tfrac14\times2\big)=N\big(0,\tfrac12\big).$$</div>
 </section>
 
+<section id="nr">
+<h2>第五章補充：複習講義的綜合題</h2>
+<div class="meta"><span class="src n">講義</span>期末複習講義第 9、12 頁。</div>
+<div class="box"><span class="tt">題目（5.1 節）</span>$X_i$ iid，平均數 $\mu$、變異數 $\sigma^2$，證明 $T_n=\dfrac{2}{n^2}\sum_{i=1}^n iX_i\xrightarrow{p}\mu$。</div>
+<p>權重不相等，弱大數法則不能直接套，改用定理 5.5：</p>
+$$E(T_n)=\frac{2}{n^2}\cdot\frac{n(n+1)}{2}\mu=\frac{n+1}{n}\mu\to\mu,\qquad \operatorname{Var}(T_n)=\frac{4\sigma^2}{n^4}\cdot\frac{n(n+1)(2n+1)}{6}=\frac{2(n+1)(2n+1)\sigma^2}{3n^3}\to0.$$
+<p>所以 $T_n\xrightarrow{2}\mu$，進而 $T_n\xrightarrow{p}\mu$。</p>
+<div class="box"><span class="tt">題目（5.2 節）</span>$X_i\overset{\text{iid}}{\sim}U(0,\theta)$，$T_n=2\bar X$。求 $\sqrt n(T_n^2-\theta^2)$ 的極限分配，並造一個極限為 $N(0,1)$ 的樞紐量（pivot）。</div>
+<ol>
+<li>CLT：$E(2X_i)=\theta$，$\operatorname{Var}(2X_i)=4\cdot\tfrac{\theta^2}{12}=\tfrac{\theta^2}{3}$，所以 $\sqrt n(T_n-\theta)\xrightarrow{d}N(0,\tfrac{\theta^2}3)$。</li>
+<li>Delta 法：$g(x)=x^2$，$g'(\theta)=2\theta\ne0$，$\sqrt n(T_n^2-\theta^2)\xrightarrow{d}N\big(0,\tfrac{4\theta^4}{3}\big)$。</li>
+<li>WLLN：$T_n\xrightarrow{p}\theta$；CMT：$T_n^2\xrightarrow{p}\theta^2\ne0$。</li>
+<li>Slutsky（相除）：$\dfrac{\sqrt n(T_n^2-\theta^2)}{T_n^2}\xrightarrow{d}N\big(0,\tfrac43\big)$，所以樞紐量 $\dfrac{\sqrt{3n}\,(T_n^2-\theta^2)}{2T_n^2}\xrightarrow{d}N(0,1)$。</li>
+</ol>
+</section>
+
 <section id="sum" class="sum">
 <h2>一頁總整理：最可能考的重點</h2>
 <div class="meta">影片與講義合併整理。考試 15 題、每題 10 分，以下是每類題目的標準作法。</div>
@@ -504,7 +527,7 @@ $$\sqrt Y-\sqrt n=\sqrt n\big(\sqrt{\bar X}-\sqrt1\big)\xrightarrow{d}\tfrac12W\
 <h3>第五章：收斂與大樣本</h3>
 <div class="grid">
 <div class="card"><h4>四種收斂</h4>a.s. ⇒ p ⇒ d；r 次平均 ⇒ p（馬可夫）；收斂到常數時 d ⇔ p（定理 5.3）。反例要會：例 5.11（d 不推 p）、例 5.13（p 不推 r 次平均）、例 5.14（p 不推 a.s.）。</div>
-<div class="card"><h4>證一致性（$\xrightarrow{p}$ 常數）</h4>三招：① $E\to c$ 且 $\operatorname{Var}\to0$（定理 5.5）；② mgf 收斂到 $e^{ct}$ 再用定理 5.3；③ WLLN + CMT 組合（如 $S^2\xrightarrow{p}\sigma^2$）。</div>
+<div class="card"><h4>證一致性（$\xrightarrow{p}$ 常數）</h4>三招：① $E\to c$ 且 $\operatorname{Var}\to0$（定理 5.5）；② mgf 收斂到 $e^{ct}$ 再用定理 5.3；③ WLLN + CMT 組合（如 $S^2\xrightarrow{p}\sigma^2$）。權重不等時不能直接用 WLLN。</div>
 <div class="card"><h4>求極限分配</h4>cdf 法化成 $(1\pm\tfrac an)^n\to e^{\pm a}$（極值、順序統計量題）；mgf 法用列維連續性定理（卜瓦松近似、二項常態近似）。</div>
 <div class="card"><h4>CLT 與常態近似</h4>先算單一 $X_i$（或 $h(X_i)$）的 $\mu,\sigma^2$；$\sum X_i\overset a\sim N(n\mu,n\sigma^2)$。整數值要做連續性修正：含端點外擴 0.5，不含內縮 0.5。CLT 需要有限變異數（柯西反例）。</div>
 <div class="card"><h4>Slutsky</h4>一邊 $\xrightarrow{p}$ 常數、另一邊 $\xrightarrow{d}$，可加、可乘、可除（常數 $\ne0$），不需獨立。典型：分子用 CLT、分母用 WLLN，例 5.30–5.32。</div>

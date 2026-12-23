@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>會計學期末複習 CH4–CH5</title>
+<meta name="claude:search" content="會計學期末考 CH4 與 CH5 的互動複習頁：結帳分錄、更正分錄、分類財務狀況表、買賣業永續盤存制分錄與多站式損益表。包含助教實習題逐題詳解、歷屆期末考英文原題、中文翻譯與解答與觀念是非測驗，可勾選完成進度。深藍底色的讀書筆記與題庫，類似考前複習講義。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;600&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#26346b;--ink:#eef1ff;--mute:#a9b3dd;--a1:#3b4fd8;--a2:#4fc1c6;--a3:#f7e463;--a4:#e8452c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans TC",sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}h3{font-size:19px;margin:22px 0 8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+section{padding:44px 0;border-top:1px solid var(--line)}
+p.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;text-align:start;vertical-align:top}
+code{overflow-wrap:anywhere}.scroll{overflow-x:auto}html{scroll-padding-top:64px;scroll-behavior:smooth}
+button,summary{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--a3);outline-offset:2px}
+.hl{color:var(--a3)}.ok{color:var(--a2)}.bad{color:#ff8a76}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(180deg,#0b1433 0%,#16236a 100%);padding:40px 0 34px}
+.hero h1{font-size:clamp(34px,6vw,52px);line-height:1.05}
+.hero .sub{color:var(--mute);margin:10px 0 24px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.big{font:800 clamp(44px,8vw,72px)/1 "Red Hat Display",sans-serif;color:var(--a3)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin-top:14px}
+.facts dt{color:var(--mute)}.facts dd{margin:0}
+.bar{height:14px;border-radius:7px;background:#0b1433;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));transition:width .3s}
+.plist{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.plist a{padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+.plist a.done{background:var(--a2);color:#0b1433;border-color:var(--a2)}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <a href="../../#review" style="display:inline-block;color:inherit;opacity:.8;font-size:14px;margin-bottom:12px;text-decoration:none">← 回到奕辰的角落・複習網頁</a>
+  <h1>會計學期末考：<br>CH4 結帳循環 ＋ CH5 買賣業</h1>
+  <p class="sub">課本 Weygandt, Kimmel &amp; Kieso, <i>Financial Accounting with IFRS</i> 4e．王曉雯老師</p>
+  <div class="hgrid">
+   <div class="card">
+    <div><span class="big" id="days">–</span> <span style="font-size:20px">天後考試</span></div>
+    <dl class="facts">
+     <dt>時間</dt><dd>12/23（三）15:00–17:30</dd>
+     <dt>範圍</dt><dd>CH4、CH5</dd>
+     <dt>不考</dt><dd>CH4 工作底稿（Worksheet）、老師沒教的部分</dd>
+     <dt>可帶</dt><dd>筆、計算機（傳統型或工程用）</dd>
+     <dt>提醒</dt><dd class="hl">助教每次實習的題目務必要會（考古題幾乎都是實習原題）</dd>
+    </dl>
+   </div>
+   <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><b>實習題進度</b><span id="pct" class="hl">0 / 14</span></div>
+    <div class="bar" style="margin-top:10px"><i id="pbar"></i></div>
+    <div class="plist" id="plist"></div>
+    <p style="color:var(--mute);font-size:14px;margin:14px 0 0">11/18：E4.2, 4.5, 4.6, 4.7, 4.13, 4.15, 4.16<br>12/02：E5.1, 5.2, 5.3<br>12/16：E5.5, 5.8, 5.9, 5.14</p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:#0b1433ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px 0}
+nav a{flex:none;padding:8px 14px;border-radius:999px;color:var(--ink);text-decoration:none}
+nav a:hover{background:var(--panel)}
+@media(max-width:900px){nav{position:static}}
+</style>
+<nav><div class="wrap scroll"><a href="#ch4">CH4 重點</a><a href="#ch5">CH5 重點</a><a href="#entries">分錄速查</a><a href="#practice">實習題詳解</a><a href="#past">考古題</a><a href="#quiz">是非測驗</a></div></nav>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;counter-reset:s}
+.steps div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;counter-increment:s}
+.steps div::before{content:counter(s);display:block;font:800 22px "Red Hat Display";color:var(--a2)}
+.steps div.opt{border-style:dashed;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:4px solid var(--a3);background:#1a2553;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+ul.tight{margin:6px 0;padding-left:20px}ul.tight li{margin:3px 0}
+.je{font-size:15px;margin:6px 0 10px;background:#0e1838;border-radius:10px;border:1px solid var(--line)}
+.je td{border-bottom:1px solid #1c2858}.je td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap;width:6.5em}
+.je td.cr{padding-left:2em}.je .dt{color:var(--a2);white-space:nowrap;width:4.5em}.je tr.memo td{color:var(--mute);font-size:13px;border:0}
+</style>
+<section id="ch4"><div class="wrap">
+ <h2>CH4 完成會計循環（Completing the Accounting Cycle）</h2>
+ <p class="lead">考試重點：結帳分錄、結帳後試算表、更正分錄、分類財務狀況表。工作底稿不考。</p>
+
+ <h3>會計循環九步驟（accounting cycle）</h3>
+ <div class="steps">
+  <div>分析交易<br><small>analyze transactions</small></div><div>作分錄<br><small>journalize</small></div><div>過帳<br><small>post to ledger</small></div><div>試算表<br><small>trial balance</small></div><div>調整分錄<br><small>adjusting entries</small></div><div>調整後試算表<br><small>adjusted TB</small></div><div>編製報表<br><small>financial statements</small></div><div>結帳分錄<br><small>closing entries</small></div><div>結帳後試算表<br><small>post-closing TB</small></div>
+ </div>
+ <p style="color:var(--mute);font-size:14px">選擇性步驟（optional）：工作底稿 worksheet、迴轉分錄 reversing entries。更正分錄 correcting entries 只在發現錯誤時做，不屬於固定步驟。</p>
+
+ <div class="two">
+  <div>
+   <h3>虛帳戶 vs 實帳戶</h3>
+   <ul class="tight">
+    <li><b>虛帳戶（temporary / nominal accounts）</b>：所有損益表科目＋股利 Dividends → 期末要結清歸零。</li>
+    <li><b>實帳戶（permanent / real accounts）</b>：所有財務狀況表科目 → 餘額結轉下期，不結帳。</li>
+   </ul>
+   <h3>結帳四步（使用 Income Summary）</h3>
+   <table class="je"><tbody>
+    <tr><td class="dt">①</td><td>收入 Revenues</td><td class="n">×××</td><td class="n"></td></tr><tr><td></td><td class="cr">本期損益 Income Summary</td><td class="n"></td><td class="n">×××</td></tr>
+    <tr><td class="dt">②</td><td>Income Summary</td><td class="n">×××</td><td class="n"></td></tr><tr><td></td><td class="cr">各費用 Expenses</td><td class="n"></td><td class="n">×××</td></tr>
+    <tr><td class="dt">③</td><td>Income Summary（淨利）</td><td class="n">×××</td><td class="n"></td></tr><tr><td></td><td class="cr">保留盈餘 Retained Earnings</td><td class="n"></td><td class="n">×××</td></tr>
+    <tr><td class="dt">④</td><td>Retained Earnings</td><td class="n">×××</td><td class="n"></td></tr><tr><td></td><td class="cr">股利 Dividends</td><td class="n"></td><td class="n">×××</td></tr>
+   </tbody></table>
+   <div class="note">股利<b>不經過</b> Income Summary，直接結到 Retained Earnings。若淨損，③ 方向相反（借 RE、貸 Income Summary）。</div>
+  </div>
+  <div>
+   <h3>結帳後試算表（post-closing trial balance）</h3>
+   <p>只列<b>實帳戶</b>，用來證明結帳後借貸相等。Retained Earnings 要換成<b>期末數</b>＝期初＋淨利−股利。</p>
+   <h3>更正分錄（correcting entries）</h3>
+   <p>最穩的作法：寫出<span class="ok">正確分錄</span>，對照<span class="bad">錯誤分錄</span>，<b>差多少補多少</b>。</p>
+   <ul class="tight">
+    <li>同科目金額錯 → 只補差額（例：應付 750 記成 570 → 借 AP 180、貸 Cash 180）。</li>
+    <li>科目錯 → 把錯的科目沖掉，記上對的科目。</li>
+    <li>另一作法：先整筆迴轉錯誤分錄，再重做正確分錄。</li>
+   </ul>
+  </div>
+ </div>
+
+ <h3>分類財務狀況表（classified statement of financial position），IFRS 排列順序</h3>
+ <div class="two">
+  <div class="card"><b class="ok">資產 Assets</b>（流動性低 → 高）
+   <ul class="tight"><li>無形資產 Intangible assets（IA）：專利 patents、商標、商譽</li><li>不動產、廠房及設備 PPE：土地、建築物、設備、<b>累計折舊</b>（減項）</li><li>長期投資 Long-term investments（LTI）：長期持有股票債券、未營業用的土地</li><li>流動資產 Current assets（CA）：預付費用 → 存貨 → 應收帳款 → 短期投資 → 現金</li></ul></div>
+  <div class="card"><b class="ok">權益與負債 Equity &amp; Liabilities</b>
+   <ul class="tight"><li>權益 Equity（E）：股本 Share capital—ordinary、保留盈餘 Retained earnings</li><li>非流動負債 Non-current liabilities（NCL）：一年以上到期（例：Notes payable due in 2 years）</li><li>流動負債 Current liabilities（CL）：應付帳款、應付薪資、一年內到期的票據</li></ul></div>
+ </div>
+ <div class="note">流動 vs 非流動的分界：<b>一年或一個營業週期（operating cycle），取較長者</b>。Supplies 是 CA；Accumulated depreciation 歸在 PPE（是減項）。</div>
+</div></section>
+
+<style>
+.flow{display:grid;gap:6px;margin:10px 0}
+.flow div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;align-items:center}
+.flow span.b{height:30px;border-radius:6px;display:flex;align-items:center;padding:0 10px;color:#0b1433;font-weight:600;font-size:14px;white-space:nowrap}
+.flow small{color:var(--mute)}
+.cmp td,.cmp th{border-bottom:1px solid var(--line);font-size:15px}.cmp th{color:var(--mute);font-weight:600}
+</style>
+<section id="ch5"><div class="wrap">
+ <h2>CH5 買賣業會計（Accounting for Merchandise Operations）</h2>
+ <p class="lead">只考永續盤存制（perpetual inventory system）。買方、賣方各自的分錄一定要分清楚。</p>
+
+ <h3>多站式損益表（multiple-step income statement）</h3>
+ <div class="flow">
+  <div><small>銷貨收入 Sales revenue</small><span class="b" style="width:100%;background:var(--a2)">100%</span></div>
+  <div><small>− 銷貨退回與折讓、銷貨折扣</small><span class="b" style="width:94%;background:var(--a2)">＝ 銷貨淨額 Net sales</span></div>
+  <div><small>− 銷貨成本 COGS</small><span class="b" style="width:40%;background:var(--a3)">＝ 毛利 Gross profit</span></div>
+  <div><small>− 營業費用 Operating expenses</small><span class="b" style="width:20%;background:var(--a3)">＝ 營業利益</span></div>
+  <div><small>± 其他收益與費損</small><span class="b" style="width:16%;background:#f4a64a">＝ 淨利 Net income</span></div>
+  <div><small>± 其他綜合損益 OCI</small><span class="b" style="width:17%;background:var(--a4);color:#fff">＝ 綜合損益</span></div>
+ </div>
+ <p style="color:var(--mute);font-size:14px;margin-top:0">「營業利益」即 Income from operations；「綜合損益」即 Comprehensive income。</p>
+ <div class="note"><b>毛利率（gross profit rate）＝ 毛利 ÷ 銷貨淨額</b>（不是除以 Sales revenue）。<br>運費 Freight-out（賣方付）是<b>營業費用</b>；Freight-in（買方付）<b>加進存貨成本</b>。<br>Sales returns and allowances、Sales discounts 是<b>收入的抵銷科目（contra revenue accounts）</b>，正常餘額在借方。</div>
+
+ <h3>FOB 與付款條件</h3>
+ <div class="two">
+  <div class="card"><b>FOB shipping point</b>：起運點交貨，<b>買方</b>付運費 → 買方借 Inventory。<br><b>FOB destination</b>：目的地交貨，<b>賣方</b>付運費 → 賣方借 Freight-out。</div>
+  <div class="card"><b>2/10, n/30</b>：10 天內付款享 2% 折扣，否則 30 天內付全額。<br>折扣基數＝<b>扣除退貨後</b>的金額，運費不打折。<br>買方：貸 Inventory（purchase discount）；賣方：借 Sales Discounts。</div>
+ </div>
+
+ <h3>期末調整與結帳</h3>
+ <ul class="tight">
+  <li>存貨盤點短少（帳上 &gt; 實際）：<b>借 COGS、貸 Inventory</b>（差額）。</li>
+  <li>結帳時，借方餘額的 Sales Returns and Allowances、Sales Discounts、COGS、Freight-out 都跟費用一起，從 Income Summary 的<b>貸方</b>結掉。</li>
+ </ul>
+</div></section>
+
+<section id="entries"><div class="wrap">
+ <h2>分錄速查：買方 vs 賣方（永續盤存制）</h2>
+ <p class="lead">同一筆交易兩邊對照。賣方每次銷貨與退回都要多記一筆成本分錄。</p>
+ <div class="scroll"><table class="cmp stack">
+  <thead><tr><th>交易</th><th>買方 Buyer</th><th>賣方 Seller</th></tr></thead>
+  <tbody>
+   <tr><td>賒購 / 賒銷</td><td>借 Inventory／貸 Accounts Payable</td><td>借 Accounts Receivable／貸 Sales Revenue<br>借 COGS／貸 Inventory（成本）</td></tr>
+   <tr><td>運費（FOB shipping point）</td><td>借 Inventory／貸 Cash</td><td>不用記</td></tr>
+   <tr><td>運費（FOB destination）</td><td>不用記</td><td>借 Freight-out／貸 Cash</td></tr>
+   <tr><td>退貨</td><td>借 Accounts Payable／貸 Inventory</td><td>借 Sales Returns and Allowances／貸 Accounts Receivable<br>借 Inventory（公允價值）／貸 COGS</td></tr>
+   <tr><td>折讓（不退貨）</td><td>借 Accounts Payable／貸 Inventory</td><td>借 Sales Returns and Allowances／貸 Accounts Receivable（沒有成本分錄）</td></tr>
+   <tr><td>折扣期內付款</td><td>借 Accounts Payable／貸 Inventory（折扣）、貸 Cash</td><td>借 Cash、借 Sales Discounts／貸 Accounts Receivable</td></tr>
+   <tr><td>超過折扣期</td><td>借 Accounts Payable／貸 Cash（全額）</td><td>借 Cash／貸 Accounts Receivable（全額）</td></tr>
+  </tbody>
+ </table></div>
+ <div class="note">退貨若有瑕疵：賣方把貨收回存貨時，以<b>公允價值（fair value）</b>入帳，不是原成本（例：E5.4 收回 £70）。</div>
+</div></section>
+
+<style>
+.prob{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.prob header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.prob h3{margin:0;font-size:20px}
+.tag{font-size:13px;padding:2px 8px;border-radius:999px;background:#1f2d63;color:var(--mute)}
+.tag.warn{background:#4a2a1f;color:#ffb39f}
+.prob .q{color:var(--mute);margin:8px 0}
+.prob .en{margin:10px 0;font-family:"Red Hat Text",sans-serif}
+.prob .zh{margin:8px 0 10px;padding:8px 12px;border-left:3px solid var(--a2);background:#0e1838;border-radius:0 8px 8px 0;color:#d6dcf7;font-size:15px}
+.prob details{margin-top:6px}
+.prob summary{display:inline-block;padding:8px 14px;border-radius:10px;background:var(--a1);color:#fff;min-height:44px;line-height:28px}
+.prob details[open] summary{background:#26346b}
+.done-btn{margin-left:auto;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.prob.done{border-color:var(--a2)}.prob.done .done-btn{background:var(--a2);color:#0b1433;border-color:var(--a2)}
+.ans{margin-top:10px}
+.ans h4{margin:12px 0 4px;color:var(--a3);font-size:16px}
+.ans table.plain td{border-bottom:1px solid #1c2858;font-size:15px}.ans table.plain td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ans .tot td{font-weight:700;border-top:2px solid var(--mute)}
+</style>
+<section id="practice"><div class="wrap">
+ <h2>實習題詳解（14 題）</h2>
+ <p class="lead">每題附上題目（課本原題用中文重述，數字與條件完整保留，可對照課本 4-43、5-41 頁起的 Exercises）。先自己寫，再按「看解答」。寫完按「完成」，進度會記在這台裝置上。解答是我依課本題目自己算的，並且跟你上傳的 113 答案卷互相核對過；助教的實習簡報放在 ee-class，信件裡沒有附檔，所以沒辦法拿來對。</p>
+ <div id="plist-body"></div>
+</div></section>
+
+<section id="past"><div class="wrap">
+ <h2>考古題</h2>
+ <p class="lead">每題附英文原題與中文翻譯，答案全部寫在各題底下。114 期末考（114/12/17）七題，有六題是課本原題。113 期末考只有答案卷，題目是回課本找原題補上的；跟 114 相同的題目合併成一張卡，標題寫「114 第幾題／113 第幾題」。</p>
+ <div id="past-body"></div>
+</div></section>
+
+<style>
+.qz{display:grid;gap:10px}
+.qi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.qi .btns{display:flex;gap:8px;margin-top:8px}
+.qi button{min-height:44px;min-width:72px;border-radius:10px;border:1px solid var(--line);background:#0e1838;color:var(--ink)}
+.qi.right{border-color:var(--a2)}.qi.wrong{border-color:var(--a4)}
+.qi .fb{margin-top:8px;font-size:15px;color:var(--mute)}
+#score{font:800 28px "Red Hat Display";color:var(--a3)}
+footer{padding:30px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+<section id="quiz"><div class="wrap">
+ <h2>觀念是非測驗</h2>
+ <p class="lead">改編自 E5.1、E4.10 和課本的觀念題。答對 <span id="score">0</span> / <span id="qn"></span></p>
+ <div class="qz" id="qz"></div>
+ <p><button id="qreset" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);margin-top:12px">重新作答</button></p>
+</div></section>
+
+<footer><div class="wrap">考試範圍與實習題目來自 ee-class 公告信（12/16 期末考公告；11/18、12/02、12/16 實習題目）。題目出自 Weygandt, Kimmel &amp; Kieso, <i>Financial Accounting with IFRS</i> 4e。</div></footer>
+
+<script>
+{
+const f=n=>n===''||n==null?'':Number(n).toLocaleString('en-US');
+// journal entry: rows [date, account, dr, cr] ; account starting with '>' = credit (indented); '#' = memo row
+const J=rows=>'<div class="scroll"><table class="je"><tbody>'+rows.map(r=>{
+ if(typeof r==='string')return `<tr class="memo"><td></td><td colspan="3">${r}</td></tr>`;
+ const [d,a,dr,cr]=r,c=a.startsWith('>');
+ return `<tr><td class="dt">${d||''}</td><td class="${c?'cr':''}">${c?a.slice(1):a}</td><td class="n">${f(dr)}</td><td class="n">${f(cr)}</td></tr>`}).join('')+'</tbody></table></div>';
+const T=(rows)=>'<div class="scroll"><table class="plain"><tbody>'+rows.map(r=>`<tr class="${r[3]||''}"><td>${r[0]}</td><td class="n">${r[1]===''?'':f(r[1])}</td><td class="n">${r[2]===''||r[2]==null?'':(typeof r[2]==='number'?f(r[2]):r[2])}</td></tr>`).join('')+'</tbody></table></div>';
+
+const W=(head,rows)=>'<div class="scroll"><table class="plain"><tbody><tr>'+head.map((h,i)=>`<td class="${i?'n':''}" style="color:var(--mute)">${h}</td>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map((c,i)=>`<td class="${i?'n':''}">${typeof c==='number'?f(c):c}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';
+const L=a=>'<ol class="tight">'+a.map(x=>`<li>${x}</li>`).join('')+'</ol>';
+const P=[
+{id:'E4.2',d:'11/18',t:'完成工作底稿（Tai Interiors）',warn:'工作底稿不考',q:'由調整後試算表延伸到損益表欄與財務狀況表欄，算出淨利。',a:`
+<h4>損益表欄 Income Statement</h4>${T([['Service Revenue（Cr）','',17590],['Salaries and Wages Expense（Dr）',10840,''],['Rent Expense（Dr）',760,''],['Depreciation Expense（Dr）',650,''],['Interest Expense（Dr）',57,''],['小計',12307,17590,'tot'],['淨利 Net income（補在 Dr 欄）',5283,'','tot']])}
+<h4>財務狀況表欄 Statement of Financial Position</h4>${T([['Dr：Cash 10,000＋AR 7,840＋Prepaid Rent 2,280＋Equipment 23,050＋Dividends 3,650',46820,''],['Cr：Acc. Dep. 4,900＋NP 5,700＋AP 4,920＋Share Capital 25,960＋Interest Payable 57','',41537],['淨利（補在 Cr 欄）','',5283],['合計',46820,46820,'tot']])}
+<p>淨利 NT$5,283 同時出現在 IS 的借方欄和 SFP 的貸方欄，兩邊才會平衡。</p>`},
+{id:'E4.5',d:'11/18',t:'由工作底稿調整欄寫出調整分錄（Becker）',q:'(a) 調整分錄；(b) 每個科目延伸到哪一欄。',a:`<h4>(a) 調整分錄</h4>${J([['','Accounts Receivable',1100,''],['','>Service Revenue','',1100],['','Insurance Expense',300,''],['','>Prepaid Insurance','',300],['','Depreciation Expense',900,''],['','>Accumulated Depreciation—Equipment','',900],['','Salaries and Wages Expense',500,''],['','>Salaries and Wages Payable','',500]])}
+<h4>(b) 延伸欄位</h4><ul class="tight"><li>Accounts Receivable、Prepaid Insurance → SFP 借方</li><li>Accumulated Depreciation、Salaries and Wages Payable → SFP 貸方</li><li>Service Revenue → IS 貸方</li><li>Salaries and Wages Expense、Insurance Expense、Depreciation Expense → IS 借方</li></ul>`},
+{id:'E4.6',d:'11/18',t:'由試算表反推缺漏數與調整分錄（Wong Landscaping）',q:'114 期末考第 7 題原題。比較調整前、調整後試算表的差額。',a:`<h4>(a) 缺漏數</h4>${T([['AR（調整前）＝34,000 − 9,000（收入增加數）','',25000],['Supplies 調整後','',2500],['Acc. Dep.（調整後）＝12,000 + 10,000','',22000],['Salaries and Wages Payable（調整前）','',0],['Insurance Expense＝26,000 − 20,000','',6000],['Salaries and Wages Expense（調整前）＝49,000 − 5,600','',43400]])}
+<h4>(b) 調整分錄</h4>${J([['','Accounts Receivable',9000,''],['','>Service Revenue','',9000],['','Insurance Expense',6000,''],['','>Prepaid Insurance','',6000],['','Supplies Expense',4500,''],['','>Supplies','',4500],['','Depreciation Expense',10000,''],['','>Accumulated Depreciation—Equipment','',10000],['','Salaries and Wages Expense',5600,''],['','>Salaries and Wages Payable','',5600]])}
+<div class="note">解題鑰匙：Service Revenue 88,000 → 97,000 多了 9,000，這 9,000 就是 AR 的增加數，所以 AR 調整前＝25,000。</div>`},
+{id:'E4.7',d:'11/18',t:'結帳分錄與結帳後試算表（Je Ju Consultants）',q:'單位：千元 W。',a:`<h4>(a) 6/30 結帳分錄</h4>${J([['6/30','Service Revenue',4300,''],['','>Income Summary','',4300],['','Income Summary',3416,''],['','>Salaries and Wages Expense','',1260],['','>Miscellaneous Expense','',256],['','>Supplies Expense','',1900],['','Income Summary',884,''],['','>Retained Earnings','',884],['','Retained Earnings',550,''],['','>Dividends','',550]])}
+<h4>(b) 結帳後試算表</h4>${T([['Cash',3712,''],['Accounts Receivable',3904,''],['Supplies',480,''],['Accounts Payable','',1382],['Unearned Service Revenue','',160],['Salaries and Wages Payable','',460],['Share Capital—Ordinary','',4100],['Retained Earnings（1,660 + 884 − 550）','',1994],['合計',8096,8096,'tot']])}`},
+{id:'E4.13',d:'11/18',t:'更正分錄（Patel Company）',q:'錯誤分錄不迴轉，直接補差額。',a:`${J([['1','Accounts Payable',180,''],['','>Cash','',180],'應付 750 只記了 570，再補 180',['2','Supplies',560,''],['','>Equipment','',56],['','>Accounts Payable','',504],'沖掉誤記的 Equipment 56；AP 應為 560，已記 56，補 504',['3','Dividends',500,''],['','>Salaries and Wages Expense','',500],'股利誤記為薪資費用，現金那邊是對的'])}`},
+{id:'E4.15',d:'11/18',t:'財務狀況表科目分類（Faust Company）',q:'114 期末考第 1 題就是從這題挑 4 個。',a:`${T([['Accounts payable','','CL'],['Accumulated depreciation—equipment','','PPE'],['Accounts receivable','','CA'],['Buildings','','PPE'],['Cash','','CA'],['Land (in use)','','PPE'],['Share capital—ordinary','','E'],['Notes payable (due in 2 years)','','NCL'],['Patents','','IA'],['Supplies','','CA'],['Salaries and wages payable','','CL'],['Equipment','','PPE'],['Inventory','','CA'],['Prepaid expenses','','CA'],['Share investments (to be sold in 7 months)','','CA']])}`},
+{id:'E4.16',d:'11/18',t:'編製分類財務狀況表（J. Kung Enterprises）',q:'單位：千元 HK$，2020/12/31，依 IFRS 排列順序。',a:`${T([['<b>Assets</b>','',''],['Long-term investments：Share investments','',264],['PPE：Equipment',11500,''],['　Less: Accumulated depreciation',5655,5845],['Current assets：Prepaid insurance',650,''],['　Inventory',1256,''],['　Accounts receivable',1696,''],['　Debt investments',3690,''],['　Cash',2668,9960],['Total assets','',16069,'tot'],['<b>Equity and Liabilities</b>','',''],['Share capital—ordinary',11455,''],['Retained earnings',1500,12955],['Non-current liabilities：Long-term debt',1000,''],['　Notes payable (due after 2021)',400,1400],['Current liabilities：Notes payable (due in 2021)',500,''],['　Accounts payable',1214,1714],['Total equity and liabilities','',16069,'tot']])}`},
+{id:'E5.1',d:'12/02',t:'買賣業觀念是非題',q:'判斷對錯，錯的要改正。',a:`<ol class="tight"><li class="ok">T</li><li class="bad">F：Net sales − COGS 才是毛利（不是減營業費用）。</li><li class="ok">T</li><li class="ok">T</li><li class="bad">F：買賣業的營業週期通常比服務業<b>長</b>（多了買進存貨、賣出的時間）。</li><li class="bad">F：永續盤存制<b>會</b>持續記錄存貨明細。</li><li class="ok">T</li><li class="bad">F：<b>永續</b>盤存制對存貨的控制比較好。</li></ol>`},
+{id:'E5.2',d:'12/02',t:'買方進貨分錄（Duffy Yachts）',q:'2/10, n/30，FOB shipping point，永續盤存制。',a:`<h4>(a)</h4>${J([['4/5','Inventory',25000,''],['','>Accounts Payable','',25000],['4/6','Inventory',900,''],['','>Cash','',900],'FOB shipping point → 買方付運費，計入存貨',['4/7','Equipment',26000,''],['','>Accounts Payable','',26000],'設備不是商品，不進 Inventory',['4/8','Accounts Payable',2600,''],['','>Inventory','',2600],['4/15','Accounts Payable',22400,''],['','>Inventory','',448],['','>Cash','',21952],'(25,000 − 2,600) × 2% = 448；運費 900 不打折'])}
+<h4>(b) 5/4 才付（超過折扣期）</h4>${J([['5/4','Accounts Payable',22400,''],['','>Cash','',22400]])}`},
+{id:'E5.3',d:'12/02',t:'永續盤存制進銷貨分錄（Moreau Office Supply）',q:'計算機每台成本 €22（含運費）。',a:`${J([['9/6','Inventory（90 × 20）',1800,''],['','>Cash','',1800],['9/9','Inventory',180,''],['','>Cash','',180],['9/10','Cash',66,''],['','>Inventory','',66],['9/12','Accounts Receivable（28 × 33）',924,''],['','>Sales Revenue','',924],['','Cost of Goods Sold（28 × 22）',616,''],['','>Inventory','',616],['9/14','Sales Returns and Allowances',33,''],['','>Accounts Receivable','',33],['','Inventory',22,''],['','>Cost of Goods Sold','',22],['9/20','Accounts Receivable（40 × 35）',1400,''],['','>Sales Revenue','',1400],['','Cost of Goods Sold（40 × 22）',880,''],['','>Inventory','',880]])}`},
+{id:'E5.5',d:'12/16',t:'賣方銷貨分錄（Li Gourmet）',q:'1/10, n/30，FOB shipping point，HK$。',a:`<h4>(a)</h4>${J([['12/3','Accounts Receivable',580000,''],['','>Sales Revenue','',580000],['','Cost of Goods Sold',364800,''],['','>Inventory','',364800],['12/8','Sales Returns and Allowances',28000,''],['','>Accounts Receivable','',28000],'只有折讓、貨沒有退回 → 沒有成本分錄',['12/13','Cash',546480,''],['','Sales Discounts',5520,''],['','>Accounts Receivable','',552000],'(580,000 − 28,000) × 1% = 5,520'])}
+<h4>(b) 隔年 1/2 收款</h4>${J([['1/2','Cash',552000,''],['','>Accounts Receivable','',552000]])}`},
+{id:'E5.8',d:'12/16',t:'存貨調整與結帳分錄（Poulsen Industries）',q:'114 期末考第 2 題、113 期末考也有。',a:`<h4>(a) 調整分錄</h4>${J([['','Cost of Goods Sold',600,''],['','>Inventory','',600],'21,600 − 21,000 = 600（盤點短少）'])}
+<h4>(b) 結帳分錄</h4>${J([['','Sales Revenue',378000,''],['','>Income Summary','',378000],['','Income Summary',327600,''],['','>Cost of Goods Sold（208,000 + 600）','',208600],['','>Freight-Out','',7000],['','>Insurance Expense','',12000],['','>Rent Expense','',20000],['','>Salaries and Wages Expense','',59000],['','>Sales Discounts','',8000],['','>Sales Returns and Allowances','',13000],['','Income Summary',50400,''],['','>Retained Earnings','',50400]])}
+<div class="note">易錯：COGS 要用<b>調整後</b>的 208,600；Sales Discounts、Sales Returns and Allowances 是借餘，要跟費用一起從貸方結掉。</div>`},
+{id:'E5.9',d:'12/16',t:'損益表與綜合損益表（Bach Chocolatiers）',q:'2020 年 3 月，£。',a:`<h4>(a) 損益表 Income Statement</h4>${T([['Sales revenue','',380000],['Less: Sales returns and allowances',13000,''],['　Sales discounts',7400,20400],['Net sales','',359600,'tot'],['Cost of goods sold','',212000],['Gross profit','',147600,'tot'],['Operating expenses：Salaries and wages',58000,''],['　Rent',32000,''],['　Freight-out',9000,''],['　Insurance',7000,106000],['Net income','',41600,'tot']])}
+<h4>(b) 綜合損益表 Comprehensive Income Statement</h4>${T([['Net income','',41600],['Other comprehensive income','',2200],['Comprehensive income','',43800,'tot']])}
+<h4>(c) 毛利率</h4><p>147,600 ÷ 359,600 ≈ <b class="hl">41.0%</b>（除以銷貨淨額）</p>`},
+{id:'E5.14',d:'12/16',t:'損益表缺漏數字（三家公司）',q:'114 期末考第 4 題、113 期末考第 3 題都是這題的 Athena 變形（數字有改）。',a:`${T([['Athena (a) Sales returns＝90,000 − 86,000','',4000],['(b) Gross profit＝86,000 − 56,000','',30000],['(c) Income from operations＝30,000 − 15,000','',15000],['(d) Net income＝15,000 − 4,000','',11000],['Harry (e) Sales revenue＝95,000 + 5,000','',100000],['(f) COGS＝95,000 − 22,000','',73000],['(h) Income from operations＝11,000 + 3,000','',14000],['(g) Operating expenses＝22,000 − 14,000','',8000],['Panama (i) Net sales＝122,000 − 12,000','',110000],['(j) COGS＝110,000 − 24,000','',86000],['(k) Income from operations＝24,000 − 18,000','',6000],['(l) Other income and expense＝5,000 − 6,000','','(1,000)']])}
+<div class="note">Harry 要<b>從下往上推</b>：先由淨利推營業利益 (h)，再推營業費用 (g)。</div>`}
+];
+
+const IS_CLOSE=J([['','Sales Revenue',378000,''],['','>Income Summary','',378000],['','Income Summary',327600,''],['','>Cost of Goods Sold（208,000 + 600）','',208600],['','>Freight-Out','',7000],['','>Insurance Expense','',12000],['','>Rent Expense','',20000],['','>Salaries and Wages Expense','',59000],['','>Sales Discounts','',8000],['','>Sales Returns and Allowances','',13000],['','Income Summary',50400,''],['','>Retained Earnings','',50400]]);
+const CLS='Intangible assets (IA)、Property, plant, and equipment (PPE)、Current assets (CA)、Equity (E)、Non-current liabilities (NCL)、Current liabilities (CL)';
+const past=[
+{t:'114 第 1 題：科目分類',src:'E4.15',
+en:`The following are the major statement of financial position classifications: ${CLS}.<br>Match each of the following accounts to its proper statement of financial position classification.<br>① Notes payable (due in 2 years)　② Patents　③ Accumulated depreciation—buildings　④ Supplies`,
+zh:`以下是財務狀況表的主要分類：無形資產（IA）、不動產、廠房及設備（PPE）、流動資產（CA）、權益（E）、非流動負債（NCL）、流動負債（CL）。<br>請將下列科目配到正確的財務狀況表分類：<br>① 應付票據（兩年後到期）　② 專利權　③ 累計折舊—建築物　④ 用品`,
+a:`${T([['① Notes payable (due in 2 years)','','NCL'],['② Patents','','IA'],['③ Accumulated depreciation—buildings','','PPE'],['④ Supplies','','CA']])}<ul class="tight"><li>① 超過一年才到期 → 非流動負債。</li><li>② 專利沒有實體 → 無形資產。</li><li>③ 累計折舊是建築物的減項，跟著建築物列在 PPE。</li><li>④ 用品一年內會用掉 → 流動資產。</li></ul>`},
+
+{t:'114 第 2 題／113 第 2 題：Poulsen 調整＋結帳',src:'E5.8',
+d:T([['Ending inventory per perpetual records',21600,''],['Ending inventory actually on hand',21000,''],['Cost of goods sold',208000,''],['Freight-out',7000,''],['Insurance expense',12000,''],['Rent expense',20000,''],['Salaries and wages expense',59000,''],['Sales discounts',8000,''],['Sales returns and allowances',13000,''],['Sales revenue',378000,'']]),
+en:`Presented above is information related to Poulsen Industries for the month of January 2020.<br>(1) Prepare the necessary adjusting entry for inventory.<br>(2) Prepare the necessary closing entries.`,
+zh:`上表為 Poulsen Industries 2020 年 1 月的相關資料。<br>(1) 作存貨的必要調整分錄。<br>(2) 作必要的結帳分錄。`,
+a:`<h4>(1) 調整分錄</h4>${J([['','Cost of Goods Sold',600,''],['','>Inventory','',600],'帳上 21,600 − 實際 21,000 = 600（存貨短少，計入銷貨成本）'])}<h4>(2) 結帳分錄</h4>${IS_CLOSE}<div class="note">COGS 要用<b>調整後</b>的 208,600；Sales Discounts、Sales Returns and Allowances 是借方餘額，要跟費用一起從貸方結掉。淨利＝378,000 − 327,600＝50,400。</div>`},
+
+{t:'114 第 3 題／113 第 4 題：Bianchi（賣方）分錄',src:'E5.4(b)',
+en:`On June 10, York Gifts purchased $7,600 of merchandise from Bianchi Designs, FOB shipping point, terms 2/10, n/30. York pays the freight costs of $400 on June 11. Damaged goods totaling $300 are returned to Bianchi for credit on June 12. The fair value of these goods is $70. On June 19, York pays Bianchi in full, less the purchase discount. Both companies use a perpetual inventory system.<br>Instruction: Prepare separate entries for each transaction for Bianchi. The merchandise purchased by York on June 10 had cost Bianchi $4,300.`,
+zh:`6 月 10 日，York Gifts 向 Bianchi Designs 購入商品 $7,600，起運點交貨（FOB shipping point），付款條件 2/10, n/30。York 於 6 月 11 日支付運費 $400。6 月 12 日，York 將總額 $300 的瑕疵品退回 Bianchi 換取抵減，這批貨的公允價值為 $70。6 月 19 日，York 扣除進貨折扣後付清全額。兩家公司都採永續盤存制。<br>要求：替 <b>Bianchi</b> 逐筆作分錄。York 6 月 10 日購買的商品，Bianchi 的成本為 $4,300。`,
+a:J([['6/10','Accounts Receivable',7600,''],['','>Sales Revenue','',7600],['','Cost of Goods Sold',4300,''],['','>Inventory','',4300],['6/11','（York 付運費，賣方不用記）','',''],['6/12','Sales Returns and Allowances',300,''],['','>Accounts Receivable','',300],['','Inventory（以公允價值收回）',70,''],['','>Cost of Goods Sold','',70],['6/19','Cash',7154,''],['','Sales Discounts',146,''],['','>Accounts Receivable','',7300],'(7,600 − 300) × 2% = 146；7,300 − 146 = 7,154'])},
+
+{t:'114 第 4 題／113 第 3 題：Athena 缺漏數＋毛利率',src:'E5.14',
+d:T([['Sales revenue','',105500],['Sales returns and allowances','','(a)'],['Net sales','',100000],['Cost of goods sold','',70000],['Gross profit','','(b)'],['Operating expenses','',15000],['Income from operations','',15000],['Other income and expense','','(3,000)'],['Net income','','(c)']]),
+en:`Financial information is presented above for Athena Cosmetics company.<br>(1) Determine the missing amounts.<br>(2) Calculate gross profit rate for Athena Cosmetics.`,
+zh:`上表為 Athena Cosmetics 公司的財務資料。<br>(1) 求出缺漏的金額。<br>(2) 計算 Athena Cosmetics 的毛利率。`,
+a:`${T([['(a) Sales returns and allowances＝105,500 − 100,000','',5500],['(b) Gross profit＝100,000 − 70,000','',30000],['(c) Net income＝15,000 − 3,000','',12000]])}<h4>(2) 毛利率</h4><p>Gross profit ÷ Net sales＝30,000 ÷ 100,000＝<b class="hl">30%</b></p><div class="note">113 答案卷這題的算式寫反了，數字以這裡為準。</div>`},
+
+{t:'114 第 5 題：Rooney Sports',src:'CH3，今年不考',
+d:T([['Supplies',850,''],['Prepaid Insurance',2400,''],['Salaries and Wages Payable','',920],['Unearned Service Revenue','',750],['Supplies Expense',950,''],['Insurance Expense',400,''],['Salaries and Wages Expense',2900,''],['Service Revenue','',2000]]),
+en:`A partial adjusted trial balance of Rooney Sports at January 31, 2020, shows the above.<br>Instructions: Answer the following questions, assuming the year begins January 1.<br>(1) If the amount in Supplies Expense is the January 31 adjusting entry and £1,000 of supplies was purchased in January, what was the balance in Supplies on January 1?<br>(2) If £3,800 of salaries was paid in January, what was the balance in Salaries and Wages Payable at December 31, 2019?`,
+zh:`上表為 Rooney Sports 2020 年 1 月 31 日的部分調整後試算表。<br>要求：假設會計年度從 1 月 1 日開始，回答下列問題。<br>(1) 若 Supplies Expense 的金額就是 1 月 31 日的調整數，且 1 月購入了 £1,000 的用品，1 月 1 日 Supplies 的餘額是多少？<br>(2) 若 1 月支付薪資 £3,800，2019 年 12 月 31 日 Salaries and Wages Payable 的餘額是多少？`,
+a:`<h4>(1)</h4><p>期初 Supplies＋購入 1,000 − 耗用 950＝期末 850<br>→ 期初＝850 + 950 − 1,000＝<b class="hl">£800</b></p><h4>(2)</h4><p>期初應付薪資＋本月費用 2,900 − 本月支付 3,800＝期末 920<br>→ 期初＝920 + 3,800 − 2,900＝<b class="hl">£1,820</b></p>`},
+
+{t:'114 第 6 題／113 第 8 題：Basten 損益表',src:'E4.17',
+d:T([['Salaries and wages payable',2080,''],['Salaries and wages expense',48700,''],['Utilities expense',22600,''],['Equipment',34400,''],['Accounts payable',4100,''],['Service revenue',63000,''],['Rent revenue',8500,''],['Share capital—ordinary',20000,''],['Notes payable (long-term)',1800,''],['Cash',14200,''],['Accounts receivable',9780,''],['Accumulated depreciation—equipment',6000,''],['Dividends',3000,''],['Depreciation expense',4000,''],['Retained earnings (beginning of the year)',31200,'']]),
+en:`These financial statement items are for Basten Tax Services at year-end, July 31, 2020.<br>Instructions: Prepare an income statement for the year.`,
+zh:`上表為 Basten Tax Services 於 2020 年 7 月 31 日年底的財務報表項目。<br>要求：編製本年度的損益表。`,
+a:`<p style="text-align:center;margin:6px 0"><b>Basten Tax Services</b><br>Income Statement<br>For the Year Ended July 31, 2020</p>${T([['Revenues','',''],['　Service revenue',63000,''],['　Rent revenue',8500,''],['　　Total revenues','',71500],['Expenses','',''],['　Salaries and wages expense',48700,''],['　Utilities expense',22600,''],['　Depreciation expense',4000,''],['　　Total expenses','',75300],['Net loss','','(3,800)','tot']])}<div class="note">損益表只放收入與費用；Dividends、Retained earnings、資產與負債都不放進來。這題費用大於收入，是<b>淨損</b>。</div>`},
+
+{t:'114 第 7 題：Wong 缺漏數＋調整分錄',src:'E4.6',
+d:W(['Account Titles','TB Dr','TB Cr','Adj. TB Dr','Adj. TB Cr'],[['Accounts Receivable','①','',34000,''],['Prepaid Insurance',26000,'',20000,''],['Supplies',7000,'',2500,''],['Accumulated Depreciation—Equipment','',12000,'','②'],['Salaries and Wages Payable','','③','',5600],['Service Revenue','',88000,'',97000],['Insurance Expense','','','④',''],['Depreciation Expense','','',10000,''],['Supplies Expense','','',4500,''],['Salaries and Wages Expense','⑤','',49000,'']]),
+en:`Selected worksheet data for Wong Landscaping are presented above.<br>Instructions:<br>(1) Fill in the missing amounts (all amounts in $).<br>(2) Prepare the adjusting entries that were made.`,
+zh:`上表為 Wong Landscaping 的部分工作底稿資料（TB＝調整前試算表，Adj. TB＝調整後試算表）。<br>要求：<br>(1) 填入缺漏的金額（單位皆為 $）。<br>(2) 作出當時所做的調整分錄。`,
+a:`<h4>(1) 缺漏數</h4>${T([['① AR（調整前）＝34,000 − 9,000','',25000],['② Acc. Dep.（調整後）＝12,000 + 10,000','',22000],['③ Salaries and Wages Payable（調整前）','',0],['④ Insurance Expense＝26,000 − 20,000','',6000],['⑤ Salaries and Wages Expense（調整前）＝49,000 − 5,600','',43400]])}<div class="note">Service Revenue 從 88,000 調成 97,000，多了 9,000，這就是應收帳款增加的數，所以 ①＝25,000。</div><h4>(2) 調整分錄</h4>${J([['','Accounts Receivable',9000,''],['','>Service Revenue','',9000],['','Insurance Expense',6000,''],['','>Prepaid Insurance','',6000],['','Supplies Expense',4500,''],['','>Supplies','',4500],['','Depreciation Expense',10000,''],['','>Accumulated Depreciation—Equipment','',10000],['','Salaries and Wages Expense',5600,''],['','>Salaries and Wages Payable','',5600]])}`},
+
+{t:'113 第 1 題：永續盤存制進銷貨＋盤虧',src:'非課本題，依答案卷還原',
+en:`A company uses a perpetual inventory system, and its merchandise costs $22 per unit.<br>(1) Purchased 700 units on account at $22 each.<br>(2) Sold 600 units on account at $30 each.<br>(3) At the end of the period, the inventory records show 220 units on hand, but a physical count shows only 160 units.<br>Prepare the necessary journal entries.`,
+zh:`某公司採永續盤存制，商品單位成本 $22。<br>(1) 賒購商品 700 件，每件 $22。<br>(2) 賒銷 600 件，每件售價 $30。<br>(3) 期末帳上存貨為 220 件，實地盤點只有 160 件。<br>請作必要的分錄。`,
+note:'課本找不到這題，題目是依 113 答案卷的數字還原的，用字可能跟原題不同。',
+a:`${J([['1','Inventory（700 × 22）',15400,''],['','>Accounts Payable','',15400],['2','Accounts Receivable（600 × 30）',18000,''],['','>Sales Revenue','',18000],['','Cost of Goods Sold（600 × 22）',13200,''],['','>Inventory','',13200],['3','Cost of Goods Sold（存貨盤虧）',1320,''],['','>Inventory','',1320],'(220 − 160) × 22 = 1,320'])}<div class="note">賣出時要同時記兩筆：收入用售價、成本用成本價。盤虧在課本的作法是借 Cost of Goods Sold（答案卷寫「存貨盤虧」）。</div>`},
+
+{t:'113 第 5 題：Huang Automotive 結帳與結帳後試算表',src:'E4.8',
+d:T([['Cash',9840,''],['Accounts Receivable',8780,''],['Equipment',15900,''],['Accumulated Depreciation—Equip.','',7400],['Accounts Payable','',4220],['Unearned Rent Revenue','',1800],['Share Capital—Ordinary','',20000],['Retained Earnings','',25200],['Dividends',16000,''],['Service Revenue','',64000],['Rent Revenue','',6500],['Depreciation Expense',8000,''],['Salaries and Wages Expense',55700,''],['Utilities Expense',14900,''],['Totals',129120,129120,'tot']]),
+en:`Huang Automotive ended its fiscal year on July 31, 2020. The company's adjusted trial balance as of the end of its fiscal year is shown above (NT$).<br>Instructions:<br>(a) Prepare the closing entries.<br>(b) Prepare a post-closing trial balance at July 31.`,
+zh:`Huang Automotive 的會計年度於 2020 年 7 月 31 日結束，年底的調整後試算表如上（NT$）。<br>要求：<br>(a) 作結帳分錄。<br>(b) 編製 7 月 31 日的結帳後試算表。`,
+note:'113 答案卷只附了結帳後試算表，考試時可能只考 (b)。',
+a:`<h4>(a) 結帳分錄</h4>${J([['7/31','Service Revenue',64000,''],['','Rent Revenue',6500,''],['','>Income Summary','',70500],['','Income Summary',78600,''],['','>Depreciation Expense','',8000],['','>Salaries and Wages Expense','',55700],['','>Utilities Expense','',14900],['','Retained Earnings',8100,''],['','>Income Summary','',8100],'淨損 8,100（70,500 − 78,600）：方向與淨利相反',['','Retained Earnings',16000,''],['','>Dividends','',16000]])}<h4>(b) 結帳後試算表</h4>${T([['Cash',9840,''],['Accounts Receivable',8780,''],['Equipment',15900,''],['Accumulated Depreciation—Equip.','',7400],['Accounts Payable','',4220],['Unearned Rent Revenue','',1800],['Share Capital—Ordinary','',20000],['Retained Earnings（25,200 − 8,100 − 16,000）','',1100],['Totals',34520,34520,'tot']])}`},
+
+{t:'113 第 6 題：科目分類',src:'E4.15',
+en:`The following are the major statement of financial position classifications: ${CLS}.<br>Match each of the following accounts to its proper statement of financial position classification.<br>(1) a current liability account*　(2) Patents　(3) Accumulated depreciation—buildings　(4) Supplies`,
+zh:`以下是財務狀況表的主要分類：IA、PPE、CA、E、NCL、CL。請將下列科目配到正確的分類：<br>(1) 某流動負債科目*　(2) 專利權　(3) 累計折舊—建築物　(4) 用品`,
+note:'* 113 答案卷只有答案（CL、IA、PPE、CA），沒有題目。(2)–(4) 推測與 114 第 1 題相同；(1) 是 E4.15 裡的流動負債科目，例如 Accounts payable 或 Salaries and wages payable，確切是哪一個無法確定。',
+a:`(1) <b>CL</b>　(2) <b>IA</b>　(3) <b>PPE</b>　(4) <b>CA</b>`},
+
+{t:'113 第 7 題：Alena Co. 調整分錄與損益表',src:'P3.3，CH3 今年不考',
+d:W(['Account','Unadj. Dr','Unadj. Cr','Adj. Dr','Adj. Cr'],[['Cash',8700,'',8700,''],['Accounts Receivable',10400,'',11500,''],['Supplies',1500,'',650,''],['Prepaid Rent',2200,'',500,''],['Equipment',18000,'',18000,''],['Accumulated Depreciation—Equipment','',0,'',700],['Notes Payable','',10000,'',10000],['Accounts Payable','',2500,'',2500],['Salaries and Wages Payable','',0,'',725],['Interest Payable','',0,'',100],['Unearned Rent Revenue','',1900,'',450],['Share Capital—Ordinary','',22000,'',22000],['Dividends',1600,'',1600,''],['Service Revenue','',16000,'',17100],['Rent Revenue','',1410,'',2860],['Salaries and Wages Expense',8000,'',8725,''],['Rent Expense',1900,'',3600,''],['Depreciation Expense','','',700,''],['Supplies Expense','','',850,''],['Utilities Expense',1510,'',1510,''],['Interest Expense','','',100,''],['Totals',53810,53810,56435,56435]]),
+en:`Alena Co. was organized on July 1, 2020. Quarterly financial statements are prepared. The unadjusted and adjusted trial balances as of September 30 are shown above.<br>Instructions:<br>(1) Journalize the adjusting entries that were made.<br>(2) Prepare an income statement for the 3 months ending September 30.`,
+zh:`Alena Co. 於 2020 年 7 月 1 日成立，按季編製財務報表。9 月 30 日的調整前與調整後試算表如上。<br>要求：<br>(1) 作出當時所做的調整分錄。<br>(2) 編製截至 9 月 30 日這三個月的損益表。`,
+a:`<h4>(1) 調整分錄</h4>${J([['9/30','Accounts Receivable',1100,''],['','>Service Revenue','',1100],['','Rent Expense',1700,''],['','>Prepaid Rent','',1700],['','Supplies Expense',850,''],['','>Supplies','',850],['','Depreciation Expense',700,''],['','>Accumulated Depreciation—Equipment','',700],['','Interest Expense',100,''],['','>Interest Payable','',100],['','Unearned Rent Revenue',1450,''],['','>Rent Revenue','',1450],['','Salaries and Wages Expense',725,''],['','>Salaries and Wages Payable','',725]])}<h4>(2) 損益表</h4>${T([['Service revenue',17100,''],['Rent revenue',2860,''],['　Total revenues','',19960],['Salaries and wages expense',8725,''],['Rent expense',3600,''],['Utilities expense',1510,''],['Supplies expense',850,''],['Depreciation expense',700,''],['Interest expense',100,''],['　Total expenses','',15485],['Net income','',4475,'tot']])}`}
+];
+
+const Q=[
+['買賣業與服務業衡量淨利的觀念相同。',1,'E5.1-1'],
+['Sales revenue 減營業費用＝毛利。',0,'應為 Net sales − COGS。'],
+['定期盤存制下，COGS 只在期末才算得出來。',1,'E5.1-7'],
+['定期盤存制對存貨的控制比永續盤存制好。',0,'永續盤存制控制較好。'],
+['結帳分錄必須在編製財務報表之前做。',0,'先編報表，再結帳（E4.10-8）。'],
+['迴轉分錄是會計循環的必要步驟。',0,'迴轉分錄是選擇性步驟。'],
+['Dividends 要先結到 Income Summary。',0,'Dividends 直接結到 Retained Earnings。'],
+['結帳後試算表只包含實帳戶。',1,'虛帳戶都已歸零。'],
+['FOB shipping point 時，運費由買方負擔並計入存貨成本。',1,'買方借 Inventory。'],
+['Freight-out 是銷貨成本的一部分。',0,'Freight-out 是營業費用。'],
+['Sales Discounts 是正常借方餘額的抵銷收入科目。',1,'contra revenue account。'],
+['毛利率＝毛利 ÷ Sales revenue。',0,'分母是 Net sales。'],
+['盤點存貨少於帳上數，調整分錄是借 COGS、貸 Inventory。',1,'E5.8(a)'],
+['Accumulated depreciation 列在流動資產。',0,'列在 PPE，是設備的減項。']
+];
+
+
+const QT={
+'E4.2':`Tai Interiors 2020 年 4 月工作底稿的調整後試算表欄如下（NT$），請完成工作底稿（延伸到損益表欄與財務狀況表欄）。${W(['科目','Dr','Cr'],[['Cash',10000,''],['Accounts Receivable',7840,''],['Prepaid Rent',2280,''],['Equipment',23050,''],['Accumulated Depreciation—Equip.','',4900],['Notes Payable','',5700],['Accounts Payable','',4920],['Share Capital—Ordinary','',25960],['Dividends',3650,''],['Service Revenue','',17590],['Salaries and Wages Expense',10840,''],['Rent Expense',760,''],['Depreciation Expense',650,''],['Interest Expense',57,''],['Interest Payable','',57],['合計',59127,59127]])}`,
+'E4.5':`Becker Company 工作底稿的調整欄如下。(a) 作出調整分錄。(b) 假設各科目調整後餘額都是正常方向，指出每個科目要延伸到哪個報表欄。${W(['科目','Dr','Cr'],[['Accounts Receivable',1100,''],['Prepaid Insurance','',300],['Accumulated Depreciation—Equipment','',900],['Salaries and Wages Payable','',500],['Service Revenue','',1100],['Salaries and Wages Expense',500,''],['Insurance Expense',300,''],['Depreciation Expense',900,''],['合計',2800,2800]])}`,
+'E4.6':`Wong Landscaping 部分工作底稿資料如下（¥，? 為缺漏數）。(a) 填入缺漏數。(b) 作出當時所做的調整分錄。${W(['科目','TB Dr','TB Cr','Adj. Dr','Adj. Cr'],[['Accounts Receivable','?','',34000,''],['Prepaid Insurance',26000,'',20000,''],['Supplies',7000,'','?',''],['Accumulated Depreciation—Equipment','',12000,'','?'],['Salaries and Wages Payable','','?','',5600],['Service Revenue','',88000,'',97000],['Insurance Expense','','','?',''],['Depreciation Expense','','',10000,''],['Supplies Expense','','',4500,''],['Salaries and Wages Expense','?','',49000,'']])}`,
+'E4.7':`Je Ju Consultants 2020/6/30 調整後試算表如下（單位：千元 W）。(a) 作 6/30 結帳分錄。(b) 編製結帳後試算表。${W(['科目','Dr','Cr'],[['Cash',3712,''],['Accounts Receivable',3904,''],['Supplies',480,''],['Accounts Payable','',1382],['Unearned Service Revenue','',160],['Share Capital—Ordinary','',4100],['Retained Earnings','',1660],['Dividends',550,''],['Service Revenue','',4300],['Salaries and Wages Expense',1260,''],['Miscellaneous Expense',256,''],['Supplies Expense',1900,''],['Salaries and Wages Payable','',460],['合計',12062,12062]])}`,
+'E4.13':`Patel Company 的新手會計在前兩週做錯了下列分錄，而且都已經過帳。請作更正分錄（錯誤分錄不迴轉）。${L(['支付供應商帳款 $750，卻記成借 Accounts Payable $570、貸 Cash $570。','賒購用品 $560，卻記成借 Equipment $56、貸 Accounts Payable $56。','發放現金股利 $500，卻記成借 Salaries and Wages Expense $500、貸 Cash $500。'])}`,
+'E4.15':`財務狀況表分類：IA、PPE、長期投資 LTI、CA、E、NCL、CL。請將 Faust Company 的下列科目分類：<br>Accounts payable、Accumulated depreciation—equipment、Accounts receivable、Buildings、Cash、Land (in use)、Share capital—ordinary、Notes payable (due in 2 years)、Patents、Supplies、Salaries and wages payable、Equipment、Inventory、Prepaid expenses、Share investments (to be sold in 7 months)`,
+'E4.16':`J. Kung Enterprises 的報表項目如下（千元 HK$），請編製 2020/12/31 的分類財務狀況表。${W(['項目','金額'],[['Long-term debt',1000],['Prepaid insurance',650],['Equipment',11500],['Share investments (long-term)',264],['Debt investments (short-term)',3690],['Notes payable (due in 2021)',500],['Cash',2668],['Accumulated depreciation—equipment',5655],['Accounts payable',1214],['Notes payable (due after 2021)',400],['Share capital—ordinary',11455],['Retained earnings',1500],['Accounts receivable',1696],['Inventory',1256]])}`,
+'E5.1':`判斷下列關於服務業與買賣業的敘述是否正確，錯的要改正。${L(['買賣業衡量淨利的觀念與服務業相同。','買賣業的銷貨減營業費用稱為毛利。','買賣業的主要收入來源是出售存貨。','銷售人員薪資是營業費用的一種。','買賣業的營業週期與服務業相同。','永續盤存制不保留存貨的明細記錄。','定期盤存制下，銷貨成本只在期末才決定。','定期盤存制對存貨的控制比永續盤存制好。'])}`,
+'E5.2':`Duffy Yachts 採永續盤存制。${L(['4/5 向 Thomas Nautical Supply 賒購商品 £25,000，條件 2/10, n/30，FOB shipping point。','4/6 支付向 Thomas 進貨的運費 £900。','4/7 賒購設備 £26,000。','4/8 退回瑕疵商品給 Thomas，取得 £2,600 抵減。','4/15 付清欠 Thomas 的款項。'])}(a) 作 Duffy 的分錄。(b) 假設改成 5/4 才付清，作付款分錄。`,
+'E5.3':`Moreau Office Supply 9/1 有 30 台計算機，每台成本 €22，採永續盤存制。9 月交易如下，請作分錄。${L(['9/6 以現金向 Roux Electronics 購入 90 台，每台 €20。','9/9 支付這批貨的運費 €180。','9/10 退回 3 台不合規格的計算機給 Roux，收回現金 €66（含運費）。','9/12 賒銷 28 台給 Village Book Store，每台售價 €33（成本 €22，含運費），條件 n/30。','9/14 Village Book Store 退回 1 台沒訂的計算機，給予 €33 抵減。','9/20 賒銷 40 台給 Holiday Card Shop，每台售價 €35（成本 €22），條件 n/30。'])}`,
+'E5.5':`Li Gourmet 採永續盤存制。${L(['12/3 賒銷商品 HK$580,000 給 South China Ltd.，條件 1/10, n/30，FOB shipping point，商品成本 HK$364,800。','12/8 給予 South China 折讓 HK$28,000。','12/13 收到 South China 付清的餘額。'])}(a) 作 Li 的分錄。(b) 假設改成隔年 1/2 才收款，作收款分錄。`,
+'E5.8':`Poulsen Industries 2020 年 1 月資料如下（€）。(a) 作存貨的調整分錄。(b) 作結帳分錄。${W(['項目','金額'],[['Ending inventory per perpetual records',21600],['Ending inventory actually on hand',21000],['Cost of goods sold',208000],['Freight-out',7000],['Insurance expense',12000],['Rent expense',20000],['Salaries and wages expense',59000],['Sales discounts',8000],['Sales returns and allowances',13000],['Sales revenue',378000]])}`,
+'E5.9':`Bach Chocolatiers 2020 年 3 月資料如下（£）。(a) 編製損益表。(b) 編製綜合損益表。(c) 計算毛利率。${W(['項目','金額'],[['Cost of goods sold',212000],['Freight-out',9000],['Insurance expense',7000],['Salaries and wages expense',58000],['Other comprehensive income',2200],['Rent expense',32000],['Sales discounts',7400],['Sales returns and allowances',13000],['Sales revenue',380000]])}`,
+'E5.14':`三家公司的財務資料如下（€），請求出缺漏數。${W(['','Athena','Harry','Panama'],[['Sales revenue',90000,'(e)',122000],['Sales returns and allowances','(a)',5000,12000],['Net sales',86000,95000,'(i)'],['Cost of goods sold',56000,'(f)','(j)'],['Gross profit','(b)',22000,24000],['Operating expenses',15000,'(g)',18000],['Income from operations','(c)','(h)','(k)'],['Other income and expense','(4,000)','(3,000)','(l)'],['Net income','(d)',11000,5000]])}`
+};
+// render practice
+const key='acc-final-done';let done={};try{done=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}};
+const pb=document.getElementById('plist-body');
+pb.innerHTML=P.map(p=>`<article class="prob" id="p-${p.id.replace('.','-')}"><header><h3>${p.id}</h3><span class="tag">${p.d} 實習</span>${p.warn?`<span class="tag warn">${p.warn}</span>`:''}<button class="done-btn" data-id="${p.id}">完成</button></header><div><b>${p.t}</b></div><div class="q" style="color:var(--ink);margin:10px 0">${QT[p.id]||p.q}</div><p class="q" style="font-size:14px">提示：${p.q}</p><details><summary>看解答</summary><div class="ans">${p.a}</div></details></article>`).join('');
+const pl=document.getElementById('plist');
+pl.innerHTML=P.map(p=>`<a href="#p-${p.id.replace('.','-')}" data-id="${p.id}">${p.id}</a>`).join('');
+const upd=()=>{let n=0;for(const p of P){const on=!!done[p.id];if(on)n++;document.getElementById('p-'+p.id.replace('.','-')).classList.toggle('done',on);pl.querySelector(`[data-id="${p.id}"]`).classList.toggle('done',on);pb.querySelector(`button[data-id="${p.id}"]`).textContent=on?'已完成 ✓':'完成'}
+ document.getElementById('pct').textContent=n+' / '+P.length;document.getElementById('pbar').style.width=(n/P.length*100)+'%'};
+pb.addEventListener('click',e=>{const b=e.target.closest('.done-btn');if(!b)return;done[b.dataset.id]=!done[b.dataset.id];save();upd()});
+upd();
+
+// past
+document.getElementById('past-body').innerHTML=past.map(x=>`<article class="prob"><header><h3 style="font-size:18px">${x.t}</h3><span class="tag">${x.src}</span></header>${x.d||''}<div class="en">${x.en}</div><div class="zh"><b>中文翻譯</b><br>${x.zh}</div>${x.note?`<p class="q" style="font-size:14px">${x.note}</p>`:''}<details><summary>看答案</summary><div class="ans">${x.a}</div></details></article>`).join('');
+
+// quiz
+const qz=document.getElementById('qz');let sc=0;
+const drawQ=()=>{sc=0;document.getElementById('score').textContent=0;document.getElementById('qn').textContent=Q.length;
+ qz.innerHTML=Q.map((q,i)=>`<div class="qi" data-i="${i}"><div>${i+1}. ${q[0]}</div><div class="btns"><button data-v="1">對</button><button data-v="0">錯</button></div><div class="fb"></div></div>`).join('')};
+qz.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.qi');if(box.dataset.a)return;const q=Q[box.dataset.i];const r=+b.dataset.v===q[1];box.dataset.a=1;box.classList.add(r?'right':'wrong');if(r)sc++;document.getElementById('score').textContent=sc;box.querySelector('.fb').textContent=(r?'答對！':'答錯，答案是「'+(q[1]?'對':'錯')+'」。')+q[2]});
+document.getElementById('qreset').addEventListener('click',drawQ);drawQ();
+
+// countdown (local date)
+const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),ex=new Date(2026,11,23);
+document.getElementById('days').textContent=Math.max(0,Math.round((ex-t0)/864e5));
+}
+</script>
+<script src="/track.js?v=1" data-page="會計學期末複習" data-visit="review-acc-final" defer></script>
+</body>
+</html>
